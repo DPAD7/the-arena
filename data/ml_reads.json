@@ -31,7 +31,7 @@
    "home": "CIN",
    "pick": "CIN",
    "model": 76,
-   "book": 82,
+   "book": 81,
    "bookpick": "CIN",
    "agree": true,
    "won": 84,
@@ -97,7 +97,7 @@
    "home": "JAX",
    "pick": "JAX",
    "model": 83,
-   "book": 89,
+   "book": 87,
    "bookpick": "JAX",
    "agree": true,
    "won": 83,
@@ -141,7 +141,7 @@
    "home": "IND",
    "pick": "NYG",
    "model": 65,
-   "book": 71,
+   "book": 70,
    "bookpick": "NYG",
    "agree": true,
    "won": 75,
@@ -163,7 +163,7 @@
    "home": "MIA",
    "pick": "NYJ",
    "model": 78,
-   "book": 68,
+   "book": 69,
    "bookpick": "NYJ",
    "agree": true,
    "won": 62,
@@ -290,28 +290,6 @@
    "kick": "2026-11-27T01:20Z"
   },
   {
-   "gid": "401873081",
-   "away": "CHI",
-   "home": "DET",
-   "pick": "DET",
-   "model": 59,
-   "book": 52,
-   "bookpick": "CHI",
-   "agree": false,
-   "won": 40,
-   "n": 149,
-   "call": null,
-   "rank": 14,
-   "why": [
-    "Points per game: DET 28.8, CHI 26.2",
-    "QB play (EPA per dropback): DET +0.21, CHI +0.08",
-    "Turnovers per game: DET 0.7, CHI 1.9",
-    "Pass defense, EPA allowed: DET +0.12, CHI -0.04"
-   ],
-   "week": 12,
-   "kick": "2026-11-26T18:00Z"
-  },
-  {
    "gid": "401873094",
    "away": "CAR",
    "home": "TB",
@@ -323,7 +301,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 15,
+   "rank": 14,
    "why": [
     "Points per game: CAR 25.4, TB 22.3",
     "Last 3 games, win %: CAR 67%, TB 33%",
@@ -332,6 +310,138 @@
    ],
    "week": 12,
    "kick": "2026-12-01T01:15Z"
+  },
+  {
+   "gid": "401873101",
+   "away": "LAC",
+   "home": "TB",
+   "pick": "TB",
+   "model": 80,
+   "book": 69,
+   "bookpick": "TB",
+   "agree": true,
+   "won": 67,
+   "n": 12,
+   "call": "take",
+   "rank": 1,
+   "why": [
+    "Points allowed per game: TB 20.9, LAC 26.6",
+    "LAC is starting a backup QB",
+    "Points per game: TB 22.3, LAC 16.8",
+    "Win % this season: TB 30%, LAC 10%"
+   ],
+   "week": 13,
+   "kick": "2026-12-06T18:00Z"
+  },
+  {
+   "gid": "401873097",
+   "away": "CIN",
+   "home": "CLE",
+   "pick": "CIN",
+   "model": 67,
+   "book": 69,
+   "bookpick": "CIN",
+   "agree": true,
+   "won": 64,
+   "n": 64,
+   "call": "take",
+   "rank": 2,
+   "why": [
+    "Points per game: CIN 29.8, CLE 18.8",
+    "QB play (EPA per dropback): CIN +0.22, CLE -0.12",
+    "Last 3 games, win %: CIN 67%, CLE 33%",
+    "Offense success rate: CIN 52%, CLE 43%"
+   ],
+   "week": 13,
+   "kick": "2026-12-06T18:00Z"
+  },
+  {
+   "gid": "401873098",
+   "away": "DET",
+   "home": "ATL",
+   "pick": "DET",
+   "model": 69,
+   "book": 64,
+   "bookpick": "DET",
+   "agree": true,
+   "won": 64,
+   "n": 64,
+   "call": "lean",
+   "rank": 3,
+   "why": [
+    "Points per game: DET 29.4, ATL 20.1",
+    "Last 3 games, win %: DET 67%, ATL 0%",
+    "QB play (EPA per dropback): DET +0.19, ATL -0.03",
+    "Points allowed per game: DET 23.5, ATL 25.8"
+   ],
+   "week": 13,
+   "kick": "2026-12-06T18:00Z"
+  },
+  {
+   "gid": "401873102",
+   "away": "WSH",
+   "home": "TEN",
+   "pick": "WSH",
+   "model": 57,
+   "book": 67,
+   "bookpick": "WSH",
+   "agree": true,
+   "won": 61,
+   "n": 119,
+   "call": null,
+   "rank": 4,
+   "why": [
+    "Points allowed per game: WSH 24.3, TEN 29.0",
+    "Last 3 games, win %: WSH 67%, TEN 0%",
+    "Points per game: WSH 21.8, TEN 19.7",
+    "Win % this season: WSH 45%, TEN 10%"
+   ],
+   "week": 13,
+   "kick": "2026-12-06T18:00Z"
+  },
+  {
+   "gid": "401873099",
+   "away": "GB",
+   "home": "NO",
+   "pick": "GB",
+   "model": 55,
+   "book": 67,
+   "bookpick": "GB",
+   "agree": true,
+   "won": 61,
+   "n": 119,
+   "call": null,
+   "rank": 5,
+   "why": [
+    "Points allowed per game: GB 22.5, NO 25.7",
+    "QB play (EPA per dropback): GB +0.14, NO +0.03",
+    "Win % this season: GB 55%, NO 30%",
+    "Last 3 games, point margin: GB -5.0, NO -3.3"
+   ],
+   "week": 13,
+   "kick": "2026-12-06T18:00Z"
+  },
+  {
+   "gid": "401873095",
+   "away": "SF",
+   "home": "NYG",
+   "pick": "SF",
+   "model": 55,
+   "book": 60,
+   "bookpick": "SF",
+   "agree": true,
+   "won": 61,
+   "n": 119,
+   "call": null,
+   "rank": 6,
+   "why": [
+    "Points per game: SF 31.6, NYG 22.6",
+    "QB play (EPA per dropback): SF +0.11, NYG -0.11",
+    "Last 3 games, win %: SF 100%, NYG 67%",
+    "Offense success rate: SF 54%, NYG 42%"
+   ],
+   "week": 13,
+   "kick": "2026-12-06T18:00Z"
   },
   {
    "gid": "401873096",
@@ -345,7 +455,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 1,
+   "rank": 7,
    "why": [
     "Last 3 games, win %: LAR 100%, KC 67%",
     "QB play (EPA per dropback): LAR +0.18, KC +0.11",
@@ -354,6 +464,28 @@
    ],
    "week": 13,
    "kick": "2026-12-04T01:15Z"
+  },
+  {
+   "gid": "401873100",
+   "away": "JAX",
+   "home": "CHI",
+   "pick": "CHI",
+   "model": 53,
+   "book": 58,
+   "bookpick": "CHI",
+   "agree": true,
+   "won": 58,
+   "n": 153,
+   "call": null,
+   "rank": 8,
+   "why": [
+    "Last 3 games, win %: CHI 100%, JAX 67%",
+    "Last 3 games, point margin: CHI +5.0, JAX +11.7",
+    "Win % this season: CHI 82%, JAX 70%",
+    "Defense, EPA allowed per play: CHI -0.02, JAX -0.09"
+   ],
+   "week": 13,
+   "kick": "2026-12-06T18:00Z"
   }
  ]
 }
