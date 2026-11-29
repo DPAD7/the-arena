@@ -1347,7 +1347,11 @@
       /* a fighter is written in capitals on the bout card; the slip's line of
          names reads him like the schools beside him, "Nunes" (Jose, Nov 14, 2026) */
       var gp0 = /^[A-Z][A-Z'\- ]{2,}$/.test(who) ? gamePic(b.g, who) : null;
-      if (gp0 && gp0.round) who = who.toLowerCase().replace(/(^|[\s'\-])([a-z])/g, function (_, p, c) { return p + c.toUpperCase(); });
+      /* the name as the board writes it when it is not in capitals: McCarthy,
+         not Mccarthy (Nov 29, 2026) */
+      var own0 = gp0 && gp0.round && b.fw && !/ vs /.test(b.fw) ? String(b.fw).trim().split(" ").slice(1).join(" ") : "";
+      if (own0 && own0 !== own0.toUpperCase() && own0.toUpperCase() === who) who = own0;
+      else if (gp0 && gp0.round) who = who.toLowerCase().replace(/(^|[\s'\-])([a-z])/g, function (_, p, c) { return p + c.toUpperCase(); });
       if (!seen[who]) { seen[who] = 1; names.push(who); }
     });
     return names.join(", ");
