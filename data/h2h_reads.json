@@ -1,5 +1,5 @@
 {
- "at": "2026-11-29 02:52 UTC",
+ "at": "2026-11-29 03:02 UTC",
  "week": 12,
  "note": "a read only when the H2H and the line of every receiver with 10%+ of his team's targets (last 3 games) are posted on both sides",
  "reads": [
@@ -91,19 +91,20 @@
     "Tyler Shough"
    ],
    "pick": "Joe Burrow",
-   "lead": 6,
+   "lead": 10,
    "complete": true,
    "missing": [],
    "score": [
-    5,
-    -1
+    8,
+    -2
    ],
    "why": [
     "His offense is more efficient (EPA per play)",
-    "2 of 4 combined boxes checked"
+    "His receivers are set 46.0 yards higher in total on their lines",
+    "3 of 4 combined boxes checked"
    ],
    "checks": [
-    0,
+    1,
     1,
     1,
     0
@@ -137,6 +138,36 @@
    ],
    "game": "NYJ@MIA",
    "eid": 22087,
+   "kick": "2026-11-29 18:00:00Z"
+  },
+  {
+   "qbs": [
+    "Cam Ward",
+    "Trevor Lawrence"
+   ],
+   "pick": "Trevor Lawrence",
+   "lead": 12,
+   "complete": true,
+   "missing": [],
+   "score": [
+    -3,
+    9
+   ],
+   "why": [
+    "Faces the softer pass defense (EPA per pass allowed)",
+    "Opponent gives up more yards to the top receiver (+61 a game)",
+    "His offense is more efficient (EPA per play)",
+    "His receivers are set 119.0 yards higher in total on their lines",
+    "3 of 4 combined boxes checked"
+   ],
+   "checks": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "game": "TEN@JAC",
+   "eid": 22088,
    "kick": "2026-11-29 18:00:00Z"
   },
   {
