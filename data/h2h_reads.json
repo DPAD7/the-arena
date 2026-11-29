@@ -1,5 +1,5 @@
 {
- "at": "2026-11-29 14:04 UTC",
+ "at": "2026-11-29 16:02 UTC",
  "week": 12,
  "note": "a read only when the H2H and the line of every receiver with 10%+ of his team's targets (last 3 games) are posted on both sides",
  "reads": [
@@ -18,7 +18,7 @@
    ],
    "why": [
     "Faces a defense that gives up more yards after the catch",
-    "His receivers are set 68.0 yards higher in total on their lines",
+    "His receivers are set 69.0 yards higher in total on their lines",
     "2 of 4 combined boxes checked",
     "New coach for his side"
    ],
@@ -91,19 +91,20 @@
     "Tyler Shough"
    ],
    "pick": "Joe Burrow",
-   "lead": 6,
+   "lead": 10,
    "complete": true,
    "missing": [],
    "score": [
-    5,
-    -1
+    8,
+    -2
    ],
    "why": [
     "His offense is more efficient (EPA per play)",
-    "2 of 4 combined boxes checked"
+    "His receivers are set 52.0 yards higher in total on their lines",
+    "3 of 4 combined boxes checked"
    ],
    "checks": [
-    0,
+    1,
     1,
     1,
     0
@@ -126,7 +127,7 @@
     3
    ],
    "why": [
-    "His receivers are set 46.0 yards higher in total on their lines",
+    "His receivers are set 47.0 yards higher in total on their lines",
     "2 of 4 combined boxes checked"
    ],
    "checks": [
@@ -156,7 +157,7 @@
     "Faces the softer pass defense (EPA per pass allowed)",
     "Opponent gives up more yards to the top receiver (+61 a game)",
     "His offense is more efficient (EPA per play)",
-    "His receivers are set 113.0 yards higher in total on their lines",
+    "His receivers are set 120.5 yards higher in total on their lines",
     "3 of 4 combined boxes checked"
    ],
    "checks": [
@@ -175,22 +176,21 @@
     "Tommy DeVito"
    ],
    "pick": "Tommy DeVito",
-   "lead": 8,
+   "lead": 4,
    "complete": false,
    "missing": [
     "LAC C.Kolar (10%)"
    ],
    "score": [
-    -2,
-    6
+    -1,
+    3
    ],
    "why": [
     "His offense is more efficient (EPA per play)",
-    "His receivers are set 48.0 yards higher in total on their lines",
-    "2 of 4 combined boxes checked"
+    "1 of 4 combined boxes checked"
    ],
    "checks": [
-    1,
+    0,
     1,
     0,
     0
@@ -255,15 +255,19 @@
     "Fernando Mendoza",
     "Deshaun Watson"
    ],
-   "pick": null,
-   "lead": 0,
-   "complete": true,
-   "missing": [],
-   "score": [
-    0,
-    0
+   "pick": "Deshaun Watson",
+   "lead": 2,
+   "complete": false,
+   "missing": [
+    "LV M.Mayer (10%)"
    ],
-   "why": [],
+   "score": [
+    -1,
+    1
+   ],
+   "why": [
+    "His receivers are set 59.5 yards higher in total on their lines"
+   ],
    "checks": [
     0,
     0,
@@ -279,22 +283,19 @@
     "Baker Mayfield",
     "Bryce Young"
    ],
-   "pick": "Bryce Young",
-   "lead": 4,
+   "pick": null,
+   "lead": 0,
    "complete": true,
    "missing": [],
    "score": [
     0,
-    4
+    0
    ],
-   "why": [
-    "Faces a defense that gives up more yards after the catch",
-    "2 of 4 combined boxes checked"
-   ],
+   "why": [],
    "checks": [
     0,
-    1,
-    1,
+    0,
+    0,
     0
    ],
    "game": "CAR@TB",

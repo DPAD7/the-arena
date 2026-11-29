@@ -92,28 +92,6 @@
    "kick": "2026-11-29T18:00Z"
   },
   {
-   "gid": "401873086",
-   "away": "LV",
-   "home": "CLE",
-   "pick": "CLE",
-   "model": 76,
-   "book": 70,
-   "bookpick": "CLE",
-   "agree": true,
-   "won": 84,
-   "n": 25,
-   "call": "take",
-   "rank": 5,
-   "why": [
-    "Points allowed per game: CLE 22.0, LV 29.7",
-    "LV is starting a backup QB",
-    "Last 3 games, win %: CLE 33%, LV 0%",
-    "Win % this season: CLE 60%, LV 36%"
-   ],
-   "week": 12,
-   "kick": "2026-11-30T01:20Z"
-  },
-  {
    "gid": "401873090",
    "away": "TEN",
    "home": "JAX",
@@ -125,7 +103,7 @@
    "won": 83,
    "n": 81,
    "call": "take",
-   "rank": 6,
+   "rank": 5,
    "why": [
     "Points allowed per game: JAX 16.7, TEN 29.0",
     "Points per game: JAX 28.7, TEN 19.7",
@@ -147,7 +125,7 @@
    "won": 75,
    "n": 28,
    "call": "take",
-   "rank": 7,
+   "rank": 6,
    "why": [
     "Points allowed per game: WSH 24.3, ARI 29.4",
     "ARI is starting a backup QB",
@@ -169,7 +147,7 @@
    "won": 64,
    "n": 64,
    "call": "take",
-   "rank": 8,
+   "rank": 7,
    "why": [
     "Points allowed per game: NYG 21.4, IND 27.0",
     "IND is starting a backup QB",
@@ -180,12 +158,34 @@
    "kick": "2026-11-29T18:00Z"
   },
   {
+   "gid": "401873086",
+   "away": "LV",
+   "home": "CLE",
+   "pick": "CLE",
+   "model": 76,
+   "book": 69,
+   "bookpick": "CLE",
+   "agree": true,
+   "won": 62,
+   "n": 26,
+   "call": "take",
+   "rank": 8,
+   "why": [
+    "Points allowed per game: CLE 22.0, LV 29.7",
+    "LV is starting a backup QB",
+    "Last 3 games, win %: CLE 33%, LV 0%",
+    "Win % this season: CLE 60%, LV 36%"
+   ],
+   "week": 12,
+   "kick": "2026-11-30T01:20Z"
+  },
+  {
    "gid": "401873093",
    "away": "NE",
    "home": "LAC",
    "pick": "NE",
    "model": 67,
-   "book": 61,
+   "book": 62,
    "bookpick": "NE",
    "agree": true,
    "won": 64,
@@ -537,7 +537,7 @@
    "home": "LAR",
    "pick": "LAR",
    "model": 55,
-   "book": 51,
+   "book": 52,
    "bookpick": "KC",
    "agree": false,
    "won": 40,
