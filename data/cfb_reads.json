@@ -1,5 +1,5 @@
 {
- "at": "2026-11-29T16:02:38Z",
+ "at": "2026-11-29T17:02:09Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -7,238 +7,6 @@
   "ptd2": "model 70%+ with an ESPN line"
  },
  "reads": {
-  "401856762": {
-   "away": "MSST",
-   "home": "MISS",
-   "kick": "2026-11-27T17:00Z",
-   "ml": {
-    "pick": "MISS",
-    "p": 0.851209,
-    "call": "take",
-    "why": [
-     "Margin rating: MISS +10.3, MSST -1.3",
-     "Points per game: MISS 32.1, MSST 24.5",
-     "Last 3 games, average margin: MISS -2.3, MSST -19.3",
-     "Points allowed per game: MISS 25.8, MSST 29.1"
-    ],
-    "qbs": [
-     "Parker Puckett",
-     "Trinidad Chambliss"
-    ]
-   },
-   "h2h": {
-    "pick": "Trinidad Chambliss",
-    "pick_id": "4911529",
-    "team": "MISS",
-    "p": 0.787656,
-    "call": null,
-    "has_line": true,
-    "qbs": [
-     [
-      "5294646",
-      "Parker Puckett"
-     ],
-     [
-      "4911529",
-      "Trinidad Chambliss"
-     ]
-    ]
-   },
-   "ptd": {
-    "4911529": {
-     "name": "Trinidad Chambliss",
-     "team": "MISS",
-     "p1": 0.900467,
-     "take1": true,
-     "p2": 0.672676,
-     "take2": false,
-     "has_line": true
-    },
-    "5294646": {
-     "name": "Parker Puckett",
-     "team": "MSST",
-     "p1": 0.602874,
-     "take1": false,
-     "p2": 0.268435,
-     "take2": false,
-     "has_line": true
-    }
-   }
-  },
-  "401862840": {
-   "away": "TLSA",
-   "home": "UTSA",
-   "kick": "2026-11-27T17:00Z",
-   "ml": {
-    "pick": "UTSA",
-    "p": 0.513089,
-    "call": null,
-    "why": [
-     "Average margin: UTSA +2.4, TLSA +7.4",
-     "Last 3 games, win %: UTSA 67%, TLSA 100%",
-     "Turnovers per game: UTSA 1.2, TLSA 0.8",
-     "Rushing yards per game: UTSA 182, TLSA 159"
-    ],
-    "qbs": [
-     "Baylor Hayes",
-     "Owen McCown"
-    ]
-   },
-   "h2h": {
-    "pick": "Baylor Hayes",
-    "pick_id": "5224011",
-    "team": "TLSA",
-    "p": 0.647267,
-    "call": null,
-    "has_line": true,
-    "qbs": [
-     [
-      "5224011",
-      "Baylor Hayes"
-     ],
-     [
-      "4775136",
-      "Owen McCown"
-     ]
-    ]
-   },
-   "ptd": {
-    "5224011": {
-     "name": "Baylor Hayes",
-     "team": "TLSA",
-     "p1": 0.812735,
-     "take1": false,
-     "p2": 0.505221,
-     "take2": false,
-     "has_line": true
-    },
-    "4775136": {
-     "name": "Owen McCown",
-     "team": "UTSA",
-     "p1": 0.7471,
-     "take1": false,
-     "p2": 0.382335,
-     "take2": false,
-     "has_line": true
-    }
-   }
-  },
-  "401866472": {
-   "away": "BUFF",
-   "home": "AKR",
-   "kick": "2026-11-27T17:00Z",
-   "ml": {
-    "pick": "BUFF",
-    "p": 0.779671,
-    "call": "take",
-    "why": [
-     "Margin rating: BUFF -1.0, AKR -16.3",
-     "Points allowed per game: BUFF 24.1, AKR 35.5",
-     "Last 3 games, average margin: BUFF +14.3, AKR -11.7",
-     "Points per game: BUFF 25.0, AKR 17.5"
-    ],
-    "qbs": [
-     "Jason Wright",
-     "Cibastian Broughton"
-    ]
-   },
-   "h2h": {
-    "pick": "Jason Wright",
-    "pick_id": "5222591",
-    "team": "BUFF",
-    "p": 0.503476,
-    "call": null,
-    "has_line": true,
-    "qbs": [
-     [
-      "5222591",
-      "Jason Wright"
-     ],
-     [
-      "5198324",
-      "Cibastian Broughton"
-     ]
-    ]
-   },
-   "ptd": {
-    "5198324": {
-     "name": "Cibastian Broughton",
-     "team": "AKR",
-     "p1": 0.639424,
-     "take1": false,
-     "p2": 0.289964,
-     "take2": false,
-     "has_line": true
-    },
-    "5222591": {
-     "name": "Jason Wright",
-     "team": "BUFF",
-     "p1": 0.755398,
-     "take1": false,
-     "p2": 0.424898,
-     "take2": false,
-     "has_line": true
-    }
-   }
-  },
-  "401866473": {
-   "away": "TOL",
-   "home": "OHIO",
-   "kick": "2026-11-27T17:00Z",
-   "ml": {
-    "pick": "TOL",
-    "p": 0.612264,
-    "call": null,
-    "why": [
-     "Margin rating: TOL +1.1, OHIO -3.8",
-     "Rushing yards allowed per game: TOL 106, OHIO 164",
-     "Last 3 games, average margin: TOL +15.3, OHIO -0.7",
-     "Points allowed per game: TOL 21.0, OHIO 25.0"
-    ],
-    "qbs": [
-     "John Alan Richter",
-     "Nick Poulos"
-    ]
-   },
-   "h2h": {
-    "pick": "John Alan Richter",
-    "pick_id": "5082330",
-    "team": "TOL",
-    "p": 0.571548,
-    "call": null,
-    "has_line": true,
-    "qbs": [
-     [
-      "5082330",
-      "John Alan Richter"
-     ],
-     [
-      "5228762",
-      "Nick Poulos"
-     ]
-    ]
-   },
-   "ptd": {
-    "5228762": {
-     "name": "Nick Poulos",
-     "team": "OHIO",
-     "p1": 0.624406,
-     "take1": false,
-     "p2": 0.271628,
-     "take2": false,
-     "has_line": true
-    },
-    "5082330": {
-     "name": "John Alan Richter",
-     "team": "TOL",
-     "p1": 0.745707,
-     "take1": false,
-     "p2": 0.39361,
-     "take2": false,
-     "has_line": true
-    }
-   }
-  },
   "401858536": {
    "away": "NEB",
    "home": "IOWA",
@@ -4054,9 +3822,9 @@
     "pick": "Maalik Murphy",
     "pick_id": "4685497",
     "team": "TBD",
-    "p": 0.589979,
+    "p": 0.527772,
     "call": null,
-    "has_line": false,
+    "has_line": true,
     "qbs": [
      [
       "4685497",
@@ -4072,11 +3840,11 @@
     "4685497": {
      "name": "Maalik Murphy",
      "team": "TBD",
-     "p1": 0.526908,
+     "p1": 0.440814,
      "take1": false,
-     "p2": 0.193712,
+     "p2": 0.14695,
      "take2": false,
-     "has_line": false
+     "has_line": true
     }
    }
   },
