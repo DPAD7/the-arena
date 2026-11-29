@@ -1026,6 +1026,67 @@
     if (isNaN(n) || !n) return null;
     return n < 0 ? -n / (-n + 100) : 100 / (n + 100);
   }
+  /* ---- the chance a prop leg on the wallet still lands, live ----
+     The same corner the moneyline's ESPN chance sits in (Jose, Nov 29, 2026:
+     "the same % on the prop legs"). In this order:
+       1. already landed: 100. The game over short of it: 0.
+       2. a passer whose club's last pass was thrown by another man is on the
+          bench: 0, whatever any price said (Burrow 2+ with one, two minutes
+          left, sitting).
+       3. DraftKings' own live price for the leg, from the reader on GitHub
+          (dk_live.py), as a chance: -300 is 75%, +300 is 25%.
+       4. DraftKings lists nothing (it pulls a prop late, or once a man sits):
+          our own count. The price he took says how often this man does it
+          per drive over a whole game of 11.5 drives a club; the drives his
+          club has left (one every 315 seconds of clock, the one he is on
+          weighed by how near the goal it is, none for a club up late with the
+          ball or out of time without it) say how many chances are left, and
+          the rest is Poisson: the chance of at least the touchdowns he still
+          needs. A head to head is the yards gap against what both passers
+          can still add, about 19 a drive, give or take 22.
+     L: {g, key, kind "ptd" | "td" | "h2h", n, have, odds, id, side "home" |
+     "away", passer, gap, himId} -- returns 0..1, or null before kickoff */
+  var DRIVES = 11.5, DRIVESECS = 315;
+  function propChance(L) {
+    var r = TRKD[L.g];
+    if (!r || !r.state || r.state === "pre") return null;
+    if (L.kind !== "h2h" && L.have >= L.n) return 1;
+    if (r.state === "post") return L.kind === "h2h" ? (L.gap > 0 ? 1 : 0) : 0;
+    var dk = (window.DKLIVE || {})[String(L.g)], fresh = !!(dk && Date.now() - dk.at < 90000);
+    var tid = L.side && r.tid ? r.tid[L.side] : "", oth = L.side === "home" ? "away" : "home";
+    var lp = (fresh && dk.lp) || r.lp || {};
+    var sits = function (id, t) { return !!(id && t && lp[t] && String(lp[t]) !== String(id)); };
+    if (L.passer && L.kind === "ptd" && sits(L.id, tid)) return 0;
+    if (fresh && dk.px && dk.px[L.key]) { var q = trkImplied(dk.px[L.key]); if (q != null) return q; }
+    /* the clock left in regulation, or in overtime */
+    var per = parseInt(r.period, 10) || 1, cs = String(r.clock || "0:00").split(":"), secs = (parseInt(cs[0], 10) || 0) * 60 + (parseInt(cs[1], 10) || 0);
+    if (/half/i.test(r.detail || "")) secs = 1800;
+    else secs = per >= 5 ? secs : Math.max(0, 4 - per) * 900 + secs;
+    var ab = L.side && TRKD[L.g] ? ((trkRow(L.g) || {}).g || [])[L.side === "home" ? 4 : 3] : "";
+    var poss = fresh ? !!(ab && dk.poss === ab) : !!(tid && r.poss === tid);
+    var toGoal = fresh && typeof dk.toGoal === "number" ? dk.toGoal : r.toGoal;
+    var lead = (+((r.sc || {})[L.side]) || 0) - (+((r.sc || {})[oth]) || 0);
+    var cur = poss ? (toGoal == null ? 1 : toGoal <= 20 ? 2.2 : toGoal <= 40 ? 1.5 : toGoal <= 60 ? 1 : 0.7) : 0;
+    /* his club's drives still to come, plus the one he is on */
+    var left = Math.max(0, secs / DRIVESECS - (poss ? 0.5 : 0));
+    if (poss && lead > 0 && secs < 120) { cur = 0; left = 0; }
+    if (!poss && secs < 30) left = 0;
+    var mine = left + cur;
+    if (L.kind === "h2h") {
+      var oth0 = secs < 30 && poss ? 0 : Math.max(0, secs / DRIVESECS + (poss ? 0 : 0.5));
+      var me = sits(L.id, tid) ? 0 : mine, him = sits(L.himId, r.tid ? r.tid[oth] : "") ? 0 : oth0;
+      var mean = L.gap + 19 * (me - him), sd = 22 * Math.sqrt(me + him);
+      if (sd < 1) return L.gap > 0 ? 1 : L.gap < 0 ? 0 : 0.5;
+      var z = mean / sd / Math.SQRT2, t = 1 / (1 + 0.3275911 * Math.abs(z));
+      var erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z);
+      return 0.5 * (1 + (z < 0 ? -erf : erf));
+    }
+    var tail = function (mu, k) { var p = 0, term = Math.exp(-mu); for (var i = 0; i < k; i++) { p += term; term *= mu / (i + 1); } return 1 - p; };
+    var p0 = Math.min(0.97, Math.max(0.03, trkImplied(L.odds) || 0.5)), lo = 0.001, hi = 12;
+    for (var it = 0; it < 40; it++) { var mid = (lo + hi) / 2; if (tail(mid, L.n) < p0) lo = mid; else hi = mid; }
+    /* he sat in an earlier drive and the leg is not a passing one: as is */
+    return tail((lo + hi) / 2 / DRIVES * mine, L.n - L.have);
+  }
   var TRKD = {}, OPENSLIP = {};
   /* what ESPN's summary says of one game: score, state, win chance, and each
      passer's yards, passing and rushing touchdowns, by his own ESPN id */
@@ -1045,12 +1106,15 @@
     /* before kickoff there is no curve, only ESPN's projection: the slip's
        football legs show it till the first snap (Jose, Nov 14, 2026) */
     else { var hp0 = parseFloat((((d.predictor || {}).homeTeam) || {}).gameProjection); if (!isNaN(hp0)) out.wp = hp0 / 100; }
-    out.men = {};
+    out.men = {}; out.byId = {}; out.tid = {};
+    (comp.competitors || []).forEach(function (c) { out.tid[c.homeAway] = String(c.id || (c.team || {}).id || ""); });
     ((d.boxscore || {}).players || []).forEach(function (t) {
+      var tid0 = String((t.team || {}).id || "");
       (t.statistics || []).forEach(function (grp) {
         var lab = grp.labels || [], iy = lab.indexOf("YDS"), it = lab.indexOf("TD");
         (grp.athletes || []).forEach(function (a) {
-          var nm = (a.athlete || {}).displayName || "", man = out.men[nm] = out.men[nm] || { id: String((a.athlete || {}).id || ""), st: {} };
+          var nm = (a.athlete || {}).displayName || "", man = out.men[nm] = out.men[nm] || { id: String((a.athlete || {}).id || ""), st: {}, tm: tid0, nm: nm };
+          out.byId[man.id] = man;
           var line = man.st[grp.name] = {};
           lab.forEach(function (l, i) { line[l] = (a.stats || [])[i]; });
           var id = String((a.athlete || {}).id || ""), s = a.stats || [], q = out.qb[id] = out.qb[id] || { yd: 0, ptd: 0, rtd: 0 };
@@ -1059,13 +1123,30 @@
         });
       });
     });
-    /* each play with its quarter and clock, for a leg that asks when */
-    out.plays = [];
+    /* each play with its quarter and clock, for a leg that asks when; who
+       threw each club's last pass; who has the ball and how far out */
+    out.plays = []; out.lp = {};
+    var pas = /(?:^|\)\s*)([A-Z])[A-Za-z'\-]*\.\s?([A-Z][A-Za-z'\-]+)(?:\s(?:Jr|Sr|II|III|IV)\.?)?\s+(?:pass|sacked|scrambles)\b/;
+    var fold4 = function (x) { return String(x || "").toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z]/g, ""); };
     (((d.drives || {}).previous) || []).concat((d.drives || {}).current ? [(d.drives || {}).current] : []).forEach(function (dr) {
+      var dt0 = String((dr.team || {}).id || "");
       (dr.plays || []).forEach(function (pl) {
         out.plays.push({ q: (pl.period || {}).number, c: (pl.clock || {}).displayValue, t: pl.text || "" });
+        var m = pas.exec(pl.text || "");
+        if (m && dt0) {
+          var hit = Object.keys(out.byId).filter(function (id) {
+            var mn = out.byId[id], w = mn.nm.split(" ");
+            return mn.tm === dt0 && mn.st.passing && w[0][0] === m[1] && fold4(w.slice(1).join(" ")) === fold4(m[2]);
+          });
+          if (hit.length === 1) out.lp[dt0] = hit[0];
+        }
       });
     });
+    var cur0 = (d.drives || {}).current, cp = cur0 && (cur0.plays || []).length ? cur0.plays[cur0.plays.length - 1] : null;
+    if (cur0 && out.state === "in") {
+      out.poss = String(((cp && cp.end && cp.end.team) || {}).id || (cur0.team || {}).id || "");
+      out.toGoal = cp && cp.end && typeof cp.end.yardsToEndzone === "number" ? cp.end.yardsToEndzone : null;
+    }
     return out;
   }
   /* ---- a leg the board holds no price for: the props ----
@@ -2190,11 +2271,31 @@
           /* the side's chance to win, live from ESPN or its pregame
              projection, on every football moneyline leg (Nov 14, 2026) */
           var wd2 = br0 && bv.k === "ml" && TRKD[gid], wp2 = wd2 && wd2.wp != null ? (bv.s === 0 ? 1 - wd2.wp : wd2.wp) : null;
+          /* and on every touchdown and head-to-head leg, its chance to land
+             now: DraftKings' live price, else our own count (propChance) */
+          var id2 = lg.sel || ("p:" + (lg.g || "") + ":" + (lg.market || lg.label || "") + ":" + (lg.pick || ""));
+          if (wp2 == null && gid && TRKD[gid]) {
+            var r2 = TRKD[gid], L2 = null;
+            if (br0 && (bv.k === "ptd" || bv.k === "atd" || bv.k === "h2h")) {
+              var qid = String(br0.g[bv.s === 0 ? 6 : 8]), hid = String(br0.g[bv.s === 0 ? 8 : 6]), qm = r2.byId && r2.byId[qid];
+              var yd = function (id) { return +(((r2.qb || {})[id] || {}).yd) || 0; };
+              L2 = { kind: bv.k === "atd" ? "td" : bv.k, n: bv.n || 1, id: qid, himId: hid, side: bv.s === 0 ? "away" : "home", passer: true,
+                     have: bv.k === "ptd" ? +(((r2.qb || {})[qid] || {}).ptd) || 0 : qm ? (parseInt((qm.st.rushing || {}).TD, 10) || 0) + (parseInt((qm.st.receiving || {}).TD, 10) || 0) : 0,
+                     gap: yd(qid) - yd(hid) };
+            } else if (!LM && /touchdown|\btd\b/i.test(String(lg.market || ""))) {
+              var P2 = propParse(lg), m2 = propMan(r2, P2.who) || (lg.pid && r2.byId ? r2.byId[String(lg.pid)] : null);
+              var pass2 = /passing touchdowns|pass tds/i.test(String(lg.market || ""));
+              L2 = { kind: pass2 ? "ptd" : "td", n: P2.n || 1, id: m2 ? m2.id : String(lg.pid || ""), passer: pass2,
+                     side: m2 && r2.tid ? (m2.tm === r2.tid.home ? "home" : m2.tm === r2.tid.away ? "away" : "") : "",
+                     have: m2 ? (pass2 ? parseInt((m2.st.passing || {}).TD, 10) || 0 : (parseInt((m2.st.rushing || {}).TD, 10) || 0) + (parseInt((m2.st.receiving || {}).TD, 10) || 0)) : 0 };
+            }
+            if (L2) wp2 = propChance(Object.assign(L2, { g: gid, key: id2, odds: lg.odds }));
+          }
           var fk2 = fr0 ? fr0.g : (trkFightRow(gid) || {}).g;
           if (fk2 && Date.parse(fk2[2])) k2 = Date.parse(fk2[2]);
           /* a leg with no board selection (a non-QB TD, a count prop) is known by
              its game and market, so two of them never share one row */
-          return { id: lg.sel || ("p:" + (lg.g || "") + ":" + (lg.market || lg.label || "") + ":" + (lg.pick || "")), nm: nm2, opp: opp2, k: k2, wp: wp2, o: String(lg.odds || "").replace("-", "\u2212"), l: lab,
+          return { id: id2, nm: nm2, opp: opp2, k: k2, wp: wp2, o: String(lg.odds || "").replace("-", "\u2212"), l: lab,
                    /* what DraftKings said, or else what the tracker settled
                       it as: a slip tracked from the board has nobody else to
                       say (Oct 3, 2026: all six won and the card sat open) */

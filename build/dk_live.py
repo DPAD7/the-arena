@@ -31,6 +31,8 @@ D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(D, "build"))
 from read_dk import ask
 from slip_track import Board
+import slip_track
+import whoname
 import dk_kicks
 
 SITE = "https://the-arenasports.pages.dev/push"
@@ -122,7 +124,133 @@ def box_of(gid, lg):
     # and the win-chance line, play by play, for the card's graph
     wp = [{"homeWinPercentage": round(w.get("homeWinPercentage") or 0, 3), "playId": w.get("playId")}
           for w in d.get("winprobability") or []]
-    return {"players": out, "wp": wp} if out else None
+    return {"players": out, "wp": wp, "lp": last_passers(d, out)} if out else None
+
+
+PASSER = re.compile(r"(?:^|\)\s*)([A-Z][A-Za-z'\-]*)\.\s?([A-Z][A-Za-z'\-]+(?:\s(?:Jr|Sr|II|III|IV)\.?)?)\s+(?:pass|sacked|scrambles)\b")
+
+
+def last_passers(d, box):
+    """Who threw each club's last pass, by ESPN id: a man on the bench reads
+       0% on his touchdown leg, whatever his price said (Jose, Nov 29, 2026:
+       Burrow 2+ with one, two minutes left, and the leg sat blank)."""
+    fold = lambda x: re.sub(r"[^a-z]", "", re.sub(r"\b(jr|sr|ii|iii|iv)\b\.?", "", str(x or "").lower()))
+    passers = {}
+    for t in box:
+        for c in t["statistics"]:
+            if c["name"] == "passing":
+                passers[t["team"]["id"]] = [a["athlete"] for a in c["athletes"]]
+    out = {}
+    drives = list((d.get("drives") or {}).get("previous") or [])
+    if (d.get("drives") or {}).get("current"):
+        drives.append(d["drives"]["current"])
+    for dr in drives:
+        tid = str((dr.get("team") or {}).get("id") or "")
+        for pl in dr.get("plays") or []:
+            m = PASSER.search(pl.get("text") or "")
+            if not m or tid not in passers:
+                continue
+            ini, sur = m.group(1)[0].lower(), fold(m.group(2))
+            hit = [a for a in passers[tid] if fold((a.get("displayName") or "").split(" ", 1)[-1]) == sur
+                   and (a.get("displayName") or " ")[0].lower() == ini]
+            if len(hit) == 1:
+                out[tid] = hit[0]["id"]
+    return out
+
+
+# ---- the live price of each prop leg on his open slips ----
+# DraftKings re-lists a prop once a game is on, under new ids, so a leg is
+# found again by its man and its rung inside its own event, never by the id it
+# was placed with, and never by a name across games (Jose, Nov 29, 2026: "the
+# same % on the prop legs"). What DraftKings no longer lists is left out, and
+# the page works the chance out itself.
+legs_at, LEGS = 0, []
+
+
+def open_legs(board):
+    """His open prop legs, re-read from the wallet once a minute: one GET a
+    minute while this runs, against the 100,000 a day."""
+    global legs_at, LEGS
+    if time.time() - legs_at < 60:
+        return LEGS
+    legs_at = time.time()
+    try:
+        sent = rq.get(slip_track.BETS, impersonate="chrome", timeout=10).json().get("sent") or []
+    except Exception:
+        return LEGS
+    props = board.prices.get("PROPS") or {}
+    rows = {str(g[1]): g for g, lg in board.rows}
+    out = []
+    for bet in sent:
+        if str(bet.get("status") or "").lower() != "open":
+            continue
+        for lg in bet.get("legs") or []:
+            if str(lg.get("status") or "").lower() not in ("", "open") or not lg.get("g"):
+                continue
+            gid, sel = str(lg["g"]), lg.get("sel") or ""
+            key = sel or "p:%s:%s:%s" % (lg.get("g") or "", lg.get("market") or lg.get("label") or "", lg.get("pick") or "")
+            hit = None
+            # a rung off the board's own ladder: the man is the passer on that side
+            for kind in ("ptd", "atd"):
+                for s, side in enumerate((props.get(gid) or {}).get(kind) or []):
+                    for i, c in enumerate(side or []):
+                        if sel and c and c[1] == sel and gid in rows:
+                            g = rows[gid]
+                            hit = {"kind": kind, "n": i + 1, "name": g[5 + 2 * s], "espn": str(g[6 + 2 * s])}
+            if not hit:
+                m = re.match(r"^(.+?)\s+(anytime touchdown scorer|anytime td scorer|passing touchdowns)$", str(lg.get("market") or ""), re.I)
+                n = re.match(r"^(\d+)\+", str(lg.get("pick") or "").strip())
+                if m:
+                    hit = {"kind": "ptd" if "passing" in m.group(2).lower() else "atd",
+                           "n": int(n.group(1)) if n else 1, "name": m.group(1), "espn": str(lg.get("pid") or "")}
+            if hit:
+                hit.update(key=key, g=gid)
+                out.append(hit)
+    LEGS = out
+    return out
+
+
+ATD_RUNG = {"anytime td scorer": 1, "2+ tds": 2, "3+ tds": 3}
+prices_at = {}
+
+
+def live_prices(board, eid, gid, legs):
+    """{leg key: American price} for this game's legs that DraftKings lists now."""
+    mine = [x for x in legs if x["g"] == gid]
+    if not mine:
+        return None
+    was = prices_at.get(eid)
+    if was and time.time() - was[0] < 15:
+        return was[1]
+    px = {}
+    for cat, kind in ((1000, "ptd"), (1003, "atd")):
+        want = [x for x in mine if x["kind"] == kind]
+        if not want:
+            continue
+        d = ask(None, None, "/sportscontent/dkusmd/v1/events/%s/categories/%d" % (eid, cat)) or {}
+        mks = {m["id"]: (m.get("name") or "") for m in d.get("markets") or []}
+        for s in d.get("selections") or []:
+            name = mks.get(s.get("marketId"), "")
+            odds = str((s.get("displayOdds") or {}).get("american") or "").replace("\u2212", "-")
+            if not odds:
+                continue
+            man = [p for p in s.get("participants") or [] if (p.get("type") or "") == "Player"]
+            dk_espn = str((board.dkp.get(str(man[0].get("id"))) or {}).get("espn") or "") if man else ""
+            for x in want:
+                if kind == "ptd":
+                    if not name.endswith(" Passing Touchdowns"):
+                        continue
+                    who = name[: -len(" Passing Touchdowns")]
+                    rung = s.get("milestoneValue") or (re.match(r"^(\d+)\+$", str(s.get("label") or "").strip()) or [None, None])[1]
+                else:
+                    rung = ATD_RUNG.get(name.lower())
+                    who = (man[0].get("name") if man else "") or s.get("label") or ""
+                if not rung or int(rung) != x["n"]:
+                    continue
+                if (dk_espn and x["espn"] and dk_espn == x["espn"]) or whoname.same(who, x["name"]):
+                    px[x["key"]] = odds
+    prices_at[eid] = (time.time(), px)
+    return px
 
 
 def due_soon(board):
@@ -160,7 +288,15 @@ def main():
                     if bx:
                         boxes[gid] = bx
                 if boxes.get(gid):
-                    st = dict(st, box=boxes[gid]["players"], wp=boxes[gid]["wp"])
+                    st = dict(st, box=boxes[gid]["players"], wp=boxes[gid]["wp"], lp=boxes[gid].get("lp") or {})
+                # his prop legs' live prices; {} is DraftKings listing none of them
+                try:
+                    px = live_prices(board, str(e.get("id")), gid, open_legs(board))
+                except Exception as ex:
+                    px = None
+                    print("prices failed:", ex)
+                if px is not None:
+                    st = dict(st, px=px)
                 # (thirty seconds, as said above: at sixty, plus the ten-second
                 # batching below, a quiet game's reading on an open page was
                 # often more than a minute old -- Oct 18, 2026)
