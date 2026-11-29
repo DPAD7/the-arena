@@ -70,6 +70,28 @@
    "kick": "2026-11-29T18:00Z"
   },
   {
+   "gid": "401873086",
+   "away": "LV",
+   "home": "CLE",
+   "pick": "CLE",
+   "model": 76,
+   "book": 71,
+   "bookpick": "CLE",
+   "agree": true,
+   "won": 84,
+   "n": 25,
+   "call": "take",
+   "rank": 4,
+   "why": [
+    "Points allowed per game: CLE 22.0, LV 29.7",
+    "LV is starting a backup QB",
+    "Last 3 games, win %: CLE 33%, LV 0%",
+    "Win % this season: CLE 60%, LV 36%"
+   ],
+   "week": 12,
+   "kick": "2026-11-30T01:20Z"
+  },
+  {
    "gid": "401873090",
    "away": "TEN",
    "home": "JAX",
@@ -81,7 +103,7 @@
    "won": 83,
    "n": 81,
    "call": "take",
-   "rank": 4,
+   "rank": 5,
    "why": [
     "Points allowed per game: JAX 16.7, TEN 29.0",
     "Points per game: JAX 28.7, TEN 19.7",
@@ -97,13 +119,13 @@
    "home": "ARI",
    "pick": "WSH",
    "model": 70,
-   "book": 75,
+   "book": 74,
    "bookpick": "WSH",
    "agree": true,
-   "won": 77,
-   "n": 47,
+   "won": 75,
+   "n": 28,
    "call": "take",
-   "rank": 5,
+   "rank": 6,
    "why": [
     "Points allowed per game: WSH 24.3, ARI 29.4",
     "ARI is starting a backup QB",
@@ -125,7 +147,7 @@
    "won": 75,
    "n": 32,
    "call": "take",
-   "rank": 6,
+   "rank": 7,
    "why": [
     "Points allowed per game: NYG 21.4, IND 27.0",
     "IND is starting a backup QB",
@@ -147,7 +169,7 @@
    "won": 62,
    "n": 26,
    "call": "take",
-   "rank": 7,
+   "rank": 8,
    "why": [
     "MIA is starting a backup QB",
     "QB play (EPA per dropback): NYJ -0.01, MIA -0.36",
@@ -156,28 +178,6 @@
    ],
    "week": 12,
    "kick": "2026-11-29T18:00Z"
-  },
-  {
-   "gid": "401873086",
-   "away": "LV",
-   "home": "CLE",
-   "pick": "CLE",
-   "model": 76,
-   "book": 68,
-   "bookpick": "CLE",
-   "agree": true,
-   "won": 62,
-   "n": 26,
-   "call": "take",
-   "rank": 8,
-   "why": [
-    "Points allowed per game: CLE 22.0, LV 29.7",
-    "LV is starting a backup QB",
-    "Last 3 games, win %: CLE 33%, LV 0%",
-    "Win % this season: CLE 60%, LV 36%"
-   ],
-   "week": 12,
-   "kick": "2026-11-30T01:20Z"
   },
   {
    "gid": "401873093",
@@ -246,28 +246,6 @@
    "kick": "2026-11-27T20:00Z"
   },
   {
-   "gid": "401873082",
-   "away": "KC",
-   "home": "BUF",
-   "pick": "BUF",
-   "model": 56,
-   "book": 58,
-   "bookpick": "BUF",
-   "agree": true,
-   "won": 58,
-   "n": 153,
-   "call": null,
-   "rank": 12,
-   "why": [
-    "Points per game: BUF 31.3, KC 27.1",
-    "Last 3 games, point margin: BUF +17.7, KC +24.0",
-    "Win % this season: BUF 90%, KC 80%",
-    "Defense, EPA allowed per play: BUF -0.04, KC -0.08"
-   ],
-   "week": 12,
-   "kick": "2026-11-27T01:20Z"
-  },
-  {
    "gid": "401873094",
    "away": "CAR",
    "home": "TB",
@@ -279,7 +257,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 13,
+   "rank": 12,
    "why": [
     "Points per game: CAR 25.4, TB 22.3",
     "Last 3 games, win %: CAR 67%, TB 33%",
@@ -552,6 +530,28 @@
    ],
    "week": 13,
    "kick": "2026-12-06T18:00Z"
+  },
+  {
+   "gid": "401873107",
+   "away": "HOU",
+   "home": "PIT",
+   "pick": "HOU",
+   "model": 53,
+   "book": 53,
+   "bookpick": "HOU",
+   "agree": true,
+   "won": 58,
+   "n": 153,
+   "call": null,
+   "rank": 13,
+   "why": [
+    "PIT is starting a backup QB",
+    "Points per game: HOU 25.9, PIT 21.9",
+    "Last 3 games, win %: HOU 67%, PIT 33%",
+    "QB play (EPA per dropback): HOU +0.14, PIT +0.02"
+   ],
+   "week": 13,
+   "kick": "2026-12-07T01:20Z"
   }
  ]
 }

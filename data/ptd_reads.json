@@ -1,5 +1,5 @@
 {
- "at": "2026-11-28",
+ "at": "2026-11-29",
  "note": "1+ passing TD model (research/nfl_ptd): trained 2016-21, no odds; blind: 80+ hit 84-86%, 75-79 hit 75%, under 75 hit 63-72%",
  "reads": {
   "4360689": {
@@ -123,21 +123,11 @@
    "name": "Josh Allen"
   },
   "3116407": {
-   "p": 0.742,
+   "p": 0.747,
    "name": "Mason Rudolph"
   }
  },
  "by_game": {
-  "401873082": {
-   "3139477": {
-    "p": 0.791,
-    "name": "Patrick Mahomes"
-   },
-   "3918298": {
-    "p": 0.851,
-    "name": "Josh Allen"
-   }
-  },
   "401873083": {
    "4426338": {
     "p": 0.749,
@@ -376,6 +366,16 @@
    "4240391": {
     "p": 0.636,
     "name": "Tommy DeVito"
+   }
+  },
+  "401873107": {
+   "4432577": {
+    "p": 0.794,
+    "name": "C.J. Stroud"
+   },
+   "3116407": {
+    "p": 0.747,
+    "name": "Mason Rudolph"
    }
   }
  }
