@@ -1,5 +1,5 @@
 {
- "at": "2026-11-30T23:17:02Z",
+ "at": "2026-12-01T00:17:13Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -7,180 +7,6 @@
   "ptd2": "model 70%+ with an ESPN line"
  },
  "reads": {
-  "401860929": {
-   "away": "TBD",
-   "home": "WSU",
-   "kick": "2026-11-28T23:30Z",
-   "ml": {
-    "pick": "WSU",
-    "p": 0.58745,
-    "call": null,
-    "why": [
-     "Average margin: WSU -11.7, TBD -6.1",
-     "Passing yards allowed per game: WSU 209, TBD 274",
-     "QB INT rate: WSU 1.9%, TBD 3.3%",
-     "Points allowed per game: WSU 28.9, TBD 32.2"
-    ],
-    "qbs": [
-     "Stone Saunders",
-     "Owen Eshelman"
-    ]
-   },
-   "h2h": {
-    "pick": "Owen Eshelman",
-    "pick_id": "5263246",
-    "team": "WSU",
-    "p": 0.65061,
-    "call": null,
-    "has_line": true,
-    "qbs": [
-     [
-      "5141664",
-      "Stone Saunders"
-     ],
-     [
-      "5263246",
-      "Owen Eshelman"
-     ]
-    ]
-   },
-   "ptd": {
-    "5141664": {
-     "name": "Stone Saunders",
-     "team": "TBD",
-     "p1": 0.592218,
-     "take1": false,
-     "p2": 0.248785,
-     "take2": false,
-     "has_line": true
-    },
-    "5263246": {
-     "name": "Owen Eshelman",
-     "team": "WSU",
-     "p1": 0.678607,
-     "take1": false,
-     "p2": 0.328049,
-     "take2": false,
-     "has_line": true
-    }
-   }
-  },
-  "401856765": {
-   "away": "TENN",
-   "home": "VAN",
-   "kick": "2026-11-29T00:00Z",
-   "ml": {
-    "pick": "TENN",
-    "p": 0.813721,
-    "call": "take",
-    "why": [
-     "Margin rating: TENN +13.1, VAN -1.3",
-     "Points allowed per game: TENN 14.9, VAN 31.1",
-     "AP rank: TENN #5, VAN unranked",
-     "Points per game: TENN 28.7, VAN 21.2"
-    ],
-    "qbs": [
-     "George MacIntyre",
-     "Jared Curtis"
-    ]
-   },
-   "h2h": {
-    "pick": "George MacIntyre",
-    "pick_id": "5141571",
-    "team": "TENN",
-    "p": 0.500779,
-    "call": null,
-    "has_line": true,
-    "qbs": [
-     [
-      "5141571",
-      "George MacIntyre"
-     ],
-     [
-      "5158948",
-      "Jared Curtis"
-     ]
-    ]
-   },
-   "ptd": {
-    "5158948": {
-     "name": "Jared Curtis",
-     "team": "VAN",
-     "p1": 0.583209,
-     "take1": false,
-     "p2": 0.228156,
-     "take2": false,
-     "has_line": true
-    },
-    "5141571": {
-     "name": "George MacIntyre",
-     "team": "TENN",
-     "p1": 0.606436,
-     "take1": false,
-     "p2": 0.235747,
-     "take2": false,
-     "has_line": true
-    }
-   }
-  },
-  "401858538": {
-   "away": "PUR",
-   "home": "IU",
-   "kick": "2026-11-29T00:00Z",
-   "ml": {
-    "pick": "IU",
-    "p": 0.949066,
-    "call": "take",
-    "why": [
-     "Margin rating: IU +12.5, PUR -3.2",
-     "Points allowed per game: IU 15.2, PUR 34.2",
-     "Rushing yards allowed per game: IU 95, PUR 210",
-     "Last 3 games, average margin: IU +6.0, PUR -18.0"
-    ],
-    "qbs": [
-     "Ryan Browne",
-     "Josh Hoover"
-    ]
-   },
-   "h2h": {
-    "pick": "Josh Hoover",
-    "pick_id": "4685401",
-    "team": "IU",
-    "p": 0.616098,
-    "call": null,
-    "has_line": true,
-    "qbs": [
-     [
-      "5104738",
-      "Ryan Browne"
-     ],
-     [
-      "4685401",
-      "Josh Hoover"
-     ]
-    ]
-   },
-   "ptd": {
-    "5104738": {
-     "name": "Ryan Browne",
-     "team": "PUR",
-     "p1": 0.5745,
-     "take1": false,
-     "p2": 0.221387,
-     "take2": false,
-     "has_line": true
-    },
-    "4685401": {
-     "name": "Josh Hoover",
-     "team": "IU",
-     "p1": 0.889026,
-     "take1": false,
-     "p2": 0.658072,
-     "take2": false,
-     "has_line": true
-    }
-   }
-  },
   "401856757": {
    "away": "AUB",
    "home": "ALA",
@@ -775,7 +601,7 @@
     "pick": "Maalik Murphy",
     "pick_id": "4685497",
     "team": "TBD",
-    "p": 0.599061,
+    "p": 0.594719,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -793,9 +619,9 @@
     "4685497": {
      "name": "Maalik Murphy",
      "team": "TBD",
-     "p1": 0.7773,
+     "p1": 0.774166,
      "take1": false,
-     "p2": 0.441818,
+     "p2": 0.437673,
      "take2": false,
      "has_line": true
     }
