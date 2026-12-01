@@ -1,120 +1,8 @@
 {
- "at": "2026-12-01 14:05 UTC",
+ "at": "2026-12-01 20:04 UTC",
  "week": 13,
  "note": "a read only when the H2H and the line of every receiver with 10%+ of his team's targets (last 3 games) are posted on both sides",
  "reads": [
-  {
-   "qbs": [
-    "J.J. McCarthy",
-    "Anthony Richardson Sr."
-   ],
-   "pick": "J.J. McCarthy",
-   "lead": 10,
-   "complete": true,
-   "missing": [],
-   "score": [
-    7,
-    -3
-   ],
-   "why": [
-    "Faces a defense that gives up more yards after the catch",
-    "His receivers are set 60.0 yards higher in total on their lines",
-    "2 of 4 combined boxes checked",
-    "New coach for his side"
-   ],
-   "checks": [
-    1,
-    1,
-    0,
-    0
-   ],
-   "game": "NYG@IND",
-   "eid": 22083,
-   "kick": "2026-11-29 18:00:00Z"
-  },
-  {
-   "qbs": [
-    "Michael Penix Jr.",
-    "Kirk Cousins"
-   ],
-   "pick": "Michael Penix Jr.",
-   "lead": 2,
-   "complete": true,
-   "missing": [],
-   "score": [
-    1,
-    -1
-   ],
-   "why": [
-    "New coach for his side"
-   ],
-   "checks": [
-    0,
-    0,
-    0,
-    0
-   ],
-   "game": "ATL@MIN",
-   "eid": 22084,
-   "kick": "2026-11-29 18:00:00Z"
-  },
-  {
-   "qbs": [
-    "Kyle McCord",
-    "Geno Smith"
-   ],
-   "pick": "Geno Smith",
-   "lead": 2,
-   "complete": true,
-   "missing": [],
-   "score": [
-    1,
-    3
-   ],
-   "why": [
-    "His receivers are set 53.0 yards higher in total on their lines",
-    "2 of 4 combined boxes checked"
-   ],
-   "checks": [
-    1,
-    0,
-    1,
-    0
-   ],
-   "game": "NYJ@MIA",
-   "eid": 22087,
-   "kick": "2026-11-29 18:00:00Z"
-  },
-  {
-   "qbs": [
-    "Cam Ward",
-    "Trevor Lawrence"
-   ],
-   "pick": "Trevor Lawrence",
-   "lead": 12,
-   "complete": true,
-   "missing": [],
-   "score": [
-    -3,
-    9
-   ],
-   "why": [
-    "Faces the softer pass defense (EPA per pass allowed)",
-    "Opponent gives up more yards to the top receiver (+61 a game)",
-    "His offense is more efficient (EPA per play)",
-    "His receivers are set 119.5 yards higher in total on their lines",
-    "3 of 4 combined boxes checked"
-   ],
-   "checks": [
-    1,
-    1,
-    1,
-    0
-   ],
-   "game": "TEN@JAC",
-   "eid": 22088,
-   "kick": "2026-11-29 18:00:00Z"
-  },
   {
    "qbs": [
     "Brock Purdy",
@@ -195,19 +83,15 @@
     "Matthew Stafford",
     "Patrick Mahomes II"
    ],
-   "pick": "Patrick Mahomes II",
-   "lead": 2,
-   "complete": false,
-   "missing": [
-    "LA T.Higbee (14%)"
-   ],
+   "pick": null,
+   "lead": 0,
+   "complete": true,
+   "missing": [],
    "score": [
-    -1,
-    1
+    0,
+    0
    ],
-   "why": [
-    "His receivers are set 85.0 yards higher in total on their lines"
-   ],
+   "why": [],
    "checks": [
     0,
     0,
@@ -261,7 +145,7 @@
    ],
    "why": [
     "His offense is more efficient (EPA per play)",
-    "His receivers are set 52.5 yards higher in total on their lines",
+    "His receivers are set 51.5 yards higher in total on their lines",
     "2 of 4 combined boxes checked"
    ],
    "checks": [
@@ -305,6 +189,41 @@
    ],
    "game": "CIN@CLE",
    "eid": 22099,
+   "kick": "2026-12-06 18:00:00Z"
+  },
+  {
+   "qbs": [
+    "Cam Ward",
+    "Jayden Daniels"
+   ],
+   "pick": "Cam Ward",
+   "lead": 4,
+   "complete": false,
+   "missing": [
+    "TEN C.Dike (18%)",
+    "TEN E.Ayomanor (17%)",
+    "WAS A.Williams (18%)",
+    "WAS A.Ekeler (12%)",
+    "WAS C.Okonkwo (21%)",
+    "WAS S.Diggs (24%)"
+   ],
+   "score": [
+    3,
+    -1
+   ],
+   "why": [
+    "His receivers are set 80.0 yards higher in total on their lines",
+    "1 of 4 combined boxes checked",
+    "New coach for his side"
+   ],
+   "checks": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "game": "WAS@TEN",
+   "eid": 22151,
    "kick": "2026-12-06 18:00:00Z"
   }
  ]
