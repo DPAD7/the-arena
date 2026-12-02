@@ -1,5 +1,5 @@
 {
- "at": "2026-12-02 02:05 UTC",
+ "at": "2026-12-02 14:05 UTC",
  "week": 13,
  "note": "a read only when the H2H and the line of every receiver with 10%+ of his team's targets (last 3 games) are posted on both sides",
  "reads": [
@@ -26,6 +26,35 @@
    "game": "KC@LAR",
    "eid": 22093,
    "kick": "2026-12-04 01:15:00Z"
+  },
+  {
+   "qbs": [
+    "Jordan Love",
+    "Spencer Rattler"
+   ],
+   "pick": "Jordan Love",
+   "lead": 4,
+   "complete": false,
+   "missing": [
+    "GB S.Williams (11%)"
+   ],
+   "score": [
+    3,
+    -1
+   ],
+   "why": [
+    "His receivers are set 52.5 yards higher in total on their lines",
+    "1 of 4 combined boxes checked"
+   ],
+   "checks": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "game": "GB@NO",
+   "eid": 22094,
+   "kick": "2026-12-06 18:00:00Z"
   },
   {
    "qbs": [
@@ -88,28 +117,30 @@
     "Shedeur Sanders",
     "Joe Burrow"
    ],
-   "pick": null,
-   "lead": 0,
+   "pick": "Joe Burrow",
+   "lead": 8,
    "complete": false,
    "missing": [
     "CLE D.Sampson (16%)",
     "CLE H.Fannin Jr. (17%)",
     "CLE J.Jeudy (15%)",
     "CLE K.Concepcion (21%)",
-    "CIN C.Brown (19%)",
-    "CIN J.Chase (28%)",
     "CIN J.Endries (10%)",
     "CIN M.Gesicki (10%)"
    ],
    "score": [
-    0,
-    0
+    -1,
+    7
    ],
-   "why": [],
+   "why": [
+    "His offense is more efficient (EPA per play)",
+    "His receivers are set 118.5 yards higher in total on their lines",
+    "3 of 4 combined boxes checked"
+   ],
    "checks": [
-    0,
-    0,
-    0,
+    1,
+    1,
+    1,
     0
    ],
    "game": "CIN@CLE",
@@ -137,7 +168,7 @@
     -1
    ],
    "why": [
-    "His receivers are set 86.0 yards higher in total on their lines",
+    "His receivers are set 85.0 yards higher in total on their lines",
     "1 of 4 combined boxes checked",
     "New coach for his side"
    ],
@@ -150,6 +181,38 @@
    "game": "WAS@TEN",
    "eid": 22151,
    "kick": "2026-12-06 18:00:00Z"
+  },
+  {
+   "qbs": [
+    "Tommy DeVito",
+    "Josh Allen"
+   ],
+   "pick": "Josh Allen",
+   "lead": 8,
+   "complete": false,
+   "missing": [
+    "NE D.Douglas (18%)",
+    "NE M.Hollins (18%)"
+   ],
+   "score": [
+    -3,
+    5
+   ],
+   "why": [
+    "Faces a defense that gives up more yards after the catch",
+    "His receivers are set 104.0 yards higher in total on their lines",
+    "1 of 4 combined boxes checked",
+    "New coach for his side"
+   ],
+   "checks": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "game": "BUF@NE",
+   "eid": 22154,
+   "kick": "2026-12-06 21:25:00Z"
   },
   {
    "qbs": [
@@ -177,6 +240,33 @@
    "game": "CAR@MIN",
    "eid": 22155,
    "kick": "2026-12-06 21:25:00Z"
+  },
+  {
+   "qbs": [
+    "C.J. Stroud",
+    "Mason Rudolph"
+   ],
+   "pick": "Mason Rudolph",
+   "lead": 2,
+   "complete": true,
+   "missing": [],
+   "score": [
+    -1,
+    1
+   ],
+   "why": [
+    "Faces a defense that gives up more yards after the catch",
+    "New coach for his side"
+   ],
+   "checks": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "game": "HOU@PIT",
+   "eid": 22156,
+   "kick": "2026-12-07 01:20:00Z"
   },
   {
    "qbs": [
