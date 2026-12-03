@@ -1,30 +1,8 @@
 {
- "at": "2026-12-02",
+ "at": "2026-12-03",
  "week": 13,
  "note": "rank by call then won-before within each week; TAKE = model 75+ or model 60+ with the book 65+ on the same team; LEAN = model 60-74; book = sportsbook implied %, shown as information",
  "reads": [
-  {
-   "gid": "401873094",
-   "away": "CAR",
-   "home": "TB",
-   "pick": "CAR",
-   "model": 50,
-   "book": 63,
-   "bookpick": "TB",
-   "agree": false,
-   "won": 40,
-   "n": 149,
-   "call": null,
-   "rank": 1,
-   "why": [
-    "Points per game: CAR 25.4, TB 22.3",
-    "Last 3 games, win %: CAR 67%, TB 33%",
-    "QB play (EPA per dropback): CAR +0.03, TB -0.09",
-    "Pass defense, EPA allowed: CAR +0.11, TB -0.08"
-   ],
-   "week": 12,
-   "kick": "2026-12-01T01:15Z"
-  },
   {
    "gid": "401873097",
    "away": "CIN",
@@ -53,7 +31,7 @@
    "home": "DEN",
    "pick": "DEN",
    "model": 87,
-   "book": 90,
+   "book": 89,
    "bookpick": "DEN",
    "agree": true,
    "won": 83,
@@ -75,7 +53,7 @@
    "home": "NE",
    "pick": "BUF",
    "model": 74,
-   "book": 81,
+   "book": 80,
    "bookpick": "BUF",
    "agree": true,
    "won": 77,
@@ -92,28 +70,6 @@
    "kick": "2026-12-06T21:25Z"
   },
   {
-   "gid": "401873099",
-   "away": "GB",
-   "home": "NO",
-   "pick": "GB",
-   "model": 68,
-   "book": 71,
-   "bookpick": "GB",
-   "agree": true,
-   "won": 75,
-   "n": 32,
-   "call": "take",
-   "rank": 4,
-   "why": [
-    "NO is starting a backup QB",
-    "QB play (EPA per dropback): GB +0.14, NO -0.17",
-    "Points allowed per game: GB 22.5, NO 25.1",
-    "Last 3 games, win %: GB 33%, NO 0%"
-   ],
-   "week": 13,
-   "kick": "2026-12-06T18:00Z"
-  },
-  {
    "gid": "401873101",
    "away": "LAC",
    "home": "TB",
@@ -125,7 +81,7 @@
    "won": 75,
    "n": 32,
    "call": "take",
-   "rank": 5,
+   "rank": 4,
    "why": [
     "Points allowed per game: TB 22.5, LAC 27.4",
     "Points per game: TB 22.1, LAC 16.2",
@@ -147,7 +103,7 @@
    "won": 75,
    "n": 32,
    "call": "take",
-   "rank": 6,
+   "rank": 5,
    "why": [
     "Points per game: SF 30.5, NYG 23.6",
     "QB play (EPA per dropback): SF +0.28, NYG -0.09",
@@ -163,18 +119,40 @@
    "home": "ATL",
    "pick": "DET",
    "model": 69,
-   "book": 69,
+   "book": 68,
    "bookpick": "DET",
    "agree": true,
    "won": 64,
    "n": 64,
    "call": "take",
-   "rank": 7,
+   "rank": 6,
    "why": [
     "Points per game: DET 29.4, ATL 19.5",
     "Last 3 games, win %: DET 67%, ATL 0%",
     "QB play (EPA per dropback): DET +0.19, ATL -0.04",
     "Points allowed per game: DET 23.5, ATL 26.0"
+   ],
+   "week": 13,
+   "kick": "2026-12-06T18:00Z"
+  },
+  {
+   "gid": "401873099",
+   "away": "GB",
+   "home": "NO",
+   "pick": "GB",
+   "model": 55,
+   "book": 71,
+   "bookpick": "GB",
+   "agree": true,
+   "won": 71,
+   "n": 17,
+   "call": null,
+   "rank": 7,
+   "why": [
+    "Points allowed per game: GB 22.5, NO 25.1",
+    "Last 3 games, win %: GB 33%, NO 0%",
+    "QB play (EPA per dropback): GB +0.14, NO +0.05",
+    "Points per game: GB 21.7, NO 20.4"
    ],
    "week": 13,
    "kick": "2026-12-06T18:00Z"
@@ -273,7 +251,7 @@
    "home": "SEA",
    "pick": "DAL",
    "model": 56,
-   "book": 72,
+   "book": 71,
    "bookpick": "SEA",
    "agree": false,
    "won": 40,
@@ -295,7 +273,7 @@
    "home": "LAR",
    "pick": "LAR",
    "model": 55,
-   "book": 54,
+   "book": 53,
    "bookpick": "KC",
    "agree": false,
    "won": 40,
@@ -317,7 +295,7 @@
    "home": "CHI",
    "pick": "JAX",
    "model": 50,
-   "book": 60,
+   "book": 59,
    "bookpick": "CHI",
    "agree": false,
    "won": 40,
@@ -332,6 +310,28 @@
    ],
    "week": 13,
    "kick": "2026-12-06T18:00Z"
+  },
+  {
+   "gid": "401873109",
+   "away": "MIN",
+   "home": "NE",
+   "pick": "MIN",
+   "model": 57,
+   "book": 72,
+   "bookpick": "MIN",
+   "agree": true,
+   "won": 71,
+   "n": 17,
+   "call": null,
+   "rank": 1,
+   "why": [
+    "Points allowed per game: MIN 15.9, NE 22.9",
+    "QB play (EPA per dropback): MIN +0.13, NE -0.18",
+    "Last 3 games, win %: MIN 67%, NE 33%",
+    "Turnovers per game: MIN 1.1, NE 1.9"
+   ],
+   "week": 14,
+   "kick": "2026-12-11T01:15Z"
   }
  ]
 }
