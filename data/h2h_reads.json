@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04 14:05 UTC",
+ "at": "2026-12-04 18:02 UTC",
  "week": 13,
  "note": "a read only when the H2H and the line of every receiver with 10%+ of his team's targets (last 3 games) are posted on both sides",
  "reads": [
@@ -32,20 +32,53 @@
   },
   {
    "qbs": [
+    "Brock Purdy",
+    "J.J. McCarthy"
+   ],
+   "pick": "J.J. McCarthy",
+   "lead": 2,
+   "complete": false,
+   "missing": [
+    "SF D.Samuel Sr. (17%)",
+    "SF K.Allen (16%)",
+    "NYG C.Skattebo (13%)"
+   ],
+   "score": [
+    -1,
+    1
+   ],
+   "why": [
+    "Opponent gives up more yards to the top receiver (+30 a game)",
+    "New coach for his side"
+   ],
+   "checks": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "game": "SF@NYG",
+   "eid": 22095,
+   "kick": "2026-12-06 18:00:00Z"
+  },
+  {
+   "qbs": [
     "Caleb Williams",
     "Trevor Lawrence"
    ],
-   "pick": null,
-   "lead": 0,
+   "pick": "Trevor Lawrence",
+   "lead": 2,
    "complete": false,
    "missing": [
     "CHI C.Loveland (10%)"
    ],
    "score": [
-    0,
-    0
+    -1,
+    1
    ],
-   "why": [],
+   "why": [
+    "Opponent gives up more yards to the top receiver (+50 a game)"
+   ],
    "checks": [
     0,
     0,
@@ -100,7 +133,7 @@
    ],
    "why": [
     "His offense is more efficient (EPA per play)",
-    "His receivers are set 68.0 yards higher in total on their lines",
+    "His receivers are set 70.0 yards higher in total on their lines",
     "2 of 4 combined boxes checked"
    ],
    "checks": [
@@ -120,17 +153,15 @@
    ],
    "pick": "Joe Burrow",
    "lead": 8,
-   "complete": false,
-   "missing": [
-    "CLE J.Jeudy (15%)"
-   ],
+   "complete": true,
+   "missing": [],
    "score": [
     -1,
     7
    ],
    "why": [
     "His offense is more efficient (EPA per play)",
-    "His receivers are set 93.5 yards higher in total on their lines",
+    "His receivers are set 55.0 yards higher in total on their lines",
     "3 of 4 combined boxes checked"
    ],
    "checks": [
@@ -148,22 +179,18 @@
     "Cam Ward",
     "Jayden Daniels"
    ],
-   "pick": "Jayden Daniels",
-   "lead": 2,
+   "pick": null,
+   "lead": 0,
    "complete": false,
    "missing": [
     "TEN C.Dike (18%)",
-    "TEN E.Ayomanor (17%)",
     "WAS A.Williams (18%)"
    ],
    "score": [
-    -1,
-    1
+    0,
+    0
    ],
-   "why": [
-    "Faces the softer pass defense (EPA per pass allowed)",
-    "His receivers are set 58.5 yards higher in total on their lines"
-   ],
+   "why": [],
    "checks": [
     0,
     0,
