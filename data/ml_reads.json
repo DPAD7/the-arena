@@ -31,7 +31,7 @@
    "home": "DEN",
    "pick": "DEN",
    "model": 87,
-   "book": 90,
+   "book": 89,
    "bookpick": "DEN",
    "agree": true,
    "won": 83,
@@ -70,6 +70,28 @@
    "kick": "2026-12-06T21:25Z"
   },
   {
+   "gid": "401873099",
+   "away": "GB",
+   "home": "NO",
+   "pick": "GB",
+   "model": 68,
+   "book": 70,
+   "bookpick": "GB",
+   "agree": true,
+   "won": 75,
+   "n": 32,
+   "call": "take",
+   "rank": 4,
+   "why": [
+    "NO is starting a backup QB",
+    "QB play (EPA per dropback): GB +0.14, NO -0.17",
+    "Points allowed per game: GB 22.5, NO 25.1",
+    "Last 3 games, win %: GB 33%, NO 0%"
+   ],
+   "week": 13,
+   "kick": "2026-12-06T18:00Z"
+  },
+  {
    "gid": "401873101",
    "away": "LAC",
    "home": "TB",
@@ -81,7 +103,7 @@
    "won": 75,
    "n": 32,
    "call": "take",
-   "rank": 4,
+   "rank": 5,
    "why": [
     "Points allowed per game: TB 22.5, LAC 27.4",
     "Points per game: TB 22.1, LAC 16.2",
@@ -103,7 +125,7 @@
    "won": 75,
    "n": 32,
    "call": "take",
-   "rank": 5,
+   "rank": 6,
    "why": [
     "Points per game: SF 30.5, NYG 23.6",
     "QB play (EPA per dropback): SF +0.28, NYG -0.09",
@@ -119,40 +141,18 @@
    "home": "ATL",
    "pick": "DET",
    "model": 69,
-   "book": 68,
+   "book": 69,
    "bookpick": "DET",
    "agree": true,
    "won": 64,
    "n": 64,
    "call": "take",
-   "rank": 6,
+   "rank": 7,
    "why": [
     "Points per game: DET 29.4, ATL 19.5",
     "Last 3 games, win %: DET 67%, ATL 0%",
     "QB play (EPA per dropback): DET +0.19, ATL -0.04",
     "Points allowed per game: DET 23.5, ATL 26.0"
-   ],
-   "week": 13,
-   "kick": "2026-12-06T18:00Z"
-  },
-  {
-   "gid": "401873099",
-   "away": "GB",
-   "home": "NO",
-   "pick": "GB",
-   "model": 55,
-   "book": 71,
-   "bookpick": "GB",
-   "agree": true,
-   "won": 71,
-   "n": 17,
-   "call": null,
-   "rank": 7,
-   "why": [
-    "Points allowed per game: GB 22.5, NO 25.1",
-    "Last 3 games, win %: GB 33%, NO 0%",
-    "QB play (EPA per dropback): GB +0.14, NO +0.05",
-    "Points per game: GB 21.7, NO 20.4"
    ],
    "week": 13,
    "kick": "2026-12-06T18:00Z"
@@ -207,7 +207,7 @@
    "home": "ARI",
    "pick": "PHI",
    "model": 52,
-   "book": 66,
+   "book": 65,
    "bookpick": "PHI",
    "agree": true,
    "won": 61,
