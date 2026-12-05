@@ -280,6 +280,12 @@ def main():
         seen += 1
         # the away side is drawn on the left and is index 0 everywhere
         for side, (i, club) in enumerate(((5, g[3]), (7, g[4]))):
+            if not pagefile.named_club(club):
+                if g[i] or g[i + 1]:
+                    swaps.append("%-4s %-20s -> %-20s (no club yet)" % (club, g[i], "(none)"))
+                    g[i], g[i + 1] = "", ""
+                    unprice(espn_id, side)
+                continue
             # a named starter the chart does not know yet: reported by the
             # club or the insiders and held in data/qb_named.json by game --
             # Keenum over Bagent on Sep 28, 2026, which the chart missed
@@ -358,13 +364,27 @@ def main():
         dkq = {}
     c = re.search(r"  var CFB = (\[\[.*?\]\]);\n", s, re.S)
     cfb = json.loads(c.group(1)) if c else []
-    last = {}
+    last, played = {}, {}
     for g in sorted(cfb, key=lambda g: g[2]):
         if not os.path.exists(os.path.join(D, "site", "final", "%s.json" % g[1])):
             continue
         for i, club in ((5, g[3]), (7, g[4])):
-            if g[i + 1]:
+            # "TBD" is not a club: a placeholder side's passer is nobody's
+            # last start (Dec 4, 2026: Murphy on every title game)
+            if g[i + 1] and pagefile.named_club(club):
                 last[club] = (g[i], str(g[i + 1]))
+                played[str(g[i + 1])] = g[2]
+    def out_now(pid):
+        """The wire has him out -- unless he has started a game since the
+           mark was written. Maddux Madsen's "out" of Nov 6 kept Boise State's
+           side blank on Dec 4 after he had started Nov 28 and was throwing
+           in the title game (Dec 4, 2026)."""
+        w = wire.get(pid) or {}
+        if w.get("status", "").lower() not in STOP + ("doubtful",):
+            return False
+        since, start = str(w.get("since") or ""), played.get(pid) or ""
+        return not (since and start and start > since)
+
     # a club whose drawn man DraftKings prices on any open card keeps him on
     # all of them: the market outranks one box score
     for g in cfb:
@@ -390,6 +410,15 @@ def main():
             continue
         seen += 1
         for side, (i, club) in enumerate(((5, g[3]), (7, g[4]))):
+            # a side ESPN has not named yet ("TBD") has no passer: no last
+            # start, no book, no default man. It stays blank until kicks.py
+            # reads the club off ESPN (Dec 4, 2026)
+            if not pagefile.named_club(club):
+                if g[i] or g[i + 1]:
+                    swaps.append("%-4s %-20s -> %-20s (no club yet)" % (club, g[i], "(none)"))
+                    g[i], g[i + 1] = "", ""
+                    unprice(espn_id, side)
+                continue
             # a named starter first, as in the NFL: reported by the club or
             # the insiders and held in data/qb_named.json -- the college cards
             # never read it, and Raiola stayed on Oregon's after Brock Thomas
@@ -417,7 +446,7 @@ def main():
             # his place: the side stays blank until the club names a starter or
             # DraftKings prices one. Sayin sat on Ohio State's card at USC for
             # ten days after Ryan Day ruled him out (Jose, Oct 28, 2026)
-            if g[i + 1] and (wire.get(str(g[i + 1])) or {}).get("status", "").lower() in STOP + ("doubtful",):
+            if g[i + 1] and out_now(str(g[i + 1])):
                 swaps.append("%-4s %-20s -> %-20s (wire: %s)"
                              % (club, g[i], "(none named)", wire[str(g[i + 1])]["status"]))
                 g[i], g[i + 1] = "", ""
@@ -427,7 +456,7 @@ def main():
                 continue
             # never back to a man the wire has out: the last start is only a
             # guess, the injury is news (Oct 9, 2026)
-            if (wire.get(last[club][1]) or {}).get("status", "").lower() in STOP + ("doubtful",):
+            if out_now(last[club][1]):
                 argued.append("%s %s started last and is %s; the card keeps %s"
                               % (club, last[club][0], wire[last[club][1]]["status"], g[i]))
                 continue

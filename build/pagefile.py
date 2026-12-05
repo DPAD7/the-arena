@@ -141,6 +141,17 @@ def stamps(page):
     return h(code), h(data)
 
 
+def named_club(club):
+    """True for a real club code on a row. ESPN files a game before its sides
+       are set -- the conference title games, bowls, the playoff -- as "TBD",
+       and a "TBD" is not a club: it never has a passer, a last start or a
+       price. Every college title game went out with Maalik Murphy on both
+       sides because "TBD" had been Oregon State's placeholder a week earlier
+       (Dec 4, 2026)."""
+    c = str(club or "").strip().upper()
+    return bool(c) and not re.fullmatch(r"TB[AD]|TBD/TBA|N/?A|-+|\?+", c)
+
+
 def schedule(page):
     """site/schedule.json: every kickoff and first bell on the board, for the
        site's own clock (site/functions/wake.js), which reads it to know when

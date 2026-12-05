@@ -928,7 +928,10 @@ def main():
         old = {}
     for eid, r in old.items():
         k = pd.Timestamp(r.get("kick"))
-        if eid not in reads and k <= now < k + KEEP:
+        # a read made while ESPN still had a side as "TBD" read nobody:
+        # Murphy against Murphy on every title game (Dec 4, 2026)
+        named = all(c and not re.fullmatch(r"TB[AD]", str(c).strip().upper()) for c in (r.get("away"), r.get("home")))
+        if eid not in reads and k <= now < k + KEEP and named:
             reads[eid] = r
     reads = dict(sorted(reads.items(), key=lambda kv: (kv[1]["kick"], kv[0])))
     for eid, r in reads.items():

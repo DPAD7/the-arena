@@ -70,6 +70,39 @@ def learn(p, index):
                 index.setdefault(x["id"], x["name"])
 
 
+_ROSTER = False
+
+
+def roster(index):
+    """Every man The Ring lists, by id, off its own paged fighter list
+       (/api/fighters, 100 a page, about 46 pages). The fighter sitemap stops
+       at a thousand, and an undercard man who has never met a man the index
+       knows was not reachable at all: the whole Zuffa Boxing 14 undercard --
+       Animashaun, Cleary, Ntambwe, Hart and eight more -- drew the
+       silhouette on fight night (Dec 4, 2026). Read once a run, and only
+       when a name is not already held."""
+    global _ROSTER
+    if _ROSTER:
+        return False
+    _ROSTER = True
+    page, grew = 1, 0
+    while page:
+        try:
+            j = rq.get(SITE + "/api/fighters", params={"page": page, "pageSize": 100},
+                       impersonate="chrome", timeout=30).json()
+        except Exception:
+            break
+        for x in j.get("data") or []:
+            nm = " ".join(t for t in (x.get("firstName"), x.get("lastName")) if t).strip()
+            if x.get("id") and nm and x["id"] not in index:
+                index[x["id"]] = nm
+                grew += 1
+        page = j.get("next")
+    if grew:
+        json.dump(index, open(INDEX, "w"), indent=0, sort_keys=True)
+    return bool(grew)
+
+
 def find(name, near=None, scan=True):
     """The Ring's profile for a man, or None."""
     want = fold(name)
@@ -92,6 +125,15 @@ def find(name, near=None, scan=True):
                         index[got["id"]] = got.get("name", "")
                         json.dump(index, open(INDEX, "w"), indent=0, sort_keys=True)
                         return got
+    # the full roster, once a run, then the index again
+    if roster(index):
+        for fid, n in list(index.items()):
+            if fold(n) == want:
+                got = profile(fid)
+                if got:
+                    learn(got, index)
+                    json.dump(index, open(INDEX, "w"), indent=0, sort_keys=True)
+                return got
     if not scan:
         return None
     sm = get("/api/sitemap/sitemap-fighters")

@@ -161,7 +161,20 @@ def dk_bouts():
             # DraftKings' "Sal Everett" is ESPN's "Salhahuddin Everett"
             # (Jose, Oct 6, 2026)
             out.setdefault("_last", []).append((surname(a), surname(b), str(e["id"]), when))
+            out.setdefault("_pairs", []).append((a, b, str(e["id"]), when))
     return out
+
+
+def words(n):
+    return set(x for x in re.sub(r"[^a-z ]", " ", fold(n)).split() if x not in ("jr", "sr", "ii", "iii", "iv"))
+
+
+def within(a, b):
+    """One spelling holds every word of the other: the board's "Marco Tulio"
+       is DraftKings' "Marco Tulio Silva" (Dec 4, 2026: Park v Tulio drew
+       dashes the night before the card)."""
+    wa, wb = words(a), words(b)
+    return bool(wa) and bool(wb) and (wa <= wb or wb <= wa)
 
 
 def surname(n):
@@ -197,7 +210,18 @@ def find(bouts, a, b, when=""):
     for la, lb, eid, w in bouts.get("_last", []):
         if {la, lb} == pair and w and abs((T(w) - T(when)).total_seconds()) <= 36 * 3600:
             return (eid, w)
-    return None
+    # same day, one man exactly, the other a longer or shorter spelling of
+    # himself: the two men in the bout are the only men it could be, and a
+    # second bout that fits as well ties neither
+    fits = []
+    for x, y, eid, w in bouts.get("_pairs", []):
+        if not w or abs((T(w) - T(when)).total_seconds()) > 36 * 3600:
+            continue
+        for p, q in ((x, y), (y, x)):
+            if (same(a, p) and within(b, q)) or (same(b, q) and within(a, p)):
+                fits.append((eid, w))
+                break
+    return fits[0] if len(set(fits)) == 1 else None
 
 
 SCORE_CARDS = None

@@ -155,6 +155,45 @@ def dk_bouts():
     return out, d
 
 
+def _words(n):
+    t = unicodedata.normalize("NFKD", str(n or "")).encode("ascii", "ignore").decode().lower()
+    return [x for x in re.sub(r"[^a-z ]", " ", t).split() if x not in ("jr", "sr", "ii", "iii", "iv")]
+
+
+def dk_same_day(d, a, b, day):
+    """A bout DraftKings writes another way, on the card's own day (a day
+       either side): both last names the same, or one man exactly and the
+       other a longer or shorter spelling of himself -- "Jake Jon Cleary"
+       against "Jake Cleary". Exact names only had tied one bout of Zuffa
+       Boxing 14, the main event, and the undercard went to the bell with
+       no price (Dec 4, 2026). A tie that fits two bouts ties neither."""
+    wa, wb = _words(a), _words(b)
+    if not wa or not wb:
+        return None
+    fits = set()
+    for e in d.get("events") or []:
+        n = e.get("name") or ""
+        if " vs " not in n:
+            continue
+        when = (e.get("startEventDate") or "")[:16]
+        try:
+            if abs((dt.date.fromisoformat(when[:10]) - day).days) > 1:
+                continue
+        except ValueError:
+            continue
+        x, y = [_words(t.strip()) for t in n.split(" vs ", 1)]
+        if not x or not y:
+            continue
+        for p, q in ((x, y), (y, x)):
+            last = {wa[-1], wb[-1]} == {p[-1], q[-1]} and wa[-1] == p[-1]
+            sub = lambda m, n_: set(m) <= set(n_) or set(n_) <= set(m)
+            one = (wa == p and sub(wb, q)) or (wb == q and sub(wa, p))
+            if last or one:
+                fits.add((str(e["id"]), when + "Z", p is y))
+                break
+    return fits.pop() if len(fits) == 1 else None
+
+
 def dk_ml(d, eid):
     """The moneyline on one DraftKings bout, from the league read: [(label, odds, oid)]."""
     mk = {m["id"]: m for m in d.get("markets") or [] if str(m.get("eventId")) == eid}
@@ -565,7 +604,8 @@ def main():
         rows = []
         for k, bt in enumerate(e["bouts"]):
             bid = "%s-%02d" % (e["id"], k + 1)
-            hit = dk.get((whoname.key(bt["a"]), whoname.key(bt["b"])))
+            hit = dk.get((whoname.key(bt["a"]), whoname.key(bt["b"]))) or \
+                dk_same_day(dkraw, bt["a"], bt["b"], e["date"])
             when = hit[1] if hit and hit[1][:10] >= str(e["date"] - dt.timedelta(days=1)) else ""
             if not when:
                 # a late change of opponent: the book still lists the bout
@@ -588,6 +628,16 @@ def main():
                 ml = dk_ml(dkraw, hit[0])
                 pa = [x for x in ml if whoname.key(x[0]) == whoname.key(bt["a"])]
                 pb = [x for x in ml if whoname.key(x[0]) == whoname.key(bt["b"])]
+                # a man the book spells another way: his last name, and with
+                # one man tied on a two-way line the other label is the other
+                # man -- the two men in the bout are the only men it can name
+                if not pa:
+                    pa = [x for x in ml if _words(x[0])[-1:] == _words(bt["a"])[-1:] and x not in pb]
+                if not pb:
+                    pb = [x for x in ml if _words(x[0])[-1:] == _words(bt["b"])[-1:] and x not in pa]
+                if len(ml) == 2 and bool(pa) != bool(pb):
+                    rest = [x for x in ml if x not in pa + pb]
+                    pa, pb = (pa or rest), (pb or rest)
                 if pa and pb:
                     book[bid] = [pa[0][1], pa[0][2], pb[0][1], pb[0][2]]
                     priced += 1
