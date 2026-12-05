@@ -234,7 +234,7 @@
     function face(id, lg) { return '<img class="qsface" alt="" loading="lazy" src="face/' + (lg === "cfb" ? "college-football" : "nfl") + "/" + esc(id) + '.png" onerror="this.style.visibility=\'hidden\'">'; }
     function num(p) { var n = parseInt(String(p || "").replace(/[−]/g, "-"), 10); return isNaN(n) ? null : n; }
     function band(p) { var n = num(p); return n === null ? "pn" : n <= -600 ? "pr" : n <= -500 ? "py" : "pg"; }
-    function show(p) { return p ? String(p).replace("-", "−") : "—"; }
+    function show(p) { return p ? (window.shortOdds ? window.shortOdds(p) : String(p).replace("-", "−")) : "—"; }
     function dec(p) { var n = num(p); return n === null ? null : n > 0 ? 1 + n / 100 : 1 + 100 / -n; }
     function when(iso, sl) {
       var d = new Date(iso);
@@ -508,7 +508,7 @@
       }).join("");
       var price = priced === ids.length && priced ? (d >= 2 ? "+" + Math.round((d - 1) * 100) : "−" + Math.round(100 / (d - 1))) : "—";
       var h = '<div class="qscard"><div class="qsh" style="margin-top:0">1+ PTD parlay · this week</div>' + legs +
-        '<div class="qstot"><div><b>' + ids.length + '</b><span>Legs</span></div><div><b class="pg">' + price + '</b><span>Parlay</span></div><div><b>' +
+        '<div class="qstot"><div><b>' + ids.length + '</b><span>Legs</span></div><div><b class="pg">' + show(price === "—" ? "" : price) + '</b><span>Parlay</span></div><div><b>' +
         (priced === ids.length && priced ? Math.round(chance * 100) + "%" : "—") + "</b><span>All hit</span></div></div>";
       if (notes.length) h += '<div class="qsnote">' + notes.map(esc).join("<br>") + "</div>";
       var n = slipLegs(ids).length;
@@ -751,7 +751,7 @@
         var next = (wl ? '<div class="rh-r">' + wl : '<div class="rh-r rh-nx"><b class="rh-nxb"><svg width="8" height="9" viewBox="0 0 8 9"><path d="M1 .5 7.5 4.5 1 8.5Z" fill="#fff"/></svg></b>') +
           '<div class="rh-o"><div>' + (oid ? '<img class="rh-fc" src="' + (/^box:/.test(oid) ? "faces/box/" + oid.slice(4) + ".jpg" : "face/mma/" + oid + ".png") + '" alt="" onerror="var s=document.createElement(\'span\');s.className=this.className;this.replaceWith(s)">' : '<span class="rh-fc"></span>') +
           esc(opp) + tags + "</div><small>" + (res || (lb && RHLB[lb] ? RHLB[lb] + " · " : "")) + when + "</small></div>" +
-          '<div class="rh-od">' + esc(price) + "</div></div>";
+          '<div class="rh-od">' + esc(price === "–" || !window.shortOdds ? price : window.shortOdds(price)) + "</div></div>";
         var path = x.path, chips = x.chips;
         if (tue) {
           path += '<div class="rh-t rh-deb"><b>DWCS</b><span>Tue</span><small>' + when.replace(/ '\d+$/, "") + "</small></div>";
@@ -764,6 +764,8 @@
           '<div class="rh-st">' + x.st + chips + "</div>" + x.loss +
           '<div class="rh-hd"><span></span><span>Opponent</span><span>Odds</span></div>' +
           '<div class="rh-list">' + next + x.rows + "</div></div>";
+        /* his record's odds come written by ufc_records.py; the eye's form is the board's one formatter */
+        if (window.shortOdds) rhPop.querySelectorAll(".rh-od").forEach(function (e) { var t = e.textContent.trim(); if (/^[+\-\u2212]?\d+$/.test(t)) e.textContent = window.shortOdds(t); });
         rhPop.hidden = false; rhAt = Date.now();
         document.documentElement.classList.add("qblog-on");
       });

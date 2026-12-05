@@ -1147,7 +1147,8 @@
     b.type = "button";
     if (oid) b.dataset.oid = oid;
     b.dataset.odds = v;
-    b.textContent = v;
+    b.className = "price" + longCls(shortOdds(v));
+    b.textContent = shortOdds(v);
     return b;
   }
   function boutRow(left, markHtml, right, tag) {
