@@ -41,6 +41,8 @@ import pagefile
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FEED = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/news?limit=100"
 HELD = os.path.join(D, "data", "wire_held.json")
+# the marks read off a headline, which can be read again
+NEWS_SRC = ("ESPN news", "Adam Schefter", "Ian Rapoport", "Pete Thamel", "Mike Garafolo", "insider")
 NAMED = os.path.join(D, "data", "qb_named.json")
 DEPTH = os.path.join(D, "site", "depth.json")
 NOW = dt.datetime.now(dt.timezone.utc)
@@ -58,8 +60,108 @@ DOUBT = re.compile(r"\bdoubtful\b", re.I)
 # hurt and not ruled out: "has shoulder sprain, uncertain", "can't count on
 # him being ready" (Iowa's Hank Brown, Oct 6-8, 2026)
 QUEST = re.compile(r"\buncertain\b|can'?t count on|\bquestionable\b|game-time decision|day-to-day|\bsprain|\bbanged up|\blimited in practice", re.I)
-START = re.compile(r"\b(to start|will start|set to start|slated to start|gets the start|in line to start|expected to start|"
-                   r"named (the )?starter|start(s|ing)? at QB)\b", re.I)
+START = re.compile(r"\b((?<!able )to start(?! (throwing|practicing|practice|working|running|rehab|the season on|on IR))|will start|set to start|slated to start|gets the start|in line to start|expected to start|"
+                   r"named (the )?starter|start(s|ing)? at QB|to make (his )?(\w+ )?(career |nfl )?start)\b", re.I)
+# "not ruled out", "don't plan to put him on IR" and "whether he will play"
+# say nothing has happened yet
+NOT_YET = re.compile(r"not ruled out|don'?t plan|no plans? to|not expected to|noncommittal|whether|unsure|if he", re.I)
+ANY = (NOT_OUT, ACTIVE, IR, OUT, DOUBT, QUEST, START)
+# where one clause of a headline ends and the next begins
+JOIN = re.compile(r"(\s*[,;]\s*|\s+(?:with|as|after|while|but|and|including|plus|over|replacing)\s+)", re.I)
+# a man named in a clause by his position, when he is not tagged: "activate RB Jonathon Brooks"
+POS = re.compile(r"\b(QB|RB|WR|TE|OT|OG|OL|LT|RT|LG|RG|DE|DT|DL|LB|OLB|ILB|EDGE|CB|S|K|P)\s+[A-Z]")
+
+
+def his_part(head, name, others=(), wide=()):
+    """The words of a headline that are about this man, or "".
+
+    A headline is cut into sentences, and each sentence into clauses at the
+    commas and joining words. A clause belongs to the man it names, and a
+    clause that names nobody to the man named before it. "Cardinals QB Kedon
+    Slovis to make 1st career start with Carson Beck ruled out" marked Slovis
+    out, because the whole sentence named him (Dec 4, 2026); the "ruled out"
+    belongs to Beck's clause. A list shares its verb: in "Parker Washington,
+    Bhayshul Tuten out" both men are out, so a clause of his with no verb of
+    its own reads on through the clauses after it joined by a comma or "and"
+    until one has one. A question ("How is X affected by Y heading to IR?")
+    reports nothing."""
+    sur = (fold(name) or [""])[-1]
+    if not sur:
+        return ""
+    oth = {(fold(o) or [""])[-1] for o in others} - {sur, ""}
+    # the men not tagged in the story count only by their whole name: a
+    # passer called Body made "upper-body injury" another man's clause
+    wide = [" %s " % " ".join(fold(o)) for o in wide if (fold(o) or [""])[-1] != sur and len(fold(o)) >= 2]
+    # clauses: a cut at a comma or joining word stands only where the words
+    # after it name a man; "out with MCL sprain" stays one clause
+    groups = []  # [owner, joiner, text]
+    owner = None
+    for sent in re.split(r"[\n;]+|(?<=[.!?])(?<!Jr\.)(?<!Sr\.)\s+", head or ""):
+        if sent.strip().endswith("?"):
+            owner = None
+            continue
+        bits = JOIN.split(sent)
+        pieces = [(bits[0], ";")] + [(bits[i + 1], bits[i].strip().lower()) for i in range(1, len(bits) - 1, 2)]
+        for n, (txt, j) in enumerate(pieces):
+            w = set(fold(txt))
+            ws = " %s " % " ".join(fold(txt))
+            who = "me" if sur in w else "other" if (w & oth or any(o in ws for o in wide) or (POS.search(txt) and n)) else None
+            if who or not groups or n == 0 and not groups:
+                owner = who or owner
+                groups.append([owner, j, txt])
+            else:
+                groups[-1][2] += (" " + j + " " if j not in (",", ";") else j + " ") + txt
+    out = []
+    for i, (who, j, txt) in enumerate(groups):
+        if who != "me":
+            continue
+        out.append(txt)
+        # a list: his clause has no verb of its own, so read on through the
+        # next clauses joined by a comma or "and" until one has one
+        if not any(r.search(txt) for r in ANY):
+            for k in range(i + 1, len(groups)):
+                if groups[k][1] not in (",", "and") or groups[k][0] == "me":
+                    break
+                if any(r.search(groups[k][2]) for r in ANY):
+                    out.append(groups[k][2])
+                    break
+    return " ".join(x.strip() for x in out)
+
+
+def read_status(part, active=True):
+    """The mark a man's own words give him: Active, Injured Reserve, Out,
+    Doubtful, Questionable, "start", or None. His clause is read a comma at
+    a time and the first that says something is the mark: "QB Maddux Madsen
+    out vs. Rams, Boise State targets return next week" is out this week.
+    Back in the lineup anywhere in it wins."""
+    if part and active and ACTIVE.search(part) and not NOT_YET.search(part):
+        return "Active"
+    for bit in re.split(r"\s*,\s*", part or ""):
+        st = _read_one(bit, active)
+        if st:
+            return st
+    return None
+
+
+def _read_one(part, active=True):
+    if not part or NOT_YET.search(part):
+        return None
+    if active and ACTIVE.search(part):
+        return "Active"
+    if NOT_OUT.search(part):
+        return None
+    if IR.search(part):
+        return "Injured Reserve"
+    if OUT.search(part):
+        return "Out"
+    if DOUBT.search(part):
+        return "Doubtful"
+    if QUEST.search(part):
+        return "Questionable"
+    # "unsure whether he will be able to start" is not a naming
+    if START.search(part) and not re.search(r"may not|might not|not sure|hopeful|able to start", part, re.I):
+        return "start"
+    return None
 
 
 def load(path):
@@ -217,6 +319,8 @@ def main():
             if g[i + 1]:
                 club_of.setdefault(str(g[i + 1]), (g[ci], g[i]))
 
+    # every passer's whole name, to tell his clause of a headline from another man's
+    passers = sorted({n for c, n in club_of.values() if len(fold(n)) >= 2})
     # the insiders' posts, each tied to the one passer it names in full
     names = {}
     for pid, (club, name) in club_of.items():
@@ -382,43 +486,43 @@ def main():
             if a.get("headline") not in seen_h:
                 seen_h.add(a.get("headline")); arts.append(a)
     for a in sorted(arts, key=lambda a: a.get("published") or ""):
-        ids = [str(c["athleteId"]) for c in a.get("categories") or [] if c.get("type") == "athlete" and c.get("athleteId")]
-        if not ids or ids[0] in club_of or ids[0] not in report:
-            continue
-        head, when = a.get("headline") or "", (a.get("published") or "")[:16] + "Z"
+        tags = [(str(c["athleteId"]), c.get("description") or "") for c in a.get("categories") or []
+                if c.get("type") == "athlete" and c.get("athleteId")]
+        full, when = a.get("headline") or "", (a.get("published") or "")[:16] + "Z"
         try:
             if NOW - dt.datetime.fromisoformat(when.replace("Z", "+00:00")) > dt.timedelta(days=3):
                 continue
         except ValueError:
             continue
-        pid = ids[0]
-        if (held.get(pid) or {}).get("since", "") >= when:
-            continue
-        # the first man tagged is not always the man the headline is about:
-        # "QB options to add with Jalen Hurts ruled out" marked Bhayshul Tuten
-        # out (Oct 15, 2026). Only the line that names him counts, and a
-        # headline that never names him says nothing about him
-        sur = (fold(report[pid][1]) or [""])[-1]
-        parts = [x for x in re.split(r"[\n;]+|(?<=[.!?])\s+", head) if sur and sur in fold(x)]
-        if not parts:
-            continue
-        head = " ".join(parts)
-        status = "Active" if ACTIVE.search(head) else None if NOT_OUT.search(head) else \
-            "Injured Reserve" if IR.search(head) else "Out" if OUT.search(head) else "Doubtful" if DOUBT.search(head) else None
-        if status:
-            held[pid] = {"status": status, "abbr": status[0], "type": None, "side": None, "since": when, "returns": None,
-                         "note": head, "src": "ESPN news, %s: %s" % (when, head)}
-            moved.append("%s %s %s (%s)" % (report[pid][0], report[pid][1], status, head))
+        # every man tagged is read, each only on the clauses that name him:
+        # the first man tagged is not always the man the headline is about
+        # ("QB options to add with Jalen Hurts ruled out" marked Bhayshul
+        # Tuten out, Oct 15, 2026), and a headline that never names him says
+        # nothing about him
+        for pid, _ in tags:
+            if pid in club_of or pid not in report:
+                continue
+            was = held.get(pid) or {}
+            if (was.get("since") or "") > when or ((was.get("since") or "") == when and not (was.get("src") or "").endswith(": " + full)):
+                continue
+            head = his_part(full, report[pid][1], [d for i, d in tags if i != pid], passers)
+            status = read_status(head)
+            status = None if status == "start" else status
+            if status and was.get("status") != status:
+                held[pid] = {"status": status, "abbr": status[0], "type": None, "side": None, "since": when, "returns": None,
+                             "note": head, "src": "ESPN news, %s: %s" % (when, full)}
+                moved.append("%s %s %s (%s)" % (report[pid][0], report[pid][1], status, head))
+            elif not status and was and (was.get("src") or "").endswith(": " + full):
+                # this same headline, read again, no longer marks him
+                del held[pid]
+                moved.append("%s %s cleared (%s)" % (report[pid][0], report[pid][1], full))
     # oldest first, so a later headline about the same man has the last word
     for a in sorted(arts, key=lambda a: a.get("published") or ""):
         if a.get("type") != "HeadlineNews":
             continue
-        ids = [str(c["athleteId"]) for c in a.get("categories") or []
-               if c.get("type") == "athlete" and c.get("athleteId")]
-        if not ids or ids[0] not in club_of:
-            continue
-        pid, (club, name) = ids[0], club_of[ids[0]]
-        head = a.get("headline") or ""
+        tags = [(str(c["athleteId"]), c.get("description") or "") for c in a.get("categories") or []
+                if c.get("type") == "athlete" and c.get("athleteId")]
+        full = a.get("headline") or ""
         when = (a.get("published") or "")[:16] + "Z"
         try:
             age = NOW - dt.datetime.fromisoformat(when.replace("Z", "+00:00"))
@@ -426,40 +530,47 @@ def main():
             continue
         if age > dt.timedelta(days=3):
             continue
-        src = "%s, %s: %s" % (a.get("by") or "ESPN news", when, head)
-        # a post that lists several men is read only where it names him: "QB
+        src = "%s, %s: %s" % (a.get("by") or "ESPN news", when, full)
+        # every passer tagged, each read only on the clauses that name him: "QB
         # Kienholz is questionable" sat under "RB Rule is doubtful" and he was
-        # marked Doubtful for a week (Oct 9, 2026)
-        # and a headline that never names him is about someone else
-        sur = (fold(name) or [""])[-1]
-        parts = [x for x in re.split(r"[\n;]+|(?<=[.!?])\s+", head) if sur and sur in fold(x)]
-        if not parts:
-            continue
-        head = " ".join(parts)
-        if NOT_OUT.search(head):
-            if pid in held and (held[pid].get("since") or "") < when and held[pid].get("src", "").startswith("ESPN news"):
+        # marked Doubtful for a week (Oct 9, 2026), and "Slovis to make 1st
+        # career start with Carson Beck ruled out" marked Slovis out (Dec 4,
+        # 2026). A headline that never names him is about someone else
+        others = [d for _, d in tags]
+        for pid, _ in tags:
+            if pid not in club_of:
+                continue
+            club, name = club_of[pid]
+            head = his_part(full, name, [o for o in others if (fold(o) or [""])[-1] != (fold(name) or [""])[-1]], passers)
+            if not head:
+                continue
+            was = held.get(pid) or {}
+            same = (was.get("src") or "") == src
+            status = read_status(head)
+            if status in (None, "Active", "start") and was and (same or ((was.get("since") or "") < when
+                    and (was.get("src") or "").split(",")[0] in NEWS_SRC and status)):
+                # cleared, back, named to start, or this same headline read
+                # again and no longer a mark
                 del held[pid]
                 moved.append("%s %s cleared (%s)" % (club, name, head))
-            continue
-        status = "Injured Reserve" if IR.search(head) else "Out" if OUT.search(head) else \
-            "Doubtful" if DOUBT.search(head) else "Questionable" if QUEST.search(head) else None
-        if status:
-            was = held.get(pid) or {}
-            if (was.get("since") or "") >= when:
+            if status in ("Injured Reserve", "Out", "Doubtful", "Questionable"):
+                if (was.get("since") or "") >= when and not same:
+                    continue
+                if same and was.get("status") == status:
+                    continue
+                ret = None
+                wk = re.search(r"(\w+)(?:-to-\w+)? weeks?", head)
+                n = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "eight": 8}
+                if wk and (wk.group(1).lower() in n or wk.group(1).isdigit()):
+                    k = int(wk.group(1)) if wk.group(1).isdigit() else n[wk.group(1).lower()]
+                    ret = (NOW + dt.timedelta(weeks=k)).date().isoformat()
+                held[pid] = {"status": status, "abbr": status[0], "type": None, "side": None,
+                             "since": when, "returns": ret or was.get("returns"),
+                             "note": head, "src": src}
+                moved.append("%s %s %s (%s)" % (club, name, status, head))
                 continue
-            ret = None
-            wk = re.search(r"(\w+)(?:-to-\w+)? weeks?", head)
-            n = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "eight": 8}
-            if wk and (wk.group(1).lower() in n or wk.group(1).isdigit()):
-                k = int(wk.group(1)) if wk.group(1).isdigit() else n[wk.group(1).lower()]
-                ret = (NOW + dt.timedelta(weeks=k)).date().isoformat()
-            held[pid] = {"status": status, "abbr": status[0], "type": None, "side": None,
-                         "since": when, "returns": ret or was.get("returns"),
-                         "note": head, "src": src}
-            moved.append("%s %s %s (%s)" % (club, name, status, head))
-            continue
-        # "unsure whether he will be able to start" is not a naming
-        if START.search(head) and not OUT.search(head) and not re.search(r"unsure|whether|if he|may not|might not|not sure|questionable|hopeful|able to start", head, re.I):
+            if status != "start":
+                continue
             nxt = None
             for g in sorted(sched, key=lambda g: g[2]):
                 try:
@@ -478,6 +589,26 @@ def main():
                 if (named.get(key) or {}).get("id") != pid:
                     named[key] = {"id": pid, "name": name, "why": src}
                     moved.append("%s %s named to start (%s)" % (club, name, head))
+
+    # every mark the news put down is read again on its own words, so a mark
+    # a misread headline left behind lets go: Josh Johnson held Out off "to
+    # start QB Josh Johnson again with Carson Beck (back spasms) out" (Nov
+    # 27, 2026), Tyler Shough on IR off "Saints don't plan to put Tyler Shough
+    # on IR"
+    names_of = dict((p, n) for p, (c, n) in club_of.items())
+    names_of.update((p, r[1]) for p, r in report.items())
+    for pid in list(held):
+        h = held[pid]
+        srcname = (h.get("src") or "").split(",")[0]
+        full = (h.get("src") or "").split(": ", 1)[-1]
+        if srcname not in NEWS_SRC or (pid not in names_of and not full.strip().endswith("?")):
+            continue
+        name = names_of.get(pid) or ""
+        part = his_part(full, name, (), passers)
+        st = read_status(part)
+        if (part and st != h.get("status")) or full.strip().endswith("?"):
+            del held[pid]
+            moved.append("%s %s let go, misread (%s)" % ((club_of.get(pid) or report.get(pid) or ("", ""))[0], name, full))
 
     # a held mark lets go once the date he was due back has passed
     today = NOW.date().isoformat()
