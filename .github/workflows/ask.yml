@@ -121,6 +121,7 @@ jobs:
         run: |
           git config user.name "the arena"
           git config user.email "185117539+DPAD7@users.noreply.github.com"
+          git config merge.pricesjson.driver "python3 build/merge_json.py %O %A %B"   # prices merge by key, never whole-file
           git add site/prices.json site/prices site/suggest.json src data/dk_qbs.json data/dk_people.json
           if git diff --cached --quiet; then
             echo "nothing new"

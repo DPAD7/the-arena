@@ -20,6 +20,7 @@ msg="${1:-ship $(date -u '+%Y-%m-%d %H:%M UTC')}"
 #    never merge. Committing first turns that into a rebase conflict, and a
 #    rebase conflict in a file we have just generated has one right answer:
 #    the copy we just generated (Sep 20, 2026).
+git config merge.pricesjson.driver "python3 build/merge_json.py %O %A %B"   # prices merge by key (Dec 4, 2026)
 git add -A
 git diff --cached --quiet || git commit -q -m "${1:-ship $(date -u '+%Y-%m-%d %H:%M UTC')}"
 

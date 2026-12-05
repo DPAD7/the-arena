@@ -1461,9 +1461,9 @@
         return '<div class="trkr trkloose--fight">' + (lg.img ? '<span class="trkc">' + trkFace(lg.img) + "</span>" : "") +
           '<div class="trkm"><div class="trkl"><b>' + esc(who0[1] || "") + "</b>" + esc(who0[0] || "") + "</div>" +
           '<div class="trkvs">' + (opp0 ? "vs " + esc(opp0.split(" ").pop().toUpperCase()) : "") + (when0 ? " \u00b7 " + esc(when0) : "") + "</div></div>" +
-          '<span class="trkodds">' + esc(String(lg.odds || "").replace("-", "\u2212")) + "</span></div>";
+          '<span class="trkodds">' + esc(shortOdds(lg.odds || "")) + "</span></div>";
       }
-      return '<div class="trkloose">' + esc(lg.label || lg.pick || "") + '<b>' + esc(String(lg.odds || "").replace("-", "−")) + "</b></div>";
+      return '<div class="trkloose">' + esc(lg.label || lg.pick || "") + '<b>' + esc(shortOdds(lg.odds || "")) + "</b></div>";
     }).join("") + "</div>";
     return html;
   }
@@ -1763,7 +1763,7 @@
         bar = '<div class="tlr"><span class="tle">' + esc(String(r.cards).split(/,\s*/).join(" · ")) + "</span></div>";
       out += '<div class="mw"><div class="trkr mr"><span class="mwimg">' + img + '</span><div class="mt"><span>' + name + "</span><b>" + esc(M[0]) +
         '</b></div><div class="kob"><div class="icg ' + grid + '">' + icons + '</div><span class="trkn' + box + '">' +
-        esc(String(x.lg.odds || "").replace("-", "−")) + "</span></div></div>" + bar + "</div>";
+        esc(shortOdds(x.lg.odds || "")) + "</span></div></div>" + bar + "</div>";
     });
     return out + "</div>";
   }
@@ -1999,7 +1999,7 @@
       return '<div class="sl2leg' + (b.s2 ? " sl2--" + b.s2 : "") + (p.f ? " sl2face" : "") + (n > 1 ? " sl2span" : "") + '"' +
         (n > 1 ? ' style="width:calc(' + n + '00% + ' + (n - 1) * 6 + 'px)"' : "") + '>' +
         '<div class="sl2pic">' + p.h + '</div>' +
-        '<b class="sl2o">' + esc(b.o || "") + '</b>' +
+        '<b class="sl2o">' + esc(shortOdds(b.o || "")) + '</b>' +
         (b.s2 === "live" ? '<i class="sl2dot"></i>' : '<span class="sl2t">' + (b.s2 === "won" ? "WON" : b.s2 === "lost" ? "LOST" : esc(tm(b.k))) + '</span>') +
         '<div class="sl2txt"><b>' + esc(nm) + '</b>' + (b.opp ? '<span>' + esc(b.opp) + '</span>' : "") + '</div>' +
         (b.wp != null && b.s2 !== "won" && b.s2 !== "lost" ? '<span class="sl2wp">' + Math.round(b.wp * 100) + '%</span>' : "") + '</div>';
@@ -2015,7 +2015,7 @@
         /* one line -- amount, odds, payout -- and the line itself opens the
            legs; no arrow (Jose, Nov 14, 2026) */
         '<div class="sl2head" onclick="if(!window._sl2held)slipOpen(this)"><div class="sl2kv"><span>Amount<b>' + cm0(bet.wager || 0) + '</b></span>' +
-        '<b class="sl2price">' + esc(boostedOdds(bet)) + '</b>' +
+        '<b class="sl2price">' + esc(shortOdds(boostedOdds(bet))) + '</b>' +
         '<span>Payout<b class="cashpay">' + cm0(bet.topay || 0) + '</b></span></div></div>' +
         (op ? cols[ci].map(function (b, r) { return legHtml(b, span[ci][r]); }).join("") : "") +
         '</div>';

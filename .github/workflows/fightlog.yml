@@ -46,6 +46,7 @@ jobs:
         run: |
           git config user.name "the arena"
           git config user.email "185117539+DPAD7@users.noreply.github.com"
+          git config merge.pricesjson.driver "python3 build/merge_json.py %O %A %B"   # prices merge by key, never whole-file
           # the rewinds go up a bout at a time, not at the end of the card
           # (Jose, Oct 3, 2026: "where are the rewind buttons, those should be live too")
           python build/log_fights.py --event "${{ inputs.event }}" --every 6 --hours 5.75 &

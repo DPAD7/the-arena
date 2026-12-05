@@ -50,6 +50,7 @@ jobs:
           if git diff --cached --quiet; then echo "no new face"; exit 0; fi
           git config user.name "the arena"
           git config user.email "185117539+DPAD7@users.noreply.github.com"
+          git config merge.pricesjson.driver "python3 build/merge_json.py %O %A %B"   # prices merge by key, never whole-file
           git commit -m "faces from The Ring $(date -u '+%Y-%m-%d %H:%M UTC')"
           for i in 1 2 3 4 5; do git pull --rebase --autostash -X theirs && git push && break; sleep $((i * 5)); done
           mkdir -p logs cache prices

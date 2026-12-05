@@ -710,7 +710,17 @@
       var id = card.dataset[mine + "id"];
       rhLoad().then(function (all) {
         var x = all && all[id];
-        if (!x) return;
+        /* a man ufc_records.json does not hold -- every boxer (box:<slug>)
+           and a UFC debutant -- still gets his card: his face, his name and
+           the bout in front of him. The hold read only UFC records, so on a
+           boxing night a held face did nothing at all (Jose, Dec 4, 2026) */
+        if (!x) {
+          if (!id) return;
+          var nm = card.dataset[mine] || "";
+          var src = /^box:/.test(id) ? "faces/box/" + id.slice(4) + ".jpg" : "face/mma/" + id + ".png";
+          x = { head: '<h3><img class="rh-hf" src="' + src + '" alt="" onerror="var s=document.createElement(\'span\');s.className=this.className;this.replaceWith(s)">' +
+                  esc(nm) + "</h3>", path: "", st: /^box:/.test(id) ? "Boxing" : "UFC debut", chips: "", loss: "", rows: "", uw: /^box:/.test(id) ? "1" : "" };
+        }
         var kick = card.dataset.kick ? new Date(card.dataset.kick) : null;
         var tue = kick && kick.toLocaleDateString("en-US", { weekday: "short", timeZone: "America/New_York" }) === "Tue";
         var lbm = /(\d{3})/.exec(card.dataset.wt || ""), lb = lbm ? +lbm[1] : null;
@@ -720,7 +730,7 @@
         var pm = slot && /[+−-]\d{3,}/.exec(slot.textContent || "");
         var price = pm ? pm[0].replace("−", "-") : "–";
         var opp = card.dataset[his] || "", oid = card.dataset[his + "id"];
-        var tags = '<span class="rh-tg">' + (tue ? "DWCS" : "UFC") + "</span>";
+        var tags = '<span class="rh-tg">' + (/^box:/.test(id) ? "BOX" : tue ? "DWCS" : "UFC") + "</span>";
         if (lb && x.lb && RHLB[lb] && Math.abs(lb - x.lb) >= 10) {
           tags += '<span class="rh-tg rh-wc">' + (lb > x.lb ? "&#8593; UP TO " : "&#8595; DOWN TO ") + lb + "</span>";
         }
@@ -739,7 +749,7 @@
         else if (fw === "nc") wl = '<b class="rh-nc">NC</b>';
         var res = wl && card.dataset.fres ? esc(card.dataset.fres) + " · " : "";
         var next = (wl ? '<div class="rh-r">' + wl : '<div class="rh-r rh-nx"><b class="rh-nxb"><svg width="8" height="9" viewBox="0 0 8 9"><path d="M1 .5 7.5 4.5 1 8.5Z" fill="#fff"/></svg></b>') +
-          '<div class="rh-o"><div>' + (oid ? '<img class="rh-fc" src="face/mma/' + oid + '.png" alt="" onerror="var s=document.createElement(\'span\');s.className=this.className;this.replaceWith(s)">' : '<span class="rh-fc"></span>') +
+          '<div class="rh-o"><div>' + (oid ? '<img class="rh-fc" src="' + (/^box:/.test(oid) ? "faces/box/" + oid.slice(4) + ".jpg" : "face/mma/" + oid + ".png") + '" alt="" onerror="var s=document.createElement(\'span\');s.className=this.className;this.replaceWith(s)">' : '<span class="rh-fc"></span>') +
           esc(opp) + tags + "</div><small>" + (res || (lb && RHLB[lb] ? RHLB[lb] + " · " : "")) + when + "</small></div>" +
           '<div class="rh-od">' + esc(price) + "</div></div>";
         var path = x.path, chips = x.chips;
@@ -1037,7 +1047,7 @@
       return out;
     }
     function dec(o) { var n = parseInt(String(o).replace("−", "-").replace("+", ""), 10); if (!n) return 1; return n > 0 ? 1 + n / 100 : 1 + 100 / -n; }
-    function amer(d) { if (d <= 1) return "—"; return d >= 2 ? "+" + Math.round((d - 1) * 100) : "−" + Math.round(100 / (d - 1)); }
+    function amer(d) { if (d <= 1) return "—"; var t = d >= 2 ? "+" + Math.round((d - 1) * 100) : "−" + Math.round(100 / (d - 1)); return window.shortOdds ? window.shortOdds(t) : t; }
     function money(n) { return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     function img(x, bout) { return '<img' + (bout ? ' class="pb-fc"' : '') + ' alt="" src="' + x + '">'; }
 

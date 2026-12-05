@@ -106,6 +106,7 @@ jobs:
           rm -f data/qbspy.db
           git config user.name "the arena"
           git config user.email "185117539+DPAD7@users.noreply.github.com"
+          git config merge.pricesjson.driver "python3 build/merge_json.py %O %A %B"   # prices merge by key, never whole-file
           git add -A
           if git diff --cached --quiet; then
             echo "nothing moved"

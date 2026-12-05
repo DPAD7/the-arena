@@ -440,7 +440,7 @@ def sweeps_due(seen):
 # The three daily sweeps (and the day's close-out) run every job.
 FULL = ("settle.py", "played_qb.py", "kicks.py", "news.py", "wire.py", "depth.py", "starters.py",
         "dk_sitemap.py", "dk_people.py", "ledger.py", "alt_ptd.py", "mma_year.py", "fill_week.py",
-        "dk_promos.py", "cfb_ml.py", "keep_prices.py", "fill_fights.py", "dk_kicks.py", "dk_settle.py", "boxing.py", "posters.py",
+        "dk_promos.py", "cfb_ml.py", "close_prices.py", "keep_prices.py", "fill_fights.py", "dk_kicks.py", "dk_settle.py", "boxing.py", "posters.py",
         "alerts.py", "lineups.py", "qbwire.py", "anim_rebuild.py", "guard.py", "qb_search.py",
         "qb_clips.py", "ask_fold.py", "networks.py", "birthdays.py", "faces.py", "mirror.py",
         "records_mma.py", "ufc_records.py", "bfo_odds.py", "h2h_week.py", "nfl_reads.py",
@@ -452,7 +452,7 @@ FULL = ("settle.py", "played_qb.py", "kicks.py", "news.py", "wire.py", "depth.py
 # is hurt and who starts, the prices, the lineups and the alerts, and the
 # reads built on them -- not the other thirty jobs (Oct 12, 2026). Same
 # order as FULL.
-PREGAME = ("news.py", "wire.py", "depth.py", "starters.py", "dk_people.py", "fill_week.py",
+PREGAME = ("news.py", "wire.py", "depth.py", "starters.py", "dk_people.py", "fill_week.py", "close_prices.py",
            "fill_fights.py", "dk_kicks.py", "dk_settle.py", "alerts.py", "lineups.py", "guard.py", "h2h_week.py", "nfl_reads.py",
            "cfb_reads.py", "ufc_reads.py", "suggest.py", "log_reads.py")
 # after the whistle, the clips; the rest of what settle_late used to run is
@@ -514,6 +514,11 @@ def price_drawn(jobs):
     # Saturday that passed before anybody looked kept its empty slots
     # for good (Jose, Sep 22, 2026: "is it wired so i dont have to tell you
     # again?").
+    # close_prices.py rides behind cfb_ml.py: a game that kicked before
+    # fill_week.py could read it (the Friday title games, Dec 4, 2026) takes
+    # the board's own last read from site/prices/<id>.json, then DraftKings'
+    # closing moneyline, anytime and passing touchdowns off BettingPros'
+    # free feed -- only into empty slots.
     # covered.py is last and fetches nothing. It reads what the sweep has
     # just written and says, per league, how much of the week in front of
     # us has a kickoff, a starter, a price and a price on the men -- naming
@@ -902,6 +907,10 @@ def main():
     # (Jose, Sep 25, 2026: "we need 100% accurate qbs")
     if (playing or live_games) and (not DRY or PLAN):
         run("played_qb.py", tail=4)
+        # a game that kicked before any sweep read DraftKings still gets its
+        # close: the board's own last read, then BettingPros' DraftKings
+        # lines (Jose, Dec 4, 2026: the Friday title games, all dashes)
+        run("close_prices.py", tail=3)
     # a Zuffa card on tonight: its results from the promoter's own page every
     # pass while it runs (Jose, Sep 26, 2026); deployed below only if it
     # changed something (Oct 12, 2026)

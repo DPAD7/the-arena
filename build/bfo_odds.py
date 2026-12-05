@@ -432,8 +432,12 @@ def main():
         by_event.setdefault(str(f[0]), []).append(f)
     for wk, eid, start, name in cards:
         eid = str(eid)
-        if T(start) > NOW - dt.timedelta(hours=6):
-            continue                                    # a card still to come is DraftKings'
+        # a card still to come is DraftKings'. One that has started is the
+        # archive's: its lines are the close. Six hours used to be waited
+        # out first, and a Friday card that was over by then still had no
+        # moneyline on any undercard bout (Jose, Dec 4, 2026)
+        if T(start) > NOW:
+            continue
         SITE[0] = BOXBASE if eid.startswith("zb-") else BASE
         bouts = [f for f in by_event.get(eid, []) if f[3] and f[5] and "TBA" not in (f[3] + f[5])]
         if not bouts:
@@ -549,7 +553,7 @@ def main():
     changed_rows = 0
     for f in fights + boxfights:
         rec = have.get(str(f[1]))
-        if not rec or T(f[2]) > NOW - dt.timedelta(hours=6):
+        if not rec or T(f[2]) > NOW:
             continue
         mu = {"names": rec["names"], "ml": rec["ml"], "props": rec["props"]}
         flip = rec["flip"]

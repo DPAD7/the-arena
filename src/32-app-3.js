@@ -483,7 +483,7 @@
         var d = toDecOdds(o);
         if (d) { dec *= d; n++; }
       });
-      if (out) out.textContent = n ? toUsOdds(dec).replace("\u2212", "\u2212") : "";
+      if (out) out.textContent = n ? shortOdds(toUsOdds(dec)) : "";
     });
   }
   function drawPicks(slots, picks, box) {
@@ -1289,8 +1289,8 @@
       var html = players.map(function (g) {
         return '<div class="qwcard"><div class="qwrow qwhead">' + face(g.lg, g.id) + '<div class="qwtx"><div class="qwnm">' + esc(g.n) +
           "<small>" + esc(g.t) + ' QB</small></div><div class="qwst">' + kickoff(g.nx) + "</div>" +
-          (g.px && g.px[0] ? '<div class="qwpx">1+ PTD <b>' + esc(String(g.px[0]).replace("-", "\u2212")) + "</b>" +
-            (g.px[1] ? " \u00b7 2+ <b>" + esc(String(g.px[1]).replace("-", "\u2212")) + "</b>" : "") + "</div>" : "") +
+          (g.px && g.px[0] ? '<div class="qwpx">1+ PTD <b>' + esc(shortOdds(g.px[0])) + "</b>" +
+            (g.px[1] ? " \u00b7 2+ <b>" + esc(shortOdds(g.px[1])) + "</b>" : "") + "</div>" : "") +
           '</div></div><div class="qwfacts">' +
           (g.facts || []).map(fact).join("") + "</div></div>";
       }).join("");

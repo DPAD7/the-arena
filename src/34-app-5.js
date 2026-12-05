@@ -512,7 +512,7 @@
           var odds = cell && cell[0];
           if (!b) { if (odds) missing = true; return; }
           if (!odds) return;
-          b.textContent = String(odds).replace("-", "\u2212");
+          b.textContent = shortOdds(odds);
           b.dataset.odds = odds;
           if (cell[1]) b.dataset.oid = cell[1];
         };
@@ -572,7 +572,7 @@
            the file closed them at -162 after Hurts was ruled out (Jose, Oct
            18, 2026: "it's a pregame read not live or final ml"). A row is
            only listed here on its first take, so this writes once. */
-        b.textContent = String(one[2]).replace("-", "\u2212");
+        b.textContent = shortOdds(one[2]);
         b.dataset.odds = one[2];
         if (one[3]) b.dataset.oid = one[3];
         if (typeof markSaved === "function") markSaved(card);

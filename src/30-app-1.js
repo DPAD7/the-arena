@@ -101,12 +101,20 @@
   var FS_BOUT = "";
   /* a four-figure price, written short so the row keeps its shape: -1160 is
      "-1.2k". The full price stays on the button (data-odds) for the slip. */
+  /* The one place a price is written for the eye. Four digits or more go in
+     thousands with one decimal, a trailing .0 dropped: -3500 is "-3.5k",
+     +1200 "+1.2k", -3000 "-3k", -10000 "-10k" (Jose, Dec 4, 2026; it was
+     whole thousands from Sep 16). Every card, the slip, the wallet and search
+     write their prices through it; data-odds keeps the full number. */
   function shortOdds(o) {
-    var n = parseInt(String(o).replace(/\u2212/g, "-"), 10);
-    if (isNaN(n) || Math.abs(n) < 1000) return String(o).replace("-", "\u2212");
-    /* whole thousands only: -2100 is "-2k", -1160 is "-1k" (Jose, Sep 16, 2026) */
-    return (n < 0 ? "\u2212" : "+") + Math.round(Math.abs(n) / 1000) + "k";
+    var t = String(o == null ? "" : o).trim();
+    if (!/^[+\-\u2212]?\d+$/.test(t)) return t.replace(/^-/, "\u2212");
+    var n = parseInt(t.replace(/\u2212/g, "-"), 10);
+    if (isNaN(n) || Math.abs(n) < 1000) return t.replace(/^-/, "\u2212");
+    var k = (Math.round(Math.abs(n) / 100) / 10).toFixed(1).replace(/\.0$/, "");
+    return (n < 0 ? "\u2212" : "+") + k + "k";
   }
+  window.shortOdds = shortOdds;
   /* how many characters the number is written in, which decides whether it is
      written smaller so the box need not grow */
   function longCls(shown) {
@@ -115,7 +123,7 @@
   }
   function priceSlot(odds, oid, short) {
     if (!odds) return GHOST;
-    var shown = short ? shortOdds(odds) : odds.replace("-", "\u2212");
+    var shown = shortOdds(odds);
     var full = ' data-odds="' + odds.replace("-", "\u2212") + '"';
     if (!oid) {
       /* a closing line off our own record: what it paid, not what is on offer */
