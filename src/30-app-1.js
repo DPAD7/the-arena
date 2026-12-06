@@ -1374,10 +1374,15 @@
      three: a five-round main event showed R1-R3 (Jose, Sep 26, 2026:
      "main event is only 3 rounds?"), so a rail with nothing on it yet is
      drawn again once the length it was drawn at is wrong */
+  /* ESPN's own length, once a result has said it, outranks the market's:
+     Amosov v Machado Garry was five rounds and stopped in the fourth, and
+     its rail kept the three it was first drawn at with the glove a quarter
+     into "R3" (Dec 5, 2026). A rail drawn at the wrong length is drawn again
+     even with its fill on; the caller lays the fill back on it. */
   function boutRail(card, head) {
-    var rounds = parseInt((FPROPS[card.dataset.bout] || {}).rounds, 10) || 3;
+    var rounds = card._rounds || parseInt((FPROPS[card.dataset.bout] || {}).rounds, 10) || 3;
     var old = card.querySelector(".frail");
-    if (old && +old.dataset.n !== rounds && !old.querySelector(".frail__fill, .fend")) {
+    if (old && +old.dataset.n !== rounds && (card._rounds || !old.querySelector(".frail__fill, .fend"))) {
       head = old.previousSibling;
       old.parentNode.removeChild(old);
       old = null;

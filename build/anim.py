@@ -98,6 +98,80 @@ def last_name(n):
     return (bits[-1] if bits else "").upper()
 
 
+def stamp(at):
+    import datetime as dt
+    try:
+        return dt.datetime.fromisoformat(str(at).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def control(samples, side):
+    """When each man held control, read off the live samples and nothing else.
+
+       ESPN's timeInControl is a running total. Between two readings in which
+       a man's total went up by n seconds, he held control for those n seconds,
+       ending at the later reading -- so the stretch is drawn at the fight
+       clock of that reading, n seconds long, on his side. Back-to-back
+       stretches are one hold. A bout with no live readings has no stretch at
+       all: a round's total spread across the round is a guess, and the bar
+       is drawn only where it happened (Jose, Nov 7, Nov 8, Dec 5, 2026:
+       "needs to be as it's happening, not guessing").
+
+       ESPN moves its clock about every thirty seconds and the readings come
+       every six, so a reading's fight time is the clock it shows plus the
+       seconds since that clock first showed, never past the next clock it
+       shows. The clock is time LEFT while the bout is on."""
+    live = []
+    for r in sorted(samples, key=lambda r: str(r.get("at"))):
+        if r.get("state") != "in":
+            continue
+        rd = int(r.get("round") or 0)
+        left = clock_secs(r.get("clock"))
+        at = stamp(r.get("at"))
+        if rd < 1 or left is None or at is None:
+            continue
+        tot = {}
+        for m in r.get("men") or []:
+            w = side.get(str(m.get("id")))
+            if w:
+                tot[w] = float((m.get("stats") or {}).get("timeInControl") or 0)
+        live.append({"rd": rd, "base": (rd - 1) * 300 + (300 - left), "at": at, "tot": tot})
+    # the fight time of each reading, walked on from the clock it shows
+    for k, r in enumerate(live):
+        first = k
+        while first > 0 and live[first - 1]["base"] == r["base"] and live[first - 1]["rd"] == r["rd"]:
+            first -= 1
+        cap = r["rd"] * 300
+        for j in range(k + 1, len(live)):
+            if live[j]["base"] != r["base"]:
+                if live[j]["rd"] == r["rd"]:
+                    cap = min(cap, live[j]["base"])
+                break
+        r["t"] = min(cap, r["base"] + max(0.0, r["at"] - live[first]["at"]))
+    segs = {"a": [], "b": []}
+    for p, n in zip(live, live[1:]):
+        for w in ("a", "b"):
+            got = n["tot"].get(w, 0) - p["tot"].get(w, 0)
+            if got <= 0 or w not in p["tot"]:
+                continue
+            t1 = n["t"]
+            if n["rd"] != p["rd"]:
+                # counted after the horn: it was had at the end of the round before
+                t1 = min(p["rd"] * 300, p["t"] + got)
+            t0 = max((t1 - 0.01) // 300 * 300, t1 - got)
+            if t1 - t0 < 0.5:
+                continue
+            s = segs[w]
+            # one reading apart is one hold: the totals move in thirty-second steps
+            if s and t0 <= s[-1][1] + 6.5:
+                s[-1][1] = max(s[-1][1], t1)
+            else:
+                s.append([t0, t1])
+    out = [{"w": w, "t0": round(a, 1), "t1": round(b, 1)} for w in ("a", "b") for a, b in segs[w]]
+    return sorted(out, key=lambda c: c["t0"])
+
+
 def cut(bout, samples, plays, card, won_name):
     samples = sorted(samples, key=lambda r: r["at"])
     # a = left of the card, b = right
@@ -219,8 +293,10 @@ def cut(bout, samples, plays, card, won_name):
         if wsig:
             fb = wsig[-1]["k"]
 
-    rounds = card.get("rounds") or max(3, rounds_seen)
+    # the bout's length, never fewer rounds than it was fought
+    rounds = max(int(card.get("rounds") or 3), rounds_seen, fr or 1)
     return {"bout": bout, "names": names, "rounds": rounds, "ev": ev, "moments": moments,
+            "ctl": control(samples, side),
             "stop": round(stop, 2), "how": how, "fr": fr, "fc": fc, "won": won,
             "winner": last_name(won_name) if won_name else None, "fb": fb}
 

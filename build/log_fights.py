@@ -276,6 +276,13 @@ def main():
         if (not live and not ahead) or time.time() - started > float(arg("--hours", "9")) * 3600:
             print("card finished: %d of %d bouts final; %d readings on file"
                   % (len(done), len(bouts), sum(1 for _ in open(OUT))))
+            if live or ahead:
+                # out of time with the card still on: say so, and the job
+                # starts a second recorder. A GitHub job ends at six hours and
+                # the Dec 5, 2026 card ran past it, so its last two bouts were
+                # never read live and their control bars had nothing to go on
+                print("recorder out of time with bouts still to come")
+                sys.exit(75)
             break
         # nothing on yet: no need to look every few seconds for the walkouts
         time.sleep(every if live else max(every, 60))

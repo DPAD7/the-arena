@@ -307,6 +307,9 @@ def build(name, eid, opps):
         path=tiles,
         st='Streak <b class="%s">%s</b> · UFC overall %d-%d%s' % ("rh-sw" if st[:1] == "W" else "rh-sl", st or "–", uw, ul, "-%d" % ud if ud else ""),
         chips=chips, loss=lossline, rows=rows, uw=uw, ul=ul, lb=last_lb,
+        # his newest fight on the list, so the page does not draw a settled
+        # bout twice -- once from the card, once from here
+        last=[ln(g[-1]["opponent"]), g[-1]["date"]] if g else None,
         nx={d: note_tags(v) for (d, w), v in NOTES.items() if w == ln(name) and d >= date.today().isoformat() and note_tags(v)})
 
 
@@ -345,7 +348,11 @@ def fetch_new(name):
 def main():
     out = {}
     who = {}
-    today = date.today().isoformat()
+    # a card stays held for two weeks after it is fought: the sweep runs on
+    # UTC, so the 9 p.m. ET pass on fight night already counted it as past and
+    # dropped every man on it -- Adesanya held "0-0 UFC debut" an hour after
+    # his bout (Jose, Dec 5, 2026)
+    today = (date.today() - timedelta(days=14)).isoformat()
     for f in FIGHTS:
         if f[2][:10] < today:
             continue

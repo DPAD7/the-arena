@@ -291,7 +291,11 @@ def main(only=None):
                     us = False
                     print("ufcstats: no browser here (%s)" % type(x).__name__)
             if us:
-                per = us.fight((f[3], f[5]), t.astimezone(dt.timezone(dt.timedelta(hours=-5))).date())
+                try:
+                    per = us.fight((f[3], f[5]), t.astimezone(dt.timezone(dt.timedelta(hours=-5))).date())
+                except Exception as x:
+                    print("ufcstats: %s (%s)" % (type(x).__name__, bout))
+                    per = None
             if not per:
                 dwcs = True
             s = samples(bout, card, e, per)
@@ -307,6 +311,11 @@ def main(only=None):
             if len([x for x in d["ev"] if not x.get("state")]) < 5:
                 skipped.append((bout, "too few strikes"))
                 continue
+            # the control bar is drawn only where the recorder saw it held:
+            # whatever stretch of the bout was read live keeps its holds, the
+            # rest has none (a round's total is not when it was had)
+            live = [r for r in anim.rows(anim.LOG) if str(r.get("bout")) == bout]
+            d["ctl"] = anim.control(live, {card["L"][1]: "a", card["R"][1]: "b"}) if live else []
             d["rebuilt"] = "fight" if dwcs else "rounds"
             json.dump(d, open(os.path.join(OUT, bout + ".json"), "w"), separators=(",", ":"))
             index[bout] = {"names": d["names"], "rounds": d["rounds"], "how": d["how"]}

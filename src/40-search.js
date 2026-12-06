@@ -752,7 +752,20 @@
           '<div class="rh-o"><div>' + (oid ? '<img class="rh-fc" src="' + (/^box:/.test(oid) ? "faces/box/" + oid.slice(4) + ".jpg" : "face/mma/" + oid + ".png") + '" alt="" onerror="var s=document.createElement(\'span\');s.className=this.className;this.replaceWith(s)">' : '<span class="rh-fc"></span>') +
           esc(opp) + tags + "</div><small>" + (res || (lb && RHLB[lb] ? RHLB[lb] + " · " : "")) + when + "</small></div>" +
           '<div class="rh-od">' + esc(price === "–" || !window.shortOdds ? price : window.shortOdds(price)) + "</div></div>";
-        var path = x.path, chips = x.chips;
+        /* once the bout is settled, ufc_records.py lists it with the rest;
+           the card's own row would say it a second time */
+        if (x.last && kick && opp) {
+          var sn = function (s) {
+            var w = String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+              .replace(/[.']/g, "").replace(/-/g, " ").split(/\s+/).filter(function (b) { return b && !/^(jr|sr|ii|iii)$/.test(b); });
+            return w.length ? w[w.length - 1] : "";
+          };
+          var day = kick.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+          var gap = Math.abs(new Date(x.last[1]) - new Date(day)) / 864e5;
+          var dupe = x.last[0] === sn(opp) && gap <= 1;
+          if (dupe) next = "";
+        }
+        var path = x.path, chips = x.chips, nowOdds = next ? "" : price;
         if (tue) {
           path += '<div class="rh-t rh-deb"><b>DWCS</b><span>Tue</span><small>' + when.replace(/ '\d+$/, "") + "</small></div>";
           chips = '<span class="rh-chip rh-dw">DWCS TUESDAY</span>' + chips;
@@ -765,6 +778,9 @@
           '<div class="rh-hd"><span></span><span>Opponent</span><span>Odds</span></div>' +
           '<div class="rh-list">' + next + x.rows + "</div></div>";
         /* his record's odds come written by ufc_records.py; the eye's form is the board's one formatter */
+        /* the settled row carries no price of its own: the card's is his */
+        var od0 = rhPop.querySelector(".rh-list .rh-od");
+        if (nowOdds && nowOdds !== "–" && od0 && od0.textContent.trim() === "–") od0.textContent = nowOdds;
         if (window.shortOdds) rhPop.querySelectorAll(".rh-od").forEach(function (e) { var t = e.textContent.trim(); if (/^[+\-\u2212]?\d+$/.test(t)) e.textContent = window.shortOdds(t); });
         rhPop.hidden = false; rhAt = Date.now();
         document.documentElement.classList.add("qblog-on");

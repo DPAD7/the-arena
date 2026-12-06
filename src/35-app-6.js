@@ -134,6 +134,8 @@
      (Jose, Sep 20, 2026, built card by card through the night). */
   function fightAnim(svg, d, againBtn) {
     var NS = "http://www.w3.org/2000/svg";
+    /* never fewer rounds than the bout was fought */
+    d.rounds = Math.max(+d.rounds || 3, +d.fr || 1);
     var W = 400, FH = 292, CX = 200, CY = 146, TOTAL = d.rounds * 300, SPEED = 30;
     var FL = 46, FR = 354;
     var RED = "#e04e3c", BLUE = "#567ae0";
@@ -166,25 +168,21 @@
       voidB = el("rect", {x: 0, y: 0, width: 0, height: 0, fill: "#0d0d0d"});
       holder.appendChild(voidA); holder.appendChild(voidB);
       ctrl = el("g", {}); svg.appendChild(ctrl);
-      /* control time grows while it is being had: each stretch's bar is laid
-         empty now and fills as the clock runs through that stretch. A fight
-         rebuilt from the round tables knows control only per round, and the
-         whole round's bar used to appear at once when the round ended
-         (Jose, Sep 29, 2026: "it needs to happen ... when it's happening
-         during the fight") */
+      /* control, the orange bar: each hold the recorder saw, d.ctl, from
+         the second he took it to the second it ended, on the clock that runs
+         down the middle and on his own side of it (red left, blue right). It
+         is not there until the clock reaches it, grows only while he holds,
+         and stops where the hold stopped. It stays on the clock when the
+         field turns for the ground: it marks WHEN, and the clock does not
+         turn. A bout with no live readings has no bar -- a round's total
+         spread over the round was a guess (Jose, Nov 7, Nov 8, Dec 5, 2026:
+         "needs to be as it's happening, not guessing") */
       GROW = [];
-      var prevT = 0;
-      d.ev.forEach(function (e) {
-        if (!e.state) return;
-        var from = Math.max(prevT, Math.floor(Math.max(0, e.t - 1) / 300) * 300);
-        [["a", 189, e.ac], ["b", 205, e.bc]].forEach(function (q) {
-          if (!(q[2] > 0)) return;
-          var full = Math.max(3, (q[2] / TOTAL) * FH * 1.6);
-          var r = el("rect", {x: q[1], y: y(from), width: 6, height: 0, rx: 3, fill: "#f0913c", "fill-opacity": 0.9});
-          ctrl.appendChild(r);
-          GROW.push({r: r, t0: from, t1: Math.max(from + 1, e.t), full: full});
-        });
-        prevT = e.t;
+      (d.ctl || []).forEach(function (c) {
+        if (!(c.t1 > c.t0)) return;
+        var r = el("rect", {x: c.w === "a" ? 189 : 205, y: y(c.t0), width: 6, height: 0, rx: 2, fill: "#f0913c", "fill-opacity": 0.9});
+        ctrl.appendChild(r);
+        GROW.push({r: r, t0: c.t0, t1: c.t1});
       });
       svg.appendChild(el("line", {x1: CX, y1: 0, x2: CX, y2: FH, stroke: "#fff", "stroke-width": 3}));
       for (var r = 0; r <= d.rounds; r++) {
@@ -327,10 +325,9 @@
     function growControl(t) {
       for (var g = 0; g < GROW.length; g++) {
         var b = GROW[g];
-        var f = t <= b.t0 ? 0 : Math.min(1, (t - b.t0) / (b.t1 - b.t0));
-        var h = b.full * f, end = y(Math.min(t, b.t1));
+        var h = t <= b.t0 ? 0 : Math.max(1.5, y(Math.min(t, b.t1)) - y(b.t0));
         b.r.setAttribute("height", h.toFixed(1));
-        b.r.setAttribute("y", Math.max(0, end - h).toFixed(1));
+        b.r.setAttribute("y", y(b.t0).toFixed(1));
       }
     }
     function sayClock(t) {
@@ -516,8 +513,8 @@
             if (!d || !card.contains(box)) return;
             /* the card knows how many rounds the bout was for; the file may
                have been cut with the default */
-            var nr = (FPROPS[card.dataset.bout] || {}).rounds;
-            if (nr) d.rounds = nr;
+            var nr = +(FPROPS[card.dataset.bout] || {}).rounds;
+            if (nr) d.rounds = Math.max(nr, +d.fr || 1);
             box._anim = fightAnim(box.querySelector("svg"), d, box.querySelector(".again"));
           })
           .catch(function () {});
@@ -686,6 +683,12 @@
        cap would (notes/mocks/mock_mma.py). The old timeline stays for cards
        that have not been re-laid. */
     var fbar = card.querySelector(".frail__bar");
+    var frail = card.querySelector(".frail");
+    if (frail && +frail.dataset.n !== rounds && window.boutRail) {
+      card._rounds = rounds;
+      window.boutRail(card, frail.previousSibling);
+      fbar = card.querySelector(".frail__bar");
+    }
     if (fbar) {
       card._railPct = pct;
       if (c && c.how) card._how = c.how;

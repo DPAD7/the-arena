@@ -22,6 +22,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   record:
@@ -69,5 +70,10 @@ jobs:
             sleep 300
             cut
           done
-          wait $LOG || true
+          RC=0; wait $LOG || RC=$?
           cut
+          # the card outlasted the job: a fresh recorder picks it up (it waits
+          # in the concurrency group until this one has ended)
+          if [ "$RC" = "75" ]; then
+            GH_TOKEN="${{ github.token }}" gh workflow run fightlog.yml --ref main -f event="${{ inputs.event }}" || true
+          fi
