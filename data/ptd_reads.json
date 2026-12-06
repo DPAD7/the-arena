@@ -2,38 +2,6 @@
  "at": "2026-12-06",
  "note": "1+ passing TD model (research/nfl_ptd): trained 2016-21, no odds; blind: 80+ hit 84-86%, 75-79 hit 75%, under 75 hit 63-72%",
  "reads": {
-  "4433971": {
-   "p": 0.508,
-   "name": "Kyle McCord"
-  },
-  "4426338": {
-   "p": 0.783,
-   "name": "Bo Nix"
-  },
-  "4360698": {
-   "p": 0.611,
-   "name": "Joe Milton III"
-  },
-  "4428512": {
-   "p": 0.679,
-   "name": "Kedon Slovis"
-  },
-  "4685720": {
-   "p": 0.811,
-   "name": "Bryce Young"
-  },
-  "14880": {
-   "p": 0.848,
-   "name": "Kirk Cousins"
-  },
-  "3918298": {
-   "p": 0.786,
-   "name": "Josh Allen"
-  },
-  "4240391": {
-   "p": 0.644,
-   "name": "Tommy DeVito"
-  },
   "4432577": {
    "p": 0.808,
    "name": "C.J. Stroud"
@@ -50,9 +18,17 @@
    "p": 0.796,
    "name": "Sam Darnold"
   },
-  "14012": {
-   "p": 0.727,
-   "name": "Andy Dalton"
+  "14880": {
+   "p": 0.815,
+   "name": "Kirk Cousins"
+  },
+  "4240391": {
+   "p": 0.679,
+   "name": "Tommy DeVito"
+  },
+  "4360423": {
+   "p": 0.748,
+   "name": "Michael Penix Jr."
   },
   "4432762": {
    "p": 0.716,
@@ -70,6 +46,14 @@
    "p": 0.855,
    "name": "Caleb Williams"
   },
+  "4433971": {
+   "p": 0.569,
+   "name": "Kyle McCord"
+  },
+  "4426338": {
+   "p": 0.719,
+   "name": "Bo Nix"
+  },
   "15864": {
    "p": 0.804,
    "name": "Geno Smith"
@@ -78,6 +62,10 @@
    "p": 0.638,
    "name": "Anthony Richardson Sr."
   },
+  "4360698": {
+   "p": 0.626,
+   "name": "Joe Milton III"
+  },
   "4426348": {
    "p": 0.76,
    "name": "Jayden Daniels"
@@ -85,6 +73,10 @@
   "4426339": {
    "p": 0.602,
    "name": "Spencer Rattler"
+  },
+  "4685720": {
+   "p": 0.825,
+   "name": "Bryce Young"
   },
   "3052587": {
    "p": 0.752,
@@ -122,17 +114,21 @@
    "p": 0.681,
    "name": "J.J. McCarthy"
   },
+  "3918298": {
+   "p": 0.815,
+   "name": "Josh Allen"
+  },
   "4036378": {
    "p": 0.832,
    "name": "Jordan Love"
   },
-  "4360423": {
-   "p": 0.777,
-   "name": "Michael Penix Jr."
-  },
   "4360310": {
    "p": 0.877,
    "name": "Trevor Lawrence"
+  },
+  "4428512": {
+   "p": 0.679,
+   "name": "Kedon Slovis"
   }
  },
  "by_game": {
@@ -277,9 +273,9 @@
    }
   },
   "401873110": {
-   "14012": {
-    "p": 0.727,
-    "name": "Andy Dalton"
+   "4360423": {
+    "p": 0.748,
+    "name": "Michael Penix Jr."
    },
    "4432762": {
     "p": 0.716,
