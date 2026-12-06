@@ -31,7 +31,10 @@
       /* DraftKings' live state, ahead of ESPN's: kept, and its cards drawn
          again now (Oct 17, 2026) */
       if (j.dk) Object.keys(j.dk).forEach(function (id) {
-        window.DKLIVE[id] = Object.assign({}, j.dk[id], { at: Date.now() });
+        /* the clock's own stamp where it sends one (the held board on
+           opening), so a reading 80 seconds old is not taken as new */
+        var at0 = +j.dk[id].at || 0;
+        window.DKLIVE[id] = Object.assign({}, j.dk[id], { at: at0 && at0 < Date.now() ? at0 : Date.now() });
         if ((j.changed || []).indexOf(id) < 0) (j.changed = j.changed || []).push(id);
       });
       /* DraftKings' start for a game or bout, minute by minute: the card's
@@ -56,6 +59,7 @@
       if ((j.changed || []).length) {
         Promise.all(reads).then(function () { sinkDone(); placedState(); });
         if (typeof bankDraw === "function") bankDraw();
+        if (typeof window.walletBeat === "function") window.walletBeat(j.changed.slice());
       }
       /* a bout moved: the fight cards read again at once */
       if ((j.bouts || []).length && typeof refreshFights === "function") { refreshFights(); if (typeof bankDraw === "function") bankDraw(); }
@@ -1047,12 +1051,19 @@
      L: {g, key, kind "ptd" | "td" | "h2h", n, have, odds, id, side "home" |
      "away", passer, gap, himId} -- returns 0..1, or null before kickoff */
   var DRIVES = 11.5, DRIVESECS = 315;
+  /* a game read recently enough to draw a live chance off: one under way
+     must have been read in the last minute and a half */
+  function trkFresh(r) { return !!r && (r.state !== "in" || (r.at && Date.now() - r.at < 90000)); }
   function propChance(L) {
     var r = TRKD[L.g];
     if (!r || !r.state || r.state === "pre") return null;
     if (L.kind !== "h2h" && L.have >= L.n) return 1;
     if (r.state === "post") return L.kind === "h2h" ? (L.gap > 0 ? 1 : 0) : 0;
     var dk = (window.DKLIVE || {})[String(L.g)], fresh = !!(dk && Date.now() - dk.at < 90000);
+    /* a live read older than a minute and a half draws nothing: the clock,
+       the score and his count are all off it (Dec 6, 2026: Goff 2+ read 69%
+       off a third-quarter read with 2:44 left in the fourth) */
+    if (!trkFresh(r)) return fresh && dk.px && dk.px[L.key] ? trkImplied(dk.px[L.key]) : null;
     var tid = L.side && r.tid ? r.tid[L.side] : "", oth = L.side === "home" ? "away" : "home";
     var lp = (fresh && dk.lp) || r.lp || {};
     var sits = function (id, t) { return !!(id && t && lp[t] && String(lp[t]) !== String(id)); };
@@ -1470,7 +1481,7 @@
   /* the games on the slips that are open, read from ESPN once they are under
      way -- the same feed the live cards use, held five seconds -- and the
      open slips drawn again as each answer lands */
-  function trkPull() {
+  function trkPull(only) {
     var map = legMap(), want = {};
     /* every slip on the wallet, open or not: a slip settles in the
        background, not only once its legs are looked at (Oct 3, 2026) */
@@ -1479,6 +1490,7 @@
       (bet && bet.legs || []).forEach(function (lg) { var v = map[lg.sel]; var g0 = v ? v.g : trkGameOf(lg); if (g0) want[g0] = 1; });
     });
     Object.keys(want).forEach(function (gid) {
+      if (only && only.indexOf(gid) < 0) return;
       var fr = trkFightRow(gid);
       if (fr) { if (Date.parse(fr.g[2]) <= Date.now() + 20 * 60000) fightPull(fr.g); return; }
       var row = trkRow(gid);
@@ -1491,6 +1503,8 @@
            pregame copy -- PRE, 0-0, 68% with the Broncos up 3-0 (Jose, Oct 25,
            2026: "why are these different") */
         TRKD[gid] = trkRead(typeof dkPatch === "function" ? dkPatch(gid, d) : d);
+        /* when it was read: a live chance off an old read is not drawn */
+        TRKD[gid].at = Date.now();
         if (typeof bankDraw === "function") bankDraw(); else trkPaint();
       }).catch(function () {});
     });
@@ -1508,10 +1522,20 @@
     if (on) trkPull();
     if (c.classList.contains("sl2col") && typeof bankDraw === "function") bankDraw();
   };
-  var walletBeat = function () {
+  var walletBeat = function (only) {
     var sh = document.getElementById("cashsheet");
-    if (sh && !sh.hidden && document.visibilityState === "visible") trkPull();
+    if (sh && !sh.hidden && document.visibilityState === "visible") trkPull(Array.isArray(only) ? only : null);
   };
+  /* the live line's games, read again for the wallet as each one moves:
+     while the line is up the games' beat never runs, so the slip kept the
+     read from when it was opened and Goff 2+ read 69% with 2:44 left
+     (Dec 6, 2026) */
+  window.walletBeat = walletBeat;
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") walletBeat(); });
+  /* and every thirty seconds while the wallet is open, for a game the line
+     does not carry (a held copy costs nothing; ESPN is asked at most once
+     in five seconds a game) */
+  setInterval(function () { walletBeat(); }, 30000);
   (window.GAMEBEAT = window.GAMEBEAT || []).push(walletBeat);
   (window.FIGHTBEAT = window.FIGHTBEAT || []).push(walletBeat);
   /* ---- the slip, tracked: fights (Jose, Sep 29, 2026) ----
@@ -2306,7 +2330,7 @@
              with the card's start, so Hokit read 9:00 PM (Jose, Nov 14, 2026) */
           /* the side's chance to win, live from ESPN or its pregame
              projection, on every football moneyline leg (Nov 14, 2026) */
-          var wd2 = br0 && bv.k === "ml" && TRKD[gid], wp2 = wd2 && wd2.wp != null ? (bv.s === 0 ? 1 - wd2.wp : wd2.wp) : null;
+          var wd2 = br0 && bv.k === "ml" && trkFresh(TRKD[gid]) && TRKD[gid], wp2 = wd2 && wd2.wp != null ? (bv.s === 0 ? 1 - wd2.wp : wd2.wp) : null;
           /* and on every touchdown and head-to-head leg, its chance to land
              now: DraftKings' live price, else our own count (propChance) */
           var id2 = lg.sel || ("p:" + (lg.g || "") + ":" + (lg.market || lg.label || "") + ":" + (lg.pick || ""));
@@ -2459,7 +2483,7 @@
       var at = JSON.parse(localStorage.getItem(KEY) || "null");
       if (at) place(at.side === "l" ? M : innerWidth - 52 - M, at.y * innerHeight);
     } catch (e) {}
-    function openSheet() { bankDraw(); sheet.hidden = false; }
+    function openSheet() { bankDraw(); sheet.hidden = false; if (window.walletBeat) window.walletBeat(); }
     /* the board stands still under the panel: only the slips scroll
        (Jose, Sep 26, 2026) */
     var lockBg = function () { document.documentElement.classList.toggle("cashlock", !sheet.hidden); };
