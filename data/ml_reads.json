@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05",
+ "at": "2026-12-06",
  "week": 13,
  "note": "rank by call then won-before within each week; TAKE = model 75+ or model 60+ with the book 65+ on the same team; LEAN = model 60-74; book = sportsbook implied %, shown as information",
  "reads": [
@@ -9,11 +9,11 @@
    "home": "CLE",
    "pick": "CIN",
    "model": 79,
-   "book": 74,
+   "book": 76,
    "bookpick": "CIN",
    "agree": true,
    "won": 84,
-   "n": 25,
+   "n": 50,
    "call": "take",
    "rank": 1,
    "why": [
@@ -31,7 +31,7 @@
    "home": "DEN",
    "pick": "DEN",
    "model": 87,
-   "book": 90,
+   "book": 91,
    "bookpick": "DEN",
    "agree": true,
    "won": 83,
@@ -53,7 +53,7 @@
    "home": "NE",
    "pick": "BUF",
    "model": 74,
-   "book": 81,
+   "book": 80,
    "bookpick": "BUF",
    "agree": true,
    "won": 77,
@@ -119,7 +119,7 @@
    "home": "TB",
    "pick": "TB",
    "model": 66,
-   "book": 72,
+   "book": 71,
    "bookpick": "TB",
    "agree": true,
    "won": 75,
@@ -207,7 +207,7 @@
    "home": "ARI",
    "pick": "PHI",
    "model": 52,
-   "book": 63,
+   "book": 65,
    "bookpick": "PHI",
    "agree": true,
    "won": 61,
@@ -229,7 +229,7 @@
    "home": "PIT",
    "pick": "HOU",
    "model": 56,
-   "book": 55,
+   "book": 54,
    "bookpick": "HOU",
    "agree": true,
    "won": 58,
@@ -246,28 +246,6 @@
    "kick": "2026-12-07T01:20Z"
   },
   {
-   "gid": "401873096",
-   "away": "KC",
-   "home": "LAR",
-   "pick": "LAR",
-   "model": 55,
-   "book": 52,
-   "bookpick": "LAR",
-   "agree": true,
-   "won": 58,
-   "n": 153,
-   "call": null,
-   "rank": 12,
-   "why": [
-    "Last 3 games, win %: LAR 100%, KC 67%",
-    "QB play (EPA per dropback): LAR +0.18, KC +0.11",
-    "Offense success rate: LAR 50%, KC 48%",
-    "Offense EPA per play: LAR +0.07, KC +0.11"
-   ],
-   "week": 13,
-   "kick": "2026-12-04T01:15Z"
-  },
-  {
    "gid": "401873108",
    "away": "DAL",
    "home": "SEA",
@@ -279,7 +257,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 13,
+   "rank": 12,
    "why": [
     "Points per game: DAL 31.2, SEA 21.8",
     "SEA is starting a backup QB",
@@ -301,7 +279,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 14,
+   "rank": 13,
    "why": [
     "Points allowed per game: JAX 17.0, CHI 21.1",
     "QB play (EPA per dropback): JAX +0.26, CHI +0.10",
@@ -488,6 +466,28 @@
    "kick": "2026-12-13T18:00Z"
   },
   {
+   "gid": "401873122",
+   "away": "BUF",
+   "home": "GB",
+   "pick": "BUF",
+   "model": 58,
+   "book": 58,
+   "bookpick": "BUF",
+   "agree": true,
+   "won": 58,
+   "n": 153,
+   "call": null,
+   "rank": 9,
+   "why": [
+    "Points per game: BUF 29.6, GB 21.7",
+    "Last 3 games, win %: BUF 100%, GB 33%",
+    "Points allowed per game: BUF 19.8, GB 22.5",
+    "Win % this season: BUF 91%, GB 55%"
+   ],
+   "week": 14,
+   "kick": "2026-12-14T01:20Z"
+  },
+  {
    "gid": "401873119",
    "away": "KC",
    "home": "CIN",
@@ -499,7 +499,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 9,
+   "rank": 10,
    "why": [
     "Points per game: CIN 28.8, KC 24.8",
     "QB play (EPA per dropback): CIN +0.22, KC +0.12",
@@ -521,7 +521,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 10,
+   "rank": 11,
    "why": [
     "QB play (EPA per dropback): BAL -0.03, TB -0.10",
     "Pass defense, EPA allowed: BAL +0.08, TB -0.04",
@@ -543,7 +543,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 11,
+   "rank": 12,
    "why": [
     "Pass defense, EPA allowed: NYJ +0.16, DEN +0.03",
     "Defense, EPA allowed per play: NYJ +0.07, DEN -0.01",
@@ -565,7 +565,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 12,
+   "rank": 13,
    "why": [
     "CLE is starting a backup QB",
     "Last 3 games, point margin: ATL -17.7, CLE -0.3",
@@ -587,7 +587,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 13,
+   "rank": 14,
    "why": [
     "Last 3 games, win %: WSH 100%, HOU 67%",
     "Last 3 games, point margin: WSH +5.0, HOU +7.7",
