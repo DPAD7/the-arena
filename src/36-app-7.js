@@ -1981,6 +1981,11 @@
     };
     BUILT.forEach(function (x) { x.ls.forEach(function (b) { b.s2 = stOf(b); }); });
     var done = function (b) { return b.s2 === "won" || b.s2 === "lost"; };
+    /* a finished leg leaves its same-game group and sinks with the other
+       finished ones: Milton and Allen sat WON in the middle of the slip next
+       to their live moneylines (Jose, Dec 6, 2026: "the won joints move to
+       the bottom") */
+    BUILT.forEach(function (x) { x.ls.forEach(function (b) { b.eg = done(b) ? "d:" + b.id : b.grp; }); });
     var CNT = {};
     BUILT.forEach(function (x, ci) { if (isOpen[ci]) x.ls.forEach(function (b) { CNT[b.id] = (CNT[b.id] || 0) + 1; }); });
     /* among the finished, the shared ones lead so they line up with no gaps */
@@ -1988,10 +1993,10 @@
     var first = {};
     BUILT.forEach(function (x, ci) { if (isOpen[ci]) x.ls.forEach(function (b) { if (!first[b.id]) first[b.id] = b; }); });
     var UR = {};
-    BUILT.forEach(function (x, ci) { if (isOpen[ci]) x.ls.forEach(function (b) { UR[b.grp] = Math.min(UR[b.grp] == null ? Infinity : UR[b.grp], rank(b)); }); });
+    BUILT.forEach(function (x, ci) { if (isOpen[ci]) x.ls.forEach(function (b) { UR[b.eg] = Math.min(UR[b.eg] == null ? Infinity : UR[b.eg], rank(b)); }); });
     var keys = Object.keys(first).sort(function (a, b) {
       var A = first[a], B = first[b];
-      return UR[A.grp] - UR[B.grp] || (A.grp < B.grp ? -1 : A.grp > B.grp ? 1 : 0) || (A.ml || 0) - (B.ml || 0) || rank(A) - rank(B);
+      return UR[A.eg] - UR[B.eg] || (A.eg < B.eg ? -1 : A.eg > B.eg ? 1 : 0) || (A.ml || 0) - (B.ml || 0) || rank(A) - rank(B);
     });
     var cols = BUILT.map(function () { return []; }), used = BUILT.map(function () { return {}; });
     var legIn = function (ci, id) { return BUILT[ci].ls.filter(function (b) { return b.id === id; })[0]; };
@@ -2004,7 +2009,7 @@
       var cs = [];
       BUILT.forEach(function (x, ci) { if (isOpen[ci] && !used[ci][id] && legIn(ci, id)) cs.push(ci); });
       if (!cs.length) return;
-      var gNow = first[id].grp;
+      var gNow = first[id].eg;
       if (lastGrp !== null && gNow !== lastGrp) {
         var top = Math.max.apply(null, cols.map(function (c, ci) { return isOpen[ci] ? c.length : 0; }));
         cols.forEach(function (c, ci) { if (isOpen[ci]) while (c.length < top) c.push(null); });
