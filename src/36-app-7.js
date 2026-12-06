@@ -1971,16 +1971,24 @@
     });
     var cols = BUILT.map(function () { return []; }), used = BUILT.map(function () { return {}; });
     var legIn = function (ci, id) { return BUILT[ci].ls.filter(function (b) { return b.id === id; })[0]; };
+    /* side by side, each row is one game: a new game starts on a fresh row
+       in every open column, and a column with nothing on that game is
+       hatched -- Goff sat level with the Bears (Jose, Dec 6, 2026: "Why is
+       Goff on the same level as another player?") */
+    var lastGrp = null;
     keys.forEach(function (id) {
       var cs = [];
       BUILT.forEach(function (x, ci) { if (isOpen[ci] && !used[ci][id] && legIn(ci, id)) cs.push(ci); });
       if (!cs.length) return;
+      var gNow = first[id].grp;
+      if (lastGrp !== null && gNow !== lastGrp) {
+        var top = Math.max.apply(null, cols.map(function (c, ci) { return isOpen[ci] ? c.length : 0; }));
+        cols.forEach(function (c, ci) { if (isOpen[ci]) while (c.length < top) c.push(null); });
+      }
+      lastGrp = gNow;
       /* finished legs line up too: Jaguars with Jaguars, Chiefs with Chiefs
          (Jose, Nov 15, 2026: "simple logic") */
-      /* never a blank inside a same-game unit: the row lines up only when
-         no column is part way through this leg's game */
-      var mid = cs.some(function (ci) { var t = cols[ci][cols[ci].length - 1]; return t && t.grp === legIn(ci, id).grp; });
-      if (cs.length > 1 && !mid) {
+      if (cs.length > 1) {
         var row = Math.max.apply(null, cs.map(function (ci) { return cols[ci].length; }));
         cs.forEach(function (ci) {
           /* a blank holds the row: a later leg pulled up to fill it put NDSU
