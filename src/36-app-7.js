@@ -1795,6 +1795,17 @@
   window.cashNext = cashNext;
   /* -1, 0 or 1: yesterday or before, today, tomorrow or after, by the first
      kickoff or first bell among the slip's legs that the board can place */
+  /* a same-game parlay inside a slip is one unit: its legs sit together at
+     its kickoff, the moneyline first and then the men -- the Vikings split
+     the Bills' SGP on the Caesars 11-leg (Jose, Dec 6, 2026). A tie goes to
+     the game, so two legs off one game stay together with no marker too */
+  function legGrp(lg, bet, g) {
+    g = String(g || lg.g || "");
+    return g ? "g:" + g : lg.sgp ? "s:" + (bet && bet.id || "") + ":" + lg.sgp : "";
+  }
+  function legIsMl(lg) {
+    return /^0ML/.test(String(lg.sel || lg.id || "")) || / ML$/.test(String(lg.label || "")) || / \u2016 ML$/.test(String(lg.label || "")) ? 0 : 1;
+  }
   function slipDay(bet, kickOf) {
     var map = legMap(), k = 9e15;
     (bet.legs || []).forEach(function (lg) {
@@ -1952,7 +1963,12 @@
     var rank = function (b) { return (b.s2 === "live" ? 0 : done(b) ? 2e13 + (CNT[b.id] > 1 ? 0 : 5e12) : 1e13) + (b.k < 9e15 ? b.k / 1000 : 9e12); };
     var first = {};
     BUILT.forEach(function (x, ci) { if (isOpen[ci]) x.ls.forEach(function (b) { if (!first[b.id]) first[b.id] = b; }); });
-    var keys = Object.keys(first).sort(function (a, b) { return rank(first[a]) - rank(first[b]); });
+    var UR = {};
+    BUILT.forEach(function (x, ci) { if (isOpen[ci]) x.ls.forEach(function (b) { UR[b.grp] = Math.min(UR[b.grp] == null ? Infinity : UR[b.grp], rank(b)); }); });
+    var keys = Object.keys(first).sort(function (a, b) {
+      var A = first[a], B = first[b];
+      return UR[A.grp] - UR[B.grp] || (A.grp < B.grp ? -1 : A.grp > B.grp ? 1 : 0) || (A.ml || 0) - (B.ml || 0) || rank(A) - rank(B);
+    });
     var cols = BUILT.map(function () { return []; }), used = BUILT.map(function () { return {}; });
     var legIn = function (ci, id) { return BUILT[ci].ls.filter(function (b) { return b.id === id; })[0]; };
     keys.forEach(function (id) {
@@ -1961,7 +1977,10 @@
       if (!cs.length) return;
       /* finished legs line up too: Jaguars with Jaguars, Chiefs with Chiefs
          (Jose, Nov 15, 2026: "simple logic") */
-      if (cs.length > 1) {
+      /* never a blank inside a same-game unit: the row lines up only when
+         no column is part way through this leg's game */
+      var mid = cs.some(function (ci) { var t = cols[ci][cols[ci].length - 1]; return t && t.grp === legIn(ci, id).grp; });
+      if (cs.length > 1 && !mid) {
         var row = Math.max.apply(null, cs.map(function (ci) { return cols[ci].length; }));
         cs.forEach(function (ci) {
           /* a blank holds the row: a later leg pulled up to fill it put NDSU
@@ -2089,7 +2108,12 @@
       });
     }
     var legs = legsOn(dayk).sort()
-      .map(function (id) { var v = BANK.legs[id]; return {id: id, o: v.o, l: v.l, g: v.g, st: v.st}; });
+      .map(function (id) { var v = BANK.legs[id]; return {id: id, o: v.o, l: v.l, g: v.g, st: v.st, k: v.k ? Date.parse(v.k) : 9e15}; });
+    (function () {
+      var UK = {};
+      legs.forEach(function (x) { var u = x.g ? "g:" + x.g : "i:" + x.id; x.u = u; UK[u] = Math.min(UK[u] == null ? 9e15 : UK[u], x.k || 9e15); });
+      legs.sort(function (a, b) { return UK[a.u] - UK[b.u] || (a.u < b.u ? -1 : a.u > b.u ? 1 : 0) || legIsMl(a) - legIsMl(b) || (a.id < b.id ? -1 : 1); });
+    })();
     var state = "";
     /* the unit comes off the balance the moment the day has gold on it, the
        way DraftKings takes it when the slip is placed, and goes back if every
@@ -2141,11 +2165,15 @@
         (bet.legs || []).forEach(function (lg) { if (!once[lg.sel]) { once[lg.sel] = 1; onSlips[lg.sel] = (onSlips[lg.sel] || 0) + 1; } });
       });
       var open = (DKB.bets || []).map(function (bet) {
-        var legs0 = (bet.legs || []).map(function (lg, i) { return { lg: lg, k: kickOf(lg.sel), n: onSlips[lg.sel] || 1, i: i }; })
-          .sort(function (a, b) {
-            var sa = a.n > 1 ? 0 : 1, sb = b.n > 1 ? 0 : 1;
-            return sa - sb || a.k - b.k || a.i - b.i;      /* a tie keeps the book's order */
-          });
+        var legs0 = (bet.legs || []).map(function (lg, i) { return { lg: lg, k: kickOf(lg.sel), n: onSlips[lg.sel] || 1, i: i, u: legGrp(lg, bet) || "i:" + i, m: legIsMl(lg) }; });
+        /* each same-game unit leads or follows as one, at its own kickoff */
+        var U0 = {};
+        legs0.forEach(function (x) { var u = U0[x.u] || (U0[x.u] = { k: 9e15, s: 1 }); u.k = Math.min(u.k, x.k); if (x.n > 1) u.s = 0; });
+        legs0.sort(function (a, b) {
+          var ua = U0[a.u], ub = U0[b.u];
+          return ua.s - ub.s || ua.k - ub.k || (a.u < b.u ? -1 : a.u > b.u ? 1 : 0) ||
+            a.m - b.m || a.k - b.k || a.i - b.i;      /* a tie keeps the book's order */
+        });
         return { bet: bet, legs: legs0.map(function (x) { return x.lg; }), k: legs0.length ? legs0[0].k : 9e15 };
       }).sort(function (a, b) { return a.k - b.k; })
         .map(function (x) { return Object.assign({}, x.bet, { legs: x.legs }); })
@@ -2296,6 +2324,7 @@
           /* a leg with no board selection (a non-QB TD, a count prop) is known by
              its game and market, so two of them never share one row */
           return { id: id2, nm: nm2, opp: opp2, k: k2, wp: wp2, o: String(lg.odds || "").replace("-", "\u2212"), l: lab,
+                   grp: legGrp(lg, bet, gid) || "i:" + id2, ml: (br0 && bv.k === "ml") || (fr0 && fv.k === "fml") ? 0 : legIsMl(lg),
                    /* what DraftKings said, or else what the tracker settled
                       it as: a slip tracked from the board has nobody else to
                       say (Oct 3, 2026: all six won and the card sat open) */
