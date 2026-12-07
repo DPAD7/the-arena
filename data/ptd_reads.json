@@ -1,15 +1,7 @@
 {
- "at": "2026-12-06",
+ "at": "2026-12-07",
  "note": "1+ passing TD model (research/nfl_ptd): trained 2016-21, no odds; blind: 80+ hit 84-86%, 75-79 hit 75%, under 75 hit 63-72%",
  "reads": {
-  "4432577": {
-   "p": 0.808,
-   "name": "C.J. Stroud"
-  },
-  "3116407": {
-   "p": 0.753,
-   "name": "Mason Rudolph"
-  },
   "2577417": {
    "p": 0.833,
    "name": "Dak Prescott"
@@ -65,6 +57,10 @@
   "4360698": {
    "p": 0.626,
    "name": "Joe Milton III"
+  },
+  "4432577": {
+   "p": 0.8,
+   "name": "C.J. Stroud"
   },
   "4426348": {
    "p": 0.76,
@@ -122,8 +118,12 @@
    "p": 0.832,
    "name": "Jordan Love"
   },
+  "3116407": {
+   "p": 0.695,
+   "name": "Mason Rudolph"
+  },
   "4360310": {
-   "p": 0.877,
+   "p": 0.897,
    "name": "Trevor Lawrence"
   },
   "4428512": {
@@ -400,6 +400,16 @@
    "4036378": {
     "p": 0.832,
     "name": "Jordan Love"
+   }
+  },
+  "401873123": {
+   "3116407": {
+    "p": 0.695,
+    "name": "Mason Rudolph"
+   },
+   "4360310": {
+    "p": 0.897,
+    "name": "Trevor Lawrence"
    }
   }
  }
