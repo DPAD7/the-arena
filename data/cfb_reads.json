@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T14:05:22Z",
+ "at": "2026-12-07T20:04:44Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -7,121 +7,6 @@
   "ptd2": "model 70%+ with an ESPN line"
  },
  "reads": {
-  "401858318": {
-   "away": "WAKE",
-   "home": "MIA",
-   "kick": "2026-12-05T17:00Z",
-   "ml": {
-    "pick": "MIA",
-    "p": 0.575334,
-    "call": null,
-    "why": [
-     "Average margin: MIA +16.0, WAKE +17.7",
-     "Rushing yards allowed per game: MIA 71, WAKE 99",
-     "Margin rating: MIA +15.1, WAKE +13.7",
-     "Passing yards per game: MIA 324, WAKE 280"
-    ],
-    "qbs": [
-     "Gio Lopez",
-     "Darian Mensah"
-    ]
-   },
-   "h2h": {
-    "pick": "Darian Mensah",
-    "pick_id": "5121169",
-    "team": "MIA",
-    "p": 0.689987,
-    "call": null,
-    "has_line": true,
-    "qbs": [
-     [
-      "4920227",
-      "Gio Lopez"
-     ],
-     [
-      "5121169",
-      "Darian Mensah"
-     ]
-    ]
-   },
-   "ptd": {
-    "4920227": {
-     "name": "Gio Lopez",
-     "team": "WAKE",
-     "p1": 0.793416,
-     "take1": false,
-     "p2": 0.475968,
-     "take2": false,
-     "has_line": true
-    },
-    "5121169": {
-     "name": "Darian Mensah",
-     "team": "MIA",
-     "p1": 0.906001,
-     "take1": true,
-     "p2": 0.688434,
-     "take2": false,
-     "has_line": true
-    }
-   }
-  },
-  "401869536": {
-   "away": "TOL",
-   "home": "BUFF",
-   "kick": "2026-12-05T17:00Z",
-   "ml": {
-    "pick": "TOL",
-    "p": 0.617597,
-    "call": null,
-    "why": [
-     "Margin rating: TOL +1.3, BUFF -1.2",
-     "Points per game: TOL 30.3, BUFF 24.1",
-     "Rushing yards allowed per game: TOL 109, BUFF 171"
-    ],
-    "qbs": [
-     "John Alan Richter",
-     "Jason Wright"
-    ]
-   },
-   "h2h": {
-    "pick": "John Alan Richter",
-    "pick_id": "5082330",
-    "team": "TOL",
-    "p": 0.629579,
-    "call": null,
-    "has_line": true,
-    "qbs": [
-     [
-      "5082330",
-      "John Alan Richter"
-     ],
-     [
-      "5222591",
-      "Jason Wright"
-     ]
-    ]
-   },
-   "ptd": {
-    "5222591": {
-     "name": "Jason Wright",
-     "team": "BUFF",
-     "p1": 0.686583,
-     "take1": false,
-     "p2": 0.337423,
-     "take2": false,
-     "has_line": true
-    },
-    "5082330": {
-     "name": "John Alan Richter",
-     "team": "TOL",
-     "p1": 0.822598,
-     "take1": false,
-     "p2": 0.514545,
-     "take2": false,
-     "has_line": true
-    }
-   }
-  },
   "401869545": {
    "away": "TEX",
    "home": "UGA",
@@ -318,7 +203,7 @@
     "pick": "Cale Hellums",
     "pick_id": "5150297",
     "team": "ARMY",
-    "p": 0.578858,
+    "p": 0.552258,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -336,18 +221,18 @@
     "5220473": {
      "name": "Jackson Gutierrez",
      "team": "NAVY",
-     "p1": 0.50792,
+     "p1": 0.526519,
      "take1": false,
-     "p2": 0.187931,
+     "p2": 0.198216,
      "take2": false,
      "has_line": true
     },
     "5150297": {
      "name": "Cale Hellums",
      "team": "ARMY",
-     "p1": 0.447701,
+     "p1": 0.412989,
      "take1": false,
-     "p2": 0.145734,
+     "p2": 0.12962,
      "take2": false,
      "has_line": true
     }
