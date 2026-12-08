@@ -95467,7 +95467,7 @@
   "right": "Ethyn Ewing",
   "rounds": 3,
   "start": "2026-12-13T01:45Z",
-  "read": "2026-12-08T14:02Z",
+  "read": "2026-12-08T20:02Z",
   "markets": {
    "Moneyline": {
     "Kyler Phillips": [
@@ -95497,8 +95497,48 @@
   "right": "Charles Johnson",
   "rounds": 3,
   "start": "2026-12-13T03:15Z",
-  "read": "2026-12-08T14:02Z",
+  "read": "2026-12-08T20:02Z",
   "markets": {
+   "Finish Only Moneyline (If Decision No Action)": {
+    "Brandon Moreno": [
+     "-200",
+     "0QA396284133#2398411045_13L9034Q11Q21"
+    ],
+    "Charles Johnson": [
+     "+145",
+     "0QA396284133#2398411092_13L9034Q12Q23"
+    ]
+   },
+   "Decision Only Moneyline (If Finish No Action)": {
+    "Brandon Moreno": [
+     "-320",
+     "0QA396284134#2398411047_13L9034Q11Q21"
+    ],
+    "Charles Johnson": [
+     "+215",
+     "0QA396284134#2398411090_13L9034Q12Q23"
+    ]
+   },
+   "Round 1 Only Moneyline (Any Other Result No Action)": {
+    "Brandon Moreno": [
+     "-220",
+     "0QA396284158#2398411070_13L9034Q10Q21"
+    ],
+    "Charles Johnson": [
+     "+165",
+     "0QA396284158#2398411082_13L9034Q12Q23"
+    ]
+   },
+   "Submission Only Moneyline (If Decision or KO/TKO/DQ No Action)": {
+    "Brandon Moreno": [
+     "-245",
+     "0QA396284157#2398411069_13L9034Q10Q21"
+    ],
+    "Charles Johnson": [
+     "+180",
+     "0QA396284157#2398411083_13L9034Q12Q23"
+    ]
+   },
    "Moneyline": {
     "Brandon Moreno": [
      "-238",
@@ -95507,6 +95547,36 @@
     "Charles Johnson": [
      "+195",
      "0ML87517356_3"
+    ]
+   },
+   "KO/TKO/DQ Only Moneyline (If Decision or Submission No Action)": {
+    "Brandon Moreno": [
+     "-170",
+     "0QA396284156#2398411063_13L9034Q10Q21"
+    ],
+    "Charles Johnson": [
+     "+130",
+     "0QA396284156#2398411089_13L9034Q12Q23"
+    ]
+   },
+   "Point Spread": {
+    "Brandon Moreno": [
+     "-110",
+     "0HC87610609N350_1"
+    ],
+    "Charles Johnson": [
+     "-120",
+     "0HC87610609P350_3"
+    ]
+   },
+   "Alternate Point Spread": {
+    "Brandon Moreno": [
+     "-800",
+     "0HC87610610P750_1"
+    ],
+    "Charles Johnson": [
+     "+475",
+     "0HC87610610N750_3"
     ]
    },
    "Total Rounds": {
@@ -95518,6 +95588,468 @@
      "+280",
      "0OU87581814U250_3"
     ]
+   },
+   "Alternate Total Rounds": {
+    "Over": [
+     "-900",
+     "0OU87610608O150_1"
+    ],
+    "Under": [
+     "+475",
+     "0OU87610608U150_3"
+    ]
+   },
+   "Fight to End in the 1st 60 Seconds of Round 1": {
+    "Yes": [
+     "+2500",
+     "0QA396284137#2398411065_13L9034Q11Q22"
+    ]
+   },
+   "Point to Be Deducted": {
+    "Yes": [
+     "+2000",
+     "0QA396284122#2398411033_13L9034Q10Q20"
+    ]
+   },
+   "Fight to End in the Last 10 Seconds of Any Round": {
+    "Yes": [
+     "+6000",
+     "0QA396284159#2398411072_13L9034Q11714Q20"
+    ]
+   },
+   "Fight to Be Won by Unanimous Decision": {
+    "Yes": [
+     "-225",
+     "0QA396284127#2398411039_13L9034Q11Q22"
+    ],
+    "No": [
+     "+165",
+     "0QA396284127#2398411098_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Be Won by Split or Majority Decision": {
+    "Yes": [
+     "+550",
+     "0QA396284128#2398411040_13L9034Q11Q22"
+    ],
+    "No": [
+     "-1000",
+     "0QA396284128#2398411097_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Go the Distance": {
+    "Yes": [
+     "-330",
+     "0QA396284115#2398411027_13L9034Q10Q20"
+    ],
+    "No": [
+     "+235",
+     "0QA396284115#2398411107_13L9034Q10Q21"
+    ]
+   },
+   "Winning Round and Method": {
+    "Round 1 - KO/TKO/DQ": [
+     "+900",
+     "0QA396284135#2398411046_13L9034Q11Q21"
+    ],
+    "Round 1 \u2013 Submission": [
+     "+1400",
+     "0QA396284135#2398411078_14L9034Q12Q21"
+    ],
+    "Round 2 - KO/TKO/DQ": [
+     "+1200",
+     "0QA396284135#2398411117_13L9034Q11Q22"
+    ],
+    "Round 2 \u2013 Submission": [
+     "+1800",
+     "0QA396284135#2398411122_14L9034Q12Q22"
+    ],
+    "Round 3 - KO/TKO/DQ": [
+     "+1800",
+     "0QA396284135#2398411138_13L9034Q11Q23"
+    ],
+    "Round 3 \u2013 Submission": [
+     "+2500",
+     "0QA396284135#2398411141_14L9034Q12Q23"
+    ],
+    "Fight to go the Distance": [
+     "-330",
+     "0QA396284135#2398411180_13L9034Q10Q22"
+    ]
+   },
+   "Alternate Round Betting": {
+    "Brandon Moreno to Win in Rounds 1-2": [
+     "+500",
+     "0QA396284118#2398411031_13L9034Q11Q21"
+    ],
+    "Brandon Moreno to Win in Round 3 or on Decision": [
+     "-170",
+     "0QA396284118#2398411112_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284118#2398411166_13L9034Q19Q29"
+    ],
+    "Charles Johnson to Win in Rounds 1-2": [
+     "+900",
+     "0QA396284118#2398411133_15L9034Q15Q25"
+    ],
+    "Charles Johnson to Win in Round 3 or on Decision": [
+     "+250",
+     "0QA396284118#2398411151_15L9034Q17Q27"
+    ]
+   },
+   "Round and Method Betting": {
+    "Brandon Moreno to Win by KO/TKO/DQ in Round 1": [
+     "+1400",
+     "0QA396284120#2398411030_13L9034Q11Q21"
+    ],
+    "Brandon Moreno to Win by KO/TKO/DQ in Round 2": [
+     "+1800",
+     "0QA396284120#2398411105_13L9034Q12Q22"
+    ],
+    "Brandon Moreno to Win by KO/TKO/DQ in Round 3": [
+     "+2800",
+     "0QA396284120#2398411111_13L9034Q13Q23"
+    ],
+    "Brandon Moreno to Win by Submission in Round 1": [
+     "+1800",
+     "0QA396284120#2398411147_13L9034Q16Q26"
+    ],
+    "Brandon Moreno to Win by Submission in Round 2": [
+     "+2500",
+     "0QA396284120#2398411150_13L9034Q17Q27"
+    ],
+    "Brandon Moreno to Win by Submission in Round 3": [
+     "+3500",
+     "0QA396284120#2398411162_13L9034Q18Q28"
+    ],
+    "To Go the Distance": [
+     "-330",
+     "0QA396284120#2398411204_13L9034Q121Q221"
+    ],
+    "Charles Johnson to Win by KO/TKO/DQ in Round 1": [
+     "+2200",
+     "0QA396284120#2398411178_15L9034Q111Q211"
+    ],
+    "Charles Johnson to Win by KO/TKO/DQ in Round 2": [
+     "+2800",
+     "0QA396284120#2398411182_15L9034Q112Q212"
+    ],
+    "Charles Johnson to Win by KO/TKO/DQ in Round 3": [
+     "+3500",
+     "0QA396284120#2398411188_15L9034Q113Q213"
+    ],
+    "Charles Johnson to Win by Submission in Round 1": [
+     "+4000",
+     "0QA396284120#2398411194_15L9034Q116Q216"
+    ],
+    "Charles Johnson to Win by Submission in Round 2": [
+     "+5000",
+     "0QA396284120#2398411196_15L9034Q117Q217"
+    ],
+    "Charles Johnson to Win by Submission in Round 3": [
+     "+6000",
+     "0QA396284120#2398411198_15L9034Q118Q218"
+    ]
+   },
+   "To Win Fight and Under Rounds": {
+    "Brandon Moreno To Win And Under 0.5": [
+     "+2200",
+     "0QA396284123#2398411034_13L9034Q11Q21"
+    ],
+    "Brandon Moreno To Win And Under 1.5": [
+     "+650",
+     "0QA396284123#2398411115_13L9034Q11Q23"
+    ],
+    "Charles Johnson To Win And Under 0.5": [
+     "+4000",
+     "0QA396284123#2398411101_14L9034Q12Q22"
+    ],
+    "Charles Johnson To Win And Under 1.5": [
+     "+1200",
+     "0QA396284123#2398411124_14L9034Q12Q24"
+    ]
+   },
+   "To Win Fight and Over Rounds": {
+    "Brandon Moreno To Win And Over 1.5": [
+     "-225",
+     "0QA396284124#2398411116_13L9034Q11Q23"
+    ],
+    "Brandon Moreno To Win And Over 2.5": [
+     "-175",
+     "0QA396284124#2398411136_13L9034Q11Q25"
+    ],
+    "Charles Johnson To Win And Over 1.5": [
+     "+205",
+     "0QA396284124#2398411123_14L9034Q12Q24"
+    ],
+    "Charles Johnson To Win And Over 2.5": [
+     "+250",
+     "0QA396284124#2398411142_14L9034Q12Q26"
+    ]
+   },
+   "Round 1 Point Spread": {
+    "Brandon Moreno": [
+     "-400",
+     "0HC87610611P150_1"
+    ],
+    "Charles Johnson": [
+     "+275",
+     "0HC87610611N150_3"
+    ]
+   },
+   "Round 2 Point Spread": {
+    "Brandon Moreno": [
+     "-400",
+     "0HC87610612P150_1"
+    ],
+    "Charles Johnson": [
+     "+275",
+     "0HC87610612N150_3"
+    ]
+   },
+   "Round 3 Point Spread": {
+    "Brandon Moreno": [
+     "-390",
+     "0HC87610613P150_1"
+    ],
+    "Charles Johnson": [
+     "+270",
+     "0HC87610613N150_3"
+    ]
+   },
+   "Fight to Start Round 2": {
+    "Yes": [
+     "-1400",
+     "0QA396284125#2398411037_13L9034Q11Q22"
+    ],
+    "No": [
+     "+650",
+     "0QA396284125#2398411100_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Start Round 3": {
+    "Yes": [
+     "-525",
+     "0QA396284126#2398411038_13L9034Q11Q22"
+    ],
+    "No": [
+     "+340",
+     "0QA396284126#2398411099_13L9034Q13Q24"
+    ]
+   },
+   "Round Betting": {
+    "Brandon Moreno Round 1": [
+     "+850",
+     "0QA396284116#2398411028_13L9034Q11Q20"
+    ],
+    "Brandon Moreno Round 2": [
+     "+1100",
+     "0QA396284116#2398411109_13L9034Q11Q22"
+    ],
+    "Brandon Moreno Round 3": [
+     "+1800",
+     "0QA396284116#2398411131_13L9034Q11Q24"
+    ],
+    "Brandon Moreno By Decision": [
+     "-140",
+     "0QA396284116#2398411176_13L9034Q11Q210"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284116#2398411186_15L9034Q10Q212"
+    ],
+    "Charles Johnson Round 1": [
+     "+1600",
+     "0QA396284116#2398411108_14L9034Q12Q21"
+    ],
+    "Charles Johnson Round 2": [
+     "+2000",
+     "0QA396284116#2398411130_14L9034Q12Q23"
+    ],
+    "Charles Johnson Round 3": [
+     "+2500",
+     "0QA396284116#2398411148_14L9034Q12Q25"
+    ],
+    "Charles Johnson By Decision": [
+     "+300",
+     "0QA396284116#2398411184_14L9034Q12Q211"
+    ]
+   },
+   "Winning Round": {
+    "Round 1": [
+     "+650",
+     "0QA396284121#2398411032_13L9034Q11Q20"
+    ],
+    "Round 2": [
+     "+750",
+     "0QA396284121#2398411103_13L9034Q11Q21"
+    ],
+    "Round 3": [
+     "+1100",
+     "0QA396284121#2398411113_13L9034Q11Q22"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284121#2398411145_13L9034Q11Q26"
+    ],
+    "By Decision": [
+     "-330",
+     "0QA396284121#2398411152_13L9034Q11Q25"
+    ]
+   },
+   "Charles Johnson to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "+700",
+     "0QA396284138#2398411066_13L9034Q11Q22"
+    ],
+    "No": [
+     "-1600",
+     "0QA396284138#2398411086_13L9034Q13Q24"
+    ]
+   },
+   "Brandon Moreno to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "+400",
+     "0QA396284139#2398411067_13L9034Q11Q22"
+    ],
+    "No": [
+     "-650",
+     "0QA396284139#2398411085_13L9034Q13Q24"
+    ]
+   },
+   "Method of Victory Double Chance": {
+    "Brandon Moreno to Win by KO/TKO/DQ or Decision": [
+     "-225",
+     "0QA396284119#2398411035_13L9034Q11Q21"
+    ],
+    "Brandon Moreno to Win by KO/TKO/DQ or Submission": [
+     "+400",
+     "0QA396284119#2398411102_13L9034Q12Q22"
+    ],
+    "Brandon Moreno to Win by Submission or Decision": [
+     "-200",
+     "0QA396284119#2398411114_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284119#2398411154_13L9034Q17Q27"
+    ],
+    "Charles Johnson to Win by KO/TKO/DQ or Decision": [
+     "+200",
+     "0QA396284119#2398411125_15L9034Q14Q24"
+    ],
+    "Charles Johnson to Win by KO/TKO/DQ or Submission": [
+     "+700",
+     "0QA396284119#2398411135_15L9034Q15Q25"
+    ],
+    "Charles Johnson to Win by Submission or Decision": [
+     "+240",
+     "0QA396284119#2398411144_15L9034Q16Q26"
+    ]
+   },
+   "Alternate Method of Victory Double Chance": {
+    "Brandon Moreno to Win By KO/TKO/DQ or Charles Johnson to Win by Submission": [
+     "+475",
+     "0QA396284140#2398411068_13L9034Q10Q21"
+    ],
+    "Brandon Moreno to Win By KO/TKO/DQ or Charles Johnson to Win by Decision": [
+     "+165",
+     "0QA396284140#2398411084_13L9034Q10Q22"
+    ],
+    "Brandon Moreno to Win By Submission or Charles Johnson to Win by KO/TKO/DQ": [
+     "+425",
+     "0QA396284140#2398411118_13L9034Q10Q23"
+    ],
+    "Brandon Moreno to Win By Submission or Charles Johnson to Win by Decision": [
+     "+185",
+     "0QA396284140#2398411121_13L9034Q10Q24"
+    ],
+    "Brandon Moreno to Win By Decision or Charles Johnson to Win by KO/TKO/DQ": [
+     "-200",
+     "0QA396284140#2398411139_13L9034Q10Q25"
+    ],
+    "Brandon Moreno to Win By Decision or Charles Johnson to Win by Submission": [
+     "-170",
+     "0QA396284140#2398411140_13L9034Q10Q26"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284140#2398411157_13L9034Q10Q27"
+    ]
+   },
+   "Exact Method of Victory": {
+    "KO/TKO/DQ": [
+     "+400",
+     "0QA396284117#2398411029_13L9034Q11Q21"
+    ],
+    "Submission": [
+     "+600",
+     "0QA396284117#2398411106_13L9034Q12Q22"
+    ],
+    "Decision": [
+     "-330",
+     "0QA396284117#2398411110_15L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284117#2398411129_15L9034Q14Q24"
+    ]
+   },
+   "Brandon Moreno to Win by Unanimous Decision": {
+    "Yes": [
+     "-115",
+     "0QA396284129#2398411041_13L9034Q11Q22"
+    ]
+   },
+   "Charles Johnson to Win by Unanimous Decision": {
+    "Yes": [
+     "+330",
+     "0QA396284130#2398411042_13L9034Q11Q22"
+    ]
+   },
+   "Brandon Moreno to Win by Split or Majority Decision": {
+    "Yes": [
+     "+800",
+     "0QA396284131#2398411043_13L9034Q11Q22"
+    ]
+   },
+   "Charles Johnson to Win by Split or Majority Decision": {
+    "Yes": [
+     "+1400",
+     "0QA396284132#2398411044_13L9034Q11Q22"
+    ]
+   },
+   "KO/TKO/DQ": {
+    "Brandon Moreno": [
+     "+700",
+     "0QA396284166#2398411073_13L9034Q11Q22"
+    ],
+    "Charles Johnson": [
+     "+1000",
+     "0QA396284166#2398411079_13L9034Q13Q24"
+    ]
+   },
+   "Submission": {
+    "Brandon Moreno": [
+     "+900",
+     "0QA396284167#2398411074_13L9034Q11Q22"
+    ],
+    "Charles Johnson": [
+     "+2000",
+     "0QA396284167#2398411077_13L9034Q13Q24"
+    ]
+   },
+   "Decision": {
+    "Brandon Moreno": [
+     "-140",
+     "0QA396284168#2398411075_13L9034Q11Q22"
+    ],
+    "Charles Johnson": [
+     "+300",
+     "0QA396284168#2398411076_13L9034Q13Q24"
+    ]
    }
   }
  },
@@ -95525,18 +96057,88 @@
   "dk": "34773749",
   "left": "Sergei Pavlovich",
   "right": "Alex Pereira",
-  "rounds": 3,
+  "rounds": 5,
   "start": "2026-12-13T03:45Z",
-  "read": "2026-12-08T14:02Z",
+  "read": "2026-12-08T20:02Z",
   "markets": {
+   "Finish Only Moneyline (If Decision No Action)": {
+    "Sergei Pavlovich": [
+     "-235",
+     "0QA396284025#2398410719_13L9034Q11Q21"
+    ],
+    "Alex Pereira": [
+     "+165",
+     "0QA396284025#2398410766_13L9034Q12Q23"
+    ]
+   },
+   "Decision Only Moneyline (If Finish No Action)": {
+    "Sergei Pavlovich": [
+     "-165",
+     "0QA396284026#2398410721_13L9034Q11Q21"
+    ],
+    "Alex Pereira": [
+     "+120",
+     "0QA396284026#2398410764_13L9034Q12Q23"
+    ]
+   },
+   "Round 1 Only Moneyline (Any Other Result No Action)": {
+    "Sergei Pavlovich": [
+     "-235",
+     "0QA396284050#2398410744_13L9034Q10Q21"
+    ],
+    "Alex Pereira": [
+     "+175",
+     "0QA396284050#2398410756_13L9034Q12Q23"
+    ]
+   },
+   "Submission Only Moneyline (If Decision or KO/TKO/DQ No Action)": {
+    "Sergei Pavlovich": [
+     "-125",
+     "0QA396284049#2398410743_13L9034Q10Q21"
+    ],
+    "Alex Pereira": [
+     "-105",
+     "0QA396284049#2398410757_13L9034Q12Q23"
+    ]
+   },
    "Moneyline": {
     "Sergei Pavlovich": [
-     "-218",
+     "-192",
      "0ML86591594_1"
     ],
     "Alex Pereira": [
-     "+180",
+     "+160",
      "0ML86591594_3"
+    ]
+   },
+   "KO/TKO/DQ Only Moneyline (If Decision or Submission No Action)": {
+    "Sergei Pavlovich": [
+     "-235",
+     "0QA396284048#2398410737_13L9034Q10Q21"
+    ],
+    "Alex Pereira": [
+     "+175",
+     "0QA396284048#2398410763_13L9034Q12Q23"
+    ]
+   },
+   "Point Spread": {
+    "Sergei Pavlovich": [
+     "-175",
+     "0HC87610603N550_1"
+    ],
+    "Alex Pereira": [
+     "+130",
+     "0HC87610603P550_3"
+    ]
+   },
+   "Alternate Point Spread": {
+    "Sergei Pavlovich": [
+     "-280",
+     "0HC87610604P1350_1"
+    ],
+    "Alex Pereira": [
+     "+205",
+     "0HC87610604N1350_3"
     ]
    },
    "Total Rounds": {
@@ -95548,6 +96150,620 @@
      "-120",
      "0OU87406772U150_3"
     ]
+   },
+   "Alternate Total Rounds": {
+    "Over": [
+     "+380",
+     "0OU87610602O450_1"
+    ],
+    "Under": [
+     "-650",
+     "0OU87610602U450_3"
+    ]
+   },
+   "Fight to End in the 1st 60 Seconds of Round 1": {
+    "Yes": [
+     "+650",
+     "0QA396284029#2398410739_13L9034Q11Q22"
+    ],
+    "No": [
+     "-1400",
+     "0QA396284029#2398410761_13L9034Q13Q24"
+    ]
+   },
+   "Point to Be Deducted": {
+    "Yes": [
+     "+2000",
+     "0QA396284014#2398410707_13L9034Q10Q20"
+    ]
+   },
+   "Fight to End in the Last 10 Seconds of Any Round": {
+    "Yes": [
+     "+1600",
+     "0QA396284051#2398410746_13L9034Q11714Q20"
+    ]
+   },
+   "Fight to Be Won by Unanimous Decision": {
+    "Yes": [
+     "+500",
+     "0QA396284019#2398410713_13L9034Q11Q22"
+    ],
+    "No": [
+     "-900",
+     "0QA396284019#2398410772_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Be Won by Split or Majority Decision": {
+    "Yes": [
+     "+2500",
+     "0QA396284020#2398410714_13L9034Q11Q22"
+    ]
+   },
+   "Fight to Go the Distance": {
+    "Yes": [
+     "+450",
+     "0QA396284007#2398410701_13L9034Q10Q20"
+    ],
+    "No": [
+     "-750",
+     "0QA396284007#2398410781_13L9034Q10Q21"
+    ]
+   },
+   "Winning Round and Method": {
+    "Round 1 - KO/TKO/DQ": [
+     "+130",
+     "0QA396284027#2398410720_13L9034Q11Q21"
+    ],
+    "Round 1 \u2013 Submission": [
+     "+2200",
+     "0QA396284027#2398410752_14L9034Q12Q21"
+    ],
+    "Round 2 - KO/TKO/DQ": [
+     "+300",
+     "0QA396284027#2398410791_13L9034Q11Q22"
+    ],
+    "Round 2 \u2013 Submission": [
+     "+5000",
+     "0QA396284027#2398410796_14L9034Q12Q22"
+    ],
+    "Round 3 - KO/TKO/DQ": [
+     "+700",
+     "0QA396284027#2398410812_13L9034Q11Q23"
+    ],
+    "Round 3 \u2013 Submission": [
+     "+10000",
+     "0QA396284027#2398410815_14L9034Q12Q23"
+    ],
+    "Round 4 - KO/TKO/DQ": [
+     "+1400",
+     "0QA396284027#2398410830_13L9034Q11Q24"
+    ],
+    "Round 4 \u2013 Submission": [
+     "+15000",
+     "0QA396284027#2398410832_14L9034Q12Q24"
+    ],
+    "Round 5 - KO/TKO/DQ": [
+     "+2000",
+     "0QA396284027#2398410843_13L9034Q11Q25"
+    ],
+    "Round 5 \u2013 Submission": [
+     "+25000",
+     "0QA396284027#2398410844_14L9034Q12Q25"
+    ],
+    "Fight to go the Distance": [
+     "+450",
+     "0QA396284027#2398410851_13L9034Q10Q22"
+    ]
+   },
+   "Alternate Round Betting": {
+    "Sergei Pavlovich to Win in Rounds 1-2": [
+     "+105",
+     "0QA396284010#2398410705_13L9034Q11Q21"
+    ],
+    "Sergei Pavlovich to Win in Rounds 3-4": [
+     "+750",
+     "0QA396284010#2398410778_13L9034Q12Q22"
+    ],
+    "Sergei Pavlovich to Win in Round 5 or on Decision": [
+     "+600",
+     "0QA396284010#2398410801_13L9034Q14Q24"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284010#2398410840_13L9034Q19Q29"
+    ],
+    "Alex Pereira to Win in Rounds 1-2": [
+     "+300",
+     "0QA396284010#2398410807_15L9034Q15Q25"
+    ],
+    "Alex Pereira to Win in Rounds 3-4": [
+     "+1200",
+     "0QA396284010#2398410820_15L9034Q16Q26"
+    ],
+    "Alex Pereira to Win in Round 5 or on Decision": [
+     "+900",
+     "0QA396284010#2398410835_15L9034Q18Q28"
+    ]
+   },
+   "Round and Method Betting": {
+    "Sergei Pavlovich to Win by KO/TKO/DQ in Round 1": [
+     "+240",
+     "0QA396284012#2398410704_13L9034Q11Q21"
+    ],
+    "Sergei Pavlovich to Win by KO/TKO/DQ in Round 2": [
+     "+500",
+     "0QA396284012#2398410779_13L9034Q12Q22"
+    ],
+    "Sergei Pavlovich to Win by KO/TKO/DQ in Round 3": [
+     "+1100",
+     "0QA396284012#2398410785_13L9034Q13Q23"
+    ],
+    "Sergei Pavlovich to Win by KO/TKO/DQ in Round 4": [
+     "+2200",
+     "0QA396284012#2398410802_13L9034Q14Q24"
+    ],
+    "Sergei Pavlovich to Win by KO/TKO/DQ in Round 5": [
+     "+3500",
+     "0QA396284012#2398410806_13L9034Q15Q25"
+    ],
+    "Sergei Pavlovich to Win by Submission in Round 1": [
+     "+4000",
+     "0QA396284012#2398410821_13L9034Q16Q26"
+    ],
+    "Sergei Pavlovich to Win by Submission in Round 2": [
+     "+8000",
+     "0QA396284012#2398410824_13L9034Q17Q27"
+    ],
+    "Sergei Pavlovich to Win by Submission in Round 3": [
+     "+15000",
+     "0QA396284012#2398410836_13L9034Q18Q28"
+    ],
+    "Sergei Pavlovich to Win by Submission in Round 4": [
+     "+25000",
+     "0QA396284012#2398410839_13L9034Q19Q29"
+    ],
+    "Sergei Pavlovich to Win by Submission in Round 5": [
+     "+35000",
+     "0QA396284012#2398410847_13L9034Q110Q210"
+    ],
+    "To Go the Distance": [
+     "+450",
+     "0QA396284012#2398410863_13L9034Q121Q221"
+    ],
+    "Alex Pereira to Win by KO/TKO/DQ in Round 1": [
+     "+500",
+     "0QA396284012#2398410850_15L9034Q111Q211"
+    ],
+    "Alex Pereira to Win by KO/TKO/DQ in Round 2": [
+     "+1000",
+     "0QA396284012#2398410852_15L9034Q112Q212"
+    ],
+    "Alex Pereira to Win by KO/TKO/DQ in Round 3": [
+     "+2200",
+     "0QA396284012#2398410855_15L9034Q113Q213"
+    ],
+    "Alex Pereira to Win by KO/TKO/DQ in Round 4": [
+     "+3000",
+     "0QA396284012#2398410856_15L9034Q114Q214"
+    ],
+    "Alex Pereira to Win by KO/TKO/DQ in Round 5": [
+     "+5000",
+     "0QA396284012#2398410857_15L9034Q115Q215"
+    ],
+    "Alex Pereira to Win by Submission in Round 1": [
+     "+4500",
+     "0QA396284012#2398410858_15L9034Q116Q216"
+    ],
+    "Alex Pereira to Win by Submission in Round 2": [
+     "+9000",
+     "0QA396284012#2398410859_15L9034Q117Q217"
+    ],
+    "Alex Pereira to Win by Submission in Round 3": [
+     "+15000",
+     "0QA396284012#2398410860_15L9034Q118Q218"
+    ],
+    "Alex Pereira to Win by Submission in Round 4": [
+     "+25000",
+     "0QA396284012#2398410861_15L9034Q119Q219"
+    ],
+    "Alex Pereira to Win by Submission in Round 5": [
+     "+35000",
+     "0QA396284012#2398410862_15L9034Q120Q220"
+    ]
+   },
+   "To Win Fight and Under Rounds": {
+    "Sergei Pavlovich To Win And Under 0.5": [
+     "+550",
+     "0QA396284015#2398410708_13L9034Q11Q21"
+    ],
+    "Sergei Pavlovich To Win And Under 1.5": [
+     "+140",
+     "0QA396284015#2398410789_13L9034Q11Q23"
+    ],
+    "Sergei Pavlovich To Win And Under 2.5": [
+     "-125",
+     "0QA396284015#2398410811_13L9034Q11Q25"
+    ],
+    "Sergei Pavlovich To Win And Under 3.5": [
+     "-140",
+     "0QA396284015#2398410829_13L9034Q11Q27"
+    ],
+    "Alex Pereira To Win And Under 0.5": [
+     "+1200",
+     "0QA396284015#2398410775_14L9034Q12Q22"
+    ],
+    "Alex Pereira To Win And Under 1.5": [
+     "+350",
+     "0QA396284015#2398410798_14L9034Q12Q24"
+    ],
+    "Alex Pereira To Win And Under 2.5": [
+     "+250",
+     "0QA396284015#2398410817_14L9034Q12Q26"
+    ],
+    "Alex Pereira To Win And Under 3.5": [
+     "+225",
+     "0QA396284015#2398410833_14L9034Q12Q28"
+    ]
+   },
+   "To Win Fight and Over Rounds": {
+    "Sergei Pavlovich To Win And Over 1.5": [
+     "+165",
+     "0QA396284016#2398410790_13L9034Q11Q23"
+    ],
+    "Sergei Pavlovich To Win And Over 2.5": [
+     "+320",
+     "0QA396284016#2398410810_13L9034Q11Q25"
+    ],
+    "Sergei Pavlovich To Win And Over 3.5": [
+     "+475",
+     "0QA396284016#2398410827_13L9034Q11Q27"
+    ],
+    "Sergei Pavlovich To Win And Over 4.5": [
+     "+650",
+     "0QA396284016#2398410841_13L9034Q11Q29"
+    ],
+    "Alex Pereira To Win And Over 1.5": [
+     "+330",
+     "0QA396284016#2398410797_14L9034Q12Q24"
+    ],
+    "Alex Pereira To Win And Over 2.5": [
+     "+500",
+     "0QA396284016#2398410816_14L9034Q12Q26"
+    ],
+    "Alex Pereira To Win And Over 3.5": [
+     "+700",
+     "0QA396284016#2398410834_14L9034Q12Q28"
+    ],
+    "Alex Pereira To Win And Over 4.5": [
+     "+900",
+     "0QA396284016#2398410846_14L9034Q12Q210"
+    ]
+   },
+   "Round 1 Point Spread": {
+    "Sergei Pavlovich": [
+     "-245",
+     "0HC87610605P150_1"
+    ],
+    "Alex Pereira": [
+     "+180",
+     "0HC87610605N150_3"
+    ]
+   },
+   "Round 2 Point Spread": {
+    "Sergei Pavlovich": [
+     "-235",
+     "0HC87610606P150_1"
+    ],
+    "Alex Pereira": [
+     "+175",
+     "0HC87610606N150_3"
+    ]
+   },
+   "Round 3 Point Spread": {
+    "Sergei Pavlovich": [
+     "-235",
+     "0HC87610607P150_1"
+    ],
+    "Alex Pereira": [
+     "+175",
+     "0HC87610607N150_3"
+    ]
+   },
+   "Round 4 Point Spread": {
+    "Sergei Pavlovich": [
+     "-220",
+     "0HC87611089P150_1"
+    ],
+    "Alex Pereira": [
+     "+165",
+     "0HC87611089N150_3"
+    ]
+   },
+   "Round 5 Point Spread": {
+    "Sergei Pavlovich": [
+     "-225",
+     "0HC87611090P150_1"
+    ],
+    "Alex Pereira": [
+     "+170",
+     "0HC87611090N150_3"
+    ]
+   },
+   "Fight to Start Round 2": {
+    "Yes": [
+     "-160",
+     "0QA396284017#2398410711_13L9034Q11Q22"
+    ],
+    "No": [
+     "+120",
+     "0QA396284017#2398410774_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Start Round 3": {
+    "Yes": [
+     "+150",
+     "0QA396284018#2398410712_13L9034Q11Q22"
+    ],
+    "No": [
+     "-200",
+     "0QA396284018#2398410773_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Start Round 4": {
+    "Yes": [
+     "+250",
+     "0QA396301323#2398468683_13L9034Q11Q22"
+    ],
+    "No": [
+     "-350",
+     "0QA396301323#2398468686_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Start Round 5": {
+    "Yes": [
+     "+350",
+     "0QA396301324#2398468684_13L9034Q11Q22"
+    ],
+    "No": [
+     "-550",
+     "0QA396301324#2398468685_13L9034Q13Q24"
+    ]
+   },
+   "Round Betting": {
+    "Sergei Pavlovich Round 1": [
+     "+225",
+     "0QA396284008#2398410702_13L9034Q11Q20"
+    ],
+    "Sergei Pavlovich Round 2": [
+     "+450",
+     "0QA396284008#2398410783_13L9034Q11Q22"
+    ],
+    "Sergei Pavlovich Round 3": [
+     "+1000",
+     "0QA396284008#2398410805_13L9034Q11Q24"
+    ],
+    "Sergei Pavlovich Round 4": [
+     "+2000",
+     "0QA396284008#2398410823_13L9034Q11Q26"
+    ],
+    "Sergei Pavlovich Round 5": [
+     "+3000",
+     "0QA396284008#2398410838_13L9034Q11Q28"
+    ],
+    "Sergei Pavlovich By Decision": [
+     "+800",
+     "0QA396284008#2398410849_13L9034Q11Q210"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284008#2398410854_15L9034Q10Q212"
+    ],
+    "Alex Pereira Round 1": [
+     "+450",
+     "0QA396284008#2398410782_14L9034Q12Q21"
+    ],
+    "Alex Pereira Round 2": [
+     "+900",
+     "0QA396284008#2398410804_14L9034Q12Q23"
+    ],
+    "Alex Pereira Round 3": [
+     "+2000",
+     "0QA396284008#2398410822_14L9034Q12Q25"
+    ],
+    "Alex Pereira Round 4": [
+     "+2800",
+     "0QA396284008#2398410837_14L9034Q12Q27"
+    ],
+    "Alex Pereira Round 5": [
+     "+4500",
+     "0QA396284008#2398410848_14L9034Q12Q29"
+    ],
+    "Alex Pereira By Decision": [
+     "+1100",
+     "0QA396284008#2398410853_14L9034Q12Q211"
+    ]
+   },
+   "Winning Round": {
+    "Round 1": [
+     "+120",
+     "0QA396284013#2398410706_13L9034Q11Q20"
+    ],
+    "Round 2": [
+     "+275",
+     "0QA396284013#2398410777_13L9034Q11Q21"
+    ],
+    "Round 3": [
+     "+650",
+     "0QA396284013#2398410787_13L9034Q11Q22"
+    ],
+    "Round 4": [
+     "+1200",
+     "0QA396284013#2398410800_13L9034Q11Q23"
+    ],
+    "Round 5": [
+     "+1800",
+     "0QA396284013#2398410808_13L9034Q11Q24"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284013#2398410819_13L9034Q11Q26"
+    ],
+    "By Decision": [
+     "+450",
+     "0QA396284013#2398410826_13L9034Q11Q25"
+    ]
+   },
+   "Alex Pereira to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "+215",
+     "0QA396284030#2398410740_13L9034Q11Q22"
+    ],
+    "No": [
+     "-295",
+     "0QA396284030#2398410760_13L9034Q13Q24"
+    ]
+   },
+   "Sergei Pavlovich to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "-145",
+     "0QA396284031#2398410741_13L9034Q11Q22"
+    ],
+    "No": [
+     "+110",
+     "0QA396284031#2398410759_13L9034Q13Q24"
+    ]
+   },
+   "Method of Victory Double Chance": {
+    "Sergei Pavlovich to Win by KO/TKO/DQ or Decision": [
+     "-185",
+     "0QA396284011#2398410709_13L9034Q11Q21"
+    ],
+    "Sergei Pavlovich to Win by KO/TKO/DQ or Submission": [
+     "-145",
+     "0QA396284011#2398410776_13L9034Q12Q22"
+    ],
+    "Sergei Pavlovich to Win by Submission or Decision": [
+     "+550",
+     "0QA396284011#2398410788_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284011#2398410828_13L9034Q17Q27"
+    ],
+    "Alex Pereira to Win by KO/TKO/DQ or Decision": [
+     "+170",
+     "0QA396284011#2398410799_15L9034Q14Q24"
+    ],
+    "Alex Pereira to Win by KO/TKO/DQ or Submission": [
+     "+215",
+     "0QA396284011#2398410809_15L9034Q15Q25"
+    ],
+    "Alex Pereira to Win by Submission or Decision": [
+     "+750",
+     "0QA396284011#2398410818_15L9034Q16Q26"
+    ]
+   },
+   "Alternate Method of Victory Double Chance": {
+    "Sergei Pavlovich to Win By KO/TKO/DQ or Alex Pereira to Win by Submission": [
+     "-160",
+     "0QA396284032#2398410742_13L9034Q10Q21"
+    ],
+    "Sergei Pavlovich to Win By KO/TKO/DQ or Alex Pereira to Win by Decision": [
+     "-200",
+     "0QA396284032#2398410758_13L9034Q10Q22"
+    ],
+    "Sergei Pavlovich to Win By Submission or Alex Pereira to Win by KO/TKO/DQ": [
+     "+185",
+     "0QA396284032#2398410792_13L9034Q10Q23"
+    ],
+    "Sergei Pavlovich to Win By Submission or Alex Pereira to Win by Decision": [
+     "+700",
+     "0QA396284032#2398410795_13L9034Q10Q24"
+    ],
+    "Sergei Pavlovich to Win By Decision or Alex Pereira to Win by KO/TKO/DQ": [
+     "+140",
+     "0QA396284032#2398410813_13L9034Q10Q25"
+    ],
+    "Sergei Pavlovich to Win By Decision or Alex Pereira to Win by Submission": [
+     "+600",
+     "0QA396284032#2398410814_13L9034Q10Q26"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284032#2398410831_13L9034Q10Q27"
+    ]
+   },
+   "Exact Method of Victory": {
+    "KO/TKO/DQ": [
+     "-700",
+     "0QA396284009#2398410703_13L9034Q11Q21"
+    ],
+    "Submission": [
+     "+1200",
+     "0QA396284009#2398410780_13L9034Q12Q22"
+    ],
+    "Decision": [
+     "+450",
+     "0QA396284009#2398410784_15L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284009#2398410803_15L9034Q14Q24"
+    ]
+   },
+   "Sergei Pavlovich to Win by Unanimous Decision": {
+    "Yes": [
+     "+900",
+     "0QA396284021#2398410715_13L9034Q11Q22"
+    ]
+   },
+   "Alex Pereira to Win by Unanimous Decision": {
+    "Yes": [
+     "+1400",
+     "0QA396284022#2398410716_13L9034Q11Q22"
+    ]
+   },
+   "Sergei Pavlovich to Win by Split or Majority Decision": {
+    "Yes": [
+     "+2800",
+     "0QA396284023#2398410717_13L9034Q11Q22"
+    ]
+   },
+   "Alex Pereira to Win by Split or Majority Decision": {
+    "Yes": [
+     "+3000",
+     "0QA396284024#2398410718_13L9034Q11Q22"
+    ]
+   },
+   "KO/TKO/DQ": {
+    "Sergei Pavlovich": [
+     "-140",
+     "0QA396284058#2398410747_13L9034Q11Q22"
+    ],
+    "Alex Pereira": [
+     "+225",
+     "0QA396284058#2398410753_13L9034Q13Q24"
+    ]
+   },
+   "Submission": {
+    "Sergei Pavlovich": [
+     "+2500",
+     "0QA396284059#2398410748_13L9034Q11Q22"
+    ],
+    "Alex Pereira": [
+     "+2800",
+     "0QA396284059#2398410751_13L9034Q13Q24"
+    ]
+   },
+   "Decision": {
+    "Sergei Pavlovich": [
+     "+800",
+     "0QA396284060#2398410749_13L9034Q11Q22"
+    ],
+    "Alex Pereira": [
+     "+1100",
+     "0QA396284060#2398410750_13L9034Q13Q24"
+    ]
    }
   }
  },
@@ -95555,18 +96771,88 @@
   "dk": "34773767",
   "left": "Charles Oliveira",
   "right": "Diego Lopes",
-  "rounds": 3,
+  "rounds": 5,
   "start": "2026-12-13T04:15Z",
-  "read": "2026-12-08T14:02Z",
+  "read": "2026-12-08T20:02Z",
   "markets": {
+   "Finish Only Moneyline (If Decision No Action)": {
+    "Charles Oliveira": [
+     "-150",
+     "0QA396283946#2398410409_13L9034Q11Q21"
+    ],
+    "Diego Lopes": [
+     "+110",
+     "0QA396283946#2398410503_13L9034Q12Q23"
+    ]
+   },
+   "Decision Only Moneyline (If Finish No Action)": {
+    "Charles Oliveira": [
+     "-180",
+     "0QA396283948#2398410413_13L9034Q11Q21"
+    ],
+    "Diego Lopes": [
+     "+130",
+     "0QA396283948#2398410499_13L9034Q12Q23"
+    ]
+   },
+   "Round 1 Only Moneyline (Any Other Result No Action)": {
+    "Charles Oliveira": [
+     "-140",
+     "0QA396283996#2398410459_13L9034Q10Q21"
+    ],
+    "Diego Lopes": [
+     "+105",
+     "0QA396283996#2398410483_13L9034Q12Q23"
+    ]
+   },
+   "Submission Only Moneyline (If Decision or KO/TKO/DQ No Action)": {
+    "Charles Oliveira": [
+     "-250",
+     "0QA396283994#2398410457_13L9034Q10Q21"
+    ],
+    "Diego Lopes": [
+     "+185",
+     "0QA396283994#2398410485_13L9034Q12Q23"
+    ]
+   },
    "Moneyline": {
     "Charles Oliveira": [
-     "-142",
+     "-155",
      "0ML86591674_1"
     ],
     "Diego Lopes": [
-     "+120",
+     "+130",
      "0ML86591674_3"
+    ]
+   },
+   "KO/TKO/DQ Only Moneyline (If Decision or Submission No Action)": {
+    "Charles Oliveira": [
+     "+100",
+     "0QA396283992#2398410445_13L9034Q10Q21"
+    ],
+    "Diego Lopes": [
+     "-130",
+     "0QA396283992#2398410497_13L9034Q12Q23"
+    ]
+   },
+   "Point Spread": {
+    "Charles Oliveira": [
+     "-115",
+     "0HC87610597N550_1"
+    ],
+    "Diego Lopes": [
+     "-115",
+     "0HC87610597P550_3"
+    ]
+   },
+   "Alternate Point Spread": {
+    "Charles Oliveira": [
+     "-220",
+     "0HC87610598P1350_1"
+    ],
+    "Diego Lopes": [
+     "+165",
+     "0HC87610598N1350_3"
     ]
    },
    "Total Rounds": {
@@ -95578,6 +96864,624 @@
      "-120",
      "0OU87406774U250_3"
     ]
+   },
+   "Alternate Total Rounds": {
+    "Over": [
+     "+190",
+     "0OU87610596O450_1"
+    ],
+    "Under": [
+     "-265",
+     "0OU87610596U450_3"
+    ]
+   },
+   "Fight to End in the 1st 60 Seconds of Round 1": {
+    "Yes": [
+     "+1000",
+     "0QA396283954#2398410449_13L9034Q11Q22"
+    ],
+    "No": [
+     "-4000",
+     "0QA396283954#2398410493_13L9034Q13Q24"
+    ]
+   },
+   "Point to Be Deducted": {
+    "Yes": [
+     "+2000",
+     "0QA396283924#2398410385_13L9034Q10Q20"
+    ]
+   },
+   "Fight to End in the Last 10 Seconds of Any Round": {
+    "Yes": [
+     "+2200",
+     "0QA396283997#2398410463_13L9034Q11714Q20"
+    ]
+   },
+   "Fight to Be Won by Unanimous Decision": {
+    "Yes": [
+     "+250",
+     "0QA396283934#2398410397_13L9034Q11Q22"
+    ],
+    "No": [
+     "-350",
+     "0QA396283934#2398410515_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Be Won by Split or Majority Decision": {
+    "Yes": [
+     "+1200",
+     "0QA396283936#2398410399_13L9034Q11Q22"
+    ],
+    "No": [
+     "-8000",
+     "0QA396283936#2398410513_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Go the Distance": {
+    "Yes": [
+     "+225",
+     "0QA396283910#2398410375_13L9034Q10Q20"
+    ],
+    "No": [
+     "-310",
+     "0QA396283910#2398410533_13L9034Q10Q21"
+    ]
+   },
+   "Winning Round and Method": {
+    "Round 1 - KO/TKO/DQ": [
+     "+350",
+     "0QA396283950#2398410411_13L9034Q11Q21"
+    ],
+    "Round 1 \u2013 Submission": [
+     "+550",
+     "0QA396283950#2398410475_14L9034Q12Q21"
+    ],
+    "Round 2 - KO/TKO/DQ": [
+     "+550",
+     "0QA396283950#2398410553_13L9034Q11Q22"
+    ],
+    "Round 2 \u2013 Submission": [
+     "+850",
+     "0QA396283950#2398410563_14L9034Q12Q22"
+    ],
+    "Round 3 - KO/TKO/DQ": [
+     "+1000",
+     "0QA396283950#2398410595_13L9034Q11Q23"
+    ],
+    "Round 3 \u2013 Submission": [
+     "+1400",
+     "0QA396283950#2398410601_14L9034Q12Q23"
+    ],
+    "Round 4 - KO/TKO/DQ": [
+     "+1400",
+     "0QA396283950#2398410631_13L9034Q11Q24"
+    ],
+    "Round 4 \u2013 Submission": [
+     "+2200",
+     "0QA396283950#2398410635_14L9034Q12Q24"
+    ],
+    "Round 5 - KO/TKO/DQ": [
+     "+2200",
+     "0QA396283950#2398410658_13L9034Q11Q25"
+    ],
+    "Round 5 \u2013 Submission": [
+     "+3000",
+     "0QA396283950#2398410660_14L9034Q12Q25"
+    ],
+    "Fight to go the Distance": [
+     "+225",
+     "0QA396283950#2398410674_13L9034Q10Q22"
+    ]
+   },
+   "Alternate Round Betting": {
+    "Charles Oliveira to Win in Rounds 1-2": [
+     "+225",
+     "0QA396283916#2398410381_13L9034Q11Q21"
+    ],
+    "Charles Oliveira to Win in Rounds 3-4": [
+     "+650",
+     "0QA396283916#2398410527_13L9034Q12Q22"
+    ],
+    "Charles Oliveira to Win in Round 5 or on Decision": [
+     "+330",
+     "0QA396283916#2398410573_13L9034Q14Q24"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283916#2398410651_13L9034Q19Q29"
+    ],
+    "Diego Lopes to Win in Rounds 1-2": [
+     "+300",
+     "0QA396283916#2398410585_15L9034Q15Q25"
+    ],
+    "Diego Lopes to Win in Rounds 3-4": [
+     "+900",
+     "0QA396283916#2398410611_15L9034Q16Q26"
+    ],
+    "Diego Lopes to Win in Round 5 or on Decision": [
+     "+500",
+     "0QA396283916#2398410641_15L9034Q18Q28"
+    ]
+   },
+   "Round and Method Betting": {
+    "Charles Oliveira to Win by KO/TKO/DQ in Round 1": [
+     "+750",
+     "0QA396283920#2398410379_13L9034Q11Q21"
+    ],
+    "Charles Oliveira to Win by KO/TKO/DQ in Round 2": [
+     "+1100",
+     "0QA396283920#2398410529_13L9034Q12Q22"
+    ],
+    "Charles Oliveira to Win by KO/TKO/DQ in Round 3": [
+     "+1800",
+     "0QA396283920#2398410541_13L9034Q13Q23"
+    ],
+    "Charles Oliveira to Win by KO/TKO/DQ in Round 4": [
+     "+2800",
+     "0QA396283920#2398410575_13L9034Q14Q24"
+    ],
+    "Charles Oliveira to Win by KO/TKO/DQ in Round 5": [
+     "+4500",
+     "0QA396283920#2398410583_13L9034Q15Q25"
+    ],
+    "Charles Oliveira to Win by Submission in Round 1": [
+     "+750",
+     "0QA396283920#2398410613_13L9034Q16Q26"
+    ],
+    "Charles Oliveira to Win by Submission in Round 2": [
+     "+1100",
+     "0QA396283920#2398410619_13L9034Q17Q27"
+    ],
+    "Charles Oliveira to Win by Submission in Round 3": [
+     "+1800",
+     "0QA396283920#2398410643_13L9034Q18Q28"
+    ],
+    "Charles Oliveira to Win by Submission in Round 4": [
+     "+2800",
+     "0QA396283920#2398410649_13L9034Q19Q29"
+    ],
+    "Charles Oliveira to Win by Submission in Round 5": [
+     "+4500",
+     "0QA396283920#2398410666_13L9034Q110Q210"
+    ],
+    "To Go the Distance": [
+     "+225",
+     "0QA396283920#2398410698_13L9034Q121Q221"
+    ],
+    "Diego Lopes to Win by KO/TKO/DQ in Round 1": [
+     "+650",
+     "0QA396283920#2398410672_15L9034Q111Q211"
+    ],
+    "Diego Lopes to Win by KO/TKO/DQ in Round 2": [
+     "+1000",
+     "0QA396283920#2398410676_15L9034Q112Q212"
+    ],
+    "Diego Lopes to Win by KO/TKO/DQ in Round 3": [
+     "+1800",
+     "0QA396283920#2398410682_15L9034Q113Q213"
+    ],
+    "Diego Lopes to Win by KO/TKO/DQ in Round 4": [
+     "+2500",
+     "0QA396283920#2398410684_15L9034Q114Q214"
+    ],
+    "Diego Lopes to Win by KO/TKO/DQ in Round 5": [
+     "+3500",
+     "0QA396283920#2398410686_15L9034Q115Q215"
+    ],
+    "Diego Lopes to Win by Submission in Round 1": [
+     "+1600",
+     "0QA396283920#2398410688_15L9034Q116Q216"
+    ],
+    "Diego Lopes to Win by Submission in Round 2": [
+     "+2500",
+     "0QA396283920#2398410690_15L9034Q117Q217"
+    ],
+    "Diego Lopes to Win by Submission in Round 3": [
+     "+4000",
+     "0QA396283920#2398410692_15L9034Q118Q218"
+    ],
+    "Diego Lopes to Win by Submission in Round 4": [
+     "+6000",
+     "0QA396283920#2398410694_15L9034Q119Q219"
+    ],
+    "Diego Lopes to Win by Submission in Round 5": [
+     "+8000",
+     "0QA396283920#2398410696_15L9034Q120Q220"
+    ]
+   },
+   "To Win Fight and Under Rounds": {
+    "Charles Oliveira To Win And Under 0.5": [
+     "+1100",
+     "0QA396283926#2398410387_13L9034Q11Q21"
+    ],
+    "Charles Oliveira To Win And Under 1.5": [
+     "+300",
+     "0QA396283926#2398410549_13L9034Q11Q23"
+    ],
+    "Charles Oliveira To Win And Under 2.5": [
+     "+180",
+     "0QA396283926#2398410593_13L9034Q11Q25"
+    ],
+    "Charles Oliveira To Win And Under 3.5": [
+     "+140",
+     "0QA396283926#2398410629_13L9034Q11Q27"
+    ],
+    "Diego Lopes To Win And Under 0.5": [
+     "+1400",
+     "0QA396283926#2398410521_14L9034Q12Q22"
+    ],
+    "Diego Lopes To Win And Under 1.5": [
+     "+400",
+     "0QA396283926#2398410567_14L9034Q12Q24"
+    ],
+    "Diego Lopes To Win And Under 2.5": [
+     "+250",
+     "0QA396283926#2398410605_14L9034Q12Q26"
+    ],
+    "Diego Lopes To Win And Under 3.5": [
+     "+200",
+     "0QA396283926#2398410637_14L9034Q12Q28"
+    ]
+   },
+   "To Win Fight and Over Rounds": {
+    "Charles Oliveira To Win And Over 1.5": [
+     "+120",
+     "0QA396283928#2398410551_13L9034Q11Q23"
+    ],
+    "Charles Oliveira To Win And Over 2.5": [
+     "+185",
+     "0QA396283928#2398410591_13L9034Q11Q25"
+    ],
+    "Charles Oliveira To Win And Over 3.5": [
+     "+255",
+     "0QA396283928#2398410625_13L9034Q11Q27"
+    ],
+    "Charles Oliveira To Win And Over 4.5": [
+     "+330",
+     "0QA396283928#2398410653_13L9034Q11Q29"
+    ],
+    "Diego Lopes To Win And Over 1.5": [
+     "+200",
+     "0QA396283928#2398410565_14L9034Q12Q24"
+    ],
+    "Diego Lopes To Win And Over 2.5": [
+     "+300",
+     "0QA396283928#2398410603_14L9034Q12Q26"
+    ],
+    "Diego Lopes To Win And Over 3.5": [
+     "+400",
+     "0QA396283928#2398410639_14L9034Q12Q28"
+    ],
+    "Diego Lopes To Win And Over 4.5": [
+     "+550",
+     "0QA396283928#2398410664_14L9034Q12Q210"
+    ]
+   },
+   "Round 1 Point Spread": {
+    "Charles Oliveira": [
+     "-220",
+     "0HC87610599P150_1"
+    ],
+    "Diego Lopes": [
+     "+165",
+     "0HC87610599N150_3"
+    ]
+   },
+   "Round 2 Point Spread": {
+    "Charles Oliveira": [
+     "-220",
+     "0HC87610600P150_1"
+    ],
+    "Diego Lopes": [
+     "+165",
+     "0HC87610600N150_3"
+    ]
+   },
+   "Round 3 Point Spread": {
+    "Charles Oliveira": [
+     "-235",
+     "0HC87610601P150_1"
+    ],
+    "Diego Lopes": [
+     "+175",
+     "0HC87610601N150_3"
+    ]
+   },
+   "Round 4 Point Spread": {
+    "Charles Oliveira": [
+     "-235",
+     "0HC87610620P150_1"
+    ],
+    "Diego Lopes": [
+     "+175",
+     "0HC87610620N150_3"
+    ]
+   },
+   "Round 5 Point Spread": {
+    "Charles Oliveira": [
+     "-235",
+     "0HC87610621P150_1"
+    ],
+    "Diego Lopes": [
+     "+175",
+     "0HC87610621N150_3"
+    ]
+   },
+   "Fight to Start Round 2": {
+    "Yes": [
+     "-340",
+     "0QA396283930#2398410393_13L9034Q11Q22"
+    ],
+    "No": [
+     "+240",
+     "0QA396283930#2398410519_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Start Round 3": {
+    "Yes": [
+     "-130",
+     "0QA396283932#2398410395_13L9034Q11Q22"
+    ],
+    "No": [
+     "+100",
+     "0QA396283932#2398410517_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Start Round 4": {
+    "Yes": [
+     "+120",
+     "0QA396284302#2398411580_13L9034Q11Q22"
+    ],
+    "No": [
+     "-160",
+     "0QA396284302#2398411583_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Start Round 5": {
+    "Yes": [
+     "+175",
+     "0QA396284303#2398411581_13L9034Q11Q22"
+    ],
+    "No": [
+     "-235",
+     "0QA396284303#2398411582_13L9034Q13Q24"
+    ]
+   },
+   "Round Betting": {
+    "Charles Oliveira Round 1": [
+     "+400",
+     "0QA396283912#2398410376_13L9034Q11Q20"
+    ],
+    "Charles Oliveira Round 2": [
+     "+600",
+     "0QA396283912#2398410537_13L9034Q11Q22"
+    ],
+    "Charles Oliveira Round 3": [
+     "+1000",
+     "0QA396283912#2398410581_13L9034Q11Q24"
+    ],
+    "Charles Oliveira Round 4": [
+     "+1600",
+     "0QA396283912#2398410617_13L9034Q11Q26"
+    ],
+    "Charles Oliveira Round 5": [
+     "+2500",
+     "0QA396283912#2398410647_13L9034Q11Q28"
+    ],
+    "Charles Oliveira By Decision": [
+     "+400",
+     "0QA396283912#2398410670_13L9034Q11Q210"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283912#2398410680_15L9034Q10Q212"
+    ],
+    "Diego Lopes Round 1": [
+     "+500",
+     "0QA396283912#2398410535_14L9034Q12Q21"
+    ],
+    "Diego Lopes Round 2": [
+     "+800",
+     "0QA396283912#2398410579_14L9034Q12Q23"
+    ],
+    "Diego Lopes Round 3": [
+     "+1400",
+     "0QA396283912#2398410615_14L9034Q12Q25"
+    ],
+    "Diego Lopes Round 4": [
+     "+2000",
+     "0QA396283912#2398410645_14L9034Q12Q27"
+    ],
+    "Diego Lopes Round 5": [
+     "+2800",
+     "0QA396283912#2398410668_14L9034Q12Q29"
+    ],
+    "Diego Lopes By Decision": [
+     "+650",
+     "0QA396283912#2398410678_14L9034Q12Q211"
+    ]
+   },
+   "Winning Round": {
+    "Round 1": [
+     "+240",
+     "0QA396283922#2398410383_13L9034Q11Q20"
+    ],
+    "Round 2": [
+     "+320",
+     "0QA396283922#2398410525_13L9034Q11Q21"
+    ],
+    "Round 3": [
+     "+600",
+     "0QA396283922#2398410545_13L9034Q11Q22"
+    ],
+    "Round 4": [
+     "+900",
+     "0QA396283922#2398410571_13L9034Q11Q23"
+    ],
+    "Round 5": [
+     "+1400",
+     "0QA396283922#2398410587_13L9034Q11Q24"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283922#2398410609_13L9034Q11Q26"
+    ],
+    "By Decision": [
+     "+225",
+     "0QA396283922#2398410623_13L9034Q11Q25"
+    ]
+   },
+   "Diego Lopes to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "+180",
+     "0QA396283956#2398410451_13L9034Q11Q22"
+    ],
+    "No": [
+     "-245",
+     "0QA396283956#2398410491_13L9034Q13Q24"
+    ]
+   },
+   "Charles Oliveira to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "+130",
+     "0QA396283958#2398410453_13L9034Q11Q22"
+    ],
+    "No": [
+     "-170",
+     "0QA396283958#2398410489_13L9034Q13Q24"
+    ]
+   },
+   "Method of Victory Double Chance": {
+    "Charles Oliveira to Win by KO/TKO/DQ or Decision": [
+     "+140",
+     "0QA396283918#2398410389_13L9034Q11Q21"
+    ],
+    "Charles Oliveira to Win by KO/TKO/DQ or Submission": [
+     "+130",
+     "0QA396283918#2398410523_13L9034Q12Q22"
+    ],
+    "Charles Oliveira to Win by Submission or Decision": [
+     "+140",
+     "0QA396283918#2398410547_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283918#2398410627_13L9034Q17Q27"
+    ],
+    "Diego Lopes to Win by KO/TKO/DQ or Decision": [
+     "+150",
+     "0QA396283918#2398410569_15L9034Q14Q24"
+    ],
+    "Diego Lopes to Win by KO/TKO/DQ or Submission": [
+     "+180",
+     "0QA396283918#2398410589_15L9034Q15Q25"
+    ],
+    "Diego Lopes to Win by Submission or Decision": [
+     "+300",
+     "0QA396283918#2398410607_15L9034Q16Q26"
+    ]
+   },
+   "Alternate Method of Victory Double Chance": {
+    "Charles Oliveira to Win By KO/TKO/DQ or Diego Lopes to Win by Submission": [
+     "+185",
+     "0QA396283960#2398410455_13L9034Q10Q21"
+    ],
+    "Charles Oliveira to Win By KO/TKO/DQ or Diego Lopes to Win by Decision": [
+     "+175",
+     "0QA396283960#2398410487_13L9034Q10Q22"
+    ],
+    "Charles Oliveira to Win By Submission or Diego Lopes to Win by KO/TKO/DQ": [
+     "+100",
+     "0QA396283960#2398410555_13L9034Q10Q23"
+    ],
+    "Charles Oliveira to Win By Submission or Diego Lopes to Win by Decision": [
+     "+175",
+     "0QA396283960#2398410561_13L9034Q10Q24"
+    ],
+    "Charles Oliveira to Win By Decision or Diego Lopes to Win by KO/TKO/DQ": [
+     "+115",
+     "0QA396283960#2398410597_13L9034Q10Q25"
+    ],
+    "Charles Oliveira to Win By Decision or Diego Lopes to Win by Submission": [
+     "+225",
+     "0QA396283960#2398410599_13L9034Q10Q26"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283960#2398410633_13L9034Q10Q27"
+    ]
+   },
+   "Exact Method of Victory": {
+    "KO/TKO/DQ": [
+     "+100",
+     "0QA396283914#2398410377_13L9034Q11Q21"
+    ],
+    "Submission": [
+     "+185",
+     "0QA396283914#2398410531_13L9034Q12Q22"
+    ],
+    "Decision": [
+     "+225",
+     "0QA396283914#2398410539_15L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283914#2398410577_15L9034Q14Q24"
+    ]
+   },
+   "Charles Oliveira to Win by Unanimous Decision": {
+    "Yes": [
+     "+450",
+     "0QA396283938#2398410401_13L9034Q11Q22"
+    ]
+   },
+   "Diego Lopes to Win by Unanimous Decision": {
+    "Yes": [
+     "+750",
+     "0QA396283940#2398410403_13L9034Q11Q22"
+    ]
+   },
+   "Charles Oliveira to Win by Split or Majority Decision": {
+    "Yes": [
+     "+1400",
+     "0QA396283942#2398410405_13L9034Q11Q22"
+    ]
+   },
+   "Diego Lopes to Win by Split or Majority Decision": {
+    "Yes": [
+     "+2500",
+     "0QA396283944#2398410407_13L9034Q11Q22"
+    ]
+   },
+   "KO/TKO/DQ": {
+    "Charles Oliveira": [
+     "+330",
+     "0QA396284004#2398410465_13L9034Q11Q22"
+    ],
+    "Diego Lopes": [
+     "+275",
+     "0QA396284004#2398410477_13L9034Q13Q24"
+    ]
+   },
+   "Submission": {
+    "Charles Oliveira": [
+     "+330",
+     "0QA396284005#2398410467_13L9034Q11Q22"
+    ],
+    "Diego Lopes": [
+     "+800",
+     "0QA396284005#2398410473_13L9034Q13Q24"
+    ]
+   },
+   "Decision": {
+    "Charles Oliveira": [
+     "+400",
+     "0QA396284006#2398410469_13L9034Q11Q22"
+    ],
+    "Diego Lopes": [
+     "+650",
+     "0QA396284006#2398410471_13L9034Q13Q24"
+    ]
    }
   }
  },
@@ -95587,15 +97491,15 @@
   "right": "Nilson Rojas",
   "rounds": 3,
   "start": "2026-12-12T22:15Z",
-  "read": "2026-12-08T14:02Z",
+  "read": "2026-12-08T20:02Z",
   "markets": {
    "Moneyline": {
     "Roque Conceicao": [
-     "-230",
+     "-218",
      "0ML87570949_1"
     ],
     "Nilson Rojas": [
-     "+190",
+     "+180",
      "0ML87570949_3"
     ]
    },
@@ -95617,15 +97521,15 @@
   "right": "Michelle Montague",
   "rounds": 3,
   "start": "2026-12-12T23:45Z",
-  "read": "2026-12-08T14:02Z",
+  "read": "2026-12-08T20:02Z",
   "markets": {
    "Moneyline": {
     "Jacqueline Cavalcanti": [
-     "+136",
+     "+130",
      "0ML87570950_1"
     ],
     "Michelle Montague": [
-     "-162",
+     "-155",
      "0ML87570950_3"
     ]
    },
@@ -95647,7 +97551,7 @@
   "right": "Quentin Pasley",
   "rounds": 3,
   "start": "2026-12-13T00:15Z",
-  "read": "2026-12-08T14:02Z",
+  "read": "2026-12-08T20:02Z",
   "markets": {
    "Moneyline": {
     "Quentin Pasley": [
@@ -95661,11 +97565,11 @@
    },
    "Total Rounds": {
     "Over": [
-     "+220",
+     "+230",
      "0OU87597603O150_1"
     ],
     "Under": [
-     "-298",
+     "-315",
      "0OU87597603U150_3"
     ]
    }
@@ -95677,7 +97581,7 @@
   "right": "Cody Haddon",
   "rounds": 3,
   "start": "2026-12-13T00:45Z",
-  "read": "2026-12-08T14:02Z",
+  "read": "2026-12-08T20:02Z",
   "markets": {
    "Moneyline": {
     "Chris Gutierrez": [
@@ -95707,7 +97611,7 @@
   "right": "Chase Hooper",
   "rounds": 3,
   "start": "2026-12-13T01:15Z",
-  "read": "2026-12-08T14:02Z",
+  "read": "2026-12-08T20:02Z",
   "markets": {
    "Moneyline": {
     "Chase Hooper": [
@@ -95721,11 +97625,11 @@
    },
    "Total Rounds": {
     "Over": [
-     "-160",
+     "-145",
      "0OU87597606O150_1"
     ],
     "Under": [
-     "+124",
+     "+114",
      "0OU87597606U150_3"
     ]
    }
@@ -95737,15 +97641,15 @@
   "right": "Damian Pinas",
   "rounds": 3,
   "start": "2026-12-13T02:15Z",
-  "read": "2026-12-08T14:02Z",
+  "read": "2026-12-08T20:02Z",
   "markets": {
    "Moneyline": {
     "Damian Pinas": [
-     "-800",
+     "-850",
      "0ML87570947_1"
     ],
     "Christopher Ewert": [
-     "+550",
+     "+575",
      "0ML87570947_3"
     ]
    },
@@ -95767,7 +97671,7 @@
   "right": "Shanelle Dyer",
   "rounds": 3,
   "start": "2026-12-12T22:45Z",
-  "read": "2026-12-08T14:02Z",
+  "read": "2026-12-08T20:02Z",
   "markets": {
    "Moneyline": {
     "Angela Hill": [
@@ -95781,11 +97685,11 @@
    },
    "Total Rounds": {
     "Over": [
-     "-345",
+     "-360",
      "0OU87609591O250_1"
     ],
     "Under": [
-     "+250",
+     "+260",
      "0OU87609591U250_3"
     ]
    }
@@ -95797,25 +97701,25 @@
   "right": "Jared Gordon",
   "rounds": 3,
   "start": "2026-12-13T02:45Z",
-  "read": "2026-12-08T14:02Z",
+  "read": "2026-12-08T20:02Z",
   "markets": {
    "Moneyline": {
     "King Green": [
-     "-245",
+     "-238",
      "0ML87593571_1"
     ],
     "Jared Gordon": [
-     "+200",
+     "+195",
      "0ML87593571_3"
     ]
    },
    "Total Rounds": {
     "Over": [
-     "+105",
+     "-110",
      "0OU87609590O250_1"
     ],
     "Under": [
-     "-135",
+     "-120",
      "0OU87609590U250_3"
     ]
    }
@@ -95827,15 +97731,15 @@
   "right": "Malcolm Wellmaker",
   "rounds": 3,
   "start": "2026-12-12T23:15Z",
-  "read": "2026-12-08T14:02Z",
+  "read": "2026-12-08T20:02Z",
   "markets": {
    "Moneyline": {
     "Malcolm Wellmaker": [
-     "-175",
+     "-155",
      "0ML87593569_1"
     ],
     "John Yannis": [
-     "+145",
+     "+130",
      "0ML87593569_3"
     ]
    },
