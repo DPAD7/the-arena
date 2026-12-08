@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T01:07:00Z",
+ "at": "2026-12-08T02:06:59Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -29,7 +29,7 @@
     "pick": "Cale Hellums",
     "pick_id": "5150297",
     "team": "ARMY",
-    "p": 0.552261,
+    "p": 0.55226,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -117,6 +117,64 @@
      "p1": 0.711551,
      "take1": false,
      "p2": 0.411356,
+     "take2": false,
+     "has_line": true
+    }
+   }
+  },
+  "401874404": {
+   "away": "BUFF",
+   "home": "UNT",
+   "kick": "2026-12-16T02:00Z",
+   "ml": {
+    "pick": "UNT",
+    "p": 0.770372,
+    "call": "take",
+    "why": [
+     "Points per game: UNT 36.7, BUFF 23.3",
+     "Margin rating: UNT +3.8, BUFF -1.1",
+     "Passing yards per game: UNT 279, BUFF 161",
+     "Yards per play: UNT 6.7, BUFF 4.8"
+    ],
+    "qbs": [
+     "Jason Wright",
+     "James Tyre"
+    ]
+   },
+   "h2h": {
+    "pick": "James Tyre",
+    "pick_id": "5159360",
+    "team": "UNT",
+    "p": 0.674114,
+    "call": null,
+    "has_line": true,
+    "qbs": [
+     [
+      "5222591",
+      "Jason Wright"
+     ],
+     [
+      "5159360",
+      "James Tyre"
+     ]
+    ]
+   },
+   "ptd": {
+    "5222591": {
+     "name": "Jason Wright",
+     "team": "BUFF",
+     "p1": 0.672988,
+     "take1": false,
+     "p2": 0.381534,
+     "take2": false,
+     "has_line": true
+    },
+    "5159360": {
+     "name": "James Tyre",
+     "team": "UNT",
+     "p1": 0.797771,
+     "take1": false,
+     "p2": 0.526494,
      "take2": false,
      "has_line": true
     }
