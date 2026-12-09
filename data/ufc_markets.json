@@ -95467,8 +95467,48 @@
   "right": "Ethyn Ewing",
   "rounds": 3,
   "start": "2026-12-13T01:45Z",
-  "read": "2026-12-09T02:01Z",
+  "read": "2026-12-09T14:02Z",
   "markets": {
+   "Finish Only Moneyline (If Decision No Action)": {
+    "Kyler Phillips": [
+     "+255",
+     "0QA396284187#2398411208_13L9034Q11Q21"
+    ],
+    "Ethyn Ewing": [
+     "-390",
+     "0QA396284187#2398411255_13L9034Q12Q23"
+    ]
+   },
+   "Decision Only Moneyline (If Finish No Action)": {
+    "Kyler Phillips": [
+     "+195",
+     "0QA396284188#2398411210_13L9034Q11Q21"
+    ],
+    "Ethyn Ewing": [
+     "-280",
+     "0QA396284188#2398411253_13L9034Q12Q23"
+    ]
+   },
+   "Round 1 Only Moneyline (Any Other Result No Action)": {
+    "Kyler Phillips": [
+     "+275",
+     "0QA396284212#2398411233_13L9034Q10Q21"
+    ],
+    "Ethyn Ewing": [
+     "-400",
+     "0QA396284212#2398411245_13L9034Q12Q23"
+    ]
+   },
+   "Submission Only Moneyline (If Decision or KO/TKO/DQ No Action)": {
+    "Kyler Phillips": [
+     "+100",
+     "0QA396284211#2398411232_13L9034Q10Q21"
+    ],
+    "Ethyn Ewing": [
+     "-130",
+     "0QA396284211#2398411246_13L9034Q12Q23"
+    ]
+   },
    "Moneyline": {
     "Kyler Phillips": [
      "+225",
@@ -95477,6 +95517,36 @@
     "Ethyn Ewing": [
      "-278",
      "0ML87517355_3"
+    ]
+   },
+   "KO/TKO/DQ Only Moneyline (If Decision or Submission No Action)": {
+    "Kyler Phillips": [
+     "+350",
+     "0QA396284210#2398411226_13L9034Q10Q21"
+    ],
+    "Ethyn Ewing": [
+     "-550",
+     "0QA396284210#2398411252_13L9034Q12Q23"
+    ]
+   },
+   "Point Spread": {
+    "Kyler Phillips": [
+     "+110",
+     "0HC87610567P350_1"
+    ],
+    "Ethyn Ewing": [
+     "-145",
+     "0HC87610567N350_3"
+    ]
+   },
+   "Alternate Point Spread": {
+    "Kyler Phillips": [
+     "-165",
+     "0HC87610568P750_1"
+    ],
+    "Ethyn Ewing": [
+     "+125",
+     "0HC87610568N750_3"
     ]
    },
    "Total Rounds": {
@@ -95488,6 +95558,468 @@
      "+165",
      "0OU87581815U250_3"
     ]
+   },
+   "Alternate Total Rounds": {
+    "Over": [
+     "-475",
+     "0OU87610566O150_1"
+    ],
+    "Under": [
+     "+300",
+     "0OU87610566U150_3"
+    ]
+   },
+   "Fight to End in the 1st 60 Seconds of Round 1": {
+    "Yes": [
+     "+1600",
+     "0QA396284191#2398411228_13L9034Q11Q22"
+    ]
+   },
+   "Point to Be Deducted": {
+    "Yes": [
+     "+2000",
+     "0QA396284176#2398411187_13L9034Q10Q20"
+    ]
+   },
+   "Fight to End in the Last 10 Seconds of Any Round": {
+    "Yes": [
+     "+4000",
+     "0QA396284213#2398411235_13L9034Q11714Q20"
+    ]
+   },
+   "Fight to Be Won by Unanimous Decision": {
+    "Yes": [
+     "-135",
+     "0QA396284181#2398411199_13L9034Q11Q22"
+    ],
+    "No": [
+     "+105",
+     "0QA396284181#2398411261_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Be Won by Split or Majority Decision": {
+    "Yes": [
+     "+650",
+     "0QA396284182#2398411201_13L9034Q11Q22"
+    ],
+    "No": [
+     "-1400",
+     "0QA396284182#2398411260_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Go the Distance": {
+    "Yes": [
+     "-175",
+     "0QA396284169#2398411175_13L9034Q10Q20"
+    ],
+    "No": [
+     "+130",
+     "0QA396284169#2398411270_13L9034Q10Q21"
+    ]
+   },
+   "Winning Round and Method": {
+    "Round 1 - KO/TKO/DQ": [
+     "+450",
+     "0QA396284189#2398411209_13L9034Q11Q21"
+    ],
+    "Round 1 \u2013 Submission": [
+     "+2000",
+     "0QA396284189#2398411241_14L9034Q12Q21"
+    ],
+    "Round 2 - KO/TKO/DQ": [
+     "+550",
+     "0QA396284189#2398411280_13L9034Q11Q22"
+    ],
+    "Round 2 \u2013 Submission": [
+     "+2800",
+     "0QA396284189#2398411285_14L9034Q12Q22"
+    ],
+    "Round 3 - KO/TKO/DQ": [
+     "+900",
+     "0QA396284189#2398411301_13L9034Q11Q23"
+    ],
+    "Round 3 \u2013 Submission": [
+     "+4000",
+     "0QA396284189#2398411304_14L9034Q12Q23"
+    ],
+    "Fight to go the Distance": [
+     "-175",
+     "0QA396284189#2398411340_13L9034Q10Q22"
+    ]
+   },
+   "Alternate Round Betting": {
+    "Kyler Phillips to Win in Rounds 1-2": [
+     "+900",
+     "0QA396284172#2398411183_13L9034Q11Q21"
+    ],
+    "Kyler Phillips to Win in Round 3 or on Decision": [
+     "+300",
+     "0QA396284172#2398411275_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284172#2398411329_13L9034Q19Q29"
+    ],
+    "Ethyn Ewing to Win in Rounds 1-2": [
+     "+255",
+     "0QA396284172#2398411296_15L9034Q15Q25"
+    ],
+    "Ethyn Ewing to Win in Round 3 or on Decision": [
+     "-120",
+     "0QA396284172#2398411314_15L9034Q17Q27"
+    ]
+   },
+   "Round and Method Betting": {
+    "Kyler Phillips to Win by KO/TKO/DQ in Round 1": [
+     "+2200",
+     "0QA396284174#2398411181_13L9034Q11Q21"
+    ],
+    "Kyler Phillips to Win by KO/TKO/DQ in Round 2": [
+     "+2800",
+     "0QA396284174#2398411268_13L9034Q12Q22"
+    ],
+    "Kyler Phillips to Win by KO/TKO/DQ in Round 3": [
+     "+3500",
+     "0QA396284174#2398411274_13L9034Q13Q23"
+    ],
+    "Kyler Phillips to Win by Submission in Round 1": [
+     "+4000",
+     "0QA396284174#2398411310_13L9034Q16Q26"
+    ],
+    "Kyler Phillips to Win by Submission in Round 2": [
+     "+5000",
+     "0QA396284174#2398411313_13L9034Q17Q27"
+    ],
+    "Kyler Phillips to Win by Submission in Round 3": [
+     "+7000",
+     "0QA396284174#2398411325_13L9034Q18Q28"
+    ],
+    "To Go the Distance": [
+     "-175",
+     "0QA396284174#2398411352_13L9034Q121Q221"
+    ],
+    "Ethyn Ewing to Win by KO/TKO/DQ in Round 1": [
+     "+500",
+     "0QA396284174#2398411339_15L9034Q111Q211"
+    ],
+    "Ethyn Ewing to Win by KO/TKO/DQ in Round 2": [
+     "+700",
+     "0QA396284174#2398411341_15L9034Q112Q212"
+    ],
+    "Ethyn Ewing to Win by KO/TKO/DQ in Round 3": [
+     "+1100",
+     "0QA396284174#2398411344_15L9034Q113Q213"
+    ],
+    "Ethyn Ewing to Win by Submission in Round 1": [
+     "+3000",
+     "0QA396284174#2398411347_15L9034Q116Q216"
+    ],
+    "Ethyn Ewing to Win by Submission in Round 2": [
+     "+4500",
+     "0QA396284174#2398411348_15L9034Q117Q217"
+    ],
+    "Ethyn Ewing to Win by Submission in Round 3": [
+     "+7000",
+     "0QA396284174#2398411349_15L9034Q118Q218"
+    ]
+   },
+   "To Win Fight and Under Rounds": {
+    "Kyler Phillips To Win And Under 0.5": [
+     "+4000",
+     "0QA396284177#2398411189_13L9034Q11Q21"
+    ],
+    "Kyler Phillips To Win And Under 1.5": [
+     "+1200",
+     "0QA396284177#2398411278_13L9034Q11Q23"
+    ],
+    "Ethyn Ewing To Win And Under 0.5": [
+     "+1200",
+     "0QA396284177#2398411264_14L9034Q12Q22"
+    ],
+    "Ethyn Ewing To Win And Under 1.5": [
+     "+350",
+     "0QA396284177#2398411287_14L9034Q12Q24"
+    ]
+   },
+   "To Win Fight and Over Rounds": {
+    "Kyler Phillips To Win And Over 1.5": [
+     "+240",
+     "0QA396284178#2398411279_13L9034Q11Q23"
+    ],
+    "Kyler Phillips To Win And Over 2.5": [
+     "+300",
+     "0QA396284178#2398411299_13L9034Q11Q25"
+    ],
+    "Ethyn Ewing To Win And Over 1.5": [
+     "-185",
+     "0QA396284178#2398411286_14L9034Q12Q24"
+    ],
+    "Ethyn Ewing To Win And Over 2.5": [
+     "-120",
+     "0QA396284178#2398411305_14L9034Q12Q26"
+    ]
+   },
+   "Round 1 Point Spread": {
+    "Kyler Phillips": [
+     "+135",
+     "0HC87610569P150_1"
+    ],
+    "Ethyn Ewing": [
+     "-180",
+     "0HC87610569N150_3"
+    ]
+   },
+   "Round 2 Point Spread": {
+    "Kyler Phillips": [
+     "+130",
+     "0HC87610570P150_1"
+    ],
+    "Ethyn Ewing": [
+     "-170",
+     "0HC87610570N150_3"
+    ]
+   },
+   "Round 3 Point Spread": {
+    "Kyler Phillips": [
+     "+125",
+     "0HC87610572P150_1"
+    ],
+    "Ethyn Ewing": [
+     "-165",
+     "0HC87610572N150_3"
+    ]
+   },
+   "Fight to Start Round 2": {
+    "Yes": [
+     "-650",
+     "0QA396284179#2398411195_13L9034Q11Q22"
+    ],
+    "No": [
+     "+400",
+     "0QA396284179#2398411263_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Start Round 3": {
+    "Yes": [
+     "-275",
+     "0QA396284180#2398411197_13L9034Q11Q22"
+    ],
+    "No": [
+     "+200",
+     "0QA396284180#2398411262_13L9034Q13Q24"
+    ]
+   },
+   "Round Betting": {
+    "Kyler Phillips Round 1": [
+     "+1600",
+     "0QA396284170#2398411177_13L9034Q11Q20"
+    ],
+    "Kyler Phillips Round 2": [
+     "+2000",
+     "0QA396284170#2398411272_13L9034Q11Q22"
+    ],
+    "Kyler Phillips Round 3": [
+     "+2800",
+     "0QA396284170#2398411294_13L9034Q11Q24"
+    ],
+    "Kyler Phillips By Decision": [
+     "+350",
+     "0QA396284170#2398411338_13L9034Q11Q210"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284170#2398411343_15L9034Q10Q212"
+    ],
+    "Ethyn Ewing Round 1": [
+     "+450",
+     "0QA396284170#2398411271_14L9034Q12Q21"
+    ],
+    "Ethyn Ewing Round 2": [
+     "+650",
+     "0QA396284170#2398411293_14L9034Q12Q23"
+    ],
+    "Ethyn Ewing Round 3": [
+     "+1000",
+     "0QA396284170#2398411311_14L9034Q12Q25"
+    ],
+    "Ethyn Ewing By Decision": [
+     "+110",
+     "0QA396284170#2398411342_14L9034Q12Q211"
+    ]
+   },
+   "Winning Round": {
+    "Round 1": [
+     "+400",
+     "0QA396284175#2398411185_13L9034Q11Q20"
+    ],
+    "Round 2": [
+     "+500",
+     "0QA396284175#2398411266_13L9034Q11Q21"
+    ],
+    "Round 3": [
+     "+800",
+     "0QA396284175#2398411276_13L9034Q11Q22"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284175#2398411308_13L9034Q11Q26"
+    ],
+    "By Decision": [
+     "-175",
+     "0QA396284175#2398411315_13L9034Q11Q25"
+    ]
+   },
+   "Ethyn Ewing to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "+200",
+     "0QA396284192#2398411229_13L9034Q11Q22"
+    ],
+    "No": [
+     "-275",
+     "0QA396284192#2398411249_13L9034Q13Q24"
+    ]
+   },
+   "Kyler Phillips to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "+750",
+     "0QA396284193#2398411230_13L9034Q11Q22"
+    ],
+    "No": [
+     "-1800",
+     "0QA396284193#2398411248_13L9034Q13Q24"
+    ]
+   },
+   "Method of Victory Double Chance": {
+    "Kyler Phillips to Win by KO/TKO/DQ or Decision": [
+     "+240",
+     "0QA396284173#2398411191_13L9034Q11Q21"
+    ],
+    "Kyler Phillips to Win by KO/TKO/DQ or Submission": [
+     "+750",
+     "0QA396284173#2398411265_13L9034Q12Q22"
+    ],
+    "Kyler Phillips to Win by Submission or Decision": [
+     "+275",
+     "0QA396284173#2398411277_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284173#2398411317_13L9034Q17Q27"
+    ],
+    "Ethyn Ewing to Win by KO/TKO/DQ or Decision": [
+     "-250",
+     "0QA396284173#2398411288_15L9034Q14Q24"
+    ],
+    "Ethyn Ewing to Win by KO/TKO/DQ or Submission": [
+     "+200",
+     "0QA396284173#2398411298_15L9034Q15Q25"
+    ],
+    "Ethyn Ewing to Win by Submission or Decision": [
+     "-110",
+     "0QA396284173#2398411307_15L9034Q16Q26"
+    ]
+   },
+   "Alternate Method of Victory Double Chance": {
+    "Kyler Phillips to Win By KO/TKO/DQ or Ethyn Ewing to Win by Submission": [
+     "+600",
+     "0QA396284194#2398411231_13L9034Q10Q21"
+    ],
+    "Kyler Phillips to Win By KO/TKO/DQ or Ethyn Ewing to Win by Decision": [
+     "-130",
+     "0QA396284194#2398411247_13L9034Q10Q22"
+    ],
+    "Kyler Phillips to Win By Submission or Ethyn Ewing to Win by KO/TKO/DQ": [
+     "+180",
+     "0QA396284194#2398411281_13L9034Q10Q23"
+    ],
+    "Kyler Phillips to Win By Submission or Ethyn Ewing to Win by Decision": [
+     "-110",
+     "0QA396284194#2398411284_13L9034Q10Q24"
+    ],
+    "Kyler Phillips to Win By Decision or Ethyn Ewing to Win by KO/TKO/DQ": [
+     "-110",
+     "0QA396284194#2398411302_13L9034Q10Q25"
+    ],
+    "Kyler Phillips to Win By Decision or Ethyn Ewing to Win by Submission": [
+     "+265",
+     "0QA396284194#2398411303_13L9034Q10Q26"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284194#2398411320_13L9034Q10Q27"
+    ]
+   },
+   "Exact Method of Victory": {
+    "KO/TKO/DQ": [
+     "+165",
+     "0QA396284171#2398411179_13L9034Q11Q21"
+    ],
+    "Submission": [
+     "+900",
+     "0QA396284171#2398411269_13L9034Q12Q22"
+    ],
+    "Decision": [
+     "-175",
+     "0QA396284171#2398411273_15L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396284171#2398411292_15L9034Q14Q24"
+    ]
+   },
+   "Kyler Phillips to Win by Unanimous Decision": {
+    "Yes": [
+     "+400",
+     "0QA396284183#2398411203_13L9034Q11Q22"
+    ]
+   },
+   "Ethyn Ewing to Win by Unanimous Decision": {
+    "Yes": [
+     "+130",
+     "0QA396284184#2398411205_13L9034Q11Q22"
+    ]
+   },
+   "Kyler Phillips to Win by Split or Majority Decision": {
+    "Yes": [
+     "+1400",
+     "0QA396284185#2398411206_13L9034Q11Q22"
+    ]
+   },
+   "Ethyn Ewing to Win by Split or Majority Decision": {
+    "Yes": [
+     "+900",
+     "0QA396284186#2398411207_13L9034Q11Q22"
+    ]
+   },
+   "KO/TKO/DQ": {
+    "Kyler Phillips": [
+     "+1000",
+     "0QA396284220#2398411236_13L9034Q11Q22"
+    ],
+    "Ethyn Ewing": [
+     "+225",
+     "0QA396284220#2398411242_13L9034Q13Q24"
+    ]
+   },
+   "Submission": {
+    "Kyler Phillips": [
+     "+2000",
+     "0QA396284221#2398411237_13L9034Q11Q22"
+    ],
+    "Ethyn Ewing": [
+     "+1800",
+     "0QA396284221#2398411240_13L9034Q13Q24"
+    ]
+   },
+   "Decision": {
+    "Kyler Phillips": [
+     "+350",
+     "0QA396284222#2398411238_13L9034Q11Q22"
+    ],
+    "Ethyn Ewing": [
+     "+110",
+     "0QA396284222#2398411239_13L9034Q13Q24"
+    ]
    }
   }
  },
@@ -95497,7 +96029,7 @@
   "right": "Charles Johnson",
   "rounds": 3,
   "start": "2026-12-13T03:15Z",
-  "read": "2026-12-09T02:01Z",
+  "read": "2026-12-09T14:02Z",
   "markets": {
    "Finish Only Moneyline (If Decision No Action)": {
     "Brandon Moreno": [
@@ -95581,11 +96113,11 @@
    },
    "Total Rounds": {
     "Over": [
-     "-395",
+     "-410",
      "0OU87581814O250_1"
     ],
     "Under": [
-     "+280",
+     "+290",
      "0OU87581814U250_3"
     ]
    },
@@ -96059,7 +96591,7 @@
   "right": "Alex Pereira",
   "rounds": 5,
   "start": "2026-12-13T03:45Z",
-  "read": "2026-12-09T02:01Z",
+  "read": "2026-12-09T14:02Z",
   "markets": {
    "Finish Only Moneyline (If Decision No Action)": {
     "Sergei Pavlovich": [
@@ -96773,7 +97305,7 @@
   "right": "Diego Lopes",
   "rounds": 5,
   "start": "2026-12-13T04:15Z",
-  "read": "2026-12-09T02:01Z",
+  "read": "2026-12-09T14:02Z",
   "markets": {
    "Finish Only Moneyline (If Decision No Action)": {
     "Charles Oliveira": [
@@ -97491,7 +98023,7 @@
   "right": "Nilson Rojas",
   "rounds": 3,
   "start": "2026-12-12T22:15Z",
-  "read": "2026-12-09T02:01Z",
+  "read": "2026-12-09T14:02Z",
   "markets": {
    "Moneyline": {
     "Roque Conceicao": [
@@ -97521,7 +98053,7 @@
   "right": "Michelle Montague",
   "rounds": 3,
   "start": "2026-12-12T23:45Z",
-  "read": "2026-12-09T02:01Z",
+  "read": "2026-12-09T14:02Z",
   "markets": {
    "Moneyline": {
     "Jacqueline Cavalcanti": [
@@ -97551,7 +98083,7 @@
   "right": "Quentin Pasley",
   "rounds": 3,
   "start": "2026-12-13T00:15Z",
-  "read": "2026-12-09T02:01Z",
+  "read": "2026-12-09T14:02Z",
   "markets": {
    "Moneyline": {
     "Quentin Pasley": [
@@ -97565,11 +98097,11 @@
    },
    "Total Rounds": {
     "Over": [
-     "+230",
+     "+210",
      "0OU87597603O150_1"
     ],
     "Under": [
-     "-315",
+     "-280",
      "0OU87597603U150_3"
     ]
    }
@@ -97581,7 +98113,7 @@
   "right": "Cody Haddon",
   "rounds": 3,
   "start": "2026-12-13T00:45Z",
-  "read": "2026-12-09T02:01Z",
+  "read": "2026-12-09T14:02Z",
   "markets": {
    "Moneyline": {
     "Chris Gutierrez": [
@@ -97611,7 +98143,7 @@
   "right": "Chase Hooper",
   "rounds": 3,
   "start": "2026-12-13T01:15Z",
-  "read": "2026-12-09T02:01Z",
+  "read": "2026-12-09T14:02Z",
   "markets": {
    "Moneyline": {
     "Chase Hooper": [
@@ -97641,26 +98173,558 @@
   "right": "Damian Pinas",
   "rounds": 3,
   "start": "2026-12-13T02:15Z",
-  "read": "2026-12-09T02:01Z",
+  "read": "2026-12-09T14:02Z",
   "markets": {
+   "Finish Only Moneyline (If Decision No Action)": {
+    "Damian Pinas": [
+     "-8000",
+     "0QA396283755#2398409904_13L9034Q11Q21"
+    ],
+    "Christopher Ewert": [
+     "+1000",
+     "0QA396283755#2398409951_13L9034Q12Q23"
+    ]
+   },
+   "Decision Only Moneyline (If Finish No Action)": {
+    "Damian Pinas": [
+     "-225",
+     "0QA396283756#2398409906_13L9034Q11Q21"
+    ],
+    "Christopher Ewert": [
+     "+160",
+     "0QA396283756#2398409949_13L9034Q12Q23"
+    ]
+   },
+   "Round 1 Only Moneyline (Any Other Result No Action)": {
+    "Damian Pinas": [
+     "-20000",
+     "0QA396283804#2398409929_13L9034Q10Q21"
+    ],
+    "Christopher Ewert": [
+     "+1400",
+     "0QA396283804#2398409941_13L9034Q12Q23"
+    ]
+   },
+   "Submission Only Moneyline (If Decision or KO/TKO/DQ No Action)": {
+    "Damian Pinas": [
+     "-900",
+     "0QA396283802#2398409928_13L9034Q10Q21"
+    ],
+    "Christopher Ewert": [
+     "+500",
+     "0QA396283802#2398409942_13L9034Q12Q23"
+    ]
+   },
    "Moneyline": {
     "Damian Pinas": [
-     "-850",
+     "-1200",
      "0ML87570947_1"
     ],
     "Christopher Ewert": [
-     "+575",
+     "+750",
      "0ML87570947_3"
+    ]
+   },
+   "KO/TKO/DQ Only Moneyline (If Decision or Submission No Action)": {
+    "Damian Pinas": [
+     "-8000",
+     "0QA396283800#2398409922_13L9034Q10Q21"
+    ],
+    "Christopher Ewert": [
+     "+1200",
+     "0QA396283800#2398409948_13L9034Q12Q23"
+    ]
+   },
+   "Point Spread": {
+    "Damian Pinas": [
+     "-1100",
+     "0HC87610573N350_1"
+    ],
+    "Christopher Ewert": [
+     "+550",
+     "0HC87610573P350_3"
+    ]
+   },
+   "Alternate Point Spread": {
+    "Damian Pinas": [
+     "-4000",
+     "0HC87610574P750_1"
+    ],
+    "Christopher Ewert": [
+     "+1000",
+     "0HC87610574N750_3"
     ]
    },
    "Total Rounds": {
     "Over": [
-     "+240",
+     "+260",
      "0OU87597601O150_1"
     ],
     "Under": [
-     "-330",
+     "-360",
      "0OU87597601U150_3"
+    ]
+   },
+   "Alternate Total Rounds": {
+    "Over": [
+     "+500",
+     "0OU87610571O250_1"
+    ],
+    "Under": [
+     "-1000",
+     "0OU87610571U250_3"
+    ]
+   },
+   "Fight to End in the 1st 60 Seconds of Round 1": {
+    "Yes": [
+     "+330",
+     "0QA396283762#2398409924_13L9034Q11Q22"
+    ],
+    "No": [
+     "-500",
+     "0QA396283762#2398409946_13L9034Q13Q24"
+    ]
+   },
+   "Point to Be Deducted": {
+    "Yes": [
+     "+2000",
+     "0QA396283744#2398409892_13L9034Q10Q20"
+    ]
+   },
+   "Fight to End in the Last 10 Seconds of Any Round": {
+    "Yes": [
+     "+1400",
+     "0QA396283806#2398409931_13L9034Q11714Q20"
+    ]
+   },
+   "Fight to Be Won by Unanimous Decision": {
+    "Yes": [
+     "+750",
+     "0QA396283749#2398409898_13L9034Q11Q22"
+    ],
+    "No": [
+     "-1800",
+     "0QA396283749#2398409957_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Be Won by Split or Majority Decision": {
+    "Yes": [
+     "+2800",
+     "0QA396283750#2398409899_13L9034Q11Q22"
+    ]
+   },
+   "Fight to Go the Distance": {
+    "Yes": [
+     "+700",
+     "0QA396283737#2398409886_13L9034Q10Q20"
+    ],
+    "No": [
+     "-1600",
+     "0QA396283737#2398409966_13L9034Q10Q21"
+    ]
+   },
+   "Winning Round and Method": {
+    "Round 1 - KO/TKO/DQ": [
+     "-225",
+     "0QA396283758#2398409905_13L9034Q11Q21"
+    ],
+    "Round 1 \u2013 Submission": [
+     "+750",
+     "0QA396283758#2398409937_14L9034Q12Q21"
+    ],
+    "Round 2 - KO/TKO/DQ": [
+     "+500",
+     "0QA396283758#2398409978_13L9034Q11Q22"
+    ],
+    "Round 2 \u2013 Submission": [
+     "+4000",
+     "0QA396283758#2398409988_14L9034Q12Q22"
+    ],
+    "Round 3 - KO/TKO/DQ": [
+     "+1400",
+     "0QA396283758#2398410027_13L9034Q11Q23"
+    ],
+    "Round 3 \u2013 Submission": [
+     "+9000",
+     "0QA396283758#2398410036_14L9034Q12Q23"
+    ],
+    "Fight to go the Distance": [
+     "+700",
+     "0QA396283758#2398410144_13L9034Q10Q22"
+    ]
+   },
+   "Alternate Round Betting": {
+    "Damian Pinas to Win in Rounds 1-2": [
+     "-650",
+     "0QA396283740#2398409890_13L9034Q11Q21"
+    ],
+    "Damian Pinas to Win in Round 3 or on Decision": [
+     "+600",
+     "0QA396283740#2398409971_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283740#2398410111_13L9034Q19Q29"
+    ],
+    "Christopher Ewert to Win in Rounds 1-2": [
+     "+1200",
+     "0QA396283740#2398410014_15L9034Q15Q25"
+    ],
+    "Christopher Ewert to Win in Round 3 or on Decision": [
+     "+1400",
+     "0QA396283740#2398410066_15L9034Q17Q27"
+    ]
+   },
+   "Round and Method Betting": {
+    "Damian Pinas to Win by KO/TKO/DQ in Round 1": [
+     "-200",
+     "0QA396283742#2398409889_13L9034Q11Q21"
+    ],
+    "Damian Pinas to Win by KO/TKO/DQ in Round 2": [
+     "+550",
+     "0QA396283742#2398409964_13L9034Q12Q22"
+    ],
+    "Damian Pinas to Win by KO/TKO/DQ in Round 3": [
+     "+1600",
+     "0QA396283742#2398409970_13L9034Q13Q23"
+    ],
+    "Damian Pinas to Win by Submission in Round 1": [
+     "+800",
+     "0QA396283742#2398410054_13L9034Q16Q26"
+    ],
+    "Damian Pinas to Win by Submission in Round 2": [
+     "+4500",
+     "0QA396283742#2398410063_13L9034Q17Q27"
+    ],
+    "Damian Pinas to Win by Submission in Round 3": [
+     "+11000",
+     "0QA396283742#2398410099_13L9034Q18Q28"
+    ],
+    "To Go the Distance": [
+     "+700",
+     "0QA396283742#2398410180_13L9034Q121Q221"
+    ],
+    "Christopher Ewert to Win by KO/TKO/DQ in Round 1": [
+     "+2000",
+     "0QA396283742#2398410141_15L9034Q111Q211"
+    ],
+    "Christopher Ewert to Win by KO/TKO/DQ in Round 2": [
+     "+4000",
+     "0QA396283742#2398410147_15L9034Q112Q212"
+    ],
+    "Christopher Ewert to Win by KO/TKO/DQ in Round 3": [
+     "+6000",
+     "0QA396283742#2398410156_15L9034Q113Q213"
+    ],
+    "Christopher Ewert to Win by Submission in Round 1": [
+     "+6500",
+     "0QA396283742#2398410165_15L9034Q116Q216"
+    ],
+    "Christopher Ewert to Win by Submission in Round 2": [
+     "+12000",
+     "0QA396283742#2398410168_15L9034Q117Q217"
+    ],
+    "Christopher Ewert to Win by Submission in Round 3": [
+     "+20000",
+     "0QA396283742#2398410171_15L9034Q118Q218"
+    ]
+   },
+   "To Win Fight and Under Rounds": {
+    "Damian Pinas To Win And Under 0.5": [
+     "+185",
+     "0QA396283745#2398409893_13L9034Q11Q21"
+    ],
+    "Damian Pinas To Win And Under 1.5": [
+     "-340",
+     "0QA396283745#2398409974_13L9034Q11Q23"
+    ],
+    "Christopher Ewert To Win And Under 0.5": [
+     "+4500",
+     "0QA396283745#2398409960_14L9034Q12Q22"
+    ],
+    "Christopher Ewert To Win And Under 1.5": [
+     "+1600",
+     "0QA396283745#2398409994_14L9034Q12Q24"
+    ]
+   },
+   "To Win Fight and Over Rounds": {
+    "Damian Pinas To Win And Over 1.5": [
+     "+320",
+     "0QA396283746#2398409976_13L9034Q11Q23"
+    ],
+    "Damian Pinas To Win And Over 2.5": [
+     "+700",
+     "0QA396283746#2398410021_13L9034Q11Q25"
+    ],
+    "Christopher Ewert To Win And Over 1.5": [
+     "+1100",
+     "0QA396283746#2398409990_14L9034Q12Q24"
+    ],
+    "Christopher Ewert To Win And Over 2.5": [
+     "+1600",
+     "0QA396283746#2398410039_14L9034Q12Q26"
+    ]
+   },
+   "Round 1 Point Spread": {
+    "Damian Pinas": [
+     "-1200",
+     "0HC87610575P150_1"
+    ],
+    "Christopher Ewert": [
+     "+600",
+     "0HC87610575N150_3"
+    ]
+   },
+   "Round 2 Point Spread": {
+    "Damian Pinas": [
+     "-475",
+     "0HC87610576P150_1"
+    ],
+    "Christopher Ewert": [
+     "+320",
+     "0HC87610576N150_3"
+    ]
+   },
+   "Round 3 Point Spread": {
+    "Damian Pinas": [
+     "-360",
+     "0HC87610577P150_1"
+    ],
+    "Christopher Ewert": [
+     "+255",
+     "0HC87610577N150_3"
+    ]
+   },
+   "Fight to Start Round 2": {
+    "Yes": [
+     "+185",
+     "0QA396283747#2398409896_13L9034Q11Q22"
+    ],
+    "No": [
+     "-250",
+     "0QA396283747#2398409959_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Start Round 3": {
+    "Yes": [
+     "+425",
+     "0QA396283748#2398409897_13L9034Q11Q22"
+    ],
+    "No": [
+     "-700",
+     "0QA396283748#2398409958_13L9034Q13Q24"
+    ]
+   },
+   "Round Betting": {
+    "Damian Pinas Round 1": [
+     "-225",
+     "0QA396283738#2398409887_13L9034Q11Q20"
+    ],
+    "Damian Pinas Round 2": [
+     "+500",
+     "0QA396283738#2398409968_13L9034Q11Q22"
+    ],
+    "Damian Pinas Round 3": [
+     "+1400",
+     "0QA396283738#2398410010_13L9034Q11Q24"
+    ],
+    "Damian Pinas By Decision": [
+     "+1100",
+     "0QA396283738#2398410138_13L9034Q11Q210"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283738#2398410153_15L9034Q10Q212"
+    ],
+    "Christopher Ewert Round 1": [
+     "+1800",
+     "0QA396283738#2398409967_14L9034Q12Q21"
+    ],
+    "Christopher Ewert Round 2": [
+     "+3500",
+     "0QA396283738#2398410008_14L9034Q12Q23"
+    ],
+    "Christopher Ewert Round 3": [
+     "+5500",
+     "0QA396283738#2398410057_14L9034Q12Q25"
+    ],
+    "Christopher Ewert By Decision": [
+     "+2000",
+     "0QA396283738#2398410150_14L9034Q12Q211"
+    ]
+   },
+   "Winning Round": {
+    "Round 1": [
+     "-250",
+     "0QA396283743#2398409891_13L9034Q11Q20"
+    ],
+    "Round 2": [
+     "+450",
+     "0QA396283743#2398409962_13L9034Q11Q21"
+    ],
+    "Round 3": [
+     "+1200",
+     "0QA396283743#2398409972_13L9034Q11Q22"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283743#2398410048_13L9034Q11Q26"
+    ],
+    "By Decision": [
+     "+700",
+     "0QA396283743#2398410069_13L9034Q11Q25"
+    ]
+   },
+   "Christopher Ewert to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "+1100",
+     "0QA396283764#2398409925_13L9034Q11Q22"
+    ],
+    "No": [
+     "-5000",
+     "0QA396283764#2398409945_13L9034Q13Q24"
+    ]
+   },
+   "Damian Pinas to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "-750",
+     "0QA396283766#2398409926_13L9034Q11Q22"
+    ],
+    "No": [
+     "+450",
+     "0QA396283766#2398409944_13L9034Q13Q24"
+    ]
+   },
+   "Method of Victory Double Chance": {
+    "Damian Pinas to Win by KO/TKO/DQ or Decision": [
+     "-650",
+     "0QA396283741#2398409894_13L9034Q11Q21"
+    ],
+    "Damian Pinas to Win by KO/TKO/DQ or Submission": [
+     "-750",
+     "0QA396283741#2398409961_13L9034Q12Q22"
+    ],
+    "Damian Pinas to Win by Submission or Decision": [
+     "+400",
+     "0QA396283741#2398409973_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283741#2398410075_13L9034Q17Q27"
+    ],
+    "Christopher Ewert to Win by KO/TKO/DQ or Decision": [
+     "+800",
+     "0QA396283741#2398409996_15L9034Q14Q24"
+    ],
+    "Christopher Ewert to Win by KO/TKO/DQ or Submission": [
+     "+1100",
+     "0QA396283741#2398410018_15L9034Q15Q25"
+    ],
+    "Christopher Ewert to Win by Submission or Decision": [
+     "+1400",
+     "0QA396283741#2398410045_15L9034Q16Q26"
+    ]
+   },
+   "Alternate Method of Victory Double Chance": {
+    "Damian Pinas to Win By KO/TKO/DQ or Christopher Ewert to Win by Submission": [
+     "-575",
+     "0QA396283768#2398409927_13L9034Q10Q21"
+    ],
+    "Damian Pinas to Win By KO/TKO/DQ or Christopher Ewert to Win by Decision": [
+     "-700",
+     "0QA396283768#2398409943_13L9034Q10Q22"
+    ],
+    "Damian Pinas to Win By Submission or Christopher Ewert to Win by KO/TKO/DQ": [
+     "+400",
+     "0QA396283768#2398409980_13L9034Q10Q23"
+    ],
+    "Damian Pinas to Win By Submission or Christopher Ewert to Win by Decision": [
+     "+500",
+     "0QA396283768#2398409986_13L9034Q10Q24"
+    ],
+    "Damian Pinas to Win By Decision or Christopher Ewert to Win by KO/TKO/DQ": [
+     "+500",
+     "0QA396283768#2398410030_13L9034Q10Q25"
+    ],
+    "Damian Pinas to Win By Decision or Christopher Ewert to Win by Submission": [
+     "+850",
+     "0QA396283768#2398410033_13L9034Q10Q26"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283768#2398410084_13L9034Q10Q27"
+    ]
+   },
+   "Exact Method of Victory": {
+    "KO/TKO/DQ": [
+     "-1000",
+     "0QA396283739#2398409888_13L9034Q11Q21"
+    ],
+    "Submission": [
+     "+650",
+     "0QA396283739#2398409965_13L9034Q12Q22"
+    ],
+    "Decision": [
+     "+700",
+     "0QA396283739#2398409969_15L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283739#2398410006_15L9034Q14Q24"
+    ]
+   },
+   "Damian Pinas to Win by Unanimous Decision": {
+    "Yes": [
+     "+1200",
+     "0QA396283751#2398409900_13L9034Q11Q22"
+    ]
+   },
+   "Christopher Ewert to Win by Unanimous Decision": {
+    "Yes": [
+     "+2500",
+     "0QA396283752#2398409901_13L9034Q11Q22"
+    ]
+   },
+   "Damian Pinas to Win by Split or Majority Decision": {
+    "Yes": [
+     "+3000",
+     "0QA396283753#2398409902_13L9034Q11Q22"
+    ]
+   },
+   "Christopher Ewert to Win by Split or Majority Decision": {
+    "Yes": [
+     "+3000",
+     "0QA396283754#2398409903_13L9034Q11Q22"
+    ]
+   },
+   "KO/TKO/DQ": {
+    "Damian Pinas": [
+     "-500",
+     "0QA396283824#2398409932_13L9034Q11Q22"
+    ],
+    "Christopher Ewert": [
+     "+1200",
+     "0QA396283824#2398409938_13L9034Q13Q24"
+    ]
+   },
+   "Submission": {
+    "Damian Pinas": [
+     "+750",
+     "0QA396283827#2398409933_13L9034Q11Q22"
+    ],
+    "Christopher Ewert": [
+     "+4500",
+     "0QA396283827#2398409936_13L9034Q13Q24"
+    ]
+   },
+   "Decision": {
+    "Damian Pinas": [
+     "+1100",
+     "0QA396283830#2398409934_13L9034Q11Q22"
+    ],
+    "Christopher Ewert": [
+     "+2000",
+     "0QA396283830#2398409935_13L9034Q13Q24"
     ]
    }
   }
@@ -97671,25 +98735,25 @@
   "right": "Shanelle Dyer",
   "rounds": 3,
   "start": "2026-12-12T22:45Z",
-  "read": "2026-12-09T02:01Z",
+  "read": "2026-12-09T14:02Z",
   "markets": {
    "Moneyline": {
     "Angela Hill": [
-     "+200",
+     "+205",
      "0ML87593570_1"
     ],
     "Shanelle Dyer": [
-     "-245",
+     "-250",
      "0ML87593570_3"
     ]
    },
    "Total Rounds": {
     "Over": [
-     "-360",
+     "-330",
      "0OU87609591O250_1"
     ],
     "Under": [
-     "+260",
+     "+240",
      "0OU87609591U250_3"
     ]
    }
@@ -97701,45 +98765,45 @@
   "right": "Jared Gordon",
   "rounds": 3,
   "start": "2026-12-13T02:45Z",
-  "read": "2026-12-09T02:01Z",
+  "read": "2026-12-09T14:02Z",
   "markets": {
    "Finish Only Moneyline (If Decision No Action)": {
     "King Green": [
-     "-320",
+     "-340",
      "0QA396283701#2398409741_13L9034Q11Q21"
     ],
     "Jared Gordon": [
-     "+215",
+     "+225",
      "0QA396283701#2398409788_13L9034Q12Q23"
     ]
    },
    "Decision Only Moneyline (If Finish No Action)": {
     "King Green": [
-     "-215",
+     "-200",
      "0QA396283702#2398409743_13L9034Q11Q21"
     ],
     "Jared Gordon": [
-     "+155",
+     "+145",
      "0QA396283702#2398409786_13L9034Q12Q23"
     ]
    },
    "Round 1 Only Moneyline (Any Other Result No Action)": {
     "King Green": [
-     "-280",
+     "-340",
      "0QA396283726#2398409766_13L9034Q10Q21"
     ],
     "Jared Gordon": [
-     "+205",
+     "+240",
      "0QA396283726#2398409778_13L9034Q12Q23"
     ]
    },
    "Submission Only Moneyline (If Decision or KO/TKO/DQ No Action)": {
     "King Green": [
-     "-350",
+     "-400",
      "0QA396283725#2398409765_13L9034Q10Q21"
     ],
     "Jared Gordon": [
-     "+250",
+     "+275",
      "0QA396283725#2398409779_13L9034Q12Q23"
     ]
    },
@@ -97755,11 +98819,11 @@
    },
    "KO/TKO/DQ Only Moneyline (If Decision or Submission No Action)": {
     "King Green": [
-     "-280",
+     "-295",
      "0QA396283724#2398409759_13L9034Q10Q21"
     ],
     "Jared Gordon": [
-     "+205",
+     "+215",
      "0QA396283724#2398409785_13L9034Q12Q23"
     ]
    },
@@ -97775,11 +98839,11 @@
    },
    "Alternate Point Spread": {
     "King Green": [
-     "-525",
+     "-550",
      "0HC87610562P750_1"
     ],
     "Jared Gordon": [
-     "+340",
+     "+350",
      "0HC87610562N750_3"
     ]
    },
@@ -97795,11 +98859,11 @@
    },
    "Alternate Total Rounds": {
     "Over": [
-     "-235",
+     "-240",
      "0OU87610560O150_1"
     ],
     "Under": [
-     "+170",
+     "+175",
      "0OU87610560U150_3"
     ]
    },
@@ -97821,27 +98885,27 @@
    },
    "Fight to End in the Last 10 Seconds of Any Round": {
     "Yes": [
-     "+3000",
+     "+2500",
      "0QA396283727#2398409768_13L9034Q11714Q20"
     ]
    },
    "Fight to Be Won by Unanimous Decision": {
     "Yes": [
-     "+145",
+     "+150",
      "0QA396283695#2398409735_13L9034Q11Q22"
     ],
     "No": [
-     "-190",
+     "-200",
      "0QA396283695#2398409794_13L9034Q13Q24"
     ]
    },
    "Fight to Be Won by Split or Majority Decision": {
     "Yes": [
-     "+900",
+     "+1000",
      "0QA396283696#2398409736_13L9034Q11Q22"
     ],
     "No": [
-     "-3000",
+     "-4000",
      "0QA396283696#2398409793_13L9034Q13Q24"
     ]
    },
@@ -97857,19 +98921,19 @@
    },
    "Winning Round and Method": {
     "Round 1 - KO/TKO/DQ": [
-     "+260",
+     "+275",
      "0QA396283703#2398409742_13L9034Q11Q21"
     ],
     "Round 1 \u2013 Submission": [
-     "+1000",
+     "+1100",
      "0QA396283703#2398409774_14L9034Q12Q21"
     ],
     "Round 2 - KO/TKO/DQ": [
-     "+425",
+     "+400",
      "0QA396283703#2398409813_13L9034Q11Q22"
     ],
     "Round 2 \u2013 Submission": [
-     "+1600",
+     "+1400",
      "0QA396283703#2398409818_14L9034Q12Q22"
     ],
     "Round 3 - KO/TKO/DQ": [
@@ -97891,7 +98955,7 @@
      "0QA396283686#2398409727_13L9034Q11Q21"
     ],
     "King Green to Win in Round 3 or on Decision": [
-     "+145",
+     "+150",
      "0QA396283686#2398409808_13L9034Q13Q23"
     ],
     "Draw": [
@@ -97899,17 +98963,17 @@
      "0QA396283686#2398409862_13L9034Q19Q29"
     ],
     "Jared Gordon to Win in Rounds 1-2": [
-     "+500",
+     "+550",
      "0QA396283686#2398409829_15L9034Q15Q25"
     ],
     "Jared Gordon to Win in Round 3 or on Decision": [
-     "+350",
+     "+330",
      "0QA396283686#2398409847_15L9034Q17Q27"
     ]
    },
    "Round and Method Betting": {
     "King Green to Win by KO/TKO/DQ in Round 1": [
-     "+360",
+     "+350",
      "0QA396283688#2398409726_13L9034Q11Q21"
     ],
     "King Green to Win by KO/TKO/DQ in Round 2": [
@@ -97917,11 +98981,11 @@
      "0QA396283688#2398409801_13L9034Q12Q22"
     ],
     "King Green to Win by KO/TKO/DQ in Round 3": [
-     "+850",
+     "+800",
      "0QA396283688#2398409807_13L9034Q13Q23"
     ],
     "King Green to Win by Submission in Round 1": [
-     "+1300",
+     "+1200",
      "0QA396283688#2398409843_13L9034Q16Q26"
     ],
     "King Green to Win by Submission in Round 2": [
@@ -97929,7 +98993,7 @@
      "0QA396283688#2398409846_13L9034Q17Q27"
     ],
     "King Green to Win by Submission in Round 3": [
-     "+2800",
+     "+2500",
      "0QA396283688#2398409858_13L9034Q18Q28"
     ],
     "To Go the Distance": [
@@ -97937,7 +99001,7 @@
      "0QA396283688#2398409885_13L9034Q121Q221"
     ],
     "Jared Gordon to Win by KO/TKO/DQ in Round 1": [
-     "+900",
+     "+1000",
      "0QA396283688#2398409872_15L9034Q111Q211"
     ],
     "Jared Gordon to Win by KO/TKO/DQ in Round 2": [
@@ -97949,7 +99013,7 @@
      "0QA396283688#2398409877_15L9034Q113Q213"
     ],
     "Jared Gordon to Win by Submission in Round 1": [
-     "+3500",
+     "+4000",
      "0QA396283688#2398409880_15L9034Q116Q216"
     ],
     "Jared Gordon to Win by Submission in Round 2": [
@@ -97963,7 +99027,7 @@
    },
    "To Win Fight and Under Rounds": {
     "King Green To Win And Under 0.5": [
-     "+850",
+     "+900",
      "0QA396283691#2398409730_13L9034Q11Q21"
     ],
     "King Green To Win And Under 1.5": [
@@ -97971,30 +99035,60 @@
      "0QA396283691#2398409811_13L9034Q11Q23"
     ],
     "Jared Gordon To Win And Under 0.5": [
-     "+2000",
+     "+2200",
      "0QA396283691#2398409797_14L9034Q12Q22"
     ],
     "Jared Gordon To Win And Under 1.5": [
-     "+650",
+     "+700",
      "0QA396283691#2398409820_14L9034Q12Q24"
     ]
    },
    "To Win Fight and Over Rounds": {
     "King Green To Win And Over 1.5": [
-     "-115",
+     "-110",
      "0QA396283692#2398409812_13L9034Q11Q23"
     ],
     "King Green To Win And Over 2.5": [
-     "+155",
+     "+165",
      "0QA396283692#2398409832_13L9034Q11Q25"
     ],
     "Jared Gordon To Win And Over 1.5": [
-     "+265",
+     "+255",
      "0QA396283692#2398409819_14L9034Q12Q24"
     ],
     "Jared Gordon To Win And Over 2.5": [
-     "+360",
+     "+350",
      "0QA396283692#2398409838_14L9034Q12Q26"
+    ]
+   },
+   "Round 1 Point Spread": {
+    "King Green": [
+     "-295",
+     "0HC87610563P150_1"
+    ],
+    "Jared Gordon": [
+     "+215",
+     "0HC87610563N150_3"
+    ]
+   },
+   "Round 2 Point Spread": {
+    "King Green": [
+     "-295",
+     "0HC87610564P150_1"
+    ],
+    "Jared Gordon": [
+     "+215",
+     "0HC87610564N150_3"
+    ]
+   },
+   "Round 3 Point Spread": {
+    "King Green": [
+     "-295",
+     "0HC87610565P150_1"
+    ],
+    "Jared Gordon": [
+     "+215",
+     "0HC87610565N150_3"
     ]
    },
    "Fight to Start Round 2": {
@@ -98009,7 +99103,7 @@
    },
    "Fight to Start Round 3": {
     "Yes": [
-     "-135",
+     "-140",
      "0QA396283694#2398409734_13L9034Q11Q22"
     ],
     "No": [
@@ -98031,7 +99125,7 @@
      "0QA396283684#2398409827_13L9034Q11Q24"
     ],
     "King Green By Decision": [
-     "+230",
+     "+240",
      "0QA396283684#2398409871_13L9034Q11Q210"
     ],
     "Draw": [
@@ -98039,11 +99133,11 @@
      "0QA396283684#2398409876_15L9034Q10Q212"
     ],
     "Jared Gordon Round 1": [
-     "+800",
+     "+900",
      "0QA396283684#2398409804_14L9034Q12Q21"
     ],
     "Jared Gordon Round 2": [
-     "+1300",
+     "+1200",
      "0QA396283684#2398409826_14L9034Q12Q23"
     ],
     "Jared Gordon Round 3": [
@@ -98061,7 +99155,7 @@
      "0QA396283689#2398409728_13L9034Q11Q20"
     ],
     "Round 2": [
-     "+330",
+     "+320",
      "0QA396283689#2398409799_13L9034Q11Q21"
     ],
     "Round 3": [
@@ -98079,11 +99173,11 @@
    },
    "Jared Gordon to Win by Any Knockout, Submission or DQ": {
     "Yes": [
-     "+400",
+     "+450",
      "0QA396283706#2398409762_13L9034Q11Q22"
     ],
     "No": [
-     "-650",
+     "-750",
      "0QA396283706#2398409782_13L9034Q13Q24"
     ]
    },
@@ -98107,7 +99201,7 @@
      "0QA396283687#2398409798_13L9034Q12Q22"
     ],
     "King Green to Win by Submission or Decision": [
-     "+135",
+     "+140",
      "0QA396283687#2398409810_13L9034Q13Q23"
     ],
     "Draw": [
@@ -98119,7 +99213,7 @@
      "0QA396283687#2398409821_15L9034Q14Q24"
     ],
     "Jared Gordon to Win by KO/TKO/DQ or Submission": [
-     "+400",
+     "+450",
      "0QA396283687#2398409831_15L9034Q15Q25"
     ],
     "Jared Gordon to Win by Submission or Decision": [
@@ -98129,27 +99223,27 @@
    },
    "Alternate Method of Victory Double Chance": {
     "King Green to Win By KO/TKO/DQ or Jared Gordon to Win by Submission": [
-     "+130",
+     "+140",
      "0QA396283708#2398409764_13L9034Q10Q21"
     ],
     "King Green to Win By KO/TKO/DQ or Jared Gordon to Win by Decision": [
-     "-130",
+     "-125",
      "0QA396283708#2398409780_13L9034Q10Q22"
     ],
     "King Green to Win By Submission or Jared Gordon to Win by KO/TKO/DQ": [
-     "+215",
+     "+225",
      "0QA396283708#2398409814_13L9034Q10Q23"
     ],
     "King Green to Win By Submission or Jared Gordon to Win by Decision": [
-     "+220",
+     "+215",
      "0QA396283708#2398409817_13L9034Q10Q24"
     ],
     "King Green to Win By Decision or Jared Gordon to Win by KO/TKO/DQ": [
-     "+105",
+     "+115",
      "0QA396283708#2398409835_13L9034Q10Q25"
     ],
     "King Green to Win By Decision or Jared Gordon to Win by Submission": [
-     "+185",
+     "+195",
      "0QA396283708#2398409836_13L9034Q10Q26"
     ],
     "Draw": [
@@ -98177,35 +99271,35 @@
    },
    "King Green to Win by Unanimous Decision": {
     "Yes": [
-     "+250",
+     "+275",
      "0QA396283697#2398409737_13L9034Q11Q22"
     ]
    },
    "Jared Gordon to Win by Unanimous Decision": {
     "Yes": [
-     "+550",
+     "+500",
      "0QA396283698#2398409738_13L9034Q11Q22"
     ]
    },
    "King Green to Win by Split or Majority Decision": {
     "Yes": [
-     "+1700",
+     "+1400",
      "0QA396283699#2398409739_13L9034Q11Q22"
     ]
    },
    "Jared Gordon to Win by Split or Majority Decision": {
     "Yes": [
-     "+2200",
+     "+1800",
      "0QA396283700#2398409740_13L9034Q11Q22"
     ]
    },
    "KO/TKO/DQ": {
     "King Green": [
-     "+160",
+     "+165",
      "0QA396283734#2398409769_13L9034Q11Q22"
     ],
     "Jared Gordon": [
-     "+450",
+     "+500",
      "0QA396283734#2398409775_13L9034Q13Q24"
     ]
    },
@@ -98215,13 +99309,13 @@
      "0QA396283735#2398409770_13L9034Q11Q22"
     ],
     "Jared Gordon": [
-     "+2000",
+     "+2200",
      "0QA396283735#2398409773_13L9034Q13Q24"
     ]
    },
    "Decision": {
     "King Green": [
-     "+230",
+     "+240",
      "0QA396283736#2398409771_13L9034Q11Q22"
     ],
     "Jared Gordon": [
@@ -98237,7 +99331,7 @@
   "right": "Malcolm Wellmaker",
   "rounds": 3,
   "start": "2026-12-12T23:15Z",
-  "read": "2026-12-09T02:01Z",
+  "read": "2026-12-09T14:02Z",
   "markets": {
    "Moneyline": {
     "Malcolm Wellmaker": [
@@ -98251,11 +99345,11 @@
    },
    "Total Rounds": {
     "Over": [
-     "-115",
+     "-105",
      "0OU87597605O250_1"
     ],
     "Under": [
-     "-115",
+     "-125",
      "0OU87597605U250_3"
     ]
    }
