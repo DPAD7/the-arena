@@ -95467,7 +95467,7 @@
   "right": "Ethyn Ewing",
   "rounds": 3,
   "start": "2026-12-13T01:45Z",
-  "read": "2026-12-09T14:02Z",
+  "read": "2026-12-09T20:02Z",
   "markets": {
    "Finish Only Moneyline (If Decision No Action)": {
     "Kyler Phillips": [
@@ -96029,7 +96029,7 @@
   "right": "Charles Johnson",
   "rounds": 3,
   "start": "2026-12-13T03:15Z",
-  "read": "2026-12-09T14:02Z",
+  "read": "2026-12-09T20:02Z",
   "markets": {
    "Finish Only Moneyline (If Decision No Action)": {
     "Brandon Moreno": [
@@ -96591,7 +96591,7 @@
   "right": "Alex Pereira",
   "rounds": 5,
   "start": "2026-12-13T03:45Z",
-  "read": "2026-12-09T14:02Z",
+  "read": "2026-12-09T20:02Z",
   "markets": {
    "Finish Only Moneyline (If Decision No Action)": {
     "Sergei Pavlovich": [
@@ -97305,7 +97305,7 @@
   "right": "Diego Lopes",
   "rounds": 5,
   "start": "2026-12-13T04:15Z",
-  "read": "2026-12-09T14:02Z",
+  "read": "2026-12-09T20:02Z",
   "markets": {
    "Finish Only Moneyline (If Decision No Action)": {
     "Charles Oliveira": [
@@ -98023,7 +98023,7 @@
   "right": "Nilson Rojas",
   "rounds": 3,
   "start": "2026-12-12T22:15Z",
-  "read": "2026-12-09T14:02Z",
+  "read": "2026-12-09T20:02Z",
   "markets": {
    "Moneyline": {
     "Roque Conceicao": [
@@ -98053,16 +98053,86 @@
   "right": "Michelle Montague",
   "rounds": 3,
   "start": "2026-12-12T23:45Z",
-  "read": "2026-12-09T14:02Z",
+  "read": "2026-12-09T20:02Z",
   "markets": {
+   "Finish Only Moneyline (If Decision No Action)": {
+    "Jacqueline Cavalcanti": [
+     "+275",
+     "0QA396283925#2398410414_13L9034Q11Q21"
+    ],
+    "Michelle Montague": [
+     "-425",
+     "0QA396283925#2398410508_13L9034Q12Q23"
+    ]
+   },
+   "Decision Only Moneyline (If Finish No Action)": {
+    "Jacqueline Cavalcanti": [
+     "-110",
+     "0QA396283927#2398410418_13L9034Q11Q21"
+    ],
+    "Michelle Montague": [
+     "-125",
+     "0QA396283927#2398410504_13L9034Q12Q23"
+    ]
+   },
+   "Round 1 Only Moneyline (Any Other Result No Action)": {
+    "Jacqueline Cavalcanti": [
+     "+320",
+     "0QA396283975#2398410464_13L9034Q10Q21"
+    ],
+    "Michelle Montague": [
+     "-475",
+     "0QA396283975#2398410488_13L9034Q12Q23"
+    ]
+   },
+   "Submission Only Moneyline (If Decision or KO/TKO/DQ No Action)": {
+    "Jacqueline Cavalcanti": [
+     "+900",
+     "0QA396283973#2398410462_13L9034Q10Q21"
+    ],
+    "Michelle Montague": [
+     "-3000",
+     "0QA396283973#2398410490_13L9034Q12Q23"
+    ]
+   },
    "Moneyline": {
     "Jacqueline Cavalcanti": [
-     "+136",
+     "+142",
      "0ML87570950_1"
     ],
     "Michelle Montague": [
-     "-162",
+     "-170",
      "0ML87570950_3"
+    ]
+   },
+   "KO/TKO/DQ Only Moneyline (If Decision or Submission No Action)": {
+    "Jacqueline Cavalcanti": [
+     "-185",
+     "0QA396283971#2398410450_13L9034Q10Q21"
+    ],
+    "Michelle Montague": [
+     "+140",
+     "0QA396283971#2398410502_13L9034Q12Q23"
+    ]
+   },
+   "Point Spread": {
+    "Jacqueline Cavalcanti": [
+     "-125",
+     "0HC87610615P350_1"
+    ],
+    "Michelle Montague": [
+     "-105",
+     "0HC87610615N350_3"
+    ]
+   },
+   "Alternate Point Spread": {
+    "Jacqueline Cavalcanti": [
+     "-200",
+     "0HC87610616P750_1"
+    ],
+    "Michelle Montague": [
+     "+150",
+     "0HC87610616N750_3"
     ]
    },
    "Total Rounds": {
@@ -98074,6 +98144,468 @@
      "+175",
      "0OU87592293U250_3"
     ]
+   },
+   "Alternate Total Rounds": {
+    "Over": [
+     "-475",
+     "0OU87610614O150_1"
+    ],
+    "Under": [
+     "+300",
+     "0OU87610614U150_3"
+    ]
+   },
+   "Fight to End in the 1st 60 Seconds of Round 1": {
+    "Yes": [
+     "+1600",
+     "0QA396283933#2398410454_13L9034Q11Q22"
+    ]
+   },
+   "Point to Be Deducted": {
+    "Yes": [
+     "+2000",
+     "0QA396283906#2398410390_13L9034Q10Q20"
+    ]
+   },
+   "Fight to End in the Last 10 Seconds of Any Round": {
+    "Yes": [
+     "+4000",
+     "0QA396283977#2398410468_13L9034Q11714Q20"
+    ]
+   },
+   "Fight to Be Won by Unanimous Decision": {
+    "Yes": [
+     "-135",
+     "0QA396283913#2398410402_13L9034Q11Q22"
+    ],
+    "No": [
+     "+105",
+     "0QA396283913#2398410520_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Be Won by Split or Majority Decision": {
+    "Yes": [
+     "+600",
+     "0QA396283915#2398410404_13L9034Q11Q22"
+    ],
+    "No": [
+     "-1200",
+     "0QA396283915#2398410518_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Go the Distance": {
+    "Yes": [
+     "-185",
+     "0QA396283899#2398410378_13L9034Q10Q20"
+    ],
+    "No": [
+     "+140",
+     "0QA396283899#2398410538_13L9034Q10Q21"
+    ]
+   },
+   "Winning Round and Method": {
+    "Round 1 - KO/TKO/DQ": [
+     "+1400",
+     "0QA396283929#2398410416_13L9034Q11Q21"
+    ],
+    "Round 1 \u2013 Submission": [
+     "+450",
+     "0QA396283929#2398410480_14L9034Q12Q21"
+    ],
+    "Round 2 - KO/TKO/DQ": [
+     "+2000",
+     "0QA396283929#2398410558_13L9034Q11Q22"
+    ],
+    "Round 2 \u2013 Submission": [
+     "+700",
+     "0QA396283929#2398410568_14L9034Q12Q22"
+    ],
+    "Round 3 - KO/TKO/DQ": [
+     "+2800",
+     "0QA396283929#2398410600_13L9034Q11Q23"
+    ],
+    "Round 3 \u2013 Submission": [
+     "+1000",
+     "0QA396283929#2398410606_14L9034Q12Q23"
+    ],
+    "Fight to go the Distance": [
+     "-185",
+     "0QA396283929#2398410677_13L9034Q10Q22"
+    ]
+   },
+   "Alternate Round Betting": {
+    "Jacqueline Cavalcanti to Win in Rounds 1-2": [
+     "+1100",
+     "0QA396283902#2398410386_13L9034Q11Q21"
+    ],
+    "Jacqueline Cavalcanti to Win in Round 3 or on Decision": [
+     "+165",
+     "0QA396283902#2398410548_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283902#2398410656_13L9034Q19Q29"
+    ],
+    "Michelle Montague to Win in Rounds 1-2": [
+     "+275",
+     "0QA396283902#2398410590_15L9034Q15Q25"
+    ],
+    "Michelle Montague to Win in Round 3 or on Decision": [
+     "+130",
+     "0QA396283902#2398410626_15L9034Q17Q27"
+    ]
+   },
+   "Round and Method Betting": {
+    "Jacqueline Cavalcanti to Win by KO/TKO/DQ in Round 1": [
+     "+2200",
+     "0QA396283904#2398410384_13L9034Q11Q21"
+    ],
+    "Jacqueline Cavalcanti to Win by KO/TKO/DQ in Round 2": [
+     "+2800",
+     "0QA396283904#2398410534_13L9034Q12Q22"
+    ],
+    "Jacqueline Cavalcanti to Win by KO/TKO/DQ in Round 3": [
+     "+3500",
+     "0QA396283904#2398410546_13L9034Q13Q23"
+    ],
+    "Jacqueline Cavalcanti to Win by Submission in Round 1": [
+     "+6000",
+     "0QA396283904#2398410618_13L9034Q16Q26"
+    ],
+    "Jacqueline Cavalcanti to Win by Submission in Round 2": [
+     "+7000",
+     "0QA396283904#2398410624_13L9034Q17Q27"
+    ],
+    "Jacqueline Cavalcanti to Win by Submission in Round 3": [
+     "+9000",
+     "0QA396283904#2398410648_13L9034Q18Q28"
+    ],
+    "To Go the Distance": [
+     "-185",
+     "0QA396283904#2398410700_13L9034Q121Q221"
+    ],
+    "Michelle Montague to Win by KO/TKO/DQ in Round 1": [
+     "+3000",
+     "0QA396283904#2398410675_15L9034Q111Q211"
+    ],
+    "Michelle Montague to Win by KO/TKO/DQ in Round 2": [
+     "+4500",
+     "0QA396283904#2398410679_15L9034Q112Q212"
+    ],
+    "Michelle Montague to Win by KO/TKO/DQ in Round 3": [
+     "+6500",
+     "0QA396283904#2398410685_15L9034Q113Q213"
+    ],
+    "Michelle Montague to Win by Submission in Round 1": [
+     "+500",
+     "0QA396283904#2398410691_15L9034Q116Q216"
+    ],
+    "Michelle Montague to Win by Submission in Round 2": [
+     "+750",
+     "0QA396283904#2398410693_15L9034Q117Q217"
+    ],
+    "Michelle Montague to Win by Submission in Round 3": [
+     "+1100",
+     "0QA396283904#2398410695_15L9034Q118Q218"
+    ]
+   },
+   "To Win Fight and Under Rounds": {
+    "Jacqueline Cavalcanti To Win And Under 0.5": [
+     "+4500",
+     "0QA396283907#2398410392_13L9034Q11Q21"
+    ],
+    "Jacqueline Cavalcanti To Win And Under 1.5": [
+     "+1400",
+     "0QA396283907#2398410554_13L9034Q11Q23"
+    ],
+    "Michelle Montague To Win And Under 0.5": [
+     "+1200",
+     "0QA396283907#2398410526_14L9034Q12Q22"
+    ],
+    "Michelle Montague To Win And Under 1.5": [
+     "+350",
+     "0QA396283907#2398410572_14L9034Q12Q24"
+    ]
+   },
+   "To Win Fight and Over Rounds": {
+    "Jacqueline Cavalcanti To Win And Over 1.5": [
+     "+150",
+     "0QA396283908#2398410556_13L9034Q11Q23"
+    ],
+    "Jacqueline Cavalcanti To Win And Over 2.5": [
+     "+165",
+     "0QA396283908#2398410596_13L9034Q11Q25"
+    ],
+    "Michelle Montague To Win And Over 1.5": [
+     "-115",
+     "0QA396283908#2398410570_14L9034Q12Q24"
+    ],
+    "Michelle Montague To Win And Over 2.5": [
+     "+130",
+     "0QA396283908#2398410608_14L9034Q12Q26"
+    ]
+   },
+   "Round 1 Point Spread": {
+    "Jacqueline Cavalcanti": [
+     "-125",
+     "0HC87610617P150_1"
+    ],
+    "Michelle Montague": [
+     "-105",
+     "0HC87610617N150_3"
+    ]
+   },
+   "Round 2 Point Spread": {
+    "Jacqueline Cavalcanti": [
+     "-130",
+     "0HC87610618P150_1"
+    ],
+    "Michelle Montague": [
+     "+100",
+     "0HC87610618N150_3"
+    ]
+   },
+   "Round 3 Point Spread": {
+    "Jacqueline Cavalcanti": [
+     "-135",
+     "0HC87610619P150_1"
+    ],
+    "Michelle Montague": [
+     "+105",
+     "0HC87610619N150_3"
+    ]
+   },
+   "Fight to Start Round 2": {
+    "Yes": [
+     "-700",
+     "0QA396283909#2398410398_13L9034Q11Q22"
+    ],
+    "No": [
+     "+425",
+     "0QA396283909#2398410524_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Start Round 3": {
+    "Yes": [
+     "-300",
+     "0QA396283911#2398410400_13L9034Q11Q22"
+    ],
+    "No": [
+     "+220",
+     "0QA396283911#2398410522_13L9034Q13Q24"
+    ]
+   },
+   "Round Betting": {
+    "Jacqueline Cavalcanti Round 1": [
+     "+1800",
+     "0QA396283900#2398410380_13L9034Q11Q20"
+    ],
+    "Jacqueline Cavalcanti Round 2": [
+     "+2200",
+     "0QA396283900#2398410542_13L9034Q11Q22"
+    ],
+    "Jacqueline Cavalcanti Round 3": [
+     "+3000",
+     "0QA396283900#2398410586_13L9034Q11Q24"
+    ],
+    "Jacqueline Cavalcanti By Decision": [
+     "+185",
+     "0QA396283900#2398410673_13L9034Q11Q210"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283900#2398410683_15L9034Q10Q212"
+    ],
+    "Michelle Montague Round 1": [
+     "+450",
+     "0QA396283900#2398410540_14L9034Q12Q21"
+    ],
+    "Michelle Montague Round 2": [
+     "+700",
+     "0QA396283900#2398410584_14L9034Q12Q23"
+    ],
+    "Michelle Montague Round 3": [
+     "+1000",
+     "0QA396283900#2398410620_14L9034Q12Q25"
+    ],
+    "Michelle Montague By Decision": [
+     "+175",
+     "0QA396283900#2398410681_14L9034Q12Q211"
+    ]
+   },
+   "Winning Round": {
+    "Round 1": [
+     "+425",
+     "0QA396283905#2398410388_13L9034Q11Q20"
+    ],
+    "Round 2": [
+     "+550",
+     "0QA396283905#2398410530_13L9034Q11Q21"
+    ],
+    "Round 3": [
+     "+800",
+     "0QA396283905#2398410550_13L9034Q11Q22"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283905#2398410614_13L9034Q11Q26"
+    ],
+    "By Decision": [
+     "-185",
+     "0QA396283905#2398410628_13L9034Q11Q25"
+    ]
+   },
+   "Michelle Montague to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "+200",
+     "0QA396283935#2398410456_13L9034Q11Q22"
+    ],
+    "No": [
+     "-275",
+     "0QA396283935#2398410496_13L9034Q13Q24"
+    ]
+   },
+   "Jacqueline Cavalcanti to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "+850",
+     "0QA396283937#2398410458_13L9034Q11Q22"
+    ],
+    "No": [
+     "-2500",
+     "0QA396283937#2398410494_13L9034Q13Q24"
+    ]
+   },
+   "Method of Victory Double Chance": {
+    "Jacqueline Cavalcanti to Win by KO/TKO/DQ or Decision": [
+     "+150",
+     "0QA396283903#2398410394_13L9034Q11Q21"
+    ],
+    "Jacqueline Cavalcanti to Win by KO/TKO/DQ or Submission": [
+     "+850",
+     "0QA396283903#2398410528_13L9034Q12Q22"
+    ],
+    "Jacqueline Cavalcanti to Win by Submission or Decision": [
+     "+165",
+     "0QA396283903#2398410552_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283903#2398410632_13L9034Q17Q27"
+    ],
+    "Michelle Montague to Win by KO/TKO/DQ or Decision": [
+     "+140",
+     "0QA396283903#2398410574_15L9034Q14Q24"
+    ],
+    "Michelle Montague to Win by KO/TKO/DQ or Submission": [
+     "+200",
+     "0QA396283903#2398410594_15L9034Q15Q25"
+    ],
+    "Michelle Montague to Win by Submission or Decision": [
+     "-160",
+     "0QA396283903#2398410612_15L9034Q16Q26"
+    ]
+   },
+   "Alternate Method of Victory Double Chance": {
+    "Jacqueline Cavalcanti to Win By KO/TKO/DQ or Michelle Montague to Win by Submission": [
+     "+150",
+     "0QA396283939#2398410460_13L9034Q10Q21"
+    ],
+    "Jacqueline Cavalcanti to Win By KO/TKO/DQ or Michelle Montague to Win by Decision": [
+     "+120",
+     "0QA396283939#2398410492_13L9034Q10Q22"
+    ],
+    "Jacqueline Cavalcanti to Win By Submission or Michelle Montague to Win by KO/TKO/DQ": [
+     "+1000",
+     "0QA396283939#2398410560_13L9034Q10Q23"
+    ],
+    "Jacqueline Cavalcanti to Win By Submission or Michelle Montague to Win by Decision": [
+     "+155",
+     "0QA396283939#2398410566_13L9034Q10Q24"
+    ],
+    "Jacqueline Cavalcanti to Win By Decision or Michelle Montague to Win by KO/TKO/DQ": [
+     "+150",
+     "0QA396283939#2398410602_13L9034Q10Q25"
+    ],
+    "Jacqueline Cavalcanti to Win By Decision or Michelle Montague to Win by Submission": [
+     "-190",
+     "0QA396283939#2398410604_13L9034Q10Q26"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283939#2398410638_13L9034Q10Q27"
+    ]
+   },
+   "Exact Method of Victory": {
+    "KO/TKO/DQ": [
+     "+650",
+     "0QA396283901#2398410382_13L9034Q11Q21"
+    ],
+    "Submission": [
+     "+205",
+     "0QA396283901#2398410536_13L9034Q12Q22"
+    ],
+    "Decision": [
+     "-185",
+     "0QA396283901#2398410544_15L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283901#2398410582_15L9034Q14Q24"
+    ]
+   },
+   "Jacqueline Cavalcanti to Win by Unanimous Decision": {
+    "Yes": [
+     "+215",
+     "0QA396283917#2398410406_13L9034Q11Q22"
+    ]
+   },
+   "Michelle Montague to Win by Unanimous Decision": {
+    "Yes": [
+     "+200",
+     "0QA396283919#2398410408_13L9034Q11Q22"
+    ]
+   },
+   "Jacqueline Cavalcanti to Win by Split or Majority Decision": {
+    "Yes": [
+     "+1000",
+     "0QA396283921#2398410410_13L9034Q11Q22"
+    ]
+   },
+   "Michelle Montague to Win by Split or Majority Decision": {
+    "Yes": [
+     "+1100",
+     "0QA396283923#2398410412_13L9034Q11Q22"
+    ]
+   },
+   "KO/TKO/DQ": {
+    "Jacqueline Cavalcanti": [
+     "+1000",
+     "0QA396283991#2398410470_13L9034Q11Q22"
+    ],
+    "Michelle Montague": [
+     "+1800",
+     "0QA396283991#2398410482_13L9034Q13Q24"
+    ]
+   },
+   "Submission": {
+    "Jacqueline Cavalcanti": [
+     "+3000",
+     "0QA396283993#2398410472_13L9034Q11Q22"
+    ],
+    "Michelle Montague": [
+     "+225",
+     "0QA396283993#2398410478_13L9034Q13Q24"
+    ]
+   },
+   "Decision": {
+    "Jacqueline Cavalcanti": [
+     "+185",
+     "0QA396283995#2398410474_13L9034Q11Q22"
+    ],
+    "Michelle Montague": [
+     "+175",
+     "0QA396283995#2398410476_13L9034Q13Q24"
+    ]
    }
   }
  },
@@ -98083,8 +98615,48 @@
   "right": "Quentin Pasley",
   "rounds": 3,
   "start": "2026-12-13T00:15Z",
-  "read": "2026-12-09T14:02Z",
+  "read": "2026-12-09T20:02Z",
   "markets": {
+   "Finish Only Moneyline (If Decision No Action)": {
+    "Quentin Pasley": [
+     "-425",
+     "0QA396283539#2398409252_13L9034Q11Q21"
+    ],
+    "Junior Tafa": [
+     "+275",
+     "0QA396283539#2398409299_13L9034Q12Q23"
+    ]
+   },
+   "Decision Only Moneyline (If Finish No Action)": {
+    "Quentin Pasley": [
+     "-320",
+     "0QA396283540#2398409254_13L9034Q11Q21"
+    ],
+    "Junior Tafa": [
+     "+215",
+     "0QA396283540#2398409297_13L9034Q12Q23"
+    ]
+   },
+   "Round 1 Only Moneyline (Any Other Result No Action)": {
+    "Quentin Pasley": [
+     "-400",
+     "0QA396283564#2398409277_13L9034Q10Q21"
+    ],
+    "Junior Tafa": [
+     "+275",
+     "0QA396283564#2398409289_13L9034Q12Q23"
+    ]
+   },
+   "Submission Only Moneyline (If Decision or KO/TKO/DQ No Action)": {
+    "Quentin Pasley": [
+     "-4000",
+     "0QA396283563#2398409276_13L9034Q10Q21"
+    ],
+    "Junior Tafa": [
+     "+1000",
+     "0QA396283563#2398409290_13L9034Q12Q23"
+    ]
+   },
    "Moneyline": {
     "Quentin Pasley": [
      "-345",
@@ -98093,6 +98665,36 @@
     "Junior Tafa": [
      "+275",
      "0ML87570946_3"
+    ]
+   },
+   "KO/TKO/DQ Only Moneyline (If Decision or Submission No Action)": {
+    "Quentin Pasley": [
+     "-265",
+     "0QA396283562#2398409270_13L9034Q10Q21"
+    ],
+    "Junior Tafa": [
+     "+195",
+     "0QA396283562#2398409296_13L9034Q12Q23"
+    ]
+   },
+   "Point Spread": {
+    "Quentin Pasley": [
+     "-340",
+     "0HC87610532N350_1"
+    ],
+    "Junior Tafa": [
+     "+235",
+     "0HC87610532P350_3"
+    ]
+   },
+   "Alternate Point Spread": {
+    "Quentin Pasley": [
+     "-425",
+     "0HC87610533P750_1"
+    ],
+    "Junior Tafa": [
+     "+295",
+     "0HC87610533N750_3"
     ]
    },
    "Total Rounds": {
@@ -98104,6 +98706,468 @@
      "-280",
      "0OU87597603U150_3"
     ]
+   },
+   "Alternate Total Rounds": {
+    "Over": [
+     "+500",
+     "0OU87610531O250_1"
+    ],
+    "Under": [
+     "-1000",
+     "0OU87610531U250_3"
+    ]
+   },
+   "Fight to End in the 1st 60 Seconds of Round 1": {
+    "Yes": [
+     "+380",
+     "0QA396283543#2398409272_13L9034Q11Q22"
+    ],
+    "No": [
+     "-600",
+     "0QA396283543#2398409294_13L9034Q13Q24"
+    ]
+   },
+   "Point to Be Deducted": {
+    "Yes": [
+     "+2000",
+     "0QA396283528#2398409240_13L9034Q10Q20"
+    ]
+   },
+   "Fight to End in the Last 10 Seconds of Any Round": {
+    "Yes": [
+     "+1400",
+     "0QA396283565#2398409279_13L9034Q11714Q20"
+    ]
+   },
+   "Fight to Be Won by Unanimous Decision": {
+    "Yes": [
+     "+900",
+     "0QA396283533#2398409246_13L9034Q11Q22"
+    ],
+    "No": [
+     "-3000",
+     "0QA396283533#2398409305_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Be Won by Split or Majority Decision": {
+    "Yes": [
+     "+2800",
+     "0QA396283534#2398409247_13L9034Q11Q22"
+    ]
+   },
+   "Fight to Go the Distance": {
+    "Yes": [
+     "+800",
+     "0QA396283521#2398409234_13L9034Q10Q20"
+    ],
+    "No": [
+     "-2000",
+     "0QA396283521#2398409314_13L9034Q10Q21"
+    ]
+   },
+   "Winning Round and Method": {
+    "Round 1 - KO/TKO/DQ": [
+     "-130",
+     "0QA396283541#2398409253_13L9034Q11Q21"
+    ],
+    "Round 1 \u2013 Submission": [
+     "+275",
+     "0QA396283541#2398409285_14L9034Q12Q21"
+    ],
+    "Round 2 - KO/TKO/DQ": [
+     "+400",
+     "0QA396283541#2398409324_13L9034Q11Q22"
+    ],
+    "Round 2 \u2013 Submission": [
+     "+1000",
+     "0QA396283541#2398409329_14L9034Q12Q22"
+    ],
+    "Round 3 - KO/TKO/DQ": [
+     "+1200",
+     "0QA396283541#2398409345_13L9034Q11Q23"
+    ],
+    "Round 3 \u2013 Submission": [
+     "+2800",
+     "0QA396283541#2398409348_14L9034Q12Q23"
+    ],
+    "Fight to go the Distance": [
+     "+800",
+     "0QA396283541#2398409384_13L9034Q10Q22"
+    ]
+   },
+   "Alternate Round Betting": {
+    "Quentin Pasley to Win in Rounds 1-2": [
+     "-275",
+     "0QA396283524#2398409238_13L9034Q11Q21"
+    ],
+    "Quentin Pasley to Win in Round 3 or on Decision": [
+     "+550",
+     "0QA396283524#2398409319_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283524#2398409373_13L9034Q19Q29"
+    ],
+    "Junior Tafa to Win in Rounds 1-2": [
+     "+320",
+     "0QA396283524#2398409340_15L9034Q15Q25"
+    ],
+    "Junior Tafa to Win in Round 3 or on Decision": [
+     "+1400",
+     "0QA396283524#2398409358_15L9034Q17Q27"
+    ]
+   },
+   "Round and Method Betting": {
+    "Quentin Pasley to Win by KO/TKO/DQ in Round 1": [
+     "+120",
+     "0QA396283526#2398409237_13L9034Q11Q21"
+    ],
+    "Quentin Pasley to Win by KO/TKO/DQ in Round 2": [
+     "+550",
+     "0QA396283526#2398409312_13L9034Q12Q22"
+    ],
+    "Quentin Pasley to Win by KO/TKO/DQ in Round 3": [
+     "+1600",
+     "0QA396283526#2398409318_13L9034Q13Q23"
+    ],
+    "Quentin Pasley to Win by Submission in Round 1": [
+     "+300",
+     "0QA396283526#2398409354_13L9034Q16Q26"
+    ],
+    "Quentin Pasley to Win by Submission in Round 2": [
+     "+1100",
+     "0QA396283526#2398409357_13L9034Q17Q27"
+    ],
+    "Quentin Pasley to Win by Submission in Round 3": [
+     "+3000",
+     "0QA396283526#2398409369_13L9034Q18Q28"
+    ],
+    "To Go the Distance": [
+     "+800",
+     "0QA396283526#2398409396_13L9034Q121Q221"
+    ],
+    "Junior Tafa to Win by KO/TKO/DQ in Round 1": [
+     "+450",
+     "0QA396283526#2398409383_15L9034Q111Q211"
+    ],
+    "Junior Tafa to Win by KO/TKO/DQ in Round 2": [
+     "+1400",
+     "0QA396283526#2398409385_15L9034Q112Q212"
+    ],
+    "Junior Tafa to Win by KO/TKO/DQ in Round 3": [
+     "+3500",
+     "0QA396283526#2398409388_15L9034Q113Q213"
+    ],
+    "Junior Tafa to Win by Submission in Round 1": [
+     "+4000",
+     "0QA396283526#2398409391_15L9034Q116Q216"
+    ],
+    "Junior Tafa to Win by Submission in Round 2": [
+     "+11000",
+     "0QA396283526#2398409392_15L9034Q117Q217"
+    ],
+    "Junior Tafa to Win by Submission in Round 3": [
+     "+25000",
+     "0QA396283526#2398409393_15L9034Q118Q218"
+    ]
+   },
+   "To Win Fight and Under Rounds": {
+    "Quentin Pasley To Win And Under 0.5": [
+     "+300",
+     "0QA396283529#2398409241_13L9034Q11Q21"
+    ],
+    "Quentin Pasley To Win And Under 1.5": [
+     "-200",
+     "0QA396283529#2398409322_13L9034Q11Q23"
+    ],
+    "Junior Tafa To Win And Under 0.5": [
+     "+1100",
+     "0QA396283529#2398409308_14L9034Q12Q22"
+    ],
+    "Junior Tafa To Win And Under 1.5": [
+     "+380",
+     "0QA396283529#2398409331_14L9034Q12Q24"
+    ]
+   },
+   "To Win Fight and Over Rounds": {
+    "Quentin Pasley To Win And Over 1.5": [
+     "+275",
+     "0QA396283530#2398409323_13L9034Q11Q23"
+    ],
+    "Quentin Pasley To Win And Over 2.5": [
+     "+700",
+     "0QA396283530#2398409343_13L9034Q11Q25"
+    ],
+    "Junior Tafa To Win And Over 1.5": [
+     "+850",
+     "0QA396283530#2398409330_14L9034Q12Q24"
+    ],
+    "Junior Tafa To Win And Over 2.5": [
+     "+1800",
+     "0QA396283530#2398409349_14L9034Q12Q26"
+    ]
+   },
+   "Round 1 Point Spread": {
+    "Quentin Pasley": [
+     "-450",
+     "0HC87610534P150_1"
+    ],
+    "Junior Tafa": [
+     "+300",
+     "0HC87610534N150_3"
+    ]
+   },
+   "Round 2 Point Spread": {
+    "Quentin Pasley": [
+     "-390",
+     "0HC87610535P150_1"
+    ],
+    "Junior Tafa": [
+     "+270",
+     "0HC87610535N150_3"
+    ]
+   },
+   "Round 3 Point Spread": {
+    "Quentin Pasley": [
+     "-360",
+     "0HC87610536P150_1"
+    ],
+    "Junior Tafa": [
+     "+255",
+     "0HC87610536N150_3"
+    ]
+   },
+   "Fight to Start Round 2": {
+    "Yes": [
+     "+140",
+     "0QA396283531#2398409244_13L9034Q11Q22"
+    ],
+    "No": [
+     "-185",
+     "0QA396283531#2398409307_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Start Round 3": {
+    "Yes": [
+     "+400",
+     "0QA396283532#2398409245_13L9034Q11Q22"
+    ],
+    "No": [
+     "-650",
+     "0QA396283532#2398409306_13L9034Q13Q24"
+    ]
+   },
+   "Round Betting": {
+    "Quentin Pasley Round 1": [
+     "-135",
+     "0QA396283522#2398409235_13L9034Q11Q20"
+    ],
+    "Quentin Pasley Round 2": [
+     "+400",
+     "0QA396283522#2398409316_13L9034Q11Q22"
+    ],
+    "Quentin Pasley Round 3": [
+     "+1200",
+     "0QA396283522#2398409338_13L9034Q11Q24"
+    ],
+    "Quentin Pasley By Decision": [
+     "+1100",
+     "0QA396283522#2398409382_13L9034Q11Q210"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283522#2398409387_15L9034Q10Q212"
+    ],
+    "Junior Tafa Round 1": [
+     "+400",
+     "0QA396283522#2398409315_14L9034Q12Q21"
+    ],
+    "Junior Tafa Round 2": [
+     "+1200",
+     "0QA396283522#2398409337_14L9034Q12Q23"
+    ],
+    "Junior Tafa Round 3": [
+     "+3000",
+     "0QA396283522#2398409355_14L9034Q12Q25"
+    ],
+    "Junior Tafa By Decision": [
+     "+2800",
+     "0QA396283522#2398409386_14L9034Q12Q211"
+    ]
+   },
+   "Winning Round": {
+    "Round 1": [
+     "-185",
+     "0QA396283527#2398409239_13L9034Q11Q20"
+    ],
+    "Round 2": [
+     "+275",
+     "0QA396283527#2398409310_13L9034Q11Q21"
+    ],
+    "Round 3": [
+     "+900",
+     "0QA396283527#2398409320_13L9034Q11Q22"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283527#2398409352_13L9034Q11Q26"
+    ],
+    "By Decision": [
+     "+800",
+     "0QA396283527#2398409359_13L9034Q11Q25"
+    ]
+   },
+   "Junior Tafa to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "+300",
+     "0QA396283544#2398409273_13L9034Q11Q22"
+    ],
+    "No": [
+     "-450",
+     "0QA396283544#2398409293_13L9034Q13Q24"
+    ]
+   },
+   "Quentin Pasley to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "-300",
+     "0QA396283545#2398409274_13L9034Q11Q22"
+    ],
+    "No": [
+     "+220",
+     "0QA396283545#2398409292_13L9034Q13Q24"
+    ]
+   },
+   "Method of Victory Double Chance": {
+    "Quentin Pasley to Win by KO/TKO/DQ or Decision": [
+     "-140",
+     "0QA396283525#2398409242_13L9034Q11Q21"
+    ],
+    "Quentin Pasley to Win by KO/TKO/DQ or Submission": [
+     "-300",
+     "0QA396283525#2398409309_13L9034Q12Q22"
+    ],
+    "Quentin Pasley to Win by Submission or Decision": [
+     "+175",
+     "0QA396283525#2398409321_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283525#2398409361_13L9034Q17Q27"
+    ],
+    "Junior Tafa to Win by KO/TKO/DQ or Decision": [
+     "+280",
+     "0QA396283525#2398409332_15L9034Q14Q24"
+    ],
+    "Junior Tafa to Win by KO/TKO/DQ or Submission": [
+     "+300",
+     "0QA396283525#2398409342_15L9034Q15Q25"
+    ],
+    "Junior Tafa to Win by Submission or Decision": [
+     "+1400",
+     "0QA396283525#2398409351_15L9034Q16Q26"
+    ]
+   },
+   "Alternate Method of Victory Double Chance": {
+    "Quentin Pasley to Win By KO/TKO/DQ or Junior Tafa to Win by Submission": [
+     "-115",
+     "0QA396283546#2398409275_13L9034Q10Q21"
+    ],
+    "Quentin Pasley to Win By KO/TKO/DQ or Junior Tafa to Win by Decision": [
+     "-120",
+     "0QA396283546#2398409291_13L9034Q10Q22"
+    ],
+    "Quentin Pasley to Win By Submission or Junior Tafa to Win by KO/TKO/DQ": [
+     "-115",
+     "0QA396283546#2398409325_13L9034Q10Q23"
+    ],
+    "Quentin Pasley to Win By Submission or Junior Tafa to Win by Decision": [
+     "+205",
+     "0QA396283546#2398409328_13L9034Q10Q24"
+    ],
+    "Quentin Pasley to Win By Decision or Junior Tafa to Win by KO/TKO/DQ": [
+     "+215",
+     "0QA396283546#2398409346_13L9034Q10Q25"
+    ],
+    "Quentin Pasley to Win By Decision or Junior Tafa to Win by Submission": [
+     "+800",
+     "0QA396283546#2398409347_13L9034Q10Q26"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283546#2398409364_13L9034Q10Q27"
+    ]
+   },
+   "Exact Method of Victory": {
+    "KO/TKO/DQ": [
+     "-275",
+     "0QA396283523#2398409236_13L9034Q11Q21"
+    ],
+    "Submission": [
+     "+225",
+     "0QA396283523#2398409313_13L9034Q12Q22"
+    ],
+    "Decision": [
+     "+800",
+     "0QA396283523#2398409317_15L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283523#2398409336_15L9034Q14Q24"
+    ]
+   },
+   "Quentin Pasley to Win by Unanimous Decision": {
+    "Yes": [
+     "+1200",
+     "0QA396283535#2398409248_13L9034Q11Q22"
+    ]
+   },
+   "Junior Tafa to Win by Unanimous Decision": {
+    "Yes": [
+     "+3000",
+     "0QA396283536#2398409249_13L9034Q11Q22"
+    ]
+   },
+   "Quentin Pasley to Win by Split or Majority Decision": {
+    "Yes": [
+     "+3000",
+     "0QA396283537#2398409250_13L9034Q11Q22"
+    ]
+   },
+   "Junior Tafa to Win by Split or Majority Decision": {
+    "Yes": [
+     "+3000",
+     "0QA396283538#2398409251_13L9034Q11Q22"
+    ]
+   },
+   "KO/TKO/DQ": {
+    "Quentin Pasley": [
+     "-105",
+     "0QA396283572#2398409280_13L9034Q11Q22"
+    ],
+    "Junior Tafa": [
+     "+320",
+     "0QA396283572#2398409286_13L9034Q13Q24"
+    ]
+   },
+   "Submission": {
+    "Quentin Pasley": [
+     "+240",
+     "0QA396283573#2398409281_13L9034Q11Q22"
+    ],
+    "Junior Tafa": [
+     "+3500",
+     "0QA396283573#2398409284_13L9034Q13Q24"
+    ]
+   },
+   "Decision": {
+    "Quentin Pasley": [
+     "+1100",
+     "0QA396283574#2398409282_13L9034Q11Q22"
+    ],
+    "Junior Tafa": [
+     "+2800",
+     "0QA396283574#2398409283_13L9034Q13Q24"
+    ]
    }
   }
  },
@@ -98113,8 +99177,48 @@
   "right": "Cody Haddon",
   "rounds": 3,
   "start": "2026-12-13T00:45Z",
-  "read": "2026-12-09T14:02Z",
+  "read": "2026-12-09T20:02Z",
   "markets": {
+   "Finish Only Moneyline (If Decision No Action)": {
+    "Chris Gutierrez": [
+     "+330",
+     "0QA396283856#2398410074_13L9034Q11Q21"
+    ],
+    "Cody Haddon": [
+     "-550",
+     "0QA396283856#2398410203_13L9034Q12Q23"
+    ]
+   },
+   "Decision Only Moneyline (If Finish No Action)": {
+    "Chris Gutierrez": [
+     "+215",
+     "0QA396283858#2398410080_13L9034Q11Q21"
+    ],
+    "Cody Haddon": [
+     "-320",
+     "0QA396283858#2398410199_13L9034Q12Q23"
+    ]
+   },
+   "Round 1 Only Moneyline (Any Other Result No Action)": {
+    "Chris Gutierrez": [
+     "+400",
+     "0QA396283888#2398410148_13L9034Q10Q21"
+    ],
+    "Cody Haddon": [
+     "-650",
+     "0QA396283888#2398410183_13L9034Q12Q23"
+    ]
+   },
+   "Submission Only Moneyline (If Decision or KO/TKO/DQ No Action)": {
+    "Chris Gutierrez": [
+     "+370",
+     "0QA396283887#2398410145_13L9034Q10Q21"
+    ],
+    "Cody Haddon": [
+     "-575",
+     "0QA396283887#2398410185_13L9034Q12Q23"
+    ]
+   },
    "Moneyline": {
     "Chris Gutierrez": [
      "+270",
@@ -98123,6 +99227,36 @@
     "Cody Haddon": [
      "-340",
      "0ML87570948_3"
+    ]
+   },
+   "KO/TKO/DQ Only Moneyline (If Decision or Submission No Action)": {
+    "Chris Gutierrez": [
+     "+320",
+     "0QA396283886#2398410127_13L9034Q10Q21"
+    ],
+    "Cody Haddon": [
+     "-475",
+     "0QA396283886#2398410197_13L9034Q12Q23"
+    ]
+   },
+   "Point Spread": {
+    "Chris Gutierrez": [
+     "+140",
+     "0HC87610579P350_1"
+    ],
+    "Cody Haddon": [
+     "-190",
+     "0HC87610579N350_3"
+    ]
+   },
+   "Alternate Point Spread": {
+    "Chris Gutierrez": [
+     "-130",
+     "0HC87610580P750_1"
+    ],
+    "Cody Haddon": [
+     "+100",
+     "0HC87610580N750_3"
     ]
    },
    "Total Rounds": {
@@ -98134,6 +99268,472 @@
      "+140",
      "0OU87597602U250_3"
     ]
+   },
+   "Alternate Total Rounds": {
+    "Over": [
+     "-360",
+     "0OU87610578O150_1"
+    ],
+    "Under": [
+     "+250",
+     "0OU87610578U150_3"
+    ]
+   },
+   "Fight to End in the 1st 60 Seconds of Round 1": {
+    "Yes": [
+     "+1400",
+     "0QA396283864#2398410133_13L9034Q11Q22"
+    ],
+    "No": [
+     "-20000",
+     "0QA396283864#2398410193_13L9034Q13Q24"
+    ]
+   },
+   "Point to Be Deducted": {
+    "Yes": [
+     "+2000",
+     "0QA396283834#2398410038_13L9034Q10Q20"
+    ]
+   },
+   "Fight to End in the Last 10 Seconds of Any Round": {
+    "Yes": [
+     "+3500",
+     "0QA396283889#2398410154_13L9034Q11714Q20"
+    ]
+   },
+   "Fight to Be Won by Unanimous Decision": {
+    "Yes": [
+     "-125",
+     "0QA396283844#2398410056_13L9034Q11Q22"
+    ],
+    "No": [
+     "-105",
+     "0QA396283844#2398410215_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Be Won by Split or Majority Decision": {
+    "Yes": [
+     "+900",
+     "0QA396283846#2398410059_13L9034Q11Q22"
+    ],
+    "No": [
+     "-3000",
+     "0QA396283846#2398410213_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Go the Distance": {
+    "Yes": [
+     "-145",
+     "0QA396283817#2398410020_13L9034Q10Q20"
+    ],
+    "No": [
+     "+110",
+     "0QA396283817#2398410233_13L9034Q10Q21"
+    ]
+   },
+   "Winning Round and Method": {
+    "Round 1 - KO/TKO/DQ": [
+     "+400",
+     "0QA396283860#2398410077_13L9034Q11Q21"
+    ],
+    "Round 1 \u2013 Submission": [
+     "+1100",
+     "0QA396283860#2398410172_14L9034Q12Q21"
+    ],
+    "Round 2 - KO/TKO/DQ": [
+     "+650",
+     "0QA396283860#2398410253_13L9034Q11Q22"
+    ],
+    "Round 2 \u2013 Submission": [
+     "+1600",
+     "0QA396283860#2398410263_14L9034Q12Q22"
+    ],
+    "Round 3 - KO/TKO/DQ": [
+     "+1000",
+     "0QA396283860#2398410295_13L9034Q11Q23"
+    ],
+    "Round 3 \u2013 Submission": [
+     "+2500",
+     "0QA396283860#2398410301_14L9034Q12Q23"
+    ],
+    "Fight to go the Distance": [
+     "-145",
+     "0QA396283860#2398410362_13L9034Q10Q22"
+    ]
+   },
+   "Alternate Round Betting": {
+    "Chris Gutierrez to Win in Rounds 1-2": [
+     "+1100",
+     "0QA396283823#2398410032_13L9034Q11Q21"
+    ],
+    "Chris Gutierrez to Win in Round 3 or on Decision": [
+     "+350",
+     "0QA396283823#2398410243_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283823#2398410351_13L9034Q19Q29"
+    ],
+    "Cody Haddon to Win in Rounds 1-2": [
+     "+205",
+     "0QA396283823#2398410285_15L9034Q15Q25"
+    ],
+    "Cody Haddon to Win in Round 3 or on Decision": [
+     "-115",
+     "0QA396283823#2398410321_15L9034Q17Q27"
+    ]
+   },
+   "Round and Method Betting": {
+    "Chris Gutierrez to Win by KO/TKO/DQ in Round 1": [
+     "+2200",
+     "0QA396283829#2398410029_13L9034Q11Q21"
+    ],
+    "Chris Gutierrez to Win by KO/TKO/DQ in Round 2": [
+     "+2800",
+     "0QA396283829#2398410229_13L9034Q12Q22"
+    ],
+    "Chris Gutierrez to Win by KO/TKO/DQ in Round 3": [
+     "+3500",
+     "0QA396283829#2398410241_13L9034Q13Q23"
+    ],
+    "Chris Gutierrez to Win by Submission in Round 1": [
+     "+6000",
+     "0QA396283829#2398410313_13L9034Q16Q26"
+    ],
+    "Chris Gutierrez to Win by Submission in Round 2": [
+     "+7000",
+     "0QA396283829#2398410319_13L9034Q17Q27"
+    ],
+    "Chris Gutierrez to Win by Submission in Round 3": [
+     "+9000",
+     "0QA396283829#2398410343_13L9034Q18Q28"
+    ],
+    "To Go the Distance": [
+     "-145",
+     "0QA396283829#2398410374_13L9034Q121Q221"
+    ],
+    "Cody Haddon to Win by KO/TKO/DQ in Round 1": [
+     "+450",
+     "0QA396283829#2398410361_15L9034Q111Q211"
+    ],
+    "Cody Haddon to Win by KO/TKO/DQ in Round 2": [
+     "+750",
+     "0QA396283829#2398410363_15L9034Q112Q212"
+    ],
+    "Cody Haddon to Win by KO/TKO/DQ in Round 3": [
+     "+1200",
+     "0QA396283829#2398410366_15L9034Q113Q213"
+    ],
+    "Cody Haddon to Win by Submission in Round 1": [
+     "+1200",
+     "0QA396283829#2398410369_15L9034Q116Q216"
+    ],
+    "Cody Haddon to Win by Submission in Round 2": [
+     "+1800",
+     "0QA396283829#2398410370_15L9034Q117Q217"
+    ],
+    "Cody Haddon to Win by Submission in Round 3": [
+     "+2800",
+     "0QA396283829#2398410371_15L9034Q118Q218"
+    ]
+   },
+   "To Win Fight and Under Rounds": {
+    "Chris Gutierrez To Win And Under 0.5": [
+     "+4500",
+     "0QA396283836#2398410041_13L9034Q11Q21"
+    ],
+    "Chris Gutierrez To Win And Under 1.5": [
+     "+1400",
+     "0QA396283836#2398410249_13L9034Q11Q23"
+    ],
+    "Cody Haddon To Win And Under 0.5": [
+     "+1000",
+     "0QA396283836#2398410221_14L9034Q12Q22"
+    ],
+    "Cody Haddon To Win And Under 1.5": [
+     "+275",
+     "0QA396283836#2398410267_14L9034Q12Q24"
+    ]
+   },
+   "To Win Fight and Over Rounds": {
+    "Chris Gutierrez To Win And Over 1.5": [
+     "+300",
+     "0QA396283838#2398410251_13L9034Q11Q23"
+    ],
+    "Chris Gutierrez To Win And Over 2.5": [
+     "+350",
+     "0QA396283838#2398410291_13L9034Q11Q25"
+    ],
+    "Cody Haddon To Win And Over 1.5": [
+     "-185",
+     "0QA396283838#2398410265_14L9034Q12Q24"
+    ],
+    "Cody Haddon To Win And Over 2.5": [
+     "-115",
+     "0QA396283838#2398410303_14L9034Q12Q26"
+    ]
+   },
+   "Round 1 Point Spread": {
+    "Chris Gutierrez": [
+     "+175",
+     "0HC87610581P150_1"
+    ],
+    "Cody Haddon": [
+     "-235",
+     "0HC87610581N150_3"
+    ]
+   },
+   "Round 2 Point Spread": {
+    "Chris Gutierrez": [
+     "+165",
+     "0HC87610582P150_1"
+    ],
+    "Cody Haddon": [
+     "-220",
+     "0HC87610582N150_3"
+    ]
+   },
+   "Round 3 Point Spread": {
+    "Chris Gutierrez": [
+     "+160",
+     "0HC87610583P150_1"
+    ],
+    "Cody Haddon": [
+     "-215",
+     "0HC87610583N150_3"
+    ]
+   },
+   "Fight to Start Round 2": {
+    "Yes": [
+     "-550",
+     "0QA396283840#2398410050_13L9034Q11Q22"
+    ],
+    "No": [
+     "+350",
+     "0QA396283840#2398410219_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Start Round 3": {
+    "Yes": [
+     "-225",
+     "0QA396283842#2398410053_13L9034Q11Q22"
+    ],
+    "No": [
+     "+165",
+     "0QA396283842#2398410217_13L9034Q13Q24"
+    ]
+   },
+   "Round Betting": {
+    "Chris Gutierrez Round 1": [
+     "+1800",
+     "0QA396283819#2398410023_13L9034Q11Q20"
+    ],
+    "Chris Gutierrez Round 2": [
+     "+2200",
+     "0QA396283819#2398410237_13L9034Q11Q22"
+    ],
+    "Chris Gutierrez Round 3": [
+     "+2800",
+     "0QA396283819#2398410281_13L9034Q11Q24"
+    ],
+    "Chris Gutierrez By Decision": [
+     "+425",
+     "0QA396283819#2398410360_13L9034Q11Q210"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283819#2398410365_15L9034Q10Q212"
+    ],
+    "Cody Haddon Round 1": [
+     "+400",
+     "0QA396283819#2398410235_14L9034Q12Q21"
+    ],
+    "Cody Haddon Round 2": [
+     "+600",
+     "0QA396283819#2398410279_14L9034Q12Q23"
+    ],
+    "Cody Haddon Round 3": [
+     "+900",
+     "0QA396283819#2398410315_14L9034Q12Q25"
+    ],
+    "Cody Haddon By Decision": [
+     "+120",
+     "0QA396283819#2398410364_14L9034Q12Q211"
+    ]
+   },
+   "Winning Round": {
+    "Round 1": [
+     "+350",
+     "0QA396283832#2398410035_13L9034Q11Q20"
+    ],
+    "Round 2": [
+     "+450",
+     "0QA396283832#2398410225_13L9034Q11Q21"
+    ],
+    "Round 3": [
+     "+700",
+     "0QA396283832#2398410245_13L9034Q11Q22"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283832#2398410309_13L9034Q11Q26"
+    ],
+    "By Decision": [
+     "-145",
+     "0QA396283832#2398410323_13L9034Q11Q25"
+    ]
+   },
+   "Cody Haddon to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "+150",
+     "0QA396283866#2398410136_13L9034Q11Q22"
+    ],
+    "No": [
+     "-200",
+     "0QA396283866#2398410191_13L9034Q13Q24"
+    ]
+   },
+   "Chris Gutierrez to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "+850",
+     "0QA396283868#2398410139_13L9034Q11Q22"
+    ],
+    "No": [
+     "-2500",
+     "0QA396283868#2398410189_13L9034Q13Q24"
+    ]
+   },
+   "Method of Victory Double Chance": {
+    "Chris Gutierrez to Win by KO/TKO/DQ or Decision": [
+     "+275",
+     "0QA396283826#2398410044_13L9034Q11Q21"
+    ],
+    "Chris Gutierrez to Win by KO/TKO/DQ or Submission": [
+     "+850",
+     "0QA396283826#2398410223_13L9034Q12Q22"
+    ],
+    "Chris Gutierrez to Win by Submission or Decision": [
+     "+350",
+     "0QA396283826#2398410247_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283826#2398410327_13L9034Q17Q27"
+    ],
+    "Cody Haddon to Win by KO/TKO/DQ or Decision": [
+     "-275",
+     "0QA396283826#2398410269_15L9034Q14Q24"
+    ],
+    "Cody Haddon to Win by KO/TKO/DQ or Submission": [
+     "+150",
+     "0QA396283826#2398410289_15L9034Q15Q25"
+    ],
+    "Cody Haddon to Win by Submission or Decision": [
+     "-135",
+     "0QA396283826#2398410307_15L9034Q16Q26"
+    ]
+   },
+   "Alternate Method of Victory Double Chance": {
+    "Chris Gutierrez to Win By KO/TKO/DQ or Cody Haddon to Win by Submission": [
+     "+350",
+     "0QA396283870#2398410142_13L9034Q10Q21"
+    ],
+    "Chris Gutierrez to Win By KO/TKO/DQ or Cody Haddon to Win by Decision": [
+     "-120",
+     "0QA396283870#2398410187_13L9034Q10Q22"
+    ],
+    "Chris Gutierrez to Win By Submission or Cody Haddon to Win by KO/TKO/DQ": [
+     "+195",
+     "0QA396283870#2398410255_13L9034Q10Q23"
+    ],
+    "Chris Gutierrez to Win By Submission or Cody Haddon to Win by Decision": [
+     "+105",
+     "0QA396283870#2398410261_13L9034Q10Q24"
+    ],
+    "Chris Gutierrez to Win By Decision or Cody Haddon to Win by KO/TKO/DQ": [
+     "+100",
+     "0QA396283870#2398410297_13L9034Q10Q25"
+    ],
+    "Chris Gutierrez to Win By Decision or Cody Haddon to Win by Submission": [
+     "+205",
+     "0QA396283870#2398410299_13L9034Q10Q26"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283870#2398410333_13L9034Q10Q27"
+    ]
+   },
+   "Exact Method of Victory": {
+    "KO/TKO/DQ": [
+     "+175",
+     "0QA396283821#2398410026_13L9034Q11Q21"
+    ],
+    "Submission": [
+     "+550",
+     "0QA396283821#2398410231_13L9034Q12Q22"
+    ],
+    "Decision": [
+     "-145",
+     "0QA396283821#2398410239_15L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283821#2398410277_15L9034Q14Q24"
+    ]
+   },
+   "Chris Gutierrez to Win by Unanimous Decision": {
+    "Yes": [
+     "+450",
+     "0QA396283848#2398410062_13L9034Q11Q22"
+    ]
+   },
+   "Cody Haddon to Win by Unanimous Decision": {
+    "Yes": [
+     "+140",
+     "0QA396283850#2398410065_13L9034Q11Q22"
+    ]
+   },
+   "Chris Gutierrez to Win by Split or Majority Decision": {
+    "Yes": [
+     "+1800",
+     "0QA396283852#2398410068_13L9034Q11Q22"
+    ]
+   },
+   "Cody Haddon to Win by Split or Majority Decision": {
+    "Yes": [
+     "+1100",
+     "0QA396283854#2398410071_13L9034Q11Q22"
+    ]
+   },
+   "KO/TKO/DQ": {
+    "Chris Gutierrez": [
+     "+1000",
+     "0QA396283896#2398410157_13L9034Q11Q22"
+    ],
+    "Cody Haddon": [
+     "+225",
+     "0QA396283896#2398410175_13L9034Q13Q24"
+    ]
+   },
+   "Submission": {
+    "Chris Gutierrez": [
+     "+3000",
+     "0QA396283897#2398410160_13L9034Q11Q22"
+    ],
+    "Cody Haddon": [
+     "+650",
+     "0QA396283897#2398410169_13L9034Q13Q24"
+    ]
+   },
+   "Decision": {
+    "Chris Gutierrez": [
+     "+425",
+     "0QA396283898#2398410163_13L9034Q11Q22"
+    ],
+    "Cody Haddon": [
+     "+120",
+     "0QA396283898#2398410166_13L9034Q13Q24"
+    ]
    }
   }
  },
@@ -98143,8 +99743,48 @@
   "right": "Chase Hooper",
   "rounds": 3,
   "start": "2026-12-13T01:15Z",
-  "read": "2026-12-09T14:02Z",
+  "read": "2026-12-09T20:02Z",
   "markets": {
+   "Finish Only Moneyline (If Decision No Action)": {
+    "Chase Hooper": [
+     "+150",
+     "0QA396283647#2398409525_13L9034Q11Q21"
+    ],
+    "Chris Padilla": [
+     "-210",
+     "0QA396283647#2398409619_13L9034Q12Q23"
+    ]
+   },
+   "Decision Only Moneyline (If Finish No Action)": {
+    "Chase Hooper": [
+     "+145",
+     "0QA396283648#2398409529_13L9034Q11Q21"
+    ],
+    "Chris Padilla": [
+     "-200",
+     "0QA396283648#2398409615_13L9034Q12Q23"
+    ]
+   },
+   "Round 1 Only Moneyline (Any Other Result No Action)": {
+    "Chase Hooper": [
+     "+150",
+     "0QA396283672#2398409575_13L9034Q10Q21"
+    ],
+    "Chris Padilla": [
+     "-200",
+     "0QA396283672#2398409599_13L9034Q12Q23"
+    ]
+   },
+   "Submission Only Moneyline (If Decision or KO/TKO/DQ No Action)": {
+    "Chase Hooper": [
+     "-250",
+     "0QA396283671#2398409573_13L9034Q10Q21"
+    ],
+    "Chris Padilla": [
+     "+185",
+     "0QA396283671#2398409601_13L9034Q12Q23"
+    ]
+   },
    "Moneyline": {
     "Chase Hooper": [
      "+154",
@@ -98153,6 +99793,36 @@
     "Chris Padilla": [
      "-185",
      "0ML87570945_3"
+    ]
+   },
+   "KO/TKO/DQ Only Moneyline (If Decision or Submission No Action)": {
+    "Chase Hooper": [
+     "+500",
+     "0QA396283670#2398409561_13L9034Q10Q21"
+    ],
+    "Chris Padilla": [
+     "-900",
+     "0QA396283670#2398409613_13L9034Q12Q23"
+    ]
+   },
+   "Point Spread": {
+    "Chase Hooper": [
+     "+105",
+     "0HC87610549P350_1"
+    ],
+    "Chris Padilla": [
+     "-140",
+     "0HC87610549N350_3"
+    ]
+   },
+   "Alternate Point Spread": {
+    "Chase Hooper": [
+     "-125",
+     "0HC87610550P750_1"
+    ],
+    "Chris Padilla": [
+     "-105",
+     "0HC87610550N750_3"
     ]
    },
    "Total Rounds": {
@@ -98164,6 +99834,472 @@
      "+124",
      "0OU87597606U150_3"
     ]
+   },
+   "Alternate Total Rounds": {
+    "Over": [
+     "+130",
+     "0OU87610548O250_1"
+    ],
+    "Under": [
+     "-175",
+     "0OU87610548U250_3"
+    ]
+   },
+   "Fight to End in the 1st 60 Seconds of Round 1": {
+    "Yes": [
+     "+800",
+     "0QA396283651#2398409565_13L9034Q11Q22"
+    ],
+    "No": [
+     "-2000",
+     "0QA396283651#2398409609_13L9034Q13Q24"
+    ]
+   },
+   "Point to Be Deducted": {
+    "Yes": [
+     "+2000",
+     "0QA396283636#2398409501_13L9034Q10Q20"
+    ]
+   },
+   "Fight to End in the Last 10 Seconds of Any Round": {
+    "Yes": [
+     "+2200",
+     "0QA396283673#2398409579_13L9034Q11714Q20"
+    ]
+   },
+   "Fight to Be Won by Unanimous Decision": {
+    "Yes": [
+     "+225",
+     "0QA396283641#2398409513_13L9034Q11Q22"
+    ],
+    "No": [
+     "-310",
+     "0QA396283641#2398409631_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Be Won by Split or Majority Decision": {
+    "Yes": [
+     "+1200",
+     "0QA396283642#2398409515_13L9034Q11Q22"
+    ],
+    "No": [
+     "-8000",
+     "0QA396283642#2398409629_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Go the Distance": {
+    "Yes": [
+     "+185",
+     "0QA396283629#2398409489_13L9034Q10Q20"
+    ],
+    "No": [
+     "-250",
+     "0QA396283629#2398409640_13L9034Q10Q21"
+    ]
+   },
+   "Winning Round and Method": {
+    "Round 1 - KO/TKO/DQ": [
+     "+275",
+     "0QA396283649#2398409527_13L9034Q11Q21"
+    ],
+    "Round 1 \u2013 Submission": [
+     "+425",
+     "0QA396283649#2398409591_14L9034Q12Q21"
+    ],
+    "Round 2 - KO/TKO/DQ": [
+     "+500",
+     "0QA396283649#2398409650_13L9034Q11Q22"
+    ],
+    "Round 2 \u2013 Submission": [
+     "+750",
+     "0QA396283649#2398409655_14L9034Q12Q22"
+    ],
+    "Round 3 - KO/TKO/DQ": [
+     "+850",
+     "0QA396283649#2398409671_13L9034Q11Q23"
+    ],
+    "Round 3 \u2013 Submission": [
+     "+1200",
+     "0QA396283649#2398409674_14L9034Q12Q23"
+    ],
+    "Fight to go the Distance": [
+     "+185",
+     "0QA396283649#2398409710_13L9034Q10Q22"
+    ]
+   },
+   "Alternate Round Betting": {
+    "Chase Hooper to Win in Rounds 1-2": [
+     "+320",
+     "0QA396283632#2398409497_13L9034Q11Q21"
+    ],
+    "Chase Hooper to Win in Round 3 or on Decision": [
+     "+400",
+     "0QA396283632#2398409645_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283632#2398409699_13L9034Q19Q29"
+    ],
+    "Chris Padilla to Win in Rounds 1-2": [
+     "+150",
+     "0QA396283632#2398409666_15L9034Q15Q25"
+    ],
+    "Chris Padilla to Win in Round 3 or on Decision": [
+     "+200",
+     "0QA396283632#2398409684_15L9034Q17Q27"
+    ]
+   },
+   "Round and Method Betting": {
+    "Chase Hooper to Win by KO/TKO/DQ in Round 1": [
+     "+2000",
+     "0QA396283634#2398409495_13L9034Q11Q21"
+    ],
+    "Chase Hooper to Win by KO/TKO/DQ in Round 2": [
+     "+3500",
+     "0QA396283634#2398409638_13L9034Q12Q22"
+    ],
+    "Chase Hooper to Win by KO/TKO/DQ in Round 3": [
+     "+5000",
+     "0QA396283634#2398409644_13L9034Q13Q23"
+    ],
+    "Chase Hooper to Win by Submission in Round 1": [
+     "+600",
+     "0QA396283634#2398409680_13L9034Q16Q26"
+    ],
+    "Chase Hooper to Win by Submission in Round 2": [
+     "+1000",
+     "0QA396283634#2398409683_13L9034Q17Q27"
+    ],
+    "Chase Hooper to Win by Submission in Round 3": [
+     "+1600",
+     "0QA396283634#2398409695_13L9034Q18Q28"
+    ],
+    "To Go the Distance": [
+     "+185",
+     "0QA396283634#2398409722_13L9034Q121Q221"
+    ],
+    "Chris Padilla to Win by KO/TKO/DQ in Round 1": [
+     "+300",
+     "0QA396283634#2398409709_15L9034Q111Q211"
+    ],
+    "Chris Padilla to Win by KO/TKO/DQ in Round 2": [
+     "+550",
+     "0QA396283634#2398409711_15L9034Q112Q212"
+    ],
+    "Chris Padilla to Win by KO/TKO/DQ in Round 3": [
+     "+900",
+     "0QA396283634#2398409714_15L9034Q113Q213"
+    ],
+    "Chris Padilla to Win by Submission in Round 1": [
+     "+1200",
+     "0QA396283634#2398409717_15L9034Q116Q216"
+    ],
+    "Chris Padilla to Win by Submission in Round 2": [
+     "+2200",
+     "0QA396283634#2398409718_15L9034Q117Q217"
+    ],
+    "Chris Padilla to Win by Submission in Round 3": [
+     "+3000",
+     "0QA396283634#2398409719_15L9034Q118Q218"
+    ]
+   },
+   "To Win Fight and Under Rounds": {
+    "Chase Hooper To Win And Under 0.5": [
+     "+1400",
+     "0QA396283637#2398409503_13L9034Q11Q21"
+    ],
+    "Chase Hooper To Win And Under 1.5": [
+     "+400",
+     "0QA396283637#2398409648_13L9034Q11Q23"
+    ],
+    "Chris Padilla To Win And Under 0.5": [
+     "+750",
+     "0QA396283637#2398409634_14L9034Q12Q22"
+    ],
+    "Chris Padilla To Win And Under 1.5": [
+     "+200",
+     "0QA396283637#2398409657_14L9034Q12Q24"
+    ]
+   },
+   "To Win Fight and Over Rounds": {
+    "Chase Hooper To Win And Over 1.5": [
+     "+275",
+     "0QA396283638#2398409649_13L9034Q11Q23"
+    ],
+    "Chase Hooper To Win And Over 2.5": [
+     "+450",
+     "0QA396283638#2398409669_13L9034Q11Q25"
+    ],
+    "Chris Padilla To Win And Over 1.5": [
+     "+125",
+     "0QA396283638#2398409656_14L9034Q12Q24"
+    ],
+    "Chris Padilla To Win And Over 2.5": [
+     "+225",
+     "0QA396283638#2398409675_14L9034Q12Q26"
+    ]
+   },
+   "Round 1 Point Spread": {
+    "Chase Hooper": [
+     "+110",
+     "0HC87610551P150_1"
+    ],
+    "Chris Padilla": [
+     "-145",
+     "0HC87610551N150_3"
+    ]
+   },
+   "Round 2 Point Spread": {
+    "Chase Hooper": [
+     "+105",
+     "0HC87610552P150_1"
+    ],
+    "Chris Padilla": [
+     "-135",
+     "0HC87610552N150_3"
+    ]
+   },
+   "Round 3 Point Spread": {
+    "Chase Hooper": [
+     "+105",
+     "0HC87610553P150_1"
+    ],
+    "Chris Padilla": [
+     "-135",
+     "0HC87610553N150_3"
+    ]
+   },
+   "Fight to Start Round 2": {
+    "Yes": [
+     "-245",
+     "0QA396283639#2398409509_13L9034Q11Q22"
+    ],
+    "No": [
+     "+180",
+     "0QA396283639#2398409633_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Start Round 3": {
+    "Yes": [
+     "+105",
+     "0QA396283640#2398409511_13L9034Q11Q22"
+    ],
+    "No": [
+     "-140",
+     "0QA396283640#2398409632_13L9034Q13Q24"
+    ]
+   },
+   "Round Betting": {
+    "Chase Hooper Round 1": [
+     "+500",
+     "0QA396283630#2398409491_13L9034Q11Q20"
+    ],
+    "Chase Hooper Round 2": [
+     "+850",
+     "0QA396283630#2398409642_13L9034Q11Q22"
+    ],
+    "Chase Hooper Round 3": [
+     "+1400",
+     "0QA396283630#2398409664_13L9034Q11Q24"
+    ],
+    "Chase Hooper By Decision": [
+     "+600",
+     "0QA396283630#2398409708_13L9034Q11Q210"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283630#2398409713_15L9034Q10Q212"
+    ],
+    "Chris Padilla Round 1": [
+     "+275",
+     "0QA396283630#2398409641_14L9034Q12Q21"
+    ],
+    "Chris Padilla Round 2": [
+     "+500",
+     "0QA396283630#2398409663_14L9034Q12Q23"
+    ],
+    "Chris Padilla Round 3": [
+     "+800",
+     "0QA396283630#2398409681_14L9034Q12Q25"
+    ],
+    "Chris Padilla By Decision": [
+     "+330",
+     "0QA396283630#2398409712_14L9034Q12Q211"
+    ]
+   },
+   "Winning Round": {
+    "Round 1": [
+     "+180",
+     "0QA396283635#2398409499_13L9034Q11Q20"
+    ],
+    "Round 2": [
+     "+300",
+     "0QA396283635#2398409636_13L9034Q11Q21"
+    ],
+    "Round 3": [
+     "+500",
+     "0QA396283635#2398409646_13L9034Q11Q22"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283635#2398409678_13L9034Q11Q26"
+    ],
+    "By Decision": [
+     "+185",
+     "0QA396283635#2398409685_13L9034Q11Q25"
+    ]
+   },
+   "Chris Padilla to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "+110",
+     "0QA396283652#2398409567_13L9034Q11Q22"
+    ],
+    "No": [
+     "-145",
+     "0QA396283652#2398409607_13L9034Q13Q24"
+    ]
+   },
+   "Chase Hooper to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "+250",
+     "0QA396283653#2398409569_13L9034Q11Q22"
+    ],
+    "No": [
+     "-350",
+     "0QA396283653#2398409605_13L9034Q13Q24"
+    ]
+   },
+   "Method of Victory Double Chance": {
+    "Chase Hooper to Win by KO/TKO/DQ or Decision": [
+     "+350",
+     "0QA396283633#2398409505_13L9034Q11Q21"
+    ],
+    "Chase Hooper to Win by KO/TKO/DQ or Submission": [
+     "+250",
+     "0QA396283633#2398409635_13L9034Q12Q22"
+    ],
+    "Chase Hooper to Win by Submission or Decision": [
+     "+175",
+     "0QA396283633#2398409647_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283633#2398409687_13L9034Q17Q27"
+    ],
+    "Chris Padilla to Win by KO/TKO/DQ or Decision": [
+     "-160",
+     "0QA396283633#2398409658_15L9034Q14Q24"
+    ],
+    "Chris Padilla to Win by KO/TKO/DQ or Submission": [
+     "+110",
+     "0QA396283633#2398409668_15L9034Q15Q25"
+    ],
+    "Chris Padilla to Win by Submission or Decision": [
+     "+185",
+     "0QA396283633#2398409677_15L9034Q16Q26"
+    ]
+   },
+   "Alternate Method of Victory Double Chance": {
+    "Chase Hooper to Win By KO/TKO/DQ or Chris Padilla to Win by Submission": [
+     "+400",
+     "0QA396283654#2398409571_13L9034Q10Q21"
+    ],
+    "Chase Hooper to Win By KO/TKO/DQ or Chris Padilla to Win by Decision": [
+     "+225",
+     "0QA396283654#2398409603_13L9034Q10Q22"
+    ],
+    "Chase Hooper to Win By Submission or Chris Padilla to Win by KO/TKO/DQ": [
+     "-175",
+     "0QA396283654#2398409651_13L9034Q10Q23"
+    ],
+    "Chase Hooper to Win By Submission or Chris Padilla to Win by Decision": [
+     "+110",
+     "0QA396283654#2398409654_13L9034Q10Q24"
+    ],
+    "Chase Hooper to Win By Decision or Chris Padilla to Win by KO/TKO/DQ": [
+     "-120",
+     "0QA396283654#2398409672_13L9034Q10Q25"
+    ],
+    "Chase Hooper to Win By Decision or Chris Padilla to Win by Submission": [
+     "+275",
+     "0QA396283654#2398409673_13L9034Q10Q26"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283654#2398409690_13L9034Q10Q27"
+    ]
+   },
+   "Exact Method of Victory": {
+    "KO/TKO/DQ": [
+     "+120",
+     "0QA396283631#2398409493_13L9034Q11Q21"
+    ],
+    "Submission": [
+     "+200",
+     "0QA396283631#2398409639_13L9034Q12Q22"
+    ],
+    "Decision": [
+     "+185",
+     "0QA396283631#2398409643_15L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283631#2398409662_15L9034Q14Q24"
+    ]
+   },
+   "Chase Hooper to Win by Unanimous Decision": {
+    "Yes": [
+     "+700",
+     "0QA396283643#2398409517_13L9034Q11Q22"
+    ]
+   },
+   "Chris Padilla to Win by Unanimous Decision": {
+    "Yes": [
+     "+350",
+     "0QA396283644#2398409519_13L9034Q11Q22"
+    ]
+   },
+   "Chase Hooper to Win by Split or Majority Decision": {
+    "Yes": [
+     "+2500",
+     "0QA396283645#2398409521_13L9034Q11Q22"
+    ]
+   },
+   "Chris Padilla to Win by Split or Majority Decision": {
+    "Yes": [
+     "+1600",
+     "0QA396283646#2398409523_13L9034Q11Q22"
+    ]
+   },
+   "KO/TKO/DQ": {
+    "Chase Hooper": [
+     "+1200",
+     "0QA396283680#2398409581_13L9034Q11Q22"
+    ],
+    "Chris Padilla": [
+     "+150",
+     "0QA396283680#2398409593_13L9034Q13Q24"
+    ]
+   },
+   "Submission": {
+    "Chase Hooper": [
+     "+320",
+     "0QA396283681#2398409583_13L9034Q11Q22"
+    ],
+    "Chris Padilla": [
+     "+750",
+     "0QA396283681#2398409589_13L9034Q13Q24"
+    ]
+   },
+   "Decision": {
+    "Chase Hooper": [
+     "+600",
+     "0QA396283682#2398409585_13L9034Q11Q22"
+    ],
+    "Chris Padilla": [
+     "+330",
+     "0QA396283682#2398409587_13L9034Q13Q24"
+    ]
    }
   }
  },
@@ -98173,7 +100309,7 @@
   "right": "Damian Pinas",
   "rounds": 3,
   "start": "2026-12-13T02:15Z",
-  "read": "2026-12-09T14:02Z",
+  "read": "2026-12-09T20:02Z",
   "markets": {
    "Finish Only Moneyline (If Decision No Action)": {
     "Damian Pinas": [
@@ -98217,11 +100353,11 @@
    },
    "Moneyline": {
     "Damian Pinas": [
-     "-1200",
+     "-1350",
      "0ML87570947_1"
     ],
     "Christopher Ewert": [
-     "+750",
+     "+800",
      "0ML87570947_3"
     ]
    },
@@ -98735,15 +100871,15 @@
   "right": "Shanelle Dyer",
   "rounds": 3,
   "start": "2026-12-12T22:45Z",
-  "read": "2026-12-09T14:02Z",
+  "read": "2026-12-09T20:02Z",
   "markets": {
    "Moneyline": {
     "Angela Hill": [
-     "+205",
+     "+220",
      "0ML87593570_1"
     ],
     "Shanelle Dyer": [
-     "-250",
+     "-270",
      "0ML87593570_3"
     ]
    },
@@ -98765,7 +100901,7 @@
   "right": "Jared Gordon",
   "rounds": 3,
   "start": "2026-12-13T02:45Z",
-  "read": "2026-12-09T14:02Z",
+  "read": "2026-12-09T20:02Z",
   "markets": {
    "Finish Only Moneyline (If Decision No Action)": {
     "King Green": [
@@ -99331,8 +101467,48 @@
   "right": "Malcolm Wellmaker",
   "rounds": 3,
   "start": "2026-12-12T23:15Z",
-  "read": "2026-12-09T14:02Z",
+  "read": "2026-12-09T20:02Z",
   "markets": {
+   "Finish Only Moneyline (If Decision No Action)": {
+    "Malcolm Wellmaker": [
+     "-210",
+     "0QA396283793#2398410007_13L9034Q11Q21"
+    ],
+    "John Yannis": [
+     "+150",
+     "0QA396283793#2398410143_13L9034Q12Q23"
+    ]
+   },
+   "Decision Only Moneyline (If Finish No Action)": {
+    "Malcolm Wellmaker": [
+     "-140",
+     "0QA396283795#2398410011_13L9034Q11Q21"
+    ],
+    "John Yannis": [
+     "+100",
+     "0QA396283795#2398410137_13L9034Q12Q23"
+    ]
+   },
+   "Round 1 Only Moneyline (Any Other Result No Action)": {
+    "Malcolm Wellmaker": [
+     "-205",
+     "0QA396283849#2398410076_13L9034Q10Q21"
+    ],
+    "John Yannis": [
+     "+155",
+     "0QA396283849#2398410113_13L9034Q12Q23"
+    ]
+   },
+   "Submission Only Moneyline (If Decision or KO/TKO/DQ No Action)": {
+    "Malcolm Wellmaker": [
+     "-150",
+     "0QA396283847#2398410073_13L9034Q10Q21"
+    ],
+    "John Yannis": [
+     "+115",
+     "0QA396283847#2398410116_13L9034Q12Q23"
+    ]
+   },
    "Moneyline": {
     "Malcolm Wellmaker": [
      "-155",
@@ -99343,6 +101519,36 @@
      "0ML87593569_3"
     ]
    },
+   "KO/TKO/DQ Only Moneyline (If Decision or Submission No Action)": {
+    "Malcolm Wellmaker": [
+     "-205",
+     "0QA396283845#2398410055_13L9034Q10Q21"
+    ],
+    "John Yannis": [
+     "+155",
+     "0QA396283845#2398410134_13L9034Q12Q23"
+    ]
+   },
+   "Point Spread": {
+    "Malcolm Wellmaker": [
+     "-115",
+     "0HC87610591N350_1"
+    ],
+    "John Yannis": [
+     "-115",
+     "0HC87610591P350_3"
+    ]
+   },
+   "Alternate Point Spread": {
+    "Malcolm Wellmaker": [
+     "-340",
+     "0HC87610592P750_1"
+    ],
+    "John Yannis": [
+     "+240",
+     "0HC87610592N750_3"
+    ]
+   },
    "Total Rounds": {
     "Over": [
      "-105",
@@ -99351,6 +101557,472 @@
     "Under": [
      "-125",
      "0OU87597605U250_3"
+    ]
+   },
+   "Alternate Total Rounds": {
+    "Over": [
+     "-225",
+     "0OU87610590O150_1"
+    ],
+    "Under": [
+     "+165",
+     "0OU87610590U150_3"
+    ]
+   },
+   "Fight to End in the 1st 60 Seconds of Round 1": {
+    "Yes": [
+     "+1000",
+     "0QA396283801#2398410061_13L9034Q11Q22"
+    ],
+    "No": [
+     "-4000",
+     "0QA396283801#2398410128_13L9034Q13Q24"
+    ]
+   },
+   "Point to Be Deducted": {
+    "Yes": [
+     "+2000",
+     "0QA396283771#2398409987_13L9034Q10Q20"
+    ]
+   },
+   "Fight to End in the Last 10 Seconds of Any Round": {
+    "Yes": [
+     "+2500",
+     "0QA396283851#2398410082_13L9034Q11714Q20"
+    ]
+   },
+   "Fight to Be Won by Unanimous Decision": {
+    "Yes": [
+     "+165",
+     "0QA396283781#2398409997_13L9034Q11Q22"
+    ],
+    "No": [
+     "-220",
+     "0QA396283781#2398410161_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Be Won by Split or Majority Decision": {
+    "Yes": [
+     "+1000",
+     "0QA396283783#2398409999_13L9034Q11Q22"
+    ],
+    "No": [
+     "-4000",
+     "0QA396283783#2398410158_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Go the Distance": {
+    "Yes": [
+     "+130",
+     "0QA396283757#2398409975_13L9034Q10Q20"
+    ],
+    "No": [
+     "-170",
+     "0QA396283757#2398410186_13L9034Q10Q21"
+    ]
+   },
+   "Winning Round and Method": {
+    "Round 1 - KO/TKO/DQ": [
+     "+275",
+     "0QA396283797#2398410009_13L9034Q11Q21"
+    ],
+    "Round 1 \u2013 Submission": [
+     "+1400",
+     "0QA396283797#2398410100_14L9034Q12Q21"
+    ],
+    "Round 2 - KO/TKO/DQ": [
+     "+380",
+     "0QA396283797#2398410206_13L9034Q11Q22"
+    ],
+    "Round 2 \u2013 Submission": [
+     "+2000",
+     "0QA396283797#2398410216_14L9034Q12Q22"
+    ],
+    "Round 3 - KO/TKO/DQ": [
+     "+600",
+     "0QA396283797#2398410248_13L9034Q11Q23"
+    ],
+    "Round 3 \u2013 Submission": [
+     "+3000",
+     "0QA396283797#2398410254_14L9034Q12Q23"
+    ],
+    "Fight to go the Distance": [
+     "+130",
+     "0QA396283797#2398410326_13L9034Q10Q22"
+    ]
+   },
+   "Alternate Round Betting": {
+    "Malcolm Wellmaker to Win in Rounds 1-2": [
+     "+195",
+     "0QA396283763#2398409983_13L9034Q11Q21"
+    ],
+    "Malcolm Wellmaker to Win in Round 3 or on Decision": [
+     "+185",
+     "0QA396283763#2398410196_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283763#2398410304_13L9034Q19Q29"
+    ],
+    "John Yannis to Win in Rounds 1-2": [
+     "+380",
+     "0QA396283763#2398410238_15L9034Q15Q25"
+    ],
+    "John Yannis to Win in Round 3 or on Decision": [
+     "+255",
+     "0QA396283763#2398410274_15L9034Q17Q27"
+    ]
+   },
+   "Round and Method Betting": {
+    "Malcolm Wellmaker to Win by KO/TKO/DQ in Round 1": [
+     "+350",
+     "0QA396283767#2398409981_13L9034Q11Q21"
+    ],
+    "Malcolm Wellmaker to Win by KO/TKO/DQ in Round 2": [
+     "+600",
+     "0QA396283767#2398410182_13L9034Q12Q22"
+    ],
+    "Malcolm Wellmaker to Win by KO/TKO/DQ in Round 3": [
+     "+850",
+     "0QA396283767#2398410194_13L9034Q13Q23"
+    ],
+    "Malcolm Wellmaker to Win by Submission in Round 1": [
+     "+2200",
+     "0QA396283767#2398410266_13L9034Q16Q26"
+    ],
+    "Malcolm Wellmaker to Win by Submission in Round 2": [
+     "+3000",
+     "0QA396283767#2398410272_13L9034Q17Q27"
+    ],
+    "Malcolm Wellmaker to Win by Submission in Round 3": [
+     "+4500",
+     "0QA396283767#2398410296_13L9034Q18Q28"
+    ],
+    "To Go the Distance": [
+     "+130",
+     "0QA396283767#2398410350_13L9034Q121Q221"
+    ],
+    "John Yannis to Win by KO/TKO/DQ in Round 1": [
+     "+700",
+     "0QA396283767#2398410324_15L9034Q111Q211"
+    ],
+    "John Yannis to Win by KO/TKO/DQ in Round 2": [
+     "+900",
+     "0QA396283767#2398410328_15L9034Q112Q212"
+    ],
+    "John Yannis to Win by KO/TKO/DQ in Round 3": [
+     "+1600",
+     "0QA396283767#2398410334_15L9034Q113Q213"
+    ],
+    "John Yannis to Win by Submission in Round 1": [
+     "+3000",
+     "0QA396283767#2398410340_15L9034Q116Q216"
+    ],
+    "John Yannis to Win by Submission in Round 2": [
+     "+4000",
+     "0QA396283767#2398410342_15L9034Q117Q217"
+    ],
+    "John Yannis to Win by Submission in Round 3": [
+     "+6000",
+     "0QA396283767#2398410344_15L9034Q118Q218"
+    ]
+   },
+   "To Win Fight and Under Rounds": {
+    "Malcolm Wellmaker To Win And Under 0.5": [
+     "+900",
+     "0QA396283773#2398409989_13L9034Q11Q21"
+    ],
+    "Malcolm Wellmaker To Win And Under 1.5": [
+     "+255",
+     "0QA396283773#2398410202_13L9034Q11Q23"
+    ],
+    "John Yannis To Win And Under 0.5": [
+     "+1600",
+     "0QA396283773#2398410170_14L9034Q12Q22"
+    ],
+    "John Yannis To Win And Under 1.5": [
+     "+500",
+     "0QA396283773#2398410220_14L9034Q12Q24"
+    ]
+   },
+   "To Win Fight and Over Rounds": {
+    "Malcolm Wellmaker To Win And Over 1.5": [
+     "+125",
+     "0QA396283775#2398410204_13L9034Q11Q23"
+    ],
+    "Malcolm Wellmaker To Win And Over 2.5": [
+     "+215",
+     "0QA396283775#2398410244_13L9034Q11Q25"
+    ],
+    "John Yannis To Win And Over 1.5": [
+     "+185",
+     "0QA396283775#2398410218_14L9034Q12Q24"
+    ],
+    "John Yannis To Win And Over 2.5": [
+     "+275",
+     "0QA396283775#2398410256_14L9034Q12Q26"
+    ]
+   },
+   "Round 1 Point Spread": {
+    "Malcolm Wellmaker": [
+     "-200",
+     "0HC87610593P150_1"
+    ],
+    "John Yannis": [
+     "+150",
+     "0HC87610593N150_3"
+    ]
+   },
+   "Round 2 Point Spread": {
+    "Malcolm Wellmaker": [
+     "-190",
+     "0HC87610594P150_1"
+    ],
+    "John Yannis": [
+     "+145",
+     "0HC87610594N150_3"
+    ]
+   },
+   "Round 3 Point Spread": {
+    "Malcolm Wellmaker": [
+     "-200",
+     "0HC87610595P150_1"
+    ],
+    "John Yannis": [
+     "+150",
+     "0HC87610595N150_3"
+    ]
+   },
+   "Fight to Start Round 2": {
+    "Yes": [
+     "-340",
+     "0QA396283777#2398409993_13L9034Q11Q22"
+    ],
+    "No": [
+     "+240",
+     "0QA396283777#2398410167_13L9034Q13Q24"
+    ]
+   },
+   "Fight to Start Round 3": {
+    "Yes": [
+     "-135",
+     "0QA396283779#2398409995_13L9034Q11Q22"
+    ],
+    "No": [
+     "+105",
+     "0QA396283779#2398410164_13L9034Q13Q24"
+    ]
+   },
+   "Round Betting": {
+    "Malcolm Wellmaker Round 1": [
+     "+330",
+     "0QA396283759#2398409977_13L9034Q11Q20"
+    ],
+    "Malcolm Wellmaker Round 2": [
+     "+550",
+     "0QA396283759#2398410190_13L9034Q11Q22"
+    ],
+    "Malcolm Wellmaker Round 3": [
+     "+800",
+     "0QA396283759#2398410234_13L9034Q11Q24"
+    ],
+    "Malcolm Wellmaker By Decision": [
+     "+300",
+     "0QA396283759#2398410322_13L9034Q11Q210"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283759#2398410332_15L9034Q10Q212"
+    ],
+    "John Yannis Round 1": [
+     "+650",
+     "0QA396283759#2398410188_14L9034Q12Q21"
+    ],
+    "John Yannis Round 2": [
+     "+850",
+     "0QA396283759#2398410232_14L9034Q12Q23"
+    ],
+    "John Yannis Round 3": [
+     "+1400",
+     "0QA396283759#2398410268_14L9034Q12Q25"
+    ],
+    "John Yannis By Decision": [
+     "+350",
+     "0QA396283759#2398410330_14L9034Q12Q211"
+    ]
+   },
+   "Winning Round": {
+    "Round 1": [
+     "+240",
+     "0QA396283769#2398409985_13L9034Q11Q20"
+    ],
+    "Round 2": [
+     "+320",
+     "0QA396283769#2398410176_13L9034Q11Q21"
+    ],
+    "Round 3": [
+     "+500",
+     "0QA396283769#2398410198_13L9034Q11Q22"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283769#2398410262_13L9034Q11Q26"
+    ],
+    "By Decision": [
+     "+130",
+     "0QA396283769#2398410276_13L9034Q11Q25"
+    ]
+   },
+   "John Yannis to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "+300",
+     "0QA396283803#2398410064_13L9034Q11Q22"
+    ],
+    "No": [
+     "-450",
+     "0QA396283803#2398410125_13L9034Q13Q24"
+    ]
+   },
+   "Malcolm Wellmaker to Win by Any Knockout, Submission or DQ": {
+    "Yes": [
+     "+140",
+     "0QA396283805#2398410067_13L9034Q11Q22"
+    ],
+    "No": [
+     "-185",
+     "0QA396283805#2398410122_13L9034Q13Q24"
+    ]
+   },
+   "Method of Victory Double Chance": {
+    "Malcolm Wellmaker to Win by KO/TKO/DQ or Decision": [
+     "-145",
+     "0QA396283765#2398409991_13L9034Q11Q21"
+    ],
+    "Malcolm Wellmaker to Win by KO/TKO/DQ or Submission": [
+     "+140",
+     "0QA396283765#2398410173_13L9034Q12Q22"
+    ],
+    "Malcolm Wellmaker to Win by Submission or Decision": [
+     "+215",
+     "0QA396283765#2398410200_13L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283765#2398410280_13L9034Q17Q27"
+    ],
+    "John Yannis to Win by KO/TKO/DQ or Decision": [
+     "+135",
+     "0QA396283765#2398410222_15L9034Q14Q24"
+    ],
+    "John Yannis to Win by KO/TKO/DQ or Submission": [
+     "+300",
+     "0QA396283765#2398410242_15L9034Q15Q25"
+    ],
+    "John Yannis to Win by Submission or Decision": [
+     "+300",
+     "0QA396283765#2398410260_15L9034Q16Q26"
+    ]
+   },
+   "Alternate Method of Victory Double Chance": {
+    "Malcolm Wellmaker to Win By KO/TKO/DQ or John Yannis to Win by Submission": [
+     "+130",
+     "0QA396283807#2398410070_13L9034Q10Q21"
+    ],
+    "Malcolm Wellmaker to Win By KO/TKO/DQ or John Yannis to Win by Decision": [
+     "-150",
+     "0QA396283807#2398410119_13L9034Q10Q22"
+    ],
+    "Malcolm Wellmaker to Win By Submission or John Yannis to Win by KO/TKO/DQ": [
+     "+235",
+     "0QA396283807#2398410208_13L9034Q10Q23"
+    ],
+    "Malcolm Wellmaker to Win By Submission or John Yannis to Win by Decision": [
+     "+235",
+     "0QA396283807#2398410214_13L9034Q10Q24"
+    ],
+    "Malcolm Wellmaker to Win By Decision or John Yannis to Win by KO/TKO/DQ": [
+     "+110",
+     "0QA396283807#2398410250_13L9034Q10Q25"
+    ],
+    "Malcolm Wellmaker to Win By Decision or John Yannis to Win by Submission": [
+     "+225",
+     "0QA396283807#2398410252_13L9034Q10Q26"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283807#2398410286_13L9034Q10Q27"
+    ]
+   },
+   "Exact Method of Victory": {
+    "KO/TKO/DQ": [
+     "-130",
+     "0QA396283761#2398409979_13L9034Q11Q21"
+    ],
+    "Submission": [
+     "+650",
+     "0QA396283761#2398410184_13L9034Q12Q22"
+    ],
+    "Decision": [
+     "+130",
+     "0QA396283761#2398410192_15L9034Q13Q23"
+    ],
+    "Draw": [
+     "+5000",
+     "0QA396283761#2398410230_15L9034Q14Q24"
+    ]
+   },
+   "Malcolm Wellmaker to Win by Unanimous Decision": {
+    "Yes": [
+     "+330",
+     "0QA396283785#2398410000_13L9034Q11Q22"
+    ]
+   },
+   "John Yannis to Win by Unanimous Decision": {
+    "Yes": [
+     "+400",
+     "0QA396283787#2398410002_13L9034Q11Q22"
+    ]
+   },
+   "Malcolm Wellmaker to Win by Split or Majority Decision": {
+    "Yes": [
+     "+1600",
+     "0QA396283789#2398410004_13L9034Q11Q22"
+    ]
+   },
+   "John Yannis to Win by Split or Majority Decision": {
+    "Yes": [
+     "+1400",
+     "0QA396283791#2398410005_13L9034Q11Q22"
+    ]
+   },
+   "KO/TKO/DQ": {
+    "Malcolm Wellmaker": [
+     "+165",
+     "0QA396283865#2398410085_13L9034Q11Q22"
+    ],
+    "John Yannis": [
+     "+350",
+     "0QA396283865#2398410103_13L9034Q13Q24"
+    ]
+   },
+   "Submission": {
+    "Malcolm Wellmaker": [
+     "+1200",
+     "0QA396283867#2398410088_13L9034Q11Q22"
+    ],
+    "John Yannis": [
+     "+1600",
+     "0QA396283867#2398410097_13L9034Q13Q24"
+    ]
+   },
+   "Decision": {
+    "Malcolm Wellmaker": [
+     "+300",
+     "0QA396283869#2398410091_13L9034Q11Q22"
+    ],
+    "John Yannis": [
+     "+350",
+     "0QA396283869#2398410094_13L9034Q13Q24"
     ]
    }
   }
