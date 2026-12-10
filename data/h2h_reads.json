@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09 20:05 UTC",
+ "at": "2026-12-10 02:07 UTC",
  "week": 14,
  "note": "a read only when the H2H and the line of every receiver with 10%+ of his team's targets (last 3 games) are posted on both sides",
  "reads": [
@@ -38,17 +38,43 @@
     "Baker Mayfield"
    ],
    "pick": "Jacoby Brissett",
-   "lead": 4,
+   "lead": 2,
    "complete": true,
    "missing": [],
    "score": [
-    3,
+    1,
     -1
    ],
    "why": [
     "Faces a defense that gives up more yards after the catch",
-    "1 of 4 combined boxes checked",
     "New coach for his side"
+   ],
+   "checks": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "game": "TB@BAL",
+   "eid": 22159,
+   "kick": "2026-12-13 18:00:00Z"
+  },
+  {
+   "qbs": [
+    "Jayden Daniels",
+    "C.J. Stroud"
+   ],
+   "pick": "C.J. Stroud",
+   "lead": 2,
+   "complete": true,
+   "missing": [],
+   "score": [
+    0,
+    2
+   ],
+   "why": [
+    "His receivers are set 52.5 yards higher in total on their lines",
+    "1 of 4 combined boxes checked"
    ],
    "checks": [
     0,
@@ -56,8 +82,35 @@
     1,
     0
    ],
-   "game": "TB@BAL",
-   "eid": 22159,
+   "game": "HOU@WAS",
+   "eid": 22160,
+   "kick": "2026-12-13 18:00:00Z"
+  },
+  {
+   "qbs": [
+    "Andy Dalton",
+    "Shedeur Sanders"
+   ],
+   "pick": null,
+   "lead": 0,
+   "complete": false,
+   "missing": [
+    "CLE D.Sampson (13%)",
+    "CLE J.Jeudy (14%)"
+   ],
+   "score": [
+    0,
+    0
+   ],
+   "why": [],
+   "checks": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "game": "ATL@CLE",
+   "eid": 22161,
    "kick": "2026-12-13 18:00:00Z"
   },
   {
@@ -69,7 +122,6 @@
    "lead": 0,
    "complete": false,
    "missing": [
-    "NYJ A.Mitchell (19%)",
     "NYJ I.Williams (11%)"
    ],
    "score": [
@@ -85,6 +137,35 @@
    ],
    "game": "DEN@NYJ",
    "eid": 22162,
+   "kick": "2026-12-13 18:00:00Z"
+  },
+  {
+   "qbs": [
+    "Joe Milton III",
+    "Anthony Richardson Sr."
+   ],
+   "pick": "Joe Milton III",
+   "lead": 2,
+   "complete": false,
+   "missing": [
+    "PHI D.Cooper (15%)",
+    "IND A.Gould (12%)"
+   ],
+   "score": [
+    1,
+    -1
+   ],
+   "why": [
+    "Faces a defense that gives up more yards after the catch"
+   ],
+   "checks": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "game": "IND@PHI",
+   "eid": 22164,
    "kick": "2026-12-13 18:00:00Z"
   },
   {
@@ -172,8 +253,8 @@
     "Fernando Mendoza",
     "Justin Herbert"
    ],
-   "pick": "Fernando Mendoza",
-   "lead": 2,
+   "pick": null,
+   "lead": 0,
    "complete": false,
    "missing": [
     "LV J.Bech (22%)",
@@ -181,12 +262,10 @@
     "LV T.Tucker (18%)"
    ],
    "score": [
-    1,
-    -1
+    0,
+    0
    ],
-   "why": [
-    "New coach for his side"
-   ],
+   "why": [],
    "checks": [
     0,
     0,
@@ -262,15 +341,8 @@
    ],
    "pick": "Josh Allen",
    "lead": 2,
-   "complete": false,
-   "missing": [
-    "BUF D.Moore (22%)",
-    "BUF K.Shakir (23%)",
-    "BUF T.Johnson (13%)",
-    "GB C.Watson (18%)",
-    "GB M.Golden (26%)",
-    "GB T.Kraft (13%)"
-   ],
+   "complete": true,
+   "missing": [],
    "score": [
     1,
     -1

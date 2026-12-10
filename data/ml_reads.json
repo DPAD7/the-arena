@@ -1,37 +1,15 @@
 {
- "at": "2026-12-09",
+ "at": "2026-12-10",
  "week": 14,
  "note": "rank by call then won-before within each week; TAKE = model 75+ or model 60+ with the book 65+ on the same team; LEAN = model 60-74; book = sportsbook implied %, shown as information",
  "reads": [
-  {
-   "gid": "401873108",
-   "away": "DAL",
-   "home": "SEA",
-   "pick": "DAL",
-   "model": 56,
-   "book": 69,
-   "bookpick": "SEA",
-   "agree": false,
-   "won": 40,
-   "n": 149,
-   "call": null,
-   "rank": 1,
-   "why": [
-    "Points per game: DAL 31.2, SEA 21.8",
-    "SEA is starting a backup QB",
-    "QB play (EPA per dropback): DAL +0.19, SEA -0.03",
-    "Pass defense, EPA allowed: DAL +0.22, SEA -0.05"
-   ],
-   "week": 13,
-   "kick": "2026-12-08T01:15Z"
-  },
   {
    "gid": "401873121",
    "away": "NYG",
    "home": "SEA",
    "pick": "SEA",
    "model": 60,
-   "book": 73,
+   "book": 74,
    "bookpick": "SEA",
    "agree": true,
    "won": 88,
@@ -97,7 +75,7 @@
    "home": "MIA",
    "pick": "CHI",
    "model": 84,
-   "book": 90,
+   "book": 89,
    "bookpick": "CHI",
    "agree": true,
    "won": 83,
@@ -163,7 +141,7 @@
    "home": "CLE",
    "pick": "CLE",
    "model": 64,
-   "book": 61,
+   "book": 62,
    "bookpick": "CLE",
    "agree": true,
    "won": 67,
@@ -185,7 +163,7 @@
    "home": "NE",
    "pick": "MIN",
    "model": 56,
-   "book": 67,
+   "book": 66,
    "bookpick": "MIN",
    "agree": true,
    "won": 61,
@@ -273,7 +251,7 @@
    "home": "WSH",
    "pick": "HOU",
    "model": 52,
-   "book": 57,
+   "book": 59,
    "bookpick": "HOU",
    "agree": true,
    "won": 58,
@@ -354,6 +332,28 @@
    ],
    "week": 14,
    "kick": "2026-12-13T18:00Z"
+  },
+  {
+   "gid": "401873124",
+   "away": "SF",
+   "home": "LAC",
+   "pick": "SF",
+   "model": 81,
+   "book": 88,
+   "bookpick": "SF",
+   "agree": true,
+   "won": 83,
+   "n": 81,
+   "call": "take",
+   "rank": 1,
+   "why": [
+    "Points per game: SF 30.8, LAC 15.8",
+    "Points allowed per game: SF 20.5, LAC 26.8",
+    "QB play (EPA per dropback): SF +0.31, LAC -0.09",
+    "Last 3 games, win %: SF 100%, LAC 0%"
+   ],
+   "week": 15,
+   "kick": "2026-12-18T01:15Z"
   }
  ]
 }
