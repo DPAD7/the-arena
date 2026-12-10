@@ -1,5 +1,5 @@
 {
- "at": "2026-12-10 14:05 UTC",
+ "at": "2026-12-10 20:06 UTC",
  "week": 14,
  "note": "a read only when the H2H and the line of every receiver with 10%+ of his team's targets (last 3 games) are posted on both sides",
  "reads": [
@@ -18,7 +18,7 @@
    ],
    "why": [
     "Faces the softer pass defense (EPA per pass allowed)",
-    "His receivers are set 56.5 yards higher in total on their lines",
+    "His receivers are set 69.0 yards higher in total on their lines",
     "1 of 4 combined boxes checked"
    ],
    "checks": [
@@ -37,21 +37,22 @@
     "Baker Mayfield"
    ],
    "pick": "Jacoby Brissett",
-   "lead": 2,
+   "lead": 4,
    "complete": true,
    "missing": [],
    "score": [
-    1,
+    3,
     -1
    ],
    "why": [
     "Faces a defense that gives up more yards after the catch",
+    "1 of 4 combined boxes checked",
     "New coach for his side"
    ],
    "checks": [
     0,
     0,
-    0,
+    1,
     0
    ],
    "game": "TB@BAL",
@@ -145,17 +146,15 @@
    ],
    "pick": "Joe Milton III",
    "lead": 4,
-   "complete": false,
-   "missing": [
-    "IND A.Gould (12%)"
-   ],
+   "complete": true,
+   "missing": [],
    "score": [
     2,
     -2
    ],
    "why": [
     "Faces a defense that gives up more yards after the catch",
-    "His receivers are set 66.5 yards higher in total on their lines"
+    "His receivers are set 51.0 yards higher in total on their lines"
    ],
    "checks": [
     0,
@@ -173,23 +172,21 @@
     "Bryce Young"
    ],
    "pick": "Bryce Young",
-   "lead": 4,
-   "complete": false,
-   "missing": [
-    "CAR M.Evans (11%)"
-   ],
+   "lead": 6,
+   "complete": true,
+   "missing": [],
    "score": [
     -1,
-    3
+    5
    ],
    "why": [
     "Faces a defense that gives up more yards after the catch",
-    "1 of 4 combined boxes checked"
+    "2 of 4 combined boxes checked"
    ],
    "checks": [
     0,
     0,
-    0,
+    1,
     1
    ],
    "game": "NO@CAR",
@@ -359,6 +356,37 @@
    "game": "BUF@GB",
    "eid": 22171,
    "kick": "2026-12-14 01:20:00Z"
+  },
+  {
+   "qbs": [
+    "Mason Rudolph",
+    "Trevor Lawrence"
+   ],
+   "pick": "Mason Rudolph",
+   "lead": 2,
+   "complete": false,
+   "missing": [
+    "PIT M.Hurleman (12%)",
+    "JAX J.Meyers (29%)",
+    "JAX J.Cameron (18%)"
+   ],
+   "score": [
+    1,
+    -1
+   ],
+   "why": [
+    "His receivers are set 105.5 yards higher in total on their lines",
+    "New coach for his side"
+   ],
+   "checks": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "game": "PIT@JAC",
+   "eid": 22172,
+   "kick": "2026-12-15 01:15:00Z"
   }
  ]
 }
