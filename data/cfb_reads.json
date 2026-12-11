@@ -1,5 +1,5 @@
 {
- "at": "2026-12-11T00:46:58Z",
+ "at": "2026-12-11T01:07:35Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -29,7 +29,7 @@
     "pick": "Cale Hellums",
     "pick_id": "5150297",
     "team": "ARMY",
-    "p": 0.538862,
+    "p": 0.538855,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -87,7 +87,7 @@
     "pick": "Baylor Hayes",
     "pick_id": "5224011",
     "team": "TLSA",
-    "p": 0.660236,
+    "p": 0.660242,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -145,7 +145,7 @@
     "pick": "James Tyre",
     "pick_id": "5159360",
     "team": "UNT",
-    "p": 0.674127,
+    "p": 0.674124,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -203,7 +203,7 @@
     "pick": "Jayden Mandal",
     "pick_id": "5010409",
     "team": "FRES",
-    "p": 0.692982,
+    "p": 0.692979,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -261,7 +261,7 @@
     "pick": "Caden Veltkamp",
     "pick_id": "4869991",
     "team": "FAU",
-    "p": 0.732291,
+    "p": 0.732301,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -319,7 +319,7 @@
     "pick": "Keelon Russell",
     "pick_id": "5141629",
     "team": "ALA",
-    "p": 0.805816,
+    "p": 0.805827,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -349,6 +349,64 @@
      "p1": 0.844909,
      "take1": false,
      "p2": 0.606313,
+     "take2": false,
+     "has_line": true
+    }
+   }
+  },
+  "401874295": {
+   "away": "IU",
+   "home": "BYU",
+   "kick": "2026-12-19T01:00Z",
+   "ml": {
+    "pick": "IU",
+    "p": 0.501978,
+    "call": null,
+    "why": [
+     "Margin rating: IU +13.6, BYU +10.3",
+     "Points allowed per game: IU 15.6, BYU 19.7",
+     "QB INT rate: IU 1.2%, BYU 2.8%",
+     "Rushing yards allowed per game: IU 101, BYU 121"
+    ],
+    "qbs": [
+     "Josh Hoover",
+     "Bear Bachmeier"
+    ]
+   },
+   "h2h": {
+    "pick": "Bear Bachmeier",
+    "pick_id": "5141367",
+    "team": "BYU",
+    "p": 0.558716,
+    "call": null,
+    "has_line": true,
+    "qbs": [
+     [
+      "4685401",
+      "Josh Hoover"
+     ],
+     [
+      "5141367",
+      "Bear Bachmeier"
+     ]
+    ]
+   },
+   "ptd": {
+    "5141367": {
+     "name": "Bear Bachmeier",
+     "team": "BYU",
+     "p1": 0.656924,
+     "take1": false,
+     "p2": 0.327743,
+     "take2": false,
+     "has_line": true
+    },
+    "4685401": {
+     "name": "Josh Hoover",
+     "team": "IU",
+     "p1": 0.680266,
+     "take1": false,
+     "p2": 0.385972,
      "take2": false,
      "has_line": true
     }
