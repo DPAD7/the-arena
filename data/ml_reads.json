@@ -97,11 +97,11 @@
    "home": "SF",
    "pick": "SF",
    "model": 67,
-   "book": 69,
+   "book": 70,
    "bookpick": "SF",
    "agree": true,
-   "won": 64,
-   "n": 64,
+   "won": 75,
+   "n": 32,
    "call": "take",
    "rank": 5,
    "why": [
@@ -141,7 +141,7 @@
    "home": "CLE",
    "pick": "CLE",
    "model": 64,
-   "book": 60,
+   "book": 61,
    "bookpick": "CLE",
    "agree": true,
    "won": 67,
@@ -180,28 +180,6 @@
    "kick": "2026-12-11T01:15Z"
   },
   {
-   "gid": "401873114",
-   "away": "IND",
-   "home": "PHI",
-   "pick": "PHI",
-   "model": 56,
-   "book": 60,
-   "bookpick": "PHI",
-   "agree": true,
-   "won": 61,
-   "n": 119,
-   "call": null,
-   "rank": 9,
-   "why": [
-    "Last 3 games, win %: PHI 67%, IND 33%",
-    "Points allowed per game: PHI 26.2, IND 27.6",
-    "QB play (EPA per dropback): PHI -0.03, IND -0.13",
-    "Turnovers per game: PHI 1.0, IND 1.8"
-   ],
-   "week": 14,
-   "kick": "2026-12-13T18:00Z"
-  },
-  {
    "gid": "401873118",
    "away": "LAC",
    "home": "LV",
@@ -213,7 +191,7 @@
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 10,
+   "rank": 9,
    "why": [
     "Points per game: LV 24.2, LAC 15.8",
     "Last 3 games, win %: LV 33%, LAC 0%",
@@ -222,6 +200,28 @@
    ],
    "week": 14,
    "kick": "2026-12-13T21:05Z"
+  },
+  {
+   "gid": "401873114",
+   "away": "IND",
+   "home": "PHI",
+   "pick": "PHI",
+   "model": 56,
+   "book": 59,
+   "bookpick": "PHI",
+   "agree": true,
+   "won": 58,
+   "n": 153,
+   "call": null,
+   "rank": 10,
+   "why": [
+    "Last 3 games, win %: PHI 67%, IND 33%",
+    "Points allowed per game: PHI 26.2, IND 27.6",
+    "QB play (EPA per dropback): PHI -0.03, IND -0.13",
+    "Turnovers per game: PHI 1.0, IND 1.8"
+   ],
+   "week": 14,
+   "kick": "2026-12-13T18:00Z"
   },
   {
    "gid": "401873122",
