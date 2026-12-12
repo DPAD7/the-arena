@@ -1,5 +1,5 @@
 {
- "at": "2026-12-11",
+ "at": "2026-12-12",
  "week": 14,
  "note": "rank by call then won-before within each week; TAKE = model 75+ or model 60+ with the book 65+ on the same team; LEAN = model 60-74; book = sportsbook implied %, shown as information",
  "reads": [
@@ -354,6 +354,50 @@
    ],
    "week": 15,
    "kick": "2026-12-18T01:15Z"
+  },
+  {
+   "gid": "401873125",
+   "away": "SEA",
+   "home": "PHI",
+   "pick": "SEA",
+   "model": 70,
+   "book": 79,
+   "bookpick": "SEA",
+   "agree": true,
+   "won": 77,
+   "n": 47,
+   "call": "take",
+   "rank": 2,
+   "why": [
+    "Points allowed per game: SEA 17.1, PHI 26.2",
+    "PHI is starting a backup QB",
+    "Points per game: SEA 23.0, PHI 20.3",
+    "Win % this season: SEA 58%, PHI 33%"
+   ],
+   "week": 15,
+   "kick": "2026-12-19T22:00Z"
+  },
+  {
+   "gid": "401873126",
+   "away": "CHI",
+   "home": "BUF",
+   "pick": "BUF",
+   "model": 57,
+   "book": 53,
+   "bookpick": "BUF",
+   "agree": true,
+   "won": 58,
+   "n": 153,
+   "call": null,
+   "rank": 3,
+   "why": [
+    "Points per game: BUF 29.2, CHI 27.3",
+    "Last 3 games, point margin: BUF +6.0, CHI +10.0",
+    "Pass defense, EPA allowed: BUF -0.02, CHI -0.06",
+    "Offense success rate: BUF 48%, CHI 46%"
+   ],
+   "week": 15,
+   "kick": "2026-12-20T01:20Z"
   }
  ]
 }
