@@ -124,12 +124,27 @@ def _sess():
 def _solve(s, page, url):
     """UFC Stats' browser check: a sha256 proof of work, posted back."""
     nonce = re.search(r'var nonce="([0-9a-f]+)"', page).group(1)
-    k = int(re.search(r"new Array\((\d+)\+1\)", page).group(1))
-    t, n = "0" * k, 0
+    # the difficulty was written new Array(k+1).join("0") until Dec 2026, when the
+    # check began to write the hex prefix itself: target="00"
+    m = re.search(r'target\s*=\s*"([0-9a-f]*)"', page)
+    t = m.group(1) if m else "0" * int(re.search(r"new Array\((\d+)\+1\)", page).group(1))
+    n = 0
     while not hashlib.sha256(f"{nonce}:{n}".encode()).hexdigest().startswith(t):
         n += 1
-    host = re.match(r"(https?://[^/]+)", url).group(1)
+    # post to the host the page was served from: since Dec 2026 http://ufcstats.com
+    # 301s to https://www.ufcstats.com, and a redirected POST arrives as a GET
+    host = re.match(r"(https?://[^/:]+)", url).group(1)
     s.post(host + "/__c", data={"nonce": nonce, "n": str(n)}, timeout=30, headers={"Referer": url})
+
+
+US = "http://ufcstats.com"
+_US_LINK = re.compile(r'((?:href|data-link|data-href)=")(?:https?://(?:www\.)?ufcstats\.com)?/(?=(?:event|fight|fighter)-details/)')
+
+
+def us_links(page):
+    """every event, fight and fighter link written http://ufcstats.com/..., the form
+       the history and every parser keys on (the site went relative and https, Dec 2026)"""
+    return _US_LINK.sub(lambda m: m.group(1) + US + "/", page)
 
 
 def get(url, tries=6):
@@ -139,10 +154,10 @@ def get(url, tries=6):
             s = _sess()
             r = s.get(url, timeout=30)
             if "Checking your browser" in r.text and "/__c" in r.text:
-                _solve(s, r.text, url)
+                _solve(s, r.text, str(r.url))
                 continue
             if r.status_code == 200:
-                return r.text
+                return us_links(r.text)
             last = r.status_code
         except Exception as e:
             last = e
@@ -202,14 +217,24 @@ def event_list(kind):
     return out
 
 
+def _rows(page):
+    """the clickable bout rows of an event or fighter page: marked js-fight-details-click
+       with data-link until Dec 2026, row-clickable with data-href since"""
+    return re.split(r"js-fight-details-click|row-clickable", page)[1:]
+
+
+def _row_link(row):
+    return re.search(r'data-(?:link|href)="([^"]+)"', row).group(1)
+
+
 def event_rows(page):
     """the event page's bout rows: fight url, the two men (red first), weight
        class and method, as the event page writes them"""
     out = []
-    for row in page.split("js-fight-details-click")[1:]:
-        fu = re.search(r'data-link="([^"]+)"', row).group(1)
+    for row in _rows(page):
+        fu = _row_link(row)
         c = _tds(row)
-        men = re.findall(r'href="(http://ufcstats.com/fighter-details/[0-9a-f]+)"\s*>\s*(.*?)\s*</a>', c[1], re.S)
+        men = re.findall(r'href="(http://ufcstats.com/fighter-details/[0-9a-f]+)"[^>]*>\s*(.*?)\s*</a>', c[1], re.S)
         out.append(dict(fight_url=fu, men=[(u, _txt(n)) for u, n in men],
                         weight_class=" ".join(_ps(c[6])), method=(_ps(c[7]) or [""])[0]))
     return out
@@ -221,7 +246,7 @@ STAT = ("kd", "sig_landed", "sig_att", "total_landed", "total_att", "td_landed",
 def parse_fight(page, fu, ev_name, ev_date, er):
     """one finished bout: the fights row (parse.py's), the two history rows and
        the per-round lines (rounds.py's, decided bouts only)"""
-    persons = re.findall(r'b-fight-details__person-status[^"]*">\s*(\w*)\s*</i>.*?fighter-details/([0-9a-f]+)\W*>(.*?)</a>',
+    persons = re.findall(r'b-fight-details__person-status[^"]*">\s*(\w*)\s*</i>.*?fighter-details/([0-9a-f]+)"[^>]*>(.*?)</a>',
                          page, re.S)
     (rs, ru, rn), (bs, bu, bn) = persons[:2]
     win = "red" if rs == "W" else "blue" if bs == "W" else "draw" if rs == "D" else "nc" if rs == "NC" else ""
@@ -310,7 +335,7 @@ def parse_fighter(page, fu):
     # UFC event page does, and the audit's history had them
     hist = []
     body = page[page.find("b-fight-details__table-body"):]
-    for row in body.split("js-fight-details-click")[1:]:
+    for row in _rows(body):
         c = _tds(row)
         flag = re.search(r"b-flag__text\">(\w+)", row)
         res = {"win": "W", "loss": "L", "draw": "D", "nc": "NC"}.get(flag.group(1).lower()) if flag else None
@@ -320,7 +345,7 @@ def parse_fighter(page, fu):
         opp = [x for x in ppl if not fu.endswith(x)]
         ev = _ps(c[6])
         hist.append(dict(fighter_url=fu, date=_mdy(ev[1]) if len(ev) > 1 else "",
-                         fight_url=re.search(r'data-link="([^"]+)"', row).group(1),
+                         fight_url=_row_link(row),
                          opponent_url="http://ufcstats.com/fighter-details/" + opp[0] if opp else "",
                          result=res, method=(_ps(c[7]) or [""])[0]))
     return dict(fighter_url=fu, name=name, dob=_mdy(dob) if dob else None, height_in=hin, reach_in=rin,

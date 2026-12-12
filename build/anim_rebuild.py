@@ -135,7 +135,9 @@ class Stats:
         """The ufcstats event on that date holding a bout between these two."""
         if self.events is None:
             h = self.html("http://ufcstats.com/statistics/events/completed?page=all")
-            self.events = re.findall(r'href="(http://ufcstats.com/event-details/[0-9a-f]+)"', h)
+            # links went relative (and the host https://www) in Dec 2026
+            self.events = ["http://ufcstats.com/event-details/" + e for e in
+                           re.findall(r'href="(?:https?://(?:www\.)?ufcstats\.com)?/event-details/([0-9a-f]+)"', h)]
         return self.events
 
     def fight(self, names, date):
@@ -151,10 +153,10 @@ class Stats:
                         continue
                 except ValueError:
                     pass
-            for row in re.findall(r'data-link="(http://ufcstats.com/fight-details/[0-9a-f]+)"(.*?)</tr>', h, re.S):
-                who = {last(x) for x in re.findall(r'fighter-details/[0-9a-f]+">\s*([^<]+?)\s*</a>', row[1])}
+            for row in re.findall(r'data-(?:link|href)="((?:https?://(?:www\.)?ufcstats\.com)?/fight-details/[0-9a-f]+)"(.*?)</tr>', h, re.S):
+                who = {last(x) for x in re.findall(r'fighter-details/[0-9a-f]+"[^>]*>\s*([^<]+?)\s*</a>', row[1])}
                 if want <= who:
-                    return self.rounds(row[0])
+                    return self.rounds(row[0] if row[0].startswith("http") else "http://ufcstats.com" + row[0])
         return None
 
     def rounds(self, url):
