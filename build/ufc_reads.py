@@ -1922,9 +1922,9 @@ def plays_for(x, pdist, book, pair, allp):
     P.append(dict(market="Method of Victory", sel="%s by %s" % (x["pick"], meth), side="%s by %s" % (_sur(x["pick"]), meth),
                   p=None, won=None, won_n=None, kind="method", lean=True,
                   note="a lean only: no backtested hit rate for this market"))
-    # the certainty that ranks the card: the play's blind hit rate, moved by how
-    # the style pairing has gone (shrunk by n / (n + 300)). UNTESTED as a whole
-    # until Phase B grades the ranked plays card by card, 2022-now.
+    # the fallback rank when the sheet cannot be answered (no hit table): the
+    # play's blind hit rate moved by the style pairing. The rank proper is
+    # sheet_answers' "sure" (tested; see there).
     adj = 0.0
     if pair and allp:
         w = pair["n"] / (pair["n"] + 300.0)
@@ -2161,17 +2161,17 @@ def sheet_answers(x, MK, pair, allp):
     fw, fn = UM.won_of(W, "method", mp)
     ml = A["ml"][pi]
     expect = [("%s:%d" % (k, i)) if len(v) == 2 else k for k, v in A.items() for i, a in enumerate(v) if a["ans"] == "yes"]
-    # how sure: the moneyline answer's and the finish answer's blind hit rates,
-    # each moved by how its style pairing has gone (shrunk by n / (n + 300)).
-    # UNTESTED as a whole until Phase B grades the ranking card by card.
-    adj_ml = adj_f = 0.0
-    if pair and allp:
-        w = pair["n"] / (pair["n"] + 300.0)
-        if pair["fav"] == pair["fav"]:
-            adj_ml = 100 * w * (pair["fav"] - allp["fav"])
-        k = {"KO/TKO": "ko", "submission": "sub", "decision": "dec"}[meth]
-        adj_f = 100 * w * (pair[k] - allp[k])
-    sure = ((ml["won"] or 50) + adj_ml + (fw or 33) + adj_f) / 2
+    # how sure (the rank, Dec 12, 2026): the winner model's chance, moved by how the
+    # higher-rated man has fared in this style pairing (shrunk by n / (n + 300)).
+    # Blind 2022-26, top 3 a card by this key: the moneyline hit 75.4% (633 picks,
+    # 211 cards); by the model's chance alone 74.4%; by the earlier blend of the
+    # moneyline's and the finish's hit rates 68.4% -- so the finish does not rank
+    # (scratchpad rank_bt.py, ufc_plays_backtest.md). The style table is rebuilt
+    # each run from bouts before the card.
+    adj_ml = 0.0
+    if pair and allp and pair["fav"] == pair["fav"]:
+        adj_ml = 100 * pair["n"] / (pair["n"] + 300.0) * (pair["fav"] - allp["fav"])
+    sure = 100 * x["conf"] + adj_ml
     return dict(sides=[f[3], f[5]], markets=A, expect=expect, sure=sure,
                 ticket=dict(ml=dict(sel=x["pick"], p=ml["p"], won=ml["won"], n=ml["n"]),
                             finish=dict(sel=meth, p=int(round(100 * mp)), won=fw, n=fn)))
