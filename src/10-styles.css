@@ -2717,7 +2717,9 @@
   .gtix.gpick--b { width: auto; height: 26px; gap: 4px; }
   .gpick--b .tkt { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; white-space: nowrap; }
   .gpick--b .tkt b { font: 800 10.5px/1 "Barlow Condensed", sans-serif; color: #fff; letter-spacing: .03em; }
-  .gpick--b .tkt i { font: 800 9px/1 "Barlow Condensed", sans-serif; font-style: normal; color: #17c257; letter-spacing: -.01em; margin-top: 2px; word-spacing: -1px; }
+  .gpick--b .tkt i { display: flex; align-items: center; font: 800 8px/1 "Barlow Condensed", sans-serif; font-style: normal; color: #17c257; letter-spacing: 0; margin-top: 2px; }
+  .gpick--b .tkt i .dv { width: 1px; height: 8px; background: #636366; margin: 0 2.5px; flex: none; }
+  .gpick--b .tkt i .fl { margin-right: 2px; }
   .gpick--b .tkt em { font-style: normal; color: #aeaeb2; }
   .gpick--b .tkt i em { color: #fff; }
   .gcard.gcard--v3.gcard--bout .gtop:has(.gpick--b) { gap: 3px; padding-left: 4px; padding-right: 4px; }

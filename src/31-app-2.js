@@ -606,7 +606,7 @@
       '<text x="12" y="28" text-anchor="middle" fill="#fff" stroke="none" font-family="Barlow Condensed, Barlow, sans-serif" font-weight="800" font-size="' +
       (String(p.rank).length > 1 ? 10 : 14) + '">' + p.rank + "</text></svg>" +
       '<span class="tkt"><b><span class="nm">' + pkEsc(lastName(t.ml.sel)) + "</span></b>" +
-      "<i><em>" + t.ml.p + "%</em> " + pkEsc({ "KO/TKO": "KO", "submission": "SUB", "decision": "DEC" }[t.finish.sel] || t.finish.sel) + " " + t.finish.p + "%</i></span>";
+      "<i><em>" + t.ml.p + '%</em><span class="dv"></span><span class="fl">' + pkEsc({ "KO/TKO": "KO", "submission": "SUB", "decision": "DEC" }[t.finish.sel] || t.finish.sel) + "</span>" + t.finish.p + "%</i></span>";
     b.addEventListener("click", function (e) { e.stopPropagation(); pickSheet(p, card); });
     var tr = top.querySelector(".gtrend");
     if (tr) top.insertBefore(b, tr); else top.appendChild(b);
