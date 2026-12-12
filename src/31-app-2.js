@@ -568,62 +568,179 @@
      boxes behind it. Only the ranked fights wear one (Jose, Oct 7, 2026:
      "give me the top 4 add a ticket next to the play button and the trend
      ... add the rank 1-4, others dont get it") */
-  var BOXPICKS = {};
+  var BOXPICKS = {}, BOXALL = {};
   fetch("boxpicks.json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) {
     BOXPICKS = (j && j.picks) || {};
+    BOXALL = (j && j.all) || {};
     document.querySelectorAll(".gcard[data-bout]").forEach(seatPick);
   }).catch(function () {});
+  /* The pick ticket (Jose, Dec 12, 2026, mock B): the ticket with the rank in
+     its window, and beside it the man we pick to win and how the fight ends,
+     each with its chance. Men's bouts only: a women's bout gets no ticket. */
+  var PK_FIN = { "KO/TKO": "KO/TKO", "submission": "SUB", "decision": "DEC" };
+  var PK_KEY = { "KO/TKO": "ko", "submission": "sub", "decision": "dec" };
+  var PK_TARGET = '<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="#000" stroke-width="1.6"><circle cx="6" cy="6" r="4.4"/><circle cx="6" cy="6" r="1.4" fill="#000" stroke="none"/></svg>';
+  function pkEsc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+  function pkMen(card, p) {
+    var id = card && card.dataset.bout;
+    if (!p || !p.ticket || !p.ticket.ml || !p.ticket.finish) return false;
+    if (card.dataset.wf === "1") return false;
+    if (BOXALL[id] && BOXALL[id].women) return false;
+    return true;
+  }
   function seatPick(card) {
     var p = card && card.dataset.bout && BOXPICKS[card.dataset.bout];
     if (!p || card.classList.contains("done") || card.dataset.settledBout === "1") return;
-    /* every fight wears its ticket, whatever the model's number (Jose, Oct 30,
-       2026: "Every fight gets a ticket"); the sheet says how sure it is */
+    if (!pkMen(card, p)) return;
     var top = card.querySelector(".gtop");
     if (!top || top.querySelector(".gpick")) return;
-    var b = document.createElement("button");
-    b.className = "gtix gpick";
+    var t = p.ticket, b = document.createElement("button");
+    b.className = "gtix gpick gpick--b";
     b.type = "button";
-    b.setAttribute("aria-label", "Pick " + p.rank + ": " + p.pick);
-    /* the rank sits in the ticket's window (Jose, Oct 7, 2026, picking A of three) */
+    b.setAttribute("aria-label", "Pick " + p.rank + ": " + t.ml.sel + " " + t.ml.p + "%, " + t.finish.sel + " " + t.finish.p + "%");
     b.innerHTML = '<svg viewBox="0 0 24 40" width="15" height="25" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round">' +
       '<path d="M2 2H4A2 2 0 0 0 8 2H10A2 2 0 0 0 14 2H16A2 2 0 0 0 20 2H22V38H20A2 2 0 0 0 16 38H14A2 2 0 0 0 10 38H8A2 2 0 0 0 4 38H2Z"/>' +
       '<path d="M4.5 10H19.5" stroke-dasharray="2.2 1.6"/><rect x="6" y="14" width="12" height="18" rx="1"/>' +
-      '<text x="12" y="28" text-anchor="middle" fill="#fff" stroke="none" font-family="Barlow Condensed, Barlow, sans-serif" font-weight="800" font-size="14">' + p.rank + "</text></svg>";
-    b.addEventListener("click", function (e) { e.stopPropagation(); pickSheet(p); });
-    var t = top.querySelector(".gtrend");
-    if (t) top.insertBefore(b, t); else top.appendChild(b);
+      '<text x="12" y="28" text-anchor="middle" fill="#fff" stroke="none" font-family="Barlow Condensed, Barlow, sans-serif" font-weight="800" font-size="' +
+      (String(p.rank).length > 1 ? 10 : 14) + '">' + p.rank + "</text></svg>" +
+      '<span class="tkt"><b><span class="nm">' + pkEsc(lastName(t.ml.sel)) + "</span></b>" +
+      "<i><em>" + t.ml.p + "%</em> " + pkEsc({ "KO/TKO": "KO", "submission": "SUB", "decision": "DEC" }[t.finish.sel] || t.finish.sel) + " " + t.finish.p + "%</i></span>";
+    b.addEventListener("click", function (e) { e.stopPropagation(); pickSheet(p, card); });
+    var tr = top.querySelector(".gtrend");
+    if (tr) top.insertBefore(b, tr); else top.appendChild(b);
   }
   window.seatPick = seatPick;
-  function pickSheet(p) {
+  /* the bout's row and its prices, in FPROPS order (sides[0] is f[3]) */
+  function pkRow(id) {
+    for (var i = 0; i < FIGHTS.length; i++) if (String(FIGHTS[i][1]) === String(id)) return FIGHTS[i];
+    return null;
+  }
+  function pkPrice(id, key, i) {
+    if (key === "ml") {
+      var f = pkRow(id);
+      return f ? priceSlot(i ? f[10] : f[8], i ? f[11] : f[9]) : GHOST;
+    }
+    var slot = ((FPROPS[id] || {})[key] || [])[i];
+    return slot && slot[0] ? priceSlot(slot[0], slot[1]) : GHOST;
+  }
+  function pickSheet(p, card) {
     var s = document.getElementById("picksheet");
     if (!s) {
       s = document.createElement("div"); s.id = "picksheet"; s.hidden = true;
       s.addEventListener("click", function () { s.classList.remove("on"); setTimeout(function () { s.hidden = true; }, 250); });
       document.body.appendChild(s);
     }
-    var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-    var li = function (x) { return "<li>" + esc(x) + "</li>"; };
+    var id = card.dataset.bout, t = p.ticket, sides = p.sides || [];
+    var li = function (x) { return "<li>" + pkEsc(x) + "</li>"; };
+    var mi = sides.indexOf(t.ml.sel);
+    var row = function (k, v, price, x) {
+      return '<div class="pkpick"><div><div class="k">' + k + '</div><div class="v">' + pkEsc(v) + "</div></div>" + price +
+        '<div class="hit"><span class="num">' + x.p + "%</span><small>" + (x.won != null ? "HIT " + x.won + "%" : "") + "</small></div></div>";
+    };
+    var sub = function (lab, list, cls) {
+      return list && list.length ? '<div class="pksub">' + lab + '</div><ul class="pkwhy' + (cls ? " " + cls : "") + '">' + list.map(li).join("") + "</ul>" : "";
+    };
     s.innerHTML = '<div class="chsbox" role="dialog" aria-label="Fight read"><button type="button" class="chsx" aria-label="Close">' +
       '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-      '<div class="pkrank">Pick ' + p.rank + '</div><h3 class="pkname">' + esc(p.pick) + '</h3>' +
-      /* the stats model replaced the box count (Oct 12, 2026: the boxes were
-         only the favorite); an old file still reads as boxes */
-      '<div class="pkline">' + (p.p != null
-        ? "Model " + p.p + "% vs " + esc(p.vs) + " \u00b7 " + (p.flag === "tier2" ? "70-74% with the other man missing weight or on short notice won " + p.won + "% blind" : p.won ? "75%+ reads won " + p.won + "% blind, 2022-26"
-            /* a Contender Series read carries no rate of its own here: 89 is
-               not "under our 75% cutoff" (Jose, Oct 13, 2026, Asher) -- it
-               says what reads like it have actually won */
-            : p.p >= 75 ? "reads like this won " + (p.call && p.call.won != null ? p.call.won : "?") + "% blind" : "under our 75% cutoff")
-        : p.box[0] + " boxes to " + p.box[1] + " vs " + esc(p.vs) + " \u00b7 won " + p.won + "% at this lead since 2010") + "</div>" +
-      /* the fight's one call, from any market on the fight sheet: the winner
-         or whether it goes the distance, whichever the models are surest of
-         (Jose, Oct 12, 2026: "doesn't matter if it's yes or no") */
-      (p.call ? '<div class="pkline pkcall"><b>Our call: ' + esc(p.call.side) + "</b> \u00b7 " + esc(p.call.market) + " \u00b7 model " + p.call.p + "%" +
-        (p.call.won != null ? " \u00b7 calls like this won " + p.call.won + "% blind" : "") + (p.call.price ? " \u00b7 DK " + esc(p.call.price) : "") + "</div>" : "") +
-      '<ul class="pkwhy">' + (p.why || []).map(li).join("") + "</ul>" +
-      ((p.against || []).length ? '<ul class="pkwhy pkagainst">' + p.against.map(li).join("") + "</ul>" : "") + "</div>";
+      '<div class="pktop"><span class="pkrank">Pick #' + p.rank + "</span>" +
+      (p.sure != null ? '<span class="pksure">' + Math.round(p.sure) + "% sure</span>" : "") + "</div>" +
+      '<h3 class="pkname">' + pkEsc(p.head || p.pick) + "</h3>" +
+      row("MONEYLINE", lastName(t.ml.sel), mi >= 0 ? pkPrice(id, "ml", mi) : "", t.ml) +
+      row("FINISH", PK_FIN[t.finish.sel] === "KO/TKO" ? "KO/TKO" : String(t.finish.sel).toUpperCase(),
+        mi >= 0 && PK_KEY[t.finish.sel] ? pkPrice(id, PK_KEY[t.finish.sel], mi) : "", t.finish) +
+      sub("WHY", p.why) + sub("AGAINST", p.against, "pkagainst") + sub("FIGHT WEEK", p.week) +
+      (p.style ? '<div class="pksub">STYLES</div>' +
+        ((p.styles || []).length === 2 ? '<div class="pkstyles"><span>' + pkEsc(p.styles[0]) + "</span><b>VS</b><span>" + pkEsc(p.styles[1]) + "</span></div>" : "") +
+        '<p class="pkstyle">' + pkEsc(p.style) + "</p>" : "") +
+      '<button type="button" class="pkmore">See more<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>';
+    s.querySelectorAll(".pkpick button.price").forEach(function (x) { x.addEventListener("click", function (e) { e.stopPropagation(); }); });
+    s.querySelector(".pkmore").addEventListener("click", function (e) {
+      e.stopPropagation();
+      s.classList.remove("on"); s.hidden = true;
+      seeMore(p, card);
+    });
     s.hidden = false;
     requestAnimationFrame(function () { s.classList.add("on"); });
+  }
+  window.pickSheet = pickSheet;
+  /* See more: the fight's own odds sheet, every pane in one scroll, the
+     card's four lines on top as THE FIGHT, our answer under every market and
+     each market we expect marked with a green corner tab and a target on a
+     tinted row. Never gold: gold is a placed price. */
+  function seeMore(p, card) {
+    var btn = card.querySelector(".gmorebtn");
+    if (!btn) return;
+    btn.click();
+    var dlg = btn._sheet || (btn.nextElementSibling && btn.nextElementSibling.tagName === "DIALOG" ? btn.nextElementSibling : null);
+    var scroll = dlg && dlg.querySelector(".sheet__scroll");
+    if (!scroll) return;
+    var id = card.dataset.bout, flip = card.dataset.flip === "1", sides = p.sides || [];
+    var col = function (i) { return flip ? 1 - i : i; };
+    var expect = p.expect || [];
+    var M = p.markets || {};
+    /* THE FIGHT: ML, KO, SUB, DEC, each man in his own column as the card shows him */
+    var lab = function (mk, t) {
+      return '<span class="mktlab"><span class="mktmk">' + (mk ? '<svg aria-hidden="true"><use href="#' + mk + '"/></svg>' : "") + "</span>" + t + "</span>";
+    };
+    var disp = flip ? [sides[1], sides[0]] : [sides[0], sides[1]];
+    var fight = '<div class="xpfight"><div class="xphd">THE FIGHT</div><div class="mkt">' +
+      '<div class="mktrow mktrow--head"><span>' + pkEsc(lastName(disp[0])) + "</span><span></span><span>" + pkEsc(lastName(disp[1])) + "</span></div>" +
+      [["ml", "", "MONEYLINE"], ["ko", "mko", "BY KO/TKO"], ["sub", "msub", "BY SUB"], ["dec", "mdec", "BY DEC"]].map(function (r) {
+        return '<div class="mktrow" data-mkt="' + r[0] + '">' + pkPrice(id, r[0], col(0)) + lab(r[1], r[2]) + pkPrice(id, r[0], col(1)) + "</div>";
+      }).join("") + "</div></div>";
+    var tabs = scroll.querySelector(".mtabs");
+    var leg = '<div class="xpleg"><span class="xpf">' + PK_TARGET + "</span><span>What we expect. Every market carries our answer, its chance and how often reads like it hit.</span></div>";
+    if (tabs) tabs.insertAdjacentHTML("beforebegin", leg + fight); else scroll.insertAdjacentHTML("afterbegin", leg + fight);
+    scroll.classList.add("xpall");
+    scroll.querySelectorAll(".tpane").forEach(function (pn) {
+      pn.classList.remove("off");
+      pn.insertAdjacentHTML("afterbegin", '<div class="xphd">' + pkEsc(pn.dataset.tab) + "</div>");
+    });
+    var flag = function (el) {
+      if (!el) return;
+      el.classList.add("xphost");
+      el.insertAdjacentHTML("beforeend", '<span class="xpf" aria-label="We expect this">' + PK_TARGET + "</span>");
+    };
+    scroll.querySelectorAll(".mktrow[data-mkt], .fs5cell[data-mkt]").forEach(function (el) {
+      var k = el.dataset.mkt, m = M[k];
+      if (!m || !m.length) return;
+      var cell = el.classList.contains("fs5cell");
+      var txt, x, hit = false, side = -1;
+      if (m.length === 2) {
+        var y = m[0].ans === "yes" ? 0 : (m[1].ans === "yes" ? 1 : -1);
+        if (y >= 0) { x = m[y]; txt = lastName(sides[y]) + " <b>" + x.p + "%</b>"; side = y; hit = expect.indexOf(k + ":" + y) >= 0; }
+        else { x = m[0].p >= m[1].p ? m[0] : m[1]; txt = "NO <b>" + Math.max(0, 100 - m[0].p - m[1].p) + "%</b>"; }
+      } else {
+        x = m[0];
+        txt = x.ans === "yes" ? "YES <b>" + x.p + "%</b>" : "NO <b>" + (100 - x.p) + "%</b>";
+        hit = x.ans === "yes" && expect.indexOf(k) >= 0;
+      }
+      var a = document.createElement("span");
+      a.className = "ans" + (hit ? " yes" : "");
+      a.innerHTML = txt + (x.won != null ? ' <s>HIT ' + x.won + "%</s>" : "");
+      if (cell) { var ii = el.querySelector("i"); if (ii) ii.insertAdjacentElement("afterend", a); }
+      else { var lb = el.querySelector(".mktlab"); if (lb) lb.appendChild(a); }
+      if (!hit) return;
+      el.classList.add("xprow");
+      var ps = el.querySelectorAll(":scope > button.price, :scope > .price, :scope > .ghost");
+      if (cell || ps.length < 2) flag(ps[ps.length - 1]);
+      else flag(ps[col(side)]);
+    });
+    /* put the sheet back as it was when it closes, for an open off the arrow */
+    if (dlg && !dlg._xpWired) {
+      dlg._xpWired = true;
+      dlg.addEventListener("close", function () {
+        var sc = dlg.querySelector(".sheet__scroll");
+        if (!sc || !sc.classList.contains("xpall")) return;
+        sc.classList.remove("xpall");
+        sc.querySelectorAll(".xpfight, .xpleg, .xphd, .ans, .xpf").forEach(function (n) { n.remove(); });
+        sc.querySelectorAll(".xprow, .xphost").forEach(function (n) { n.classList.remove("xprow", "xphost"); });
+        sc.querySelectorAll(".tpane").forEach(function (pn, i) { pn.classList.toggle("off", i > 0); });
+        sc.querySelectorAll(".mtab").forEach(function (tb, i) { tb.classList.toggle("on", i === 0); });
+      });
+    }
   }
   /* the rewind and the live badge are built after the first paint, so the
      trend is sent to the back again once they exist */
