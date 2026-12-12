@@ -5,50 +5,7 @@
  "name": "UFC 335: Oliveira vs. Lopes",
  "model": "2026-12-05",
  "picks": {
-  "401938150": {
-   "rank": 1,
-   "pick": "Damian Pinas",
-   "vs": "Chris Ewert",
-   "box": [
-    83,
-    17
-   ],
-   "p": 83,
-   "won": 82,
-   "why": [
-    "9 years younger (25 vs 33)",
-    "Higher UFC rating (1592 vs 1479)",
-    "Fought 2 months ago, Ewert 16",
-    "4\" more reach (79 vs 75)",
-    "Pinas took the fight on 47 days' notice",
-    "Ewert took the fight on 13 days' notice, his UFC debut"
-   ],
-   "id": "5292022",
-   "own_facts": "Pinas took the fight on 47 days' notice",
-   "opp_facts": "Ewert took the fight on 13 days' notice, his UFC debut",
-   "opp_flag": true,
-   "call": {
-    "market": "Moneyline",
-    "sel": "Damian Pinas",
-    "side": "Pinas wins",
-    "why": [
-     "9 years younger (25 vs 33)",
-     "Higher UFC rating (1592 vs 1479)",
-     "Fought 2 months ago, Ewert 16",
-     "4\" more reach (79 vs 75)",
-     "Pinas took the fight on 47 days' notice",
-     "Ewert took the fight on 13 days' notice, his UFC debut"
-    ],
-    "p": 83,
-    "won": 88,
-    "won_n": 81,
-    "p_ml": 83,
-    "p_dist": 38,
-    "price": "-1000"
-   }
-  },
   "401930356": {
-   "rank": 2,
    "pick": "Quentin Pasley",
    "vs": "Junior Tafa",
    "box": [
@@ -58,333 +15,1162 @@
    "p": 72,
    "won": null,
    "why": [
-    "5 years younger (25 vs 30)",
-    "1\" taller",
-    "Pro record 4-0 vs 7-6",
-    "Higher UFC rating (1525 vs 1451)"
+    "Pasley has 4 KO/TKO wins; Tafa has been knocked out once",
+    "Tafa missed weight",
+    "Tafa was knocked out in his last fight",
+    "Tafa has been finished 4 times; Pasley never",
+    "Pasley has won 4 straight as a pro"
    ],
+   "against": [],
    "id": "5307124",
-   "own_facts": "",
-   "opp_facts": "",
+   "head": "This fight is going to be Pasley by KO/TKO",
+   "style": "Pasley (balanced) vs Tafa (balanced). Men's UFC bouts of this pairing since 2010 (604): 34% KO/TKO, 17% submission, 49% decision; the higher-rated man won 57% (all bouts: 57%)",
+   "styles": [
+    "balanced",
+    "balanced"
+   ],
+   "week": [
+    "Pasley made weight at 214.5 lb",
+    "Pasley makes his UFC debut",
+    "Tafa missed weight at 221.5 lb, fight moved to a 222-lb catchweight, fined 40% of his purse (Sherdog weigh-in results)",
+    "Tafa was knocked out in his last fight, 6 months ago"
+   ],
+   "sure": 73.8,
+   "sides": [
+    "Junior Tafa",
+    "Quentin Pasley"
+   ],
+   "ticket": {
+    "ml": {
+     "sel": "Quentin Pasley",
+     "p": 72,
+     "won": 73,
+     "n": 464
+    },
+    "finish": {
+     "sel": "KO/TKO",
+     "p": 73,
+     "won": 75,
+     "n": 48
+    }
+   },
+   "markets": {
+    "ml": [
+     {
+      "ans": "no",
+      "p": 28,
+      "won": 73,
+      "n": 464
+     },
+     {
+      "ans": "yes",
+      "p": 72,
+      "won": 73,
+      "n": 464
+     }
+    ],
+    "ko": [
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 83,
+      "n": 900
+     },
+     {
+      "ans": "yes",
+      "p": 54,
+      "won": 52,
+      "n": 63
+     }
+    ],
+    "sub": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 1756
+     },
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 1756
+     }
+    ],
+    "dec": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 91,
+      "n": 274
+     },
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 88,
+      "n": 629
+     }
+    ],
+    "kosub": [
+     {
+      "ans": "no",
+      "p": 22,
+      "won": 79,
+      "n": 827
+     },
+     {
+      "ans": "yes",
+      "p": 57,
+      "won": 60,
+      "n": 281
+     }
+    ],
+    "finish": [
+     {
+      "ans": "no",
+      "p": 22,
+      "won": 79,
+      "n": 827
+     },
+     {
+      "ans": "yes",
+      "p": 57,
+      "won": 60,
+      "n": 281
+     }
+    ],
+    "kodec": [
+     {
+      "ans": "no",
+      "p": 25,
+      "won": 72,
+      "n": 519
+     },
+     {
+      "ans": "yes",
+      "p": 68,
+      "won": 69,
+      "n": 654
+     }
+    ],
+    "subdec": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 92,
+      "n": 88
+     },
+     {
+      "ans": "no",
+      "p": 18,
+      "won": 81,
+      "n": 499
+     }
+    ],
+    "koonly": [
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 83,
+      "n": 900
+     },
+     {
+      "ans": "yes",
+      "p": 54,
+      "won": 52,
+      "n": 63
+     }
+    ],
+    "subonly": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 1756
+     },
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 1756
+     }
+    ],
+    "deconly": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 91,
+      "n": 274
+     },
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 88,
+      "n": 629
+     }
+    ],
+    "finishonly": [
+     {
+      "ans": "no",
+      "p": 22,
+      "won": 79,
+      "n": 827
+     },
+     {
+      "ans": "yes",
+      "p": 57,
+      "won": 60,
+      "n": 281
+     }
+    ],
+    "cards": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 91,
+      "n": 274
+     },
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 88,
+      "n": 629
+     }
+    ],
+    "ud": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 96,
+      "n": 72
+     },
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 88,
+      "n": 1024
+     }
+    ],
+    "sdmd": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 96,
+      "n": 2159
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 96,
+      "n": 2159
+     }
+    ],
+    "rd1only": [
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 89,
+      "n": 1512
+     },
+     {
+      "ans": "no",
+      "p": 30,
+      "won": 64,
+      "n": 25
+     }
+    ],
+    "rd12": [
+     {
+      "ans": "no",
+      "p": 19,
+      "won": 82,
+      "n": 1028
+     },
+     {
+      "ans": "no",
+      "p": 49,
+      "won": 42,
+      "n": 53
+     }
+    ],
+    "rdlastdec": [
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 90,
+      "n": 124
+     },
+     {
+      "ans": "no",
+      "p": 23,
+      "won": 79,
+      "n": 741
+     }
+    ],
+    "rd1": [
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 89,
+      "n": 1512
+     },
+     {
+      "ans": "no",
+      "p": 30,
+      "won": 64,
+      "n": 25
+     }
+    ],
+    "kord1": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 88,
+      "n": 1044
+     },
+     {
+      "ans": "no",
+      "p": 28,
+      "won": 57,
+      "n": 30
+     }
+    ],
+    "subrd1": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3087
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 98,
+      "n": 3087
+     }
+    ],
+    "rd2": [
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 92,
+      "n": 2351
+     },
+     {
+      "ans": "no",
+      "p": 18,
+      "won": 87,
+      "n": 158
+     }
+    ],
+    "kord2": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 93,
+      "n": 1830
+     },
+     {
+      "ans": "no",
+      "p": 17,
+      "won": 84,
+      "n": 38
+     }
+    ],
+    "subrd2": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3748
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3748
+     }
+    ],
+    "rd3": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 96,
+      "n": 3038
+     },
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 96,
+      "n": 1250
+     }
+    ],
+    "kord3": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 98,
+      "n": 3866
+     },
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 96,
+      "n": 434
+     }
+    ],
+    "subrd3": [
+     {
+      "ans": "no",
+      "p": 0,
+      "won": 99,
+      "n": 4235
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 99,
+      "n": 4235
+     }
+    ],
+    "dist": [
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 79,
+      "n": 57
+     }
+    ],
+    "nodist": [
+     {
+      "ans": "yes",
+      "p": 80,
+      "won": 79,
+      "n": 57
+     }
+    ],
+    "anyko": [
+     {
+      "ans": "yes",
+      "p": 73,
+      "won": 75,
+      "n": 348
+     }
+    ],
+    "anysub": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 91,
+      "n": 546
+     }
+    ],
+    "anydec": [
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 79,
+      "n": 57
+     }
+    ],
+    "anyud": [
+     {
+      "ans": "no",
+      "p": 16,
+      "won": 80,
+      "n": 74
+     }
+    ],
+    "anysdmd": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 100,
+      "n": 56
+     }
+    ],
+    "first60": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 94,
+      "n": 694
+     }
+    ],
+    "last10": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 97,
+      "n": 2132
+     }
+    ],
+    "anykord1": [
+     {
+      "ans": "no",
+      "p": 39,
+      "won": 54,
+      "n": 28
+     }
+    ],
+    "anysubrd1": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 96,
+      "n": 609
+     }
+    ],
+    "anykord2": [
+     {
+      "ans": "no",
+      "p": 23,
+      "won": 84,
+      "n": 55
+     }
+    ],
+    "anysubrd2": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 96,
+      "n": 1245
+     }
+    ],
+    "anykord3": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 99,
+      "n": 77
+     }
+    ],
+    "anysubrd3": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 97,
+      "n": 1968
+     }
+    ]
+   },
+   "expect": [
+    "ml:1",
+    "ko:1",
+    "kosub:1",
+    "finish:1",
+    "kodec:1",
+    "koonly:1",
+    "finishonly:1",
+    "nodist",
+    "anyko"
+   ],
+   "own_facts": "Pasley made weight at 214.5 lb; Pasley makes his UFC debut",
+   "opp_facts": "Tafa missed weight at 221.5 lb, fight moved to a 222-lb catchweight, fined 40% of his purse (Sherdog weigh-in results); Tafa was knocked out in his last fight, 6 months ago",
    "opp_flag": false,
    "call": {
     "market": "Fight to Go the Distance",
     "sel": "No",
     "side": "Fight does not go the distance",
-    "why": [
-     "Pro wins by finish: Pasley 100%, Tafa 86%",
-     "KO wins vs KO losses: Pasley 4 KO wins, Tafa KO'd once; Tafa 6 KO wins, Pasley KO'd never",
-     "Submitted as a pro: Pasley never, Tafa 3 times"
-    ],
     "p": 80,
     "won": 78,
     "won_n": 45,
+    "price": "-1600",
+    "why": [
+     "Pasley has 4 KO/TKO wins; Tafa has been knocked out once",
+     "Tafa missed weight",
+     "Tafa was knocked out in his last fight",
+     "Tafa has been finished 4 times; Pasley never",
+     "Pasley has won 4 straight as a pro"
+    ],
     "p_ml": 72,
-    "p_dist": 20,
-    "price": "-1600"
-   }
+    "p_dist": 20
+   },
+   "rank": 1
   },
-  "401937588": {
-   "rank": 3,
-   "pick": "Cody Haddon",
-   "vs": "Chris Gutierrez",
+  "401938150": {
+   "pick": "Damian Pinas",
+   "vs": "Chris Ewert",
    "box": [
-    70,
-    30
+    83,
+    17
    ],
-   "p": 70,
-   "won": null,
+   "p": 83,
+   "won": 82,
    "why": [
-    "7 years younger (28 vs 36)",
-    "Round 1 margin +34 strikes, Gutierrez +9",
-    "Fought 6 months ago, Gutierrez 14",
-    "Pro record 9-1 vs 22-7"
+    "Ewert took the fight on 13 days' notice",
+    "Ewert has been out 16 months",
+    "UFC rating 1592 vs 1479",
+    "Pinas has won 5 straight as a pro",
+    "4\" more reach (79 vs 75)"
    ],
-   "id": "5001014",
-   "own_facts": "",
-   "opp_facts": "",
-   "opp_flag": false,
+   "against": [],
+   "id": "5292022",
+   "head": "This fight is going to be Pinas by KO/TKO",
+   "style": "Pinas (power striker) vs Ewert (balanced). Men's UFC bouts of this pairing since 2010 (705): 39% KO/TKO, 10% submission, 50% decision; the higher-rated man won 52% (all bouts: 57%)",
+   "styles": [
+    "power striker",
+    "balanced"
+   ],
+   "week": [
+    "Pinas made weight at 204.5 lb",
+    "Pinas took the fight on 47 days' notice",
+    "Pinas moves up from middleweight",
+    "Ewert took the fight on 13 days' notice, his UFC debut",
+    "Ewert has not fought in 16 months"
+   ],
+   "sure": 69.5,
+   "sides": [
+    "Chris Ewert",
+    "Damian Pinas"
+   ],
+   "ticket": {
+    "ml": {
+     "sel": "Damian Pinas",
+     "p": 83,
+     "won": 84,
+     "n": 134
+    },
+    "finish": {
+     "sel": "KO/TKO",
+     "p": 57,
+     "won": 55,
+     "n": 370
+    }
+   },
+   "markets": {
+    "ml": [
+     {
+      "ans": "no",
+      "p": 17,
+      "won": 84,
+      "n": 134
+     },
+     {
+      "ans": "yes",
+      "p": 83,
+      "won": 84,
+      "n": 134
+     }
+    ],
+    "ko": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 92,
+      "n": 747
+     },
+     {
+      "ans": "no",
+      "p": 48,
+      "won": 52,
+      "n": 63
+     }
+    ],
+    "sub": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 1756
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 1756
+     }
+    ],
+    "dec": [
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 91,
+      "n": 274
+     },
+     {
+      "ans": "no",
+      "p": 31,
+      "won": 72,
+      "n": 504
+     }
+    ],
+    "kosub": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 87,
+      "n": 440
+     },
+     {
+      "ans": "yes",
+      "p": 51,
+      "won": 56,
+      "n": 220
+     }
+    ],
+    "finish": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 87,
+      "n": 440
+     },
+     {
+      "ans": "yes",
+      "p": 51,
+      "won": 56,
+      "n": 220
+     }
+    ],
+    "kodec": [
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 81,
+      "n": 202
+     },
+     {
+      "ans": "yes",
+      "p": 79,
+      "won": 79,
+      "n": 342
+     }
+    ],
+    "subdec": [
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 92,
+      "n": 88
+     },
+     {
+      "ans": "no",
+      "p": 34,
+      "won": 67,
+      "n": 636
+     }
+    ],
+    "koonly": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 92,
+      "n": 747
+     },
+     {
+      "ans": "no",
+      "p": 48,
+      "won": 52,
+      "n": 63
+     }
+    ],
+    "subonly": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 1756
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 1756
+     }
+    ],
+    "deconly": [
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 91,
+      "n": 274
+     },
+     {
+      "ans": "no",
+      "p": 31,
+      "won": 72,
+      "n": 504
+     }
+    ],
+    "finishonly": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 87,
+      "n": 440
+     },
+     {
+      "ans": "yes",
+      "p": 51,
+      "won": 56,
+      "n": 220
+     }
+    ],
+    "cards": [
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 91,
+      "n": 274
+     },
+     {
+      "ans": "no",
+      "p": 31,
+      "won": 72,
+      "n": 504
+     }
+    ],
+    "ud": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 93,
+      "n": 540
+     },
+     {
+      "ans": "no",
+      "p": 24,
+      "won": 77,
+      "n": 844
+     }
+    ],
+    "sdmd": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 96,
+      "n": 2159
+     },
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 95,
+      "n": 2058
+     }
+    ],
+    "rd1only": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 94,
+      "n": 1124
+     },
+     {
+      "ans": "no",
+      "p": 27,
+      "won": 52,
+      "n": 116
+     }
+    ],
+    "rd12": [
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 95,
+      "n": 269
+     },
+     {
+      "ans": "no",
+      "p": 44,
+      "won": 46,
+      "n": 94
+     }
+    ],
+    "rdlastdec": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 90,
+      "n": 124
+     },
+     {
+      "ans": "no",
+      "p": 39,
+      "won": 67,
+      "n": 466
+     }
+    ],
+    "rd1": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 94,
+      "n": 1124
+     },
+     {
+      "ans": "no",
+      "p": 27,
+      "won": 52,
+      "n": 116
+     }
+    ],
+    "kord1": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 828
+     },
+     {
+      "ans": "no",
+      "p": 26,
+      "won": 57,
+      "n": 30
+     }
+    ],
+    "subrd1": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3087
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 98,
+      "n": 3087
+     }
+    ],
+    "rd2": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 704
+     },
+     {
+      "ans": "no",
+      "p": 16,
+      "won": 87,
+      "n": 158
+     }
+    ],
+    "kord2": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 2035
+     },
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 84,
+      "n": 38
+     }
+    ],
+    "subrd2": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3748
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3748
+     }
+    ],
+    "rd3": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 96,
+      "n": 3038
+     },
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 96,
+      "n": 1250
+     }
+    ],
+    "kord3": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3866
+     },
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 96,
+      "n": 434
+     }
+    ],
+    "subrd3": [
+     {
+      "ans": "no",
+      "p": 0,
+      "won": 99,
+      "n": 4235
+     },
+     {
+      "ans": "no",
+      "p": 0,
+      "won": 99,
+      "n": 4235
+     }
+    ],
+    "dist": [
+     {
+      "ans": "no",
+      "p": 38,
+      "won": 61,
+      "n": 418
+     }
+    ],
+    "nodist": [
+     {
+      "ans": "yes",
+      "p": 62,
+      "won": 61,
+      "n": 418
+     }
+    ],
+    "anyko": [
+     {
+      "ans": "yes",
+      "p": 57,
+      "won": 60,
+      "n": 334
+     }
+    ],
+    "anysub": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 91,
+      "n": 546
+     }
+    ],
+    "anydec": [
+     {
+      "ans": "no",
+      "p": 38,
+      "won": 61,
+      "n": 418
+     }
+    ],
+    "anyud": [
+     {
+      "ans": "no",
+      "p": 30,
+      "won": 76,
+      "n": 289
+     }
+    ],
+    "anysdmd": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 91,
+      "n": 894
+     }
+    ],
+    "first60": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 94,
+      "n": 694
+     }
+    ],
+    "last10": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 2132
+     }
+    ],
+    "anykord1": [
+     {
+      "ans": "no",
+      "p": 30,
+      "won": 63,
+      "n": 102
+     }
+    ],
+    "anysubrd1": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 96,
+      "n": 609
+     }
+    ],
+    "anykord2": [
+     {
+      "ans": "no",
+      "p": 18,
+      "won": 88,
+      "n": 375
+     }
+    ],
+    "anysubrd2": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 96,
+      "n": 1245
+     }
+    ],
+    "anykord3": [
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 93,
+      "n": 1224
+     }
+    ],
+    "anysubrd3": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 97,
+      "n": 1968
+     }
+    ]
+   },
+   "expect": [
+    "ml:1",
+    "kosub:1",
+    "finish:1",
+    "kodec:1",
+    "finishonly:1",
+    "nodist",
+    "anyko"
+   ],
+   "own_facts": "Pinas made weight at 204.5 lb; Pinas took the fight on 47 days' notice; Pinas moves up from middleweight",
+   "opp_facts": "Ewert took the fight on 13 days' notice, his UFC debut; Ewert has not fought in 16 months",
+   "opp_flag": true,
    "call": {
     "market": "Moneyline",
-    "sel": "Cody Haddon",
-    "side": "Haddon wins",
+    "sel": "Damian Pinas",
+    "side": "Pinas wins",
+    "p": 83,
+    "won": 88,
+    "won_n": 81,
+    "price": "-1000",
     "why": [
-     "7 years younger (28 vs 36)",
-     "Round 1 margin +34 strikes, Gutierrez +9",
-     "Fought 6 months ago, Gutierrez 14",
-     "Pro record 9-1 vs 22-7"
+     "Ewert took the fight on 13 days' notice",
+     "Ewert has been out 16 months",
+     "UFC rating 1592 vs 1479",
+     "Pinas has won 5 straight as a pro",
+     "4\" more reach (79 vs 75)"
     ],
-    "p": 70,
-    "won": 67,
-    "won_n": 289,
-    "p_ml": 70,
-    "p_dist": 64,
-    "price": "-395"
-   }
-  },
-  "401938585": {
-   "rank": 4,
-   "pick": "King Green",
-   "vs": "Jared Gordon",
-   "box": [
-    68,
-    32
-   ],
-   "p": 68,
-   "won": null,
-   "why": [
-    "1\" taller",
-    "Higher UFC rating (1610 vs 1514)",
-    "Late-round margin +21 strikes, Gordon +6",
-    "Round 1 margin +9 strikes, Gordon +0"
-   ],
-   "id": "2502364",
-   "own_facts": "",
-   "opp_facts": "",
-   "opp_flag": false,
-   "call": {
-    "market": "Moneyline",
-    "sel": "King Green",
-    "side": "Green wins",
-    "why": [
-     "1\" taller",
-     "Higher UFC rating (1610 vs 1514)",
-     "Late-round margin +21 strikes, Gordon +6",
-     "Round 1 margin +9 strikes, Gordon +0"
-    ],
-    "p": 68,
-    "won": 67,
-    "won_n": 289,
-    "p_ml": 68,
-    "p_dist": 55,
-    "price": "-225"
-   }
-  },
-  "401936140": {
-   "rank": 5,
-   "pick": "Roque Conceição",
-   "vs": "Nilson Rojas",
-   "box": [
-    65,
-    35
-   ],
-   "p": 65,
-   "won": null,
-   "why": [
-    "Younger (27.1 vs 27.6)",
-    "5\" more reach (68 vs 63)",
-    "Higher UFC rating (1502 vs 1477)",
-    "Rojas lost his last fight"
-   ],
-   "id": "5310567",
-   "own_facts": "",
-   "opp_facts": "",
-   "opp_flag": false,
-   "call": {
-    "market": "Moneyline",
-    "sel": "Roque Conceição",
-    "side": "Conceição wins",
-    "why": [
-     "Younger (27.1 vs 27.6)",
-     "5\" more reach (68 vs 63)",
-     "Higher UFC rating (1502 vs 1477)",
-     "Rojas lost his last fight"
-    ],
-    "p": 65,
-    "won": 62,
-    "won_n": 255,
-    "p_ml": 65,
-    "p_dist": 55,
-    "price": "-225"
-   }
-  },
-  "401913651": {
-   "rank": 6,
-   "pick": "Brandon Moreno",
-   "vs": "Charles Johnson",
-   "box": [
-    63,
-    37
-   ],
-   "p": 63,
-   "won": null,
-   "why": [
-    "Round 1 margin +1 strikes, Johnson -3",
-    "3 years younger (33 vs 36)",
-    "Higher UFC rating (1619 vs 1560)",
-    "Finishes 67% of wins; Johnson finished 2 times"
-   ],
-   "id": "3027545",
-   "own_facts": "",
-   "opp_facts": "",
-   "opp_flag": false,
-   "call": {
-    "market": "Fight to Go the Distance",
-    "sel": "Yes",
-    "side": "Fight goes the distance",
-    "why": [
-     "Pro losses on the cards: Moreno 7, Johnson 7",
-     "Average UFC fight: Moreno 16.9 min, Johnson 12.7 min",
-     "UFC minutes: Moreno 356, Johnson 203"
-    ],
-    "p": 68,
-    "won": 63,
-    "won_n": 57,
-    "p_ml": 63,
-    "p_dist": 68,
-    "price": "-330"
-   }
-  },
-  "401913649": {
-   "rank": 7,
-   "pick": "Charles Oliveira",
-   "vs": "Diego Lopes",
-   "box": [
-    63,
-    37
-   ],
-   "p": 63,
-   "won": null,
-   "why": [
-    "Higher UFC rating (1779 vs 1635)",
-    "Late-round margin -2 strikes, Lopes -11",
-    "36 UFC fights vs 11",
-    "2\" more reach (74 vs 72)"
-   ],
-   "id": "2504169",
-   "own_facts": "",
-   "opp_facts": "",
-   "opp_flag": false,
-   "call": {
-    "market": "Fight to Go the Distance",
-    "sel": "No",
-    "side": "Fight does not go the distance",
-    "why": [
-     "Five-round fight",
-     "Submission tries per 15 min: Oliveira 2.6, Lopes 1.0",
-     "UFC rating gap 144 points (Oliveira 1779, Lopes 1635)"
-    ],
-    "p": 73,
-    "won": 67,
-    "won_n": 82,
-    "p_ml": 63,
-    "p_dist": 27,
-    "price": "-295"
-   }
-  },
-  "401938970": {
-   "rank": 8,
-   "pick": "Malcolm Wellmaker",
-   "vs": "John Yannis",
-   "box": [
-    57,
-    43
-   ],
-   "p": 57,
-   "won": null,
-   "why": [
-    "3\" taller",
-    "Finishes 80% of wins; Yannis finished 2 times",
-    "Late-round margin -10 strikes, Yannis -18",
-    "2 pro losses vs 5"
-   ],
-   "id": "5212854",
-   "own_facts": "",
-   "opp_facts": "",
-   "opp_flag": false,
-   "call": {
-    "market": "Fight to Go the Distance",
-    "sel": "No",
-    "side": "Fight does not go the distance",
-    "why": [
-     "Pro wins by finish: Wellmaker 80%, Yannis 50%",
-     "Strikes absorbed a minute: Wellmaker 4.2, Yannis 4.1",
-     "Submitted as a pro: Wellmaker never, Yannis 2 times"
-    ],
-    "p": 59,
-    "won": 55,
-    "won_n": 120,
-    "p_ml": 57,
-    "p_dist": 41,
-    "price": "-165"
-   }
-  },
-  "401937587": {
-   "rank": 9,
-   "pick": "Chase Hooper",
-   "vs": "Chris Padilla",
-   "box": [
-    56,
-    44
-   ],
-   "p": 56,
-   "won": null,
-   "why": [
-    "4\" taller",
-    "4 years younger (27 vs 31)",
-    "5 pro losses vs 6",
-    "Finishes 75% of wins; Padilla finished 3 times"
-   ],
-   "id": "4354421",
-   "own_facts": "",
-   "opp_facts": "",
-   "opp_flag": false,
-   "call": {
-    "market": "Fight to Go the Distance",
-    "sel": "No",
-    "side": "Fight does not go the distance",
-    "why": [
-     "Pro wins by finish: Hooper 75%, Padilla 82%",
-     "Submission tries per 15 min: Hooper 2.1, Padilla 0.4",
-     "Strikes absorbed a minute: Hooper 3.1, Padilla 4.8"
-    ],
-    "p": 61,
-    "won": 64,
-    "won_n": 102,
-    "p_ml": 56,
-    "p_dist": 39,
-    "price": "-250"
-   }
-  },
-  "401936138": {
-   "rank": 10,
-   "pick": "Ethyn Ewing",
-   "vs": "Kyler Phillips",
-   "box": [
-    52,
-    48
-   ],
-   "p": 52,
-   "won": null,
-   "why": [
-    "Pro record 10-2 vs 12-5",
-    "Strike margin +2.9 a minute vs +0.8",
-    "Pro streak W10 vs L2",
-    "Late-round margin +12 strikes, Phillips -1"
-   ],
-   "id": "4917037",
-   "own_facts": "",
-   "opp_facts": "",
-   "opp_flag": false,
-   "call": {
-    "market": "Fight to Go the Distance",
-    "sel": "Yes",
-    "side": "Fight goes the distance",
-    "why": [
-     "Pro losses on the cards: Phillips 5, Ewing 1",
-     "Average UFC fight: Phillips 13.8 min, Ewing 13.4 min",
-     "Pro fights won on the cards: Phillips 29%, Ewing 17%"
-    ],
-    "p": 67,
-    "won": 63,
-    "won_n": 57,
-    "p_ml": 52,
-    "p_dist": 67,
-    "price": "-175"
-   }
+    "p_ml": 83,
+    "p_dist": 38
+   },
+   "rank": 2
   },
   "401928327": {
-   "rank": 11,
    "pick": "Alex Pereira",
    "vs": "Sergei Pavlovich",
    "box": [
@@ -394,31 +1180,5439 @@
    "p": 51,
    "won": null,
    "why": [
-    "1\" taller",
-    "Late-round margin +9 strikes, Pavlovich +4",
-    "Round 1 margin +6 strikes, Pavlovich +5",
-    "0.2 submission tries per 15 min, Pavlovich 0.0"
+    "Pereira has 10 KO/TKO wins; Pavlovich has been knocked out 2 times",
+    "Lands 61% of strikes, Pavlovich 45%"
+   ],
+   "against": [
+    "Pavlovich has 16 KO/TKO wins; Pereira has been knocked out 2 times"
    ],
    "id": "4705658",
-   "own_facts": "",
-   "opp_facts": "",
+   "head": "This fight is going to be a close fight, lean Pereira; most likely it ends by KO/TKO",
+   "style": "Pereira (power striker) vs Pavlovich (power striker). Men's UFC bouts of this pairing since 2010 (381): 55% KO/TKO, 7% submission, 38% decision; the higher-rated man won 55% (all bouts: 57%)",
+   "styles": [
+    "power striker",
+    "power striker"
+   ],
+   "week": [
+    "Pereira made weight at 242.5 lb",
+    "Pereira was knocked out in his last fight, 6 months ago",
+    "Pavlovich made weight at 248.5 lb"
+   ],
+   "sure": 68.4,
+   "sides": [
+    "Sergei Pavlovich",
+    "Alex Pereira"
+   ],
+   "ticket": {
+    "ml": {
+     "sel": "Alex Pereira",
+     "p": 51,
+     "won": 52,
+     "n": 866
+    },
+    "finish": {
+     "sel": "KO/TKO",
+     "p": 72,
+     "won": 75,
+     "n": 48
+    }
+   },
+   "markets": {
+    "ml": [
+     {
+      "ans": "no",
+      "p": 49,
+      "won": 52,
+      "n": 866
+     },
+     {
+      "ans": "yes",
+      "p": 51,
+      "won": 52,
+      "n": 866
+     }
+    ],
+    "ko": [
+     {
+      "ans": "no",
+      "p": 35,
+      "won": 62,
+      "n": 154
+     },
+     {
+      "ans": "no",
+      "p": 37,
+      "won": 62,
+      "n": 154
+     }
+    ],
+    "sub": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 1756
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 1756
+     }
+    ],
+    "dec": [
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 88,
+      "n": 629
+     },
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 88,
+      "n": 629
+     }
+    ],
+    "kosub": [
+     {
+      "ans": "no",
+      "p": 37,
+      "won": 60,
+      "n": 416
+     },
+     {
+      "ans": "no",
+      "p": 39,
+      "won": 60,
+      "n": 416
+     }
+    ],
+    "finish": [
+     {
+      "ans": "no",
+      "p": 37,
+      "won": 60,
+      "n": 416
+     },
+     {
+      "ans": "no",
+      "p": 39,
+      "won": 60,
+      "n": 416
+     }
+    ],
+    "kodec": [
+     {
+      "ans": "no",
+      "p": 47,
+      "won": 50,
+      "n": 899
+     },
+     {
+      "ans": "no",
+      "p": 49,
+      "won": 50,
+      "n": 899
+     }
+    ],
+    "subdec": [
+     {
+      "ans": "no",
+      "p": 14,
+      "won": 85,
+      "n": 274
+     },
+     {
+      "ans": "no",
+      "p": 14,
+      "won": 85,
+      "n": 274
+     }
+    ],
+    "koonly": [
+     {
+      "ans": "no",
+      "p": 35,
+      "won": 62,
+      "n": 154
+     },
+     {
+      "ans": "no",
+      "p": 37,
+      "won": 62,
+      "n": 154
+     }
+    ],
+    "subonly": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 1756
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 1756
+     }
+    ],
+    "deconly": [
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 88,
+      "n": 629
+     },
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 88,
+      "n": 629
+     }
+    ],
+    "finishonly": [
+     {
+      "ans": "no",
+      "p": 37,
+      "won": 60,
+      "n": 416
+     },
+     {
+      "ans": "no",
+      "p": 39,
+      "won": 60,
+      "n": 416
+     }
+    ],
+    "cards": [
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 88,
+      "n": 629
+     },
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 88,
+      "n": 629
+     }
+    ],
+    "ud": [
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 93,
+      "n": 540
+     },
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 93,
+      "n": 540
+     }
+    ],
+    "sdmd": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 96,
+      "n": 2159
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 96,
+      "n": 2159
+     }
+    ],
+    "rd1only": [
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 89,
+      "n": 1512
+     },
+     {
+      "ans": "no",
+      "p": 14,
+      "won": 89,
+      "n": 1512
+     }
+    ],
+    "rd12": [
+     {
+      "ans": "no",
+      "p": 23,
+      "won": 79,
+      "n": 835
+     },
+     {
+      "ans": "no",
+      "p": 24,
+      "won": 79,
+      "n": 835
+     }
+    ],
+    "rd34": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 90,
+      "n": 108
+     },
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 90,
+      "n": 108
+     }
+    ],
+    "rdlastdec": [
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 88,
+      "n": 376
+     },
+     {
+      "ans": "no",
+      "p": 16,
+      "won": 82,
+      "n": 635
+     }
+    ],
+    "rd1": [
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 89,
+      "n": 1512
+     },
+     {
+      "ans": "no",
+      "p": 14,
+      "won": 89,
+      "n": 1512
+     }
+    ],
+    "kord1": [
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 88,
+      "n": 1044
+     },
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 88,
+      "n": 1044
+     }
+    ],
+    "subrd1": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3087
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3087
+     }
+    ],
+    "rd2": [
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 89,
+      "n": 1080
+     },
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 89,
+      "n": 1080
+     }
+    ],
+    "kord2": [
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 93,
+      "n": 1830
+     },
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 93,
+      "n": 1830
+     }
+    ],
+    "subrd2": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3748
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3748
+     }
+    ],
+    "rd3": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 96,
+      "n": 1250
+     },
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 96,
+      "n": 1250
+     }
+    ],
+    "kord3": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 96,
+      "n": 434
+     },
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 96,
+      "n": 434
+     }
+    ],
+    "subrd3": [
+     {
+      "ans": "no",
+      "p": 0,
+      "won": 99,
+      "n": 4235
+     },
+     {
+      "ans": "no",
+      "p": 0,
+      "won": 99,
+      "n": 4235
+     }
+    ],
+    "rd4": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 374
+     },
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 374
+     }
+    ],
+    "kord4": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 423
+     },
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 423
+     }
+    ],
+    "subrd4": [
+     {
+      "ans": "no",
+      "p": 0,
+      "won": 99,
+      "n": 442
+     },
+     {
+      "ans": "no",
+      "p": 0,
+      "won": 99,
+      "n": 442
+     }
+    ],
+    "rd5": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 430
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 430
+     }
+    ],
+    "kord5": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 98,
+      "n": 442
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 98,
+      "n": 442
+     }
+    ],
+    "subrd5": [
+     {
+      "ans": "no",
+      "p": 0,
+      "won": 99,
+      "n": 442
+     },
+     {
+      "ans": "no",
+      "p": 0,
+      "won": 99,
+      "n": 442
+     }
+    ],
+    "dist": [
+     {
+      "ans": "no",
+      "p": 24,
+      "won": 79,
+      "n": 57
+     }
+    ],
+    "nodist": [
+     {
+      "ans": "yes",
+      "p": 76,
+      "won": 79,
+      "n": 57
+     }
+    ],
+    "anyko": [
+     {
+      "ans": "yes",
+      "p": 72,
+      "won": 75,
+      "n": 348
+     }
+    ],
+    "anysub": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 94,
+      "n": 88
+     }
+    ],
+    "anydec": [
+     {
+      "ans": "no",
+      "p": 24,
+      "won": 79,
+      "n": 57
+     }
+    ],
+    "anyud": [
+     {
+      "ans": "no",
+      "p": 19,
+      "won": 80,
+      "n": 74
+     }
+    ],
+    "anysdmd": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 91,
+      "n": 894
+     }
+    ],
+    "first60": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 94,
+      "n": 694
+     }
+    ],
+    "last10": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 97,
+      "n": 2132
+     }
+    ],
+    "anykord1": [
+     {
+      "ans": "no",
+      "p": 26,
+      "won": 66,
+      "n": 259
+     }
+    ],
+    "anysubrd1": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 96,
+      "n": 609
+     }
+    ],
+    "anykord2": [
+     {
+      "ans": "no",
+      "p": 19,
+      "won": 88,
+      "n": 375
+     }
+    ],
+    "anysubrd2": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 96,
+      "n": 1245
+     }
+    ],
+    "anykord3": [
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 99,
+      "n": 77
+     }
+    ],
+    "anysubrd3": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 97,
+      "n": 1968
+     }
+    ],
+    "anykord4": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 95,
+      "n": 77
+     }
+    ],
+    "anysubrd4": [
+     {
+      "ans": "no",
+      "p": 0,
+      "won": 98,
+      "n": 215
+     }
+    ],
+    "anykord5": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 97,
+      "n": 34
+     }
+    ],
+    "anysubrd5": [
+     {
+      "ans": "no",
+      "p": 0,
+      "won": 99,
+      "n": 221
+     }
+    ]
+   },
+   "expect": [
+    "ml:1",
+    "nodist",
+    "anyko"
+   ],
+   "own_facts": "Pereira made weight at 242.5 lb; Pereira was knocked out in his last fight, 6 months ago",
+   "opp_facts": "Pavlovich made weight at 248.5 lb",
    "opp_flag": false,
    "call": {
     "market": "Fight to Go the Distance",
     "sel": "No",
     "side": "Fight does not go the distance",
-    "why": [
-     "Five-round fight",
-     "KO wins vs KO losses: Pereira 10 KO wins, Pavlovich KO'd 2 times; Pavlovich 16 KO wins, Pereira KO'd 2 times",
-     "Pro wins by finish: Pereira 77%, Pavlovich 76%"
-    ],
     "p": 76,
     "won": 78,
     "won_n": 45,
+    "price": "-750",
+    "why": [
+     "Pereira has 10 KO/TKO wins; Pavlovich has been knocked out 2 times",
+     "Lands 61% of strikes, Pavlovich 45%"
+    ],
     "p_ml": 51,
-    "p_dist": 24,
-    "price": "-750"
-   }
+    "p_dist": 24
+   },
+   "rank": 3
+  },
+  "401937588": {
+   "pick": "Cody Haddon",
+   "vs": "Chris Gutierrez",
+   "box": [
+    70,
+    30
+   ],
+   "p": 70,
+   "won": null,
+   "why": [
+    "Haddon lands 8.9 strikes a minute and takes 2.7; Gutierrez lands 4.4 and takes 2.7",
+    "Gutierrez is 36, Haddon 28",
+    "Haddon has won 7 straight as a pro",
+    "7 years younger (28 vs 36)"
+   ],
+   "against": [],
+   "id": "5001014",
+   "head": "This fight is going to be Haddon on the cards",
+   "style": "Haddon (wrestler) vs Gutierrez (balanced). Men's UFC bouts of this pairing since 2010 (587): 27% KO/TKO, 19% submission, 53% decision; the higher-rated man won 57% (all bouts: 57%)",
+   "styles": [
+    "wrestler",
+    "balanced"
+   ],
+   "week": [
+    "Haddon made weight at 136 lb",
+    "Gutierrez made weight at 136 lb",
+    "Gutierrez has not fought in 14 months"
+   ],
+   "sure": 65.8,
+   "sides": [
+    "Chris Gutierrez",
+    "Cody Haddon"
+   ],
+   "ticket": {
+    "ml": {
+     "sel": "Cody Haddon",
+     "p": 70,
+     "won": 68,
+     "n": 730
+    },
+    "finish": {
+     "sel": "decision",
+     "p": 64,
+     "won": 59,
+     "n": 237
+    }
+   },
+   "markets": {
+    "ml": [
+     {
+      "ans": "no",
+      "p": 30,
+      "won": 68,
+      "n": 730
+     },
+     {
+      "ans": "yes",
+      "p": 70,
+      "won": 68,
+      "n": 730
+     }
+    ],
+    "ko": [
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 92,
+      "n": 747
+     },
+     {
+      "ans": "no",
+      "p": 19,
+      "won": 83,
+      "n": 900
+     }
+    ],
+    "sub": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 1756
+     },
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 93,
+      "n": 1360
+     }
+    ],
+    "dec": [
+     {
+      "ans": "no",
+      "p": 19,
+      "won": 83,
+      "n": 806
+     },
+     {
+      "ans": "no",
+      "p": 44,
+      "won": 65,
+      "n": 153
+     }
+    ],
+    "kosub": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 87,
+      "n": 440
+     },
+     {
+      "ans": "no",
+      "p": 25,
+      "won": 73,
+      "n": 709
+     }
+    ],
+    "finish": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 87,
+      "n": 440
+     },
+     {
+      "ans": "no",
+      "p": 25,
+      "won": 73,
+      "n": 709
+     }
+    ],
+    "kodec": [
+     {
+      "ans": "no",
+      "p": 28,
+      "won": 72,
+      "n": 519
+     },
+     {
+      "ans": "yes",
+      "p": 63,
+      "won": 62,
+      "n": 743
+     }
+    ],
+    "subdec": [
+     {
+      "ans": "no",
+      "p": 21,
+      "won": 79,
+      "n": 616
+     },
+     {
+      "ans": "yes",
+      "p": 51,
+      "won": 55,
+      "n": 455
+     }
+    ],
+    "koonly": [
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 92,
+      "n": 747
+     },
+     {
+      "ans": "no",
+      "p": 19,
+      "won": 83,
+      "n": 900
+     }
+    ],
+    "subonly": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 1756
+     },
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 93,
+      "n": 1360
+     }
+    ],
+    "deconly": [
+     {
+      "ans": "no",
+      "p": 19,
+      "won": 83,
+      "n": 806
+     },
+     {
+      "ans": "no",
+      "p": 44,
+      "won": 65,
+      "n": 153
+     }
+    ],
+    "finishonly": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 87,
+      "n": 440
+     },
+     {
+      "ans": "no",
+      "p": 25,
+      "won": 73,
+      "n": 709
+     }
+    ],
+    "cards": [
+     {
+      "ans": "no",
+      "p": 19,
+      "won": 83,
+      "n": 806
+     },
+     {
+      "ans": "no",
+      "p": 44,
+      "won": 65,
+      "n": 153
+     }
+    ],
+    "ud": [
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 83,
+      "n": 1038
+     },
+     {
+      "ans": "no",
+      "p": 35,
+      "won": 64,
+      "n": 213
+     }
+    ],
+    "sdmd": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 96,
+      "n": 2159
+     },
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 95,
+      "n": 2058
+     }
+    ],
+    "rd1only": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 94,
+      "n": 1124
+     },
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 89,
+      "n": 1512
+     }
+    ],
+    "rd12": [
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 95,
+      "n": 269
+     },
+     {
+      "ans": "no",
+      "p": 21,
+      "won": 79,
+      "n": 835
+     }
+    ],
+    "rdlastdec": [
+     {
+      "ans": "no",
+      "p": 21,
+      "won": 79,
+      "n": 741
+     },
+     {
+      "ans": "no",
+      "p": 48,
+      "won": 54,
+      "n": 213
+     }
+    ],
+    "rd1": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 94,
+      "n": 1124
+     },
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 89,
+      "n": 1512
+     }
+    ],
+    "kord1": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 97,
+      "n": 828
+     },
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 93,
+      "n": 1856
+     }
+    ],
+    "subrd1": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3087
+     },
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 98,
+      "n": 3087
+     }
+    ],
+    "rd2": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 704
+     },
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 92,
+      "n": 2351
+     }
+    ],
+    "kord2": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 2035
+     },
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 93,
+      "n": 1830
+     }
+    ],
+    "subrd2": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3748
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 98,
+      "n": 3748
+     }
+    ],
+    "rd3": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 96,
+      "n": 3038
+     },
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 96,
+      "n": 3038
+     }
+    ],
+    "kord3": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3866
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 98,
+      "n": 3866
+     }
+    ],
+    "subrd3": [
+     {
+      "ans": "no",
+      "p": 0,
+      "won": 99,
+      "n": 4235
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 99,
+      "n": 4235
+     }
+    ],
+    "dist": [
+     {
+      "ans": "yes",
+      "p": 64,
+      "won": 61,
+      "n": 418
+     }
+    ],
+    "nodist": [
+     {
+      "ans": "no",
+      "p": 36,
+      "won": 61,
+      "n": 418
+     }
+    ],
+    "anyko": [
+     {
+      "ans": "no",
+      "p": 27,
+      "won": 75,
+      "n": 348
+     }
+    ],
+    "anysub": [
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 91,
+      "n": 546
+     }
+    ],
+    "anydec": [
+     {
+      "ans": "yes",
+      "p": 64,
+      "won": 61,
+      "n": 418
+     }
+    ],
+    "anyud": [
+     {
+      "ans": "no",
+      "p": 50,
+      "won": 52,
+      "n": 374
+     }
+    ],
+    "anysdmd": [
+     {
+      "ans": "no",
+      "p": 14,
+      "won": 90,
+      "n": 1118
+     }
+    ],
+    "first60": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 1456
+     }
+    ],
+    "last10": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 2132
+     }
+    ],
+    "anykord1": [
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 87,
+      "n": 530
+     }
+    ],
+    "anysubrd1": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 96,
+      "n": 609
+     }
+    ],
+    "anykord2": [
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 92,
+      "n": 804
+     }
+    ],
+    "anysubrd2": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 96,
+      "n": 1245
+     }
+    ],
+    "anykord3": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 96,
+      "n": 849
+     }
+    ],
+    "anysubrd3": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 97,
+      "n": 1968
+     }
+    ]
+   },
+   "expect": [
+    "ml:1",
+    "kodec:1",
+    "subdec:1",
+    "dist",
+    "anydec"
+   ],
+   "own_facts": "Haddon made weight at 136 lb",
+   "opp_facts": "Gutierrez made weight at 136 lb; Gutierrez has not fought in 14 months",
+   "opp_flag": false,
+   "call": {
+    "market": "Moneyline",
+    "sel": "Cody Haddon",
+    "side": "Haddon wins",
+    "p": 70,
+    "won": 67,
+    "won_n": 289,
+    "price": "-395",
+    "why": [
+     "Haddon lands 8.9 strikes a minute and takes 2.7; Gutierrez lands 4.4 and takes 2.7",
+     "Gutierrez is 36, Haddon 28",
+     "Haddon has won 7 straight as a pro",
+     "7 years younger (28 vs 36)"
+    ],
+    "p_ml": 70,
+    "p_dist": 64
+   },
+   "rank": 4
+  },
+  "401913651": {
+   "pick": "Brandon Moreno",
+   "vs": "Charles Johnson",
+   "box": [
+    63,
+    37
+   ],
+   "p": 63,
+   "won": null,
+   "why": [
+    "Moreno has 5 KO/TKO wins; Johnson has been knocked out 2 times",
+    "Higher UFC rating (1619 vs 1560)",
+    "Finishes 67% of wins; Johnson finished 2 times",
+    "Controls 65% of grappling time, Johnson 18%"
+   ],
+   "against": [
+    "Johnson has 8 KO/TKO wins; Moreno has been knocked out once",
+    "Johnson has 3 submission wins; Moreno has been submitted once"
+   ],
+   "id": "3027545",
+   "head": "This fight is going to be Moreno on the cards",
+   "style": "Moreno (balanced) vs Johnson (volume striker). Men's UFC bouts of this pairing since 2010 (299): 36% KO/TKO, 12% submission, 52% decision; the higher-rated man won 59% (all bouts: 57%)",
+   "styles": [
+    "balanced",
+    "volume striker"
+   ],
+   "week": [
+    "Moreno made weight at 126 lb",
+    "Johnson made weight at 126 lb"
+   ],
+   "sure": 64.3,
+   "sides": [
+    "Brandon Moreno",
+    "Charles Johnson"
+   ],
+   "ticket": {
+    "ml": {
+     "sel": "Brandon Moreno",
+     "p": 63,
+     "won": 63,
+     "n": 794
+    },
+    "finish": {
+     "sel": "decision",
+     "p": 68,
+     "won": 62,
+     "n": 118
+    }
+   },
+   "markets": {
+    "ml": [
+     {
+      "ans": "yes",
+      "p": 63,
+      "won": 63,
+      "n": 794
+     },
+     {
+      "ans": "no",
+      "p": 37,
+      "won": 63,
+      "n": 794
+     }
+    ],
+    "ko": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 87,
+      "n": 986
+     },
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 92,
+      "n": 747
+     }
+    ],
+    "sub": [
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 93,
+      "n": 1360
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 1756
+     }
+    ],
+    "dec": [
+     {
+      "ans": "no",
+      "p": 43,
+      "won": 65,
+      "n": 153
+     },
+     {
+      "ans": "no",
+      "p": 25,
+      "won": 72,
+      "n": 707
+     }
+    ],
+    "kosub": [
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 79,
+      "n": 827
+     },
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 87,
+      "n": 440
+     }
+    ],
+    "finish": [
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 79,
+      "n": 827
+     },
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 87,
+      "n": 440
+     }
+    ],
+    "kodec": [
+     {
+      "ans": "yes",
+      "p": 53,
+      "won": 50,
+      "n": 899
+     },
+     {
+      "ans": "no",
+      "p": 34,
+      "won": 69,
+      "n": 654
+     }
+    ],
+    "subdec": [
+     {
+      "ans": "yes",
+      "p": 52,
+      "won": 55,
+      "n": 455
+     },
+     {
+      "ans": "no",
+      "p": 28,
+      "won": 73,
+      "n": 621
+     }
+    ],
+    "koonly": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 87,
+      "n": 986
+     },
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 92,
+      "n": 747
+     }
+    ],
+    "subonly": [
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 93,
+      "n": 1360
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 1756
+     }
+    ],
+    "deconly": [
+     {
+      "ans": "no",
+      "p": 43,
+      "won": 65,
+      "n": 153
+     },
+     {
+      "ans": "no",
+      "p": 25,
+      "won": 72,
+      "n": 707
+     }
+    ],
+    "finishonly": [
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 79,
+      "n": 827
+     },
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 87,
+      "n": 440
+     }
+    ],
+    "cards": [
+     {
+      "ans": "no",
+      "p": 43,
+      "won": 65,
+      "n": 153
+     },
+     {
+      "ans": "no",
+      "p": 25,
+      "won": 72,
+      "n": 707
+     }
+    ],
+    "ud": [
+     {
+      "ans": "no",
+      "p": 33,
+      "won": 64,
+      "n": 213
+     },
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 83,
+      "n": 1038
+     }
+    ],
+    "sdmd": [
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 95,
+      "n": 2058
+     },
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 95,
+      "n": 2058
+     }
+    ],
+    "rd1only": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 89,
+      "n": 1512
+     },
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 94,
+      "n": 1124
+     }
+    ],
+    "rd12": [
+     {
+      "ans": "no",
+      "p": 17,
+      "won": 82,
+      "n": 1028
+     },
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 89,
+      "n": 736
+     }
+    ],
+    "rdlastdec": [
+     {
+      "ans": "no",
+      "p": 46,
+      "won": 54,
+      "n": 213
+     },
+     {
+      "ans": "no",
+      "p": 27,
+      "won": 74,
+      "n": 774
+     }
+    ],
+    "rd1": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 89,
+      "n": 1512
+     },
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 94,
+      "n": 1124
+     }
+    ],
+    "kord1": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 93,
+      "n": 1856
+     },
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 97,
+      "n": 828
+     }
+    ],
+    "subrd1": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 91,
+      "n": 877
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 98,
+      "n": 3087
+     }
+    ],
+    "rd2": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 92,
+      "n": 2351
+     },
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 704
+     }
+    ],
+    "kord2": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 2035
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 2035
+     }
+    ],
+    "subrd2": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 98,
+      "n": 3748
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3748
+     }
+    ],
+    "rd3": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 96,
+      "n": 3038
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 96,
+      "n": 3038
+     }
+    ],
+    "kord3": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 98,
+      "n": 3866
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3866
+     }
+    ],
+    "subrd3": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 99,
+      "n": 4235
+     },
+     {
+      "ans": "no",
+      "p": 0,
+      "won": 99,
+      "n": 4235
+     }
+    ],
+    "dist": [
+     {
+      "ans": "yes",
+      "p": 68,
+      "won": 69,
+      "n": 292
+     }
+    ],
+    "nodist": [
+     {
+      "ans": "no",
+      "p": 32,
+      "won": 69,
+      "n": 292
+     }
+    ],
+    "anyko": [
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 83,
+      "n": 135
+     }
+    ],
+    "anysub": [
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 88,
+      "n": 511
+     }
+    ],
+    "anydec": [
+     {
+      "ans": "yes",
+      "p": 68,
+      "won": 69,
+      "n": 292
+     }
+    ],
+    "anyud": [
+     {
+      "ans": "yes",
+      "p": 53,
+      "won": 52,
+      "n": 374
+     }
+    ],
+    "anysdmd": [
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 90,
+      "n": 1118
+     }
+    ],
+    "first60": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 1456
+     }
+    ],
+    "last10": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 2132
+     }
+    ],
+    "anykord1": [
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 87,
+      "n": 530
+     }
+    ],
+    "anysubrd1": [
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 94,
+      "n": 865
+     }
+    ],
+    "anykord2": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 92,
+      "n": 804
+     }
+    ],
+    "anysubrd2": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 96,
+      "n": 1245
+     }
+    ],
+    "anykord3": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 96,
+      "n": 849
+     }
+    ],
+    "anysubrd3": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 1968
+     }
+    ]
+   },
+   "expect": [
+    "ml:0",
+    "kodec:0",
+    "subdec:0",
+    "dist",
+    "anydec",
+    "anyud"
+   ],
+   "own_facts": "Moreno made weight at 126 lb",
+   "opp_facts": "Johnson made weight at 126 lb",
+   "opp_flag": false,
+   "call": {
+    "market": "Fight to Go the Distance",
+    "sel": "Yes",
+    "side": "Fight goes the distance",
+    "p": 68,
+    "won": 63,
+    "won_n": 57,
+    "price": "-330",
+    "why": [
+     "Moreno has 5 KO/TKO wins; Johnson has been knocked out 2 times",
+     "Higher UFC rating (1619 vs 1560)",
+     "Finishes 67% of wins; Johnson finished 2 times",
+     "Controls 65% of grappling time, Johnson 18%"
+    ],
+    "p_ml": 63,
+    "p_dist": 68
+   },
+   "rank": 5
+  },
+  "401938585": {
+   "pick": "King Green",
+   "vs": "Jared Gordon",
+   "box": [
+    68,
+    32
+   ],
+   "p": 68,
+   "won": null,
+   "why": [
+    "Green has 7 KO/TKO wins; Gordon has been knocked out 4 times",
+    "Green has 7 submission wins; Gordon has been submitted 2 times",
+    "Green lands 6.6 strikes a minute and takes 3.8; Gordon lands 5.3 and takes 4.1",
+    "UFC rating 1610 vs 1514",
+    "37 UFC fights to Gordon's 18"
+   ],
+   "against": [
+    "Gordon has 6 KO/TKO wins; Green has been knocked out 6 times"
+   ],
+   "id": "2502364",
+   "head": "This fight is going to be Green, most likely on the cards",
+   "style": "Green (volume striker) vs Gordon (volume striker). Men's UFC bouts of this pairing since 2010 (51): 35% KO/TKO, 18% submission, 47% decision; the higher-rated man won 60% (all bouts: 57%)",
+   "styles": [
+    "volume striker",
+    "volume striker"
+   ],
+   "week": [
+    "Green made weight at 164.5 lb",
+    "Green was knocked out in his last fight, 2 months ago",
+    "Gordon made weight at 164.5 lb"
+   ],
+   "sure": 60.2,
+   "sides": [
+    "King Green",
+    "Jared Gordon"
+   ],
+   "ticket": {
+    "ml": {
+     "sel": "King Green",
+     "p": 68,
+     "won": 68,
+     "n": 730
+    },
+    "finish": {
+     "sel": "decision",
+     "p": 55,
+     "won": 52,
+     "n": 442
+    }
+   },
+   "markets": {
+    "ml": [
+     {
+      "ans": "yes",
+      "p": 68,
+      "won": 68,
+      "n": 730
+     },
+     {
+      "ans": "no",
+      "p": 32,
+      "won": 68,
+      "n": 730
+     }
+    ],
+    "ko": [
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 83,
+      "n": 900
+     },
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 87,
+      "n": 986
+     }
+    ],
+    "sub": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 87,
+      "n": 553
+     },
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 1756
+     }
+    ],
+    "dec": [
+     {
+      "ans": "no",
+      "p": 37,
+      "won": 56,
+      "n": 293
+     },
+     {
+      "ans": "no",
+      "p": 18,
+      "won": 83,
+      "n": 806
+     }
+    ],
+    "kosub": [
+     {
+      "ans": "no",
+      "p": 31,
+      "won": 66,
+      "n": 565
+     },
+     {
+      "ans": "no",
+      "p": 14,
+      "won": 87,
+      "n": 440
+     }
+    ],
+    "finish": [
+     {
+      "ans": "no",
+      "p": 31,
+      "won": 66,
+      "n": 565
+     },
+     {
+      "ans": "no",
+      "p": 14,
+      "won": 87,
+      "n": 440
+     }
+    ],
+    "kodec": [
+     {
+      "ans": "yes",
+      "p": 57,
+      "won": 57,
+      "n": 868
+     },
+     {
+      "ans": "no",
+      "p": 28,
+      "won": 72,
+      "n": 519
+     }
+    ],
+    "subdec": [
+     {
+      "ans": "no",
+      "p": 48,
+      "won": 55,
+      "n": 455
+     },
+     {
+      "ans": "no",
+      "p": 21,
+      "won": 79,
+      "n": 616
+     }
+    ],
+    "koonly": [
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 83,
+      "n": 900
+     },
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 87,
+      "n": 986
+     }
+    ],
+    "subonly": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 87,
+      "n": 553
+     },
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 1756
+     }
+    ],
+    "deconly": [
+     {
+      "ans": "no",
+      "p": 37,
+      "won": 56,
+      "n": 293
+     },
+     {
+      "ans": "no",
+      "p": 18,
+      "won": 83,
+      "n": 806
+     }
+    ],
+    "finishonly": [
+     {
+      "ans": "no",
+      "p": 31,
+      "won": 66,
+      "n": 565
+     },
+     {
+      "ans": "no",
+      "p": 14,
+      "won": 87,
+      "n": 440
+     }
+    ],
+    "cards": [
+     {
+      "ans": "no",
+      "p": 37,
+      "won": 56,
+      "n": 293
+     },
+     {
+      "ans": "no",
+      "p": 18,
+      "won": 83,
+      "n": 806
+     }
+    ],
+    "ud": [
+     {
+      "ans": "no",
+      "p": 29,
+      "won": 72,
+      "n": 487
+     },
+     {
+      "ans": "no",
+      "p": 14,
+      "won": 88,
+      "n": 1024
+     }
+    ],
+    "sdmd": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 95,
+      "n": 2058
+     },
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 96,
+      "n": 2159
+     }
+    ],
+    "rd1only": [
+     {
+      "ans": "no",
+      "p": 16,
+      "won": 79,
+      "n": 975
+     },
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 94,
+      "n": 1124
+     }
+    ],
+    "rd12": [
+     {
+      "ans": "no",
+      "p": 26,
+      "won": 69,
+      "n": 625
+     },
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 89,
+      "n": 736
+     }
+    ],
+    "rdlastdec": [
+     {
+      "ans": "no",
+      "p": 42,
+      "won": 52,
+      "n": 282
+     },
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 82,
+      "n": 635
+     }
+    ],
+    "rd1": [
+     {
+      "ans": "no",
+      "p": 16,
+      "won": 79,
+      "n": 975
+     },
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 94,
+      "n": 1124
+     }
+    ],
+    "kord1": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 88,
+      "n": 1044
+     },
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 93,
+      "n": 1856
+     }
+    ],
+    "subrd1": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 91,
+      "n": 877
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 98,
+      "n": 3087
+     }
+    ],
+    "rd2": [
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 92,
+      "n": 2351
+     },
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 97,
+      "n": 704
+     }
+    ],
+    "kord2": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 93,
+      "n": 1830
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 2035
+     }
+    ],
+    "subrd2": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 98,
+      "n": 3748
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3748
+     }
+    ],
+    "rd3": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 96,
+      "n": 3038
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 96,
+      "n": 3038
+     }
+    ],
+    "kord3": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 98,
+      "n": 3866
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 98,
+      "n": 3866
+     }
+    ],
+    "subrd3": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 99,
+      "n": 4235
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 99,
+      "n": 4235
+     }
+    ],
+    "dist": [
+     {
+      "ans": "yes",
+      "p": 55,
+      "won": 53,
+      "n": 637
+     }
+    ],
+    "nodist": [
+     {
+      "ans": "no",
+      "p": 45,
+      "won": 53,
+      "n": 637
+     }
+    ],
+    "anyko": [
+     {
+      "ans": "no",
+      "p": 31,
+      "won": 63,
+      "n": 380
+     }
+    ],
+    "anysub": [
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 88,
+      "n": 511
+     }
+    ],
+    "anydec": [
+     {
+      "ans": "yes",
+      "p": 55,
+      "won": 53,
+      "n": 637
+     }
+    ],
+    "anyud": [
+     {
+      "ans": "no",
+      "p": 43,
+      "won": 55,
+      "n": 400
+     }
+    ],
+    "anysdmd": [
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 90,
+      "n": 1118
+     }
+    ],
+    "first60": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 1456
+     }
+    ],
+    "last10": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 2132
+     }
+    ],
+    "anykord1": [
+     {
+      "ans": "no",
+      "p": 16,
+      "won": 84,
+      "n": 617
+     }
+    ],
+    "anysubrd1": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 94,
+      "n": 865
+     }
+    ],
+    "anykord2": [
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 92,
+      "n": 804
+     }
+    ],
+    "anysubrd2": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 96,
+      "n": 1245
+     }
+    ],
+    "anykord3": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 96,
+      "n": 849
+     }
+    ],
+    "anysubrd3": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 1968
+     }
+    ]
+   },
+   "expect": [
+    "ml:0",
+    "kodec:0",
+    "dist",
+    "anydec"
+   ],
+   "own_facts": "Green made weight at 164.5 lb; Green was knocked out in his last fight, 2 months ago",
+   "opp_facts": "Gordon made weight at 164.5 lb",
+   "opp_flag": false,
+   "call": {
+    "market": "Moneyline",
+    "sel": "King Green",
+    "side": "Green wins",
+    "p": 68,
+    "won": 67,
+    "won_n": 289,
+    "price": "-225",
+    "why": [
+     "Green has 7 KO/TKO wins; Gordon has been knocked out 4 times",
+     "Green has 7 submission wins; Gordon has been submitted 2 times",
+     "Green lands 6.6 strikes a minute and takes 3.8; Gordon lands 5.3 and takes 4.1",
+     "UFC rating 1610 vs 1514",
+     "37 UFC fights to Gordon's 18"
+    ],
+    "p_ml": 68,
+    "p_dist": 55
+   },
+   "rank": 6
+  },
+  "401936140": {
+   "pick": "Roque Conceição",
+   "vs": "Nilson Rojas",
+   "box": [
+    65,
+    35
+   ],
+   "p": 65,
+   "won": null,
+   "why": [
+    "Rojas was knocked out in his last fight",
+    "5\" more reach (68 vs 63)"
+   ],
+   "against": [
+    "Rojas has 7 KO/TKO wins; Conceicao has been knocked out once"
+   ],
+   "id": "5310567",
+   "head": "This fight is going to be Conceição, most likely on the cards",
+   "style": "Conceição (balanced) vs Rojas (balanced). Men's UFC bouts of this pairing since 2010 (604): 34% KO/TKO, 17% submission, 49% decision; the higher-rated man won 57% (all bouts: 57%)",
+   "styles": [
+    "balanced",
+    "balanced"
+   ],
+   "week": [
+    "Conceição made weight at 125 lb",
+    "Conceição makes his UFC debut",
+    "Rojas made weight at 125.5 lb",
+    "Rojas was knocked out in his last fight, 3 months ago"
+   ],
+   "sure": 59.9,
+   "sides": [
+    "Roque Conceição",
+    "Nilson Rojas"
+   ],
+   "ticket": {
+    "ml": {
+     "sel": "Roque Conceição",
+     "p": 65,
+     "won": 63,
+     "n": 794
+    },
+    "finish": {
+     "sel": "decision",
+     "p": 55,
+     "won": 55,
+     "n": 370
+    }
+   },
+   "markets": {
+    "ml": [
+     {
+      "ans": "yes",
+      "p": 65,
+      "won": 63,
+      "n": 794
+     },
+     {
+      "ans": "no",
+      "p": 35,
+      "won": 63,
+      "n": 794
+     }
+    ],
+    "ko": [
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 83,
+      "n": 900
+     },
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 87,
+      "n": 986
+     }
+    ],
+    "sub": [
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 93,
+      "n": 1360
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 97,
+      "n": 1756
+     }
+    ],
+    "dec": [
+     {
+      "ans": "no",
+      "p": 36,
+      "won": 56,
+      "n": 293
+     },
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 83,
+      "n": 806
+     }
+    ],
+    "kosub": [
+     {
+      "ans": "no",
+      "p": 29,
+      "won": 73,
+      "n": 709
+     },
+     {
+      "ans": "no",
+      "p": 16,
+      "won": 81,
+      "n": 729
+     }
+    ],
+    "finish": [
+     {
+      "ans": "no",
+      "p": 29,
+      "won": 73,
+      "n": 709
+     },
+     {
+      "ans": "no",
+      "p": 16,
+      "won": 81,
+      "n": 729
+     }
+    ],
+    "kodec": [
+     {
+      "ans": "yes",
+      "p": 55,
+      "won": 57,
+      "n": 868
+     },
+     {
+      "ans": "no",
+      "p": 34,
+      "won": 69,
+      "n": 654
+     }
+    ],
+    "subdec": [
+     {
+      "ans": "no",
+      "p": 45,
+      "won": 55,
+      "n": 500
+     },
+     {
+      "ans": "no",
+      "p": 21,
+      "won": 79,
+      "n": 616
+     }
+    ],
+    "koonly": [
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 83,
+      "n": 900
+     },
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 87,
+      "n": 986
+     }
+    ],
+    "subonly": [
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 93,
+      "n": 1360
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 97,
+      "n": 1756
+     }
+    ],
+    "deconly": [
+     {
+      "ans": "no",
+      "p": 36,
+      "won": 56,
+      "n": 293
+     },
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 83,
+      "n": 806
+     }
+    ],
+    "finishonly": [
+     {
+      "ans": "no",
+      "p": 29,
+      "won": 73,
+      "n": 709
+     },
+     {
+      "ans": "no",
+      "p": 16,
+      "won": 81,
+      "n": 729
+     }
+    ],
+    "cards": [
+     {
+      "ans": "no",
+      "p": 36,
+      "won": 56,
+      "n": 293
+     },
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 83,
+      "n": 806
+     }
+    ],
+    "ud": [
+     {
+      "ans": "no",
+      "p": 28,
+      "won": 72,
+      "n": 487
+     },
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 83,
+      "n": 1038
+     }
+    ],
+    "sdmd": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 95,
+      "n": 2058
+     },
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 96,
+      "n": 2159
+     }
+    ],
+    "rd1only": [
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 79,
+      "n": 975
+     },
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 94,
+      "n": 1124
+     }
+    ],
+    "rd12": [
+     {
+      "ans": "no",
+      "p": 24,
+      "won": 79,
+      "n": 835
+     },
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 89,
+      "n": 736
+     }
+    ],
+    "rdlastdec": [
+     {
+      "ans": "no",
+      "p": 40,
+      "won": 52,
+      "n": 282
+     },
+     {
+      "ans": "no",
+      "p": 22,
+      "won": 79,
+      "n": 741
+     }
+    ],
+    "rd1": [
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 79,
+      "n": 975
+     },
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 94,
+      "n": 1124
+     }
+    ],
+    "kord1": [
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 88,
+      "n": 1044
+     },
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 93,
+      "n": 1856
+     }
+    ],
+    "subrd1": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 98,
+      "n": 3087
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3087
+     }
+    ],
+    "rd2": [
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 92,
+      "n": 2351
+     },
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 97,
+      "n": 704
+     }
+    ],
+    "kord2": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 93,
+      "n": 1830
+     },
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 97,
+      "n": 2035
+     }
+    ],
+    "subrd2": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 98,
+      "n": 3748
+     },
+     {
+      "ans": "no",
+      "p": 0,
+      "won": 98,
+      "n": 3748
+     }
+    ],
+    "rd3": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 96,
+      "n": 3038
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 96,
+      "n": 3038
+     }
+    ],
+    "kord3": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 98,
+      "n": 3866
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 98,
+      "n": 3866
+     }
+    ],
+    "subrd3": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 99,
+      "n": 4235
+     },
+     {
+      "ans": "no",
+      "p": 0,
+      "won": 99,
+      "n": 4235
+     }
+    ],
+    "dist": [
+     {
+      "ans": "yes",
+      "p": 55,
+      "won": 58,
+      "n": 565
+     }
+    ],
+    "nodist": [
+     {
+      "ans": "no",
+      "p": 45,
+      "won": 58,
+      "n": 565
+     }
+    ],
+    "anyko": [
+     {
+      "ans": "no",
+      "p": 34,
+      "won": 63,
+      "n": 380
+     }
+    ],
+    "anysub": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 88,
+      "n": 511
+     }
+    ],
+    "anydec": [
+     {
+      "ans": "yes",
+      "p": 55,
+      "won": 58,
+      "n": 565
+     }
+    ],
+    "anyud": [
+     {
+      "ans": "no",
+      "p": 43,
+      "won": 55,
+      "n": 400
+     }
+    ],
+    "anysdmd": [
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 90,
+      "n": 1118
+     }
+    ],
+    "first60": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 1456
+     }
+    ],
+    "last10": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 2132
+     }
+    ],
+    "anykord1": [
+     {
+      "ans": "no",
+      "p": 18,
+      "won": 84,
+      "n": 617
+     }
+    ],
+    "anysubrd1": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 94,
+      "n": 865
+     }
+    ],
+    "anykord2": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 87,
+      "n": 864
+     }
+    ],
+    "anysubrd2": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 96,
+      "n": 1245
+     }
+    ],
+    "anykord3": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 93,
+      "n": 1224
+     }
+    ],
+    "anysubrd3": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 1968
+     }
+    ]
+   },
+   "expect": [
+    "ml:0",
+    "kodec:0",
+    "dist",
+    "anydec"
+   ],
+   "own_facts": "Conceição made weight at 125 lb; Conceição makes his UFC debut",
+   "opp_facts": "Rojas made weight at 125.5 lb; Rojas was knocked out in his last fight, 3 months ago",
+   "opp_flag": false,
+   "call": {
+    "market": "Moneyline",
+    "sel": "Roque Conceição",
+    "side": "Conceição wins",
+    "p": 65,
+    "won": 62,
+    "won_n": 255,
+    "price": "-225",
+    "why": [
+     "Rojas was knocked out in his last fight",
+     "5\" more reach (68 vs 63)"
+    ],
+    "p_ml": 65,
+    "p_dist": 55
+   },
+   "rank": 7
+  },
+  "401936138": {
+   "pick": "Ethyn Ewing",
+   "vs": "Kyler Phillips",
+   "box": [
+    52,
+    48
+   ],
+   "p": 52,
+   "won": null,
+   "why": [
+    "Ewing lands 7.4 strikes a minute and takes 4.5; Phillips lands 4.7 and takes 3.8",
+    "Phillips's wrestling (2.8 takedowns per 15 min) runs into Ewing's 100% takedown defense",
+    "Phillips has lost 3 straight",
+    "Pro record 10-2 vs 12-5"
+   ],
+   "against": [],
+   "id": "4917037",
+   "head": "This fight is going to be a close fight, lean Ewing; most likely it ends on the cards",
+   "style": "Ewing (volume striker) vs Phillips (wrestler). Men's UFC bouts of this pairing since 2010 (175): 33% KO/TKO, 15% submission, 52% decision; the higher-rated man won 59% (all bouts: 57%)",
+   "styles": [
+    "volume striker",
+    "wrestler"
+   ],
+   "week": [
+    "Ewing made weight at 136 lb",
+    "Phillips made weight at 134.5 lb"
+   ],
+   "sure": 58.3,
+   "sides": [
+    "Kyler Phillips",
+    "Ethyn Ewing"
+   ],
+   "ticket": {
+    "ml": {
+     "sel": "Ethyn Ewing",
+     "p": 52,
+     "won": 52,
+     "n": 866
+    },
+    "finish": {
+     "sel": "decision",
+     "p": 67,
+     "won": 62,
+     "n": 118
+    }
+   },
+   "markets": {
+    "ml": [
+     {
+      "ans": "no",
+      "p": 48,
+      "won": 52,
+      "n": 866
+     },
+     {
+      "ans": "yes",
+      "p": 52,
+      "won": 52,
+      "n": 866
+     }
+    ],
+    "ko": [
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 87,
+      "n": 986
+     },
+     {
+      "ans": "no",
+      "p": 14,
+      "won": 87,
+      "n": 986
+     }
+    ],
+    "sub": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 93,
+      "n": 1360
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 1756
+     }
+    ],
+    "dec": [
+     {
+      "ans": "no",
+      "p": 33,
+      "won": 72,
+      "n": 504
+     },
+     {
+      "ans": "no",
+      "p": 35,
+      "won": 72,
+      "n": 504
+     }
+    ],
+    "kosub": [
+     {
+      "ans": "no",
+      "p": 16,
+      "won": 81,
+      "n": 729
+     },
+     {
+      "ans": "no",
+      "p": 17,
+      "won": 81,
+      "n": 729
+     }
+    ],
+    "finish": [
+     {
+      "ans": "no",
+      "p": 16,
+      "won": 81,
+      "n": 729
+     },
+     {
+      "ans": "no",
+      "p": 17,
+      "won": 81,
+      "n": 729
+     }
+    ],
+    "kodec": [
+     {
+      "ans": "no",
+      "p": 43,
+      "won": 57,
+      "n": 868
+     },
+     {
+      "ans": "no",
+      "p": 49,
+      "won": 50,
+      "n": 899
+     }
+    ],
+    "subdec": [
+     {
+      "ans": "no",
+      "p": 38,
+      "won": 65,
+      "n": 604
+     },
+     {
+      "ans": "no",
+      "p": 37,
+      "won": 65,
+      "n": 604
+     }
+    ],
+    "koonly": [
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 87,
+      "n": 986
+     },
+     {
+      "ans": "no",
+      "p": 14,
+      "won": 87,
+      "n": 986
+     }
+    ],
+    "subonly": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 93,
+      "n": 1360
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 1756
+     }
+    ],
+    "deconly": [
+     {
+      "ans": "no",
+      "p": 33,
+      "won": 72,
+      "n": 504
+     },
+     {
+      "ans": "no",
+      "p": 35,
+      "won": 72,
+      "n": 504
+     }
+    ],
+    "finishonly": [
+     {
+      "ans": "no",
+      "p": 16,
+      "won": 81,
+      "n": 729
+     },
+     {
+      "ans": "no",
+      "p": 17,
+      "won": 81,
+      "n": 729
+     }
+    ],
+    "cards": [
+     {
+      "ans": "no",
+      "p": 33,
+      "won": 72,
+      "n": 504
+     },
+     {
+      "ans": "no",
+      "p": 35,
+      "won": 72,
+      "n": 504
+     }
+    ],
+    "ud": [
+     {
+      "ans": "no",
+      "p": 26,
+      "won": 72,
+      "n": 487
+     },
+     {
+      "ans": "no",
+      "p": 27,
+      "won": 72,
+      "n": 487
+     }
+    ],
+    "sdmd": [
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 95,
+      "n": 2058
+     },
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 95,
+      "n": 2058
+     }
+    ],
+    "rd1only": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 94,
+      "n": 1124
+     },
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 94,
+      "n": 1124
+     }
+    ],
+    "rd12": [
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 89,
+      "n": 736
+     },
+     {
+      "ans": "no",
+      "p": 14,
+      "won": 89,
+      "n": 736
+     }
+    ],
+    "rdlastdec": [
+     {
+      "ans": "no",
+      "p": 35,
+      "won": 67,
+      "n": 466
+     },
+     {
+      "ans": "no",
+      "p": 37,
+      "won": 67,
+      "n": 466
+     }
+    ],
+    "rd1": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 94,
+      "n": 1124
+     },
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 94,
+      "n": 1124
+     }
+    ],
+    "kord1": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 93,
+      "n": 1856
+     },
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 93,
+      "n": 1856
+     }
+    ],
+    "subrd1": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 98,
+      "n": 3087
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3087
+     }
+    ],
+    "rd2": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 97,
+      "n": 704
+     },
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 92,
+      "n": 2351
+     }
+    ],
+    "kord2": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 2035
+     },
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 2035
+     }
+    ],
+    "subrd2": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 98,
+      "n": 3748
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3748
+     }
+    ],
+    "rd3": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 96,
+      "n": 3038
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 96,
+      "n": 3038
+     }
+    ],
+    "kord3": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 98,
+      "n": 3866
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 98,
+      "n": 3866
+     }
+    ],
+    "subrd3": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 99,
+      "n": 4235
+     },
+     {
+      "ans": "no",
+      "p": 0,
+      "won": 99,
+      "n": 4235
+     }
+    ],
+    "dist": [
+     {
+      "ans": "yes",
+      "p": 67,
+      "won": 69,
+      "n": 292
+     }
+    ],
+    "nodist": [
+     {
+      "ans": "no",
+      "p": 33,
+      "won": 69,
+      "n": 292
+     }
+    ],
+    "anyko": [
+     {
+      "ans": "no",
+      "p": 25,
+      "won": 75,
+      "n": 227
+     }
+    ],
+    "anysub": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 91,
+      "n": 546
+     }
+    ],
+    "anydec": [
+     {
+      "ans": "yes",
+      "p": 67,
+      "won": 69,
+      "n": 292
+     }
+    ],
+    "anyud": [
+     {
+      "ans": "yes",
+      "p": 53,
+      "won": 52,
+      "n": 374
+     }
+    ],
+    "anysdmd": [
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 90,
+      "n": 1118
+     }
+    ],
+    "first60": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 1456
+     }
+    ],
+    "last10": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 2132
+     }
+    ],
+    "anykord1": [
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 87,
+      "n": 530
+     }
+    ],
+    "anysubrd1": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 96,
+      "n": 609
+     }
+    ],
+    "anykord2": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 92,
+      "n": 804
+     }
+    ],
+    "anysubrd2": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 96,
+      "n": 1245
+     }
+    ],
+    "anykord3": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 96,
+      "n": 849
+     }
+    ],
+    "anysubrd3": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 97,
+      "n": 1968
+     }
+    ]
+   },
+   "expect": [
+    "ml:1",
+    "dist",
+    "anydec",
+    "anyud"
+   ],
+   "own_facts": "Ewing made weight at 136 lb",
+   "opp_facts": "Phillips made weight at 134.5 lb",
+   "opp_flag": false,
+   "call": {
+    "market": "Fight to Go the Distance",
+    "sel": "Yes",
+    "side": "Fight goes the distance",
+    "p": 67,
+    "won": 63,
+    "won_n": 57,
+    "price": "-175",
+    "why": [
+     "Ewing lands 7.4 strikes a minute and takes 4.5; Phillips lands 4.7 and takes 3.8",
+     "Phillips's wrestling (2.8 takedowns per 15 min) runs into Ewing's 100% takedown defense",
+     "Phillips has lost 3 straight",
+     "Pro record 10-2 vs 12-5"
+    ],
+    "p_ml": 52,
+    "p_dist": 67
+   },
+   "rank": 8
+  },
+  "401938970": {
+   "pick": "Malcolm Wellmaker",
+   "vs": "John Yannis",
+   "box": [
+    57,
+    43
+   ],
+   "p": 57,
+   "won": null,
+   "why": [
+    "Yannis moves up from bantamweight",
+    "3\" taller",
+    "Finishes 80% of wins; Yannis finished 2 times",
+    "2 pro losses vs 5"
+   ],
+   "against": [
+    "Yannis has 5 KO/TKO wins; Wellmaker has been knocked out once"
+   ],
+   "id": "5212854",
+   "head": "This fight is going to be a close fight, lean Wellmaker; most likely it ends by KO/TKO",
+   "style": "Wellmaker (power striker) vs Yannis (power striker). Men's UFC bouts of this pairing since 2010 (381): 55% KO/TKO, 7% submission, 38% decision; the higher-rated man won 55% (all bouts: 57%)",
+   "styles": [
+    "power striker",
+    "power striker"
+   ],
+   "week": [
+    "Wellmaker made weight at 146 lb",
+    "Wellmaker was knocked out in his last fight, 2 months ago",
+    "Wellmaker moves up from bantamweight",
+    "Yannis made weight at 146 lb",
+    "Yannis moves up from bantamweight"
+   ],
+   "sure": 56.9,
+   "sides": [
+    "John Yannis",
+    "Malcolm Wellmaker"
+   ],
+   "ticket": {
+    "ml": {
+     "sel": "Malcolm Wellmaker",
+     "p": 57,
+     "won": 58,
+     "n": 920
+    },
+    "finish": {
+     "sel": "KO/TKO",
+     "p": 47,
+     "won": 46,
+     "n": 512
+    }
+   },
+   "markets": {
+    "ml": [
+     {
+      "ans": "no",
+      "p": 43,
+      "won": 58,
+      "n": 920
+     },
+     {
+      "ans": "yes",
+      "p": 57,
+      "won": 58,
+      "n": 920
+     }
+    ],
+    "ko": [
+     {
+      "ans": "no",
+      "p": 22,
+      "won": 81,
+      "n": 613
+     },
+     {
+      "ans": "no",
+      "p": 25,
+      "won": 71,
+      "n": 410
+     }
+    ],
+    "sub": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 1756
+     },
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 93,
+      "n": 1360
+     }
+    ],
+    "dec": [
+     {
+      "ans": "no",
+      "p": 17,
+      "won": 83,
+      "n": 806
+     },
+     {
+      "ans": "no",
+      "p": 23,
+      "won": 79,
+      "n": 828
+     }
+    ],
+    "kosub": [
+     {
+      "ans": "no",
+      "p": 25,
+      "won": 73,
+      "n": 709
+     },
+     {
+      "ans": "no",
+      "p": 34,
+      "won": 66,
+      "n": 565
+     }
+    ],
+    "finish": [
+     {
+      "ans": "no",
+      "p": 25,
+      "won": 73,
+      "n": 709
+     },
+     {
+      "ans": "no",
+      "p": 34,
+      "won": 66,
+      "n": 565
+     }
+    ],
+    "kodec": [
+     {
+      "ans": "no",
+      "p": 39,
+      "won": 62,
+      "n": 743
+     },
+     {
+      "ans": "no",
+      "p": 49,
+      "won": 50,
+      "n": 899
+     }
+    ],
+    "subdec": [
+     {
+      "ans": "no",
+      "p": 21,
+      "won": 79,
+      "n": 616
+     },
+     {
+      "ans": "no",
+      "p": 32,
+      "won": 67,
+      "n": 636
+     }
+    ],
+    "koonly": [
+     {
+      "ans": "no",
+      "p": 22,
+      "won": 81,
+      "n": 613
+     },
+     {
+      "ans": "no",
+      "p": 25,
+      "won": 71,
+      "n": 410
+     }
+    ],
+    "subonly": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 1756
+     },
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 93,
+      "n": 1360
+     }
+    ],
+    "deconly": [
+     {
+      "ans": "no",
+      "p": 17,
+      "won": 83,
+      "n": 806
+     },
+     {
+      "ans": "no",
+      "p": 23,
+      "won": 79,
+      "n": 828
+     }
+    ],
+    "finishonly": [
+     {
+      "ans": "no",
+      "p": 25,
+      "won": 73,
+      "n": 709
+     },
+     {
+      "ans": "no",
+      "p": 34,
+      "won": 66,
+      "n": 565
+     }
+    ],
+    "cards": [
+     {
+      "ans": "no",
+      "p": 17,
+      "won": 83,
+      "n": 806
+     },
+     {
+      "ans": "no",
+      "p": 23,
+      "won": 79,
+      "n": 828
+     }
+    ],
+    "ud": [
+     {
+      "ans": "no",
+      "p": 14,
+      "won": 88,
+      "n": 1024
+     },
+     {
+      "ans": "no",
+      "p": 18,
+      "won": 83,
+      "n": 1038
+     }
+    ],
+    "sdmd": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 96,
+      "n": 2159
+     },
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 95,
+      "n": 2058
+     }
+    ],
+    "rd1only": [
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 89,
+      "n": 1512
+     },
+     {
+      "ans": "no",
+      "p": 18,
+      "won": 79,
+      "n": 975
+     }
+    ],
+    "rd12": [
+     {
+      "ans": "no",
+      "p": 21,
+      "won": 79,
+      "n": 835
+     },
+     {
+      "ans": "no",
+      "p": 29,
+      "won": 69,
+      "n": 625
+     }
+    ],
+    "rdlastdec": [
+     {
+      "ans": "no",
+      "p": 21,
+      "won": 79,
+      "n": 741
+     },
+     {
+      "ans": "no",
+      "p": 29,
+      "won": 74,
+      "n": 774
+     }
+    ],
+    "rd1": [
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 89,
+      "n": 1512
+     },
+     {
+      "ans": "no",
+      "p": 18,
+      "won": 79,
+      "n": 975
+     }
+    ],
+    "kord1": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 88,
+      "n": 1044
+     },
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 88,
+      "n": 1044
+     }
+    ],
+    "subrd1": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 98,
+      "n": 3087
+     },
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 98,
+      "n": 3087
+     }
+    ],
+    "rd2": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 92,
+      "n": 2351
+     },
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 89,
+      "n": 1080
+     }
+    ],
+    "kord2": [
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 93,
+      "n": 1830
+     },
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 93,
+      "n": 1830
+     }
+    ],
+    "subrd2": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 3748
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 98,
+      "n": 3748
+     }
+    ],
+    "rd3": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 96,
+      "n": 3038
+     },
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 96,
+      "n": 1250
+     }
+    ],
+    "kord3": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 98,
+      "n": 3866
+     },
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 98,
+      "n": 3866
+     }
+    ],
+    "subrd3": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 99,
+      "n": 4235
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 99,
+      "n": 4235
+     }
+    ],
+    "dist": [
+     {
+      "ans": "no",
+      "p": 41,
+      "won": 58,
+      "n": 565
+     }
+    ],
+    "nodist": [
+     {
+      "ans": "yes",
+      "p": 59,
+      "won": 58,
+      "n": 565
+     }
+    ],
+    "anyko": [
+     {
+      "ans": "no",
+      "p": 47,
+      "won": 51,
+      "n": 340
+     }
+    ],
+    "anysub": [
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 88,
+      "n": 511
+     }
+    ],
+    "anydec": [
+     {
+      "ans": "no",
+      "p": 41,
+      "won": 58,
+      "n": 565
+     }
+    ],
+    "anyud": [
+     {
+      "ans": "no",
+      "p": 32,
+      "won": 69,
+      "n": 372
+     }
+    ],
+    "anysdmd": [
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 91,
+      "n": 894
+     }
+    ],
+    "first60": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 97,
+      "n": 1456
+     }
+    ],
+    "last10": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 2132
+     }
+    ],
+    "anykord1": [
+     {
+      "ans": "no",
+      "p": 25,
+      "won": 78,
+      "n": 445
+     }
+    ],
+    "anysubrd1": [
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 94,
+      "n": 865
+     }
+    ],
+    "anykord2": [
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 87,
+      "n": 864
+     }
+    ],
+    "anysubrd2": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 96,
+      "n": 1245
+     }
+    ],
+    "anykord3": [
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 93,
+      "n": 1224
+     }
+    ],
+    "anysubrd3": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 1968
+     }
+    ]
+   },
+   "expect": [
+    "ml:1",
+    "nodist"
+   ],
+   "own_facts": "Wellmaker made weight at 146 lb; Wellmaker was knocked out in his last fight, 2 months ago; Wellmaker moves up from bantamweight",
+   "opp_facts": "Yannis made weight at 146 lb; Yannis moves up from bantamweight",
+   "opp_flag": false,
+   "call": {
+    "market": "Moneyline",
+    "sel": "Malcolm Wellmaker",
+    "side": "Wellmaker wins",
+    "p": 57,
+    "won": 60,
+    "won_n": 242,
+    "price": "-155",
+    "why": [
+     "Yannis moves up from bantamweight",
+     "3\" taller",
+     "Finishes 80% of wins; Yannis finished 2 times",
+     "2 pro losses vs 5"
+    ],
+    "p_ml": 57,
+    "p_dist": 41
+   },
+   "rank": 9
+  },
+  "401913649": {
+   "pick": "Charles Oliveira",
+   "vs": "Diego Lopes",
+   "box": [
+    63,
+    37
+   ],
+   "p": 63,
+   "won": null,
+   "why": [
+    "Oliveira has 4 KO/TKO wins; Lopes has been knocked out once",
+    "Lopes moves up from featherweight",
+    "UFC rating 1779 vs 1635",
+    "36 UFC fights to Lopes's 11"
+   ],
+   "against": [
+    "Lopes has 10 submission wins; Oliveira has been submitted 5 times",
+    "Lopes has 9 KO/TKO wins; Oliveira has been knocked out 3 times"
+   ],
+   "id": "2504169",
+   "head": "This fight is going to be Oliveira by submission",
+   "style": "Oliveira (grappler) vs Lopes (grappler). Men's UFC bouts of this pairing since 2010 (271): 34% KO/TKO, 28% submission, 38% decision; the higher-rated man won 59% (all bouts: 57%)",
+   "styles": [
+    "grappler",
+    "grappler"
+   ],
+   "week": [
+    "Oliveira made weight at 155.5 lb",
+    "MMA Mania: “Last time at 155? Charles Oliveira endures yet another disturbing weight cut ahead of UFC 335 main event | Video” (12/12)",
+    "Sherdog: “'Nothing happened': Charles Oliveira plays down UFC 335 cut talk” (12/09)",
+    "Lopes made weight at 156 lb",
+    "Lopes moves up from featherweight"
+   ],
+   "sure": 53.4,
+   "sides": [
+    "Charles Oliveira",
+    "Diego Lopes"
+   ],
+   "ticket": {
+    "ml": {
+     "sel": "Charles Oliveira",
+     "p": 63,
+     "won": 63,
+     "n": 794
+    },
+    "finish": {
+     "sel": "submission",
+     "p": 42,
+     "won": 38,
+     "n": 286
+    }
+   },
+   "markets": {
+    "ml": [
+     {
+      "ans": "yes",
+      "p": 63,
+      "won": 63,
+      "n": 794
+     },
+     {
+      "ans": "no",
+      "p": 37,
+      "won": 63,
+      "n": 794
+     }
+    ],
+    "ko": [
+     {
+      "ans": "no",
+      "p": 16,
+      "won": 83,
+      "n": 900
+     },
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 83,
+      "n": 900
+     }
+    ],
+    "sub": [
+     {
+      "ans": "no",
+      "p": 30,
+      "won": 76,
+      "n": 45
+     },
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 87,
+      "n": 553
+     }
+    ],
+    "dec": [
+     {
+      "ans": "no",
+      "p": 17,
+      "won": 83,
+      "n": 806
+     },
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 91,
+      "n": 274
+     }
+    ],
+    "kosub": [
+     {
+      "ans": "no",
+      "p": 46,
+      "won": 56,
+      "n": 220
+     },
+     {
+      "ans": "no",
+      "p": 28,
+      "won": 73,
+      "n": 709
+     }
+    ],
+    "finish": [
+     {
+      "ans": "no",
+      "p": 46,
+      "won": 56,
+      "n": 220
+     },
+     {
+      "ans": "no",
+      "p": 28,
+      "won": 73,
+      "n": 709
+     }
+    ],
+    "kodec": [
+     {
+      "ans": "no",
+      "p": 32,
+      "won": 69,
+      "n": 654
+     },
+     {
+      "ans": "no",
+      "p": 25,
+      "won": 72,
+      "n": 519
+     }
+    ],
+    "subdec": [
+     {
+      "ans": "no",
+      "p": 47,
+      "won": 55,
+      "n": 455
+     },
+     {
+      "ans": "no",
+      "p": 22,
+      "won": 79,
+      "n": 616
+     }
+    ],
+    "koonly": [
+     {
+      "ans": "no",
+      "p": 16,
+      "won": 83,
+      "n": 900
+     },
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 83,
+      "n": 900
+     }
+    ],
+    "subonly": [
+     {
+      "ans": "no",
+      "p": 30,
+      "won": 76,
+      "n": 45
+     },
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 87,
+      "n": 553
+     }
+    ],
+    "deconly": [
+     {
+      "ans": "no",
+      "p": 17,
+      "won": 83,
+      "n": 806
+     },
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 91,
+      "n": 274
+     }
+    ],
+    "finishonly": [
+     {
+      "ans": "no",
+      "p": 46,
+      "won": 56,
+      "n": 220
+     },
+     {
+      "ans": "no",
+      "p": 28,
+      "won": 73,
+      "n": 709
+     }
+    ],
+    "cards": [
+     {
+      "ans": "no",
+      "p": 17,
+      "won": 83,
+      "n": 806
+     },
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 91,
+      "n": 274
+     }
+    ],
+    "ud": [
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 88,
+      "n": 1024
+     },
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 93,
+      "n": 540
+     }
+    ],
+    "sdmd": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 96,
+      "n": 2159
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 96,
+      "n": 2159
+     }
+    ],
+    "rd1only": [
+     {
+      "ans": "no",
+      "p": 16,
+      "won": 79,
+      "n": 975
+     },
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 94,
+      "n": 1124
+     }
+    ],
+    "rd12": [
+     {
+      "ans": "no",
+      "p": 29,
+      "won": 69,
+      "n": 625
+     },
+     {
+      "ans": "no",
+      "p": 17,
+      "won": 82,
+      "n": 1028
+     }
+    ],
+    "rd34": [
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 90,
+      "n": 108
+     },
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 91,
+      "n": 233
+     }
+    ],
+    "rdlastdec": [
+     {
+      "ans": "no",
+      "p": 21,
+      "won": 79,
+      "n": 741
+     },
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 88,
+      "n": 376
+     }
+    ],
+    "rd1": [
+     {
+      "ans": "no",
+      "p": 16,
+      "won": 79,
+      "n": 975
+     },
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 94,
+      "n": 1124
+     }
+    ],
+    "kord1": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 93,
+      "n": 1856
+     },
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 93,
+      "n": 1856
+     }
+    ],
+    "subrd1": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 86,
+      "n": 254
+     },
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 98,
+      "n": 3087
+     }
+    ],
+    "rd2": [
+     {
+      "ans": "no",
+      "p": 12,
+      "won": 89,
+      "n": 1080
+     },
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 92,
+      "n": 2351
+     }
+    ],
+    "kord2": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 2035
+     },
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 2035
+     }
+    ],
+    "subrd2": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 93,
+      "n": 496
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 98,
+      "n": 3748
+     }
+    ],
+    "rd3": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 96,
+      "n": 1250
+     },
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 96,
+      "n": 3038
+     }
+    ],
+    "kord3": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 98,
+      "n": 3866
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 98,
+      "n": 3866
+     }
+    ],
+    "subrd3": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 97,
+      "n": 65
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 99,
+      "n": 4235
+     }
+    ],
+    "rd4": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 96,
+      "n": 68
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 97,
+      "n": 374
+     }
+    ],
+    "kord4": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 423
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 423
+     }
+    ],
+    "subrd4": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 99,
+      "n": 442
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 99,
+      "n": 442
+     }
+    ],
+    "rd5": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 430
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 97,
+      "n": 430
+     }
+    ],
+    "kord5": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 442
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 98,
+      "n": 442
+     }
+    ],
+    "subrd5": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 99,
+      "n": 442
+     },
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 99,
+      "n": 442
+     }
+    ],
+    "dist": [
+     {
+      "ans": "no",
+      "p": 27,
+      "won": 70,
+      "n": 146
+     }
+    ],
+    "nodist": [
+     {
+      "ans": "yes",
+      "p": 73,
+      "won": 70,
+      "n": 146
+     }
+    ],
+    "anyko": [
+     {
+      "ans": "no",
+      "p": 31,
+      "won": 63,
+      "n": 380
+     }
+    ],
+    "anysub": [
+     {
+      "ans": "no",
+      "p": 42,
+      "won": 70,
+      "n": 37
+     }
+    ],
+    "anydec": [
+     {
+      "ans": "no",
+      "p": 27,
+      "won": 70,
+      "n": 146
+     }
+    ],
+    "anyud": [
+     {
+      "ans": "no",
+      "p": 21,
+      "won": 78,
+      "n": 186
+     }
+    ],
+    "anysdmd": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 91,
+      "n": 894
+     }
+    ],
+    "first60": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 94,
+      "n": 694
+     }
+    ],
+    "last10": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 2132
+     }
+    ],
+    "anykord1": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 87,
+      "n": 530
+     }
+    ],
+    "anysubrd1": [
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 80,
+      "n": 173
+     }
+    ],
+    "anykord2": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 92,
+      "n": 804
+     }
+    ],
+    "anysubrd2": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 93,
+      "n": 166
+     }
+    ],
+    "anykord3": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 93,
+      "n": 1224
+     }
+    ],
+    "anysubrd3": [
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 96,
+      "n": 182
+     }
+    ],
+    "anykord4": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 94,
+      "n": 144
+     }
+    ],
+    "anysubrd4": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 98,
+      "n": 215
+     }
+    ],
+    "anykord5": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 96,
+      "n": 187
+     }
+    ],
+    "anysubrd5": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 99,
+      "n": 221
+     }
+    ]
+   },
+   "expect": [
+    "ml:0",
+    "nodist"
+   ],
+   "own_facts": "Oliveira made weight at 155.5 lb; MMA Mania: “Last time at 155? Charles Oliveira endures yet another disturbing weight cut ahead of UFC 335 main event | Video” (12/12); Sherdog: “'Nothing happened': Charles Oliveira plays down UFC 335 cut talk” (12/09)",
+   "opp_facts": "Lopes made weight at 156 lb; Lopes moves up from featherweight",
+   "opp_flag": false,
+   "call": {
+    "market": "Fight to Go the Distance",
+    "sel": "No",
+    "side": "Fight does not go the distance",
+    "p": 73,
+    "won": 67,
+    "won_n": 82,
+    "price": "-295",
+    "why": [
+     "Oliveira has 4 KO/TKO wins; Lopes has been knocked out once",
+     "Lopes moves up from featherweight",
+     "UFC rating 1779 vs 1635",
+     "36 UFC fights to Lopes's 11"
+    ],
+    "p_ml": 63,
+    "p_dist": 27
+   },
+   "rank": 10
+  },
+  "401937587": {
+   "pick": "Chase Hooper",
+   "vs": "Chris Padilla",
+   "box": [
+    56,
+    44
+   ],
+   "p": 56,
+   "won": null,
+   "why": [
+    "Hooper has 8 submission wins; Padilla has been submitted 2 times",
+    "Hooper has 4 KO/TKO wins; Padilla has been knocked out once",
+    "15 UFC fights to Padilla's 6",
+    "4\" taller"
+   ],
+   "against": [
+    "Padilla has 9 KO/TKO wins; Hooper has been knocked out 2 times",
+    "Hooper's wrestling (2.8 takedowns per 15 min) runs into Padilla's 83% takedown defense"
+   ],
+   "id": "4354421",
+   "head": "This fight is going to be a close fight, lean Hooper; most likely it ends on the cards",
+   "style": "Hooper (wrestler) vs Padilla (volume striker). Men's UFC bouts of this pairing since 2010 (175): 33% KO/TKO, 15% submission, 52% decision; the higher-rated man won 59% (all bouts: 57%)",
+   "styles": [
+    "wrestler",
+    "volume striker"
+   ],
+   "week": [
+    "Hooper made weight at 155.5 lb",
+    "Padilla made weight at 154.5 lb"
+   ],
+   "sure": 50.3,
+   "sides": [
+    "Chris Padilla",
+    "Chase Hooper"
+   ],
+   "ticket": {
+    "ml": {
+     "sel": "Chase Hooper",
+     "p": 56,
+     "won": 58,
+     "n": 920
+    },
+    "finish": {
+     "sel": "decision",
+     "p": 39,
+     "won": 40,
+     "n": 106
+    }
+   },
+   "markets": {
+    "ml": [
+     {
+      "ans": "no",
+      "p": 44,
+      "won": 58,
+      "n": 920
+     },
+     {
+      "ans": "yes",
+      "p": 56,
+      "won": 58,
+      "n": 920
+     }
+    ],
+    "ko": [
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 81,
+      "n": 613
+     },
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 87,
+      "n": 986
+     }
+    ],
+    "sub": [
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 93,
+      "n": 1360
+     },
+     {
+      "ans": "no",
+      "p": 21,
+      "won": 75,
+      "n": 158
+     }
+    ],
+    "dec": [
+     {
+      "ans": "no",
+      "p": 17,
+      "won": 83,
+      "n": 806
+     },
+     {
+      "ans": "no",
+      "p": 22,
+      "won": 79,
+      "n": 828
+     }
+    ],
+    "kosub": [
+     {
+      "ans": "no",
+      "p": 27,
+      "won": 73,
+      "n": 709
+     },
+     {
+      "ans": "no",
+      "p": 34,
+      "won": 66,
+      "n": 565
+     }
+    ],
+    "finish": [
+     {
+      "ans": "no",
+      "p": 27,
+      "won": 73,
+      "n": 709
+     },
+     {
+      "ans": "no",
+      "p": 34,
+      "won": 66,
+      "n": 565
+     }
+    ],
+    "kodec": [
+     {
+      "ans": "no",
+      "p": 37,
+      "won": 62,
+      "n": 743
+     },
+     {
+      "ans": "no",
+      "p": 35,
+      "won": 69,
+      "n": 654
+     }
+    ],
+    "subdec": [
+     {
+      "ans": "no",
+      "p": 24,
+      "won": 79,
+      "n": 616
+     },
+     {
+      "ans": "no",
+      "p": 43,
+      "won": 55,
+      "n": 500
+     }
+    ],
+    "koonly": [
+     {
+      "ans": "no",
+      "p": 20,
+      "won": 81,
+      "n": 613
+     },
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 87,
+      "n": 986
+     }
+    ],
+    "subonly": [
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 93,
+      "n": 1360
+     },
+     {
+      "ans": "no",
+      "p": 21,
+      "won": 75,
+      "n": 158
+     }
+    ],
+    "deconly": [
+     {
+      "ans": "no",
+      "p": 17,
+      "won": 83,
+      "n": 806
+     },
+     {
+      "ans": "no",
+      "p": 22,
+      "won": 79,
+      "n": 828
+     }
+    ],
+    "finishonly": [
+     {
+      "ans": "no",
+      "p": 27,
+      "won": 73,
+      "n": 709
+     },
+     {
+      "ans": "no",
+      "p": 34,
+      "won": 66,
+      "n": 565
+     }
+    ],
+    "cards": [
+     {
+      "ans": "no",
+      "p": 17,
+      "won": 83,
+      "n": 806
+     },
+     {
+      "ans": "no",
+      "p": 22,
+      "won": 79,
+      "n": 828
+     }
+    ],
+    "ud": [
+     {
+      "ans": "no",
+      "p": 13,
+      "won": 88,
+      "n": 1024
+     },
+     {
+      "ans": "no",
+      "p": 17,
+      "won": 83,
+      "n": 1038
+     }
+    ],
+    "sdmd": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 96,
+      "n": 2159
+     },
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 96,
+      "n": 2159
+     }
+    ],
+    "rd1only": [
+     {
+      "ans": "no",
+      "p": 14,
+      "won": 89,
+      "n": 1512
+     },
+     {
+      "ans": "no",
+      "p": 18,
+      "won": 79,
+      "n": 975
+     }
+    ],
+    "rd12": [
+     {
+      "ans": "no",
+      "p": 23,
+      "won": 79,
+      "n": 835
+     },
+     {
+      "ans": "no",
+      "p": 29,
+      "won": 69,
+      "n": 625
+     }
+    ],
+    "rdlastdec": [
+     {
+      "ans": "no",
+      "p": 21,
+      "won": 79,
+      "n": 741
+     },
+     {
+      "ans": "no",
+      "p": 27,
+      "won": 74,
+      "n": 774
+     }
+    ],
+    "rd1": [
+     {
+      "ans": "no",
+      "p": 14,
+      "won": 89,
+      "n": 1512
+     },
+     {
+      "ans": "no",
+      "p": 18,
+      "won": 79,
+      "n": 975
+     }
+    ],
+    "kord1": [
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 88,
+      "n": 1044
+     },
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 93,
+      "n": 1856
+     }
+    ],
+    "subrd1": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 98,
+      "n": 3087
+     },
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 86,
+      "n": 254
+     }
+    ],
+    "rd2": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 92,
+      "n": 2351
+     },
+     {
+      "ans": "no",
+      "p": 11,
+      "won": 89,
+      "n": 1080
+     }
+    ],
+    "kord2": [
+     {
+      "ans": "no",
+      "p": 6,
+      "won": 93,
+      "n": 1830
+     },
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 2035
+     }
+    ],
+    "subrd2": [
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 98,
+      "n": 3748
+     },
+     {
+      "ans": "no",
+      "p": 7,
+      "won": 93,
+      "n": 496
+     }
+    ],
+    "rd3": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 96,
+      "n": 3038
+     },
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 96,
+      "n": 1250
+     }
+    ],
+    "kord3": [
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 98,
+      "n": 3866
+     },
+     {
+      "ans": "no",
+      "p": 2,
+      "won": 98,
+      "n": 3866
+     }
+    ],
+    "subrd3": [
+     {
+      "ans": "no",
+      "p": 1,
+      "won": 99,
+      "n": 4235
+     },
+     {
+      "ans": "no",
+      "p": 3,
+      "won": 99,
+      "n": 4235
+     }
+    ],
+    "dist": [
+     {
+      "ans": "no",
+      "p": 39,
+      "won": 61,
+      "n": 418
+     }
+    ],
+    "nodist": [
+     {
+      "ans": "yes",
+      "p": 61,
+      "won": 61,
+      "n": 418
+     }
+    ],
+    "anyko": [
+     {
+      "ans": "no",
+      "p": 33,
+      "won": 63,
+      "n": 380
+     }
+    ],
+    "anysub": [
+     {
+      "ans": "no",
+      "p": 28,
+      "won": 69,
+      "n": 170
+     }
+    ],
+    "anydec": [
+     {
+      "ans": "no",
+      "p": 39,
+      "won": 61,
+      "n": 418
+     }
+    ],
+    "anyud": [
+     {
+      "ans": "no",
+      "p": 30,
+      "won": 69,
+      "n": 372
+     }
+    ],
+    "anysdmd": [
+     {
+      "ans": "no",
+      "p": 8,
+      "won": 91,
+      "n": 894
+     }
+    ],
+    "first60": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 97,
+      "n": 1456
+     }
+    ],
+    "last10": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 2132
+     }
+    ],
+    "anykord1": [
+     {
+      "ans": "no",
+      "p": 18,
+      "won": 84,
+      "n": 617
+     }
+    ],
+    "anysubrd1": [
+     {
+      "ans": "no",
+      "p": 15,
+      "won": 85,
+      "n": 433
+     }
+    ],
+    "anykord2": [
+     {
+      "ans": "no",
+      "p": 10,
+      "won": 87,
+      "n": 864
+     }
+    ],
+    "anysubrd2": [
+     {
+      "ans": "no",
+      "p": 9,
+      "won": 92,
+      "n": 723
+     }
+    ],
+    "anykord3": [
+     {
+      "ans": "no",
+      "p": 5,
+      "won": 93,
+      "n": 1224
+     }
+    ],
+    "anysubrd3": [
+     {
+      "ans": "no",
+      "p": 4,
+      "won": 97,
+      "n": 1968
+     }
+    ]
+   },
+   "expect": [
+    "ml:1",
+    "nodist"
+   ],
+   "own_facts": "Hooper made weight at 155.5 lb",
+   "opp_facts": "Padilla made weight at 154.5 lb",
+   "opp_flag": false,
+   "call": {
+    "market": "Fight to Go the Distance",
+    "sel": "No",
+    "side": "Fight does not go the distance",
+    "p": 61,
+    "won": 64,
+    "won_n": 102,
+    "price": "-250",
+    "why": [
+     "Hooper has 8 submission wins; Padilla has been submitted 2 times",
+     "Hooper has 4 KO/TKO wins; Padilla has been knocked out once",
+     "15 UFC fights to Padilla's 6",
+     "4\" taller"
+    ],
+    "p_ml": 56,
+    "p_dist": 39
+   },
+   "rank": 11
   }
  },
  "all": {

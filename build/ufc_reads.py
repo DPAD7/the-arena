@@ -913,9 +913,24 @@ def why(r, s, M, z, FE):
         "durability": lambda: "Finished %s as a pro, %s %s" % (times(durn(r, s)), op, times(durn(r, o))),
         "debut": lambda: "%s makes a UFC debut" % op,
     }
+    # trivia is never a reason (Jose, Dec 12, 2026: "Younger (27.1 vs 27.6)", "1\" taller"):
+    # a gap under these is not said, however much it moves the model
+    dif = lambda c: abs(g(s, c) - g(o, c))
+    small = {
+        "age": lambda: dif("age") < 3, "reach": lambda: dif("reach") < 2, "height": lambda: dif("height") < 2,
+        "r1": lambda: not dif("r1") >= 10, "late": lambda: not dif("late") >= 10,
+        "strike_diff": lambda: abs((g(s, "slpm") - g(s, "sapm")) - (g(o, "slpm") - g(o, "sapm"))) < 1.0,
+        "slpm": lambda: dif("slpm") < 0.8, "sapm": lambda: dif("sapm") < 0.8, "acc": lambda: dif("acc") < 0.05,
+        "subpm": lambda: dif("subpm") < 0.5, "kdpm": lambda: dif("kdpm") < 0.3, "tdpm": lambda: dif("tdpm") < 1.0,
+        "elo": lambda: dif("elo") < 40, "layoff": lambda: True, "ufc_exp": lambda: True,
+        "ufc_n": lambda: dif("n") < 5, "pro_n": lambda: True, "pro_losses": lambda: dif("pl") < 2,
+        "tddef": lambda: dif("tddef") < 0.1, "ctrl": lambda: dif("ctrl_share") < 0.15,
+    }
     out = []
     for _, c in drops:
         try:
+            if c in small and small[c]():
+                continue
             out.append(T[c]())
         except Exception:
             continue
@@ -1669,6 +1684,280 @@ def fw_flag(v):
     return short14 or bool(v.get("short_notice_debut")) or bool(v.get("missed_weight"))
 
 
+# ---------------------------------------------------------------- the write-up (Dec 12, 2026)
+# Jose, Dec 12, 2026: sellable picks. Every men's fight gets a write-up -- "this
+# fight is going to be X; if you play it, these are the plays" -- with the exact
+# market, the matchup reasons (never trivia: no age gap under 3 years, no reach
+# or height edge under 2"), the fight-week news, and a rank 1..N over the whole
+# card by how sure we are of the play (Jose, 11:06 a.m.: "rank every fight").
+#
+# Fight-week news comes from build/ufc_news.py (Sherdog's weigh-in results, ESPN's
+# MMA news API, MMA Fighting and MMA Mania RSS; Tapology is tried and refuses plain
+# requests) and from each man's UFC Stats history here (hist_flags). None of these
+# flags is in the winner model yet: each is said as a fact until its 2010-now
+# backtest (Phase B, scratchpad ufc_plays_backtest.md) shows it moves the result.
+
+STYLES = ("wrestler", "grappler", "power striker", "volume striker", "balanced", "newcomer")
+
+
+def style_of(g, s):
+    """a man's style from his UFC Stats numbers as of the morning of the bout:
+         wrestler        2.3+ takedowns per 15 min and 60%+ of the grappling control
+         grappler        0.9+ submission tries per 15 min, or a third of his UFC wins by submission (2+)
+         power striker   0.6+ knockdowns per 15 min, or 40% of his UFC wins by KO/TKO (2+)
+         volume striker  4.5+ significant strikes landed a minute
+         balanced        none of those
+         newcomer        no UFC fight yet
+       the cut points are each stat's top quartile over men's bouts 2010-26.
+       g(side, col) -> float. Pressure vs counter is not mapped: UFC Stats has no
+       position or cage-cutting numbers, and the anim/ cuts cover too few bouts
+       (Phase B)."""
+    n = g(s, "n")
+    if not n == n or n < 1:
+        return "newcomer"
+    num = lambda c: g(s, c) if g(s, c) == g(s, c) else 0.0
+    kr, sr = num("ko_wins") / n, num("sub_wins") / n
+    if num("tdpm") >= 2.3 and num("ctrl_share") >= 0.6:
+        return "wrestler"
+    if num("subpm") >= 0.9 or (sr >= 0.34 and num("sub_wins") >= 2):
+        return "grappler"
+    if num("kdpm") >= 0.6 or (kr >= 0.4 and num("ko_wins") >= 2):
+        return "power striker"
+    if num("slpm") >= 4.5:
+        return "volume striker"
+    return "balanced"
+
+
+def pair_key(a, b):
+    return " vs ".join(sorted((a, b)))
+
+
+def style_table(h):
+    """every style pairing over men's decided UFC bouts 2010-now, from the bouts
+       table's point-in-time stats: bouts, how they ended (KO/TKO incl. DQ, sub,
+       decision) and how often the higher-rated man (UFC rating) won. Computed
+       each run from data/ufc_hist/bouts.parquet; nothing typed in.
+       Measured Dec 12, 2026 (scratchpad style/s1.py): the decision rate of a
+       pairing holds from 2010-19 to 2020-26 (r = 0.80 over pairings of 80+), the
+       favorite's rate less so (r = 0.58), so both are shrunk toward the whole
+       field by n / (n + 300) before they move a rank."""
+    B = h["bouts"]
+    B = B[~B.wc.astype(str).str.contains("Women") & B.winner.isin(["red", "blue"])]
+    g = lambda s, c: B[s + "_" + c].astype(float)
+    sa = [style_of(lambda s, c, i=i: g(s, c).iat[i], "a") for i in range(len(B))]
+    sb = [style_of(lambda s, c, i=i: g(s, c).iat[i], "b") for i in range(len(B))]
+    m = B.method.astype(str)
+    T = pd.DataFrame(dict(pair=[pair_key(x, y) for x, y in zip(sa, sb)], ko=m.isin(["KO/TKO", "DQ"]).values,
+                          sub=m.eq("SUB").values, dec=m.str.contains("DEC").values,
+                          rated=((B.a_elo - B.b_elo).abs() >= 1).values,
+                          favwon=np.where(B.a_elo >= B.b_elo, B.a_won == 1, B.a_won == 0)))
+    out = {}
+    for k, q in T.groupby("pair"):
+        r = q[q.rated]
+        out[k] = dict(n=len(q), ko=q.ko.mean(), sub=q["sub"].mean(), dec=q.dec.mean(), fav=r.favwon.mean() if len(r) else np.nan)
+    r = T[T.rated]
+    out["_all"] = dict(n=len(T), ko=T.ko.mean(), sub=T["sub"].mean(), dec=T.dec.mean(), fav=r.favwon.mean())
+    return out
+
+
+def hist_flags(h, u, d, wc):
+    """a man's fight-week facts from his UFC Stats history before the day: his UFC
+       debut, his last fight (a loss by KO/TKO, and how long ago), his layoff, and
+       a move up or down from the division of his last UFC bout"""
+    H = h["history"]
+    q = H[(H.fighter_url == u) & (H.date < str(d)[:10])].sort_values("date")
+    o = dict(debut=ufc_events_before(h, u, d) == 0)
+    if q.empty:
+        return o
+    last = q.iloc[-1]
+    days = (pd.Timestamp(d) - pd.Timestamp(last.date)).days
+    o.update(last_result=last.result, last_method=str(last.method), last_days=int(days))
+    o["ko_loss_last"] = last.result == "L" and str(last.method) in ("KO/TKO",)
+    o["layoff_m"] = days / 30.4
+    F = h["fights"].drop_duplicates("fight_url").set_index("fight_url")
+    ufc = [fu for fu in q.fight_url if fu in F.index]
+    if ufc:
+        pw = str(F.loc[ufc[-1]].weight_class)
+        a, b = wc_lb(pw), wc_lb(wc)
+        if a == a and b == b and a != b and "Catch" not in pw and "Catch" not in str(wc):
+            o["div_move"] = ("up" if b > a else "down", pw)
+    return o
+
+
+def news_for(news, name):
+    """the news read's entries for a man, by his full name folded (ufc_news.fold)"""
+    import ufc_news
+    k = " ".join(ufc_news.fold(name))
+    wi = next((v for n, v in (news.get("weigh_in") or {}).items() if " ".join(ufc_news.fold(n)) == k), None)
+    hl = next((v for n, v in (news.get("headlines") or {}).items() if " ".join(ufc_news.fold(n)) == k), [])
+    return wi, hl
+
+
+def week_lines(name, hf, wi, hl, wiki):
+    """a man's fight-week facts in words: the weigh-in, Wikipedia's replacement and
+       notice, his last fight and layoff from UFC Stats, a division move, the news"""
+    sur = _sur(name)
+    out = []
+    if wi and wi.get("missed"):
+        s = "%s missed weight at %g lb" % (sur, wi["lbs"])
+        if wi.get("catchweight"):
+            s += ", fight moved to a %d-lb catchweight" % wi["catchweight"]
+        if wi.get("fine_pct"):
+            s += ", fined %d%% of his purse" % wi["fine_pct"]
+        out.append(s + " (Sherdog weigh-in results)")
+    elif not (wiki or {}).get("missed_weight") and wi:
+        out.append("%s made weight at %g lb" % (sur, wi["lbs"]))
+    out += fact_lines(name, wiki)
+    if hf.get("debut") and not any("debut" in x for x in out):
+        out.append("%s makes his UFC debut" % sur)
+    if hf.get("ko_loss_last"):
+        m = hf["last_days"] / 30.4
+        out.append("%s was knocked out in his last fight, %s ago" % (sur, ("%d months" % round(m)) if m >= 1.5 else "%d days" % hf["last_days"]))
+    if hf.get("layoff_m", 0) >= 12:
+        out.append("%s has not fought in %d months" % (sur, round(hf["layoff_m"])))
+    if hf.get("div_move"):
+        out.append("%s moves %s from %s" % (sur, hf["div_move"][0], hf["div_move"][1].lower()))
+    for x in hl[:2]:
+        out.append("%s: “%s” (%s)" % (x["source"], x["title"], x["when"][5:].replace("-", "/") if x.get("when") else ""))
+    return out
+
+
+def matchup_lines(r, s, hf_o, wi_o, wiki_o, weapons_only=False):
+    """how he wins and why the other man can't stop it, from both men's numbers;
+       each line comes with a weight, and only a line that favors him is said"""
+    o = "b" if s == "a" else "a"
+    g = lambda side, c: float(r[side + "_" + c]) if r.get(side + "_" + c) == r.get(side + "_" + c) and r.get(side + "_" + c) is not None else np.nan
+    me, op = _sur(r[s]), _sur(r[o])
+    ok = lambda x: x == x
+    L = []
+    pkow, pkol_o = g(s, "pkow"), g(o, "pkol") if ok(g(o, "pkol")) else g(o, "been_kod")
+    if ok(pkow) and pkow >= 3 and ok(pkol_o) and pkol_o >= 1:
+        L.append((2 + pkol_o / 2, "%s has %d KO/TKO wins; %s has been knocked out %s" % (me, pkow, op, times(pkol_o))))
+    elif ok(g(s, "kdpm")) and g(s, "kdpm") >= 0.6 and ok(g(o, "kdabs")) and g(o, "kdabs") >= 0.3:
+        L.append((2, "%s scores %.1f knockdowns per 15 min; %s gets dropped %.1f times per 15 min" % (me, g(s, "kdpm"), op, g(o, "kdabs"))))
+    psubw, psubl_o = g(s, "psubw"), g(o, "psubl") if ok(g(o, "psubl")) else g(o, "been_subbed")
+    if ok(psubw) and psubw >= 3 and ok(psubl_o) and psubl_o >= 1:
+        L.append((2 + psubl_o / 2, "%s has %d submission wins; %s has been submitted %s" % (me, psubw, op, times(psubl_o))))
+    td, tdd = g(s, "tdpm"), g(o, "tddef")
+    if ok(td) and td >= 2.0 and (not ok(tdd) or tdd < 0.65):
+        L.append((2.5, "%s lands %.1f takedowns per 15 min; %s %s" % (
+            me, td, op, ("stops only %.0f%% of takedowns" % (100 * tdd)) if ok(tdd) else "has never had to stop one in the UFC")))
+    if ok(g(o, "tdpm")) and g(o, "tdpm") >= 2.0 and ok(g(s, "tddef")) and g(s, "tddef") >= 0.75:
+        L.append((2, "%s's wrestling (%.1f takedowns per 15 min) runs into %s's %.0f%% takedown defense" % (op, g(o, "tdpm"), me, 100 * g(s, "tddef"))))
+    m_s, m_o = g(s, "slpm") - g(s, "sapm"), g(o, "slpm") - g(o, "sapm")
+    if ok(m_s) and ok(m_o) and m_s - m_o >= 1.5 and g(s, "n") >= 2 and g(o, "n") >= 2:
+        L.append((1.5 + (m_s - m_o) / 3, "%s lands %.1f strikes a minute and takes %.1f; %s lands %.1f and takes %.1f" % (
+            me, g(s, "slpm"), g(s, "sapm"), op, g(o, "slpm"), g(o, "sapm"))))
+    fin_o, fin_s = durn(r, o), durn(r, s)
+    if fin_o >= 3 and fin_s <= 1:
+        L.append((1.5, "%s has been finished %s; %s %s" % (op, times(fin_o), me, "never" if fin_s == 0 else "once")))
+    if weapons_only:
+        L.sort(key=lambda t: -t[0])
+        return [t for _, t in L]
+    # the other man's fight week, said here only when it is against him
+    if wi_o and wi_o.get("missed") or (wiki_o or {}).get("missed_weight"):
+        L.append((2.2, "%s missed weight" % op))
+    if (wiki_o or {}).get("replacement") and (wiki_o.get("notice_days") or 99) <= 21:
+        L.append((1.8, "%s took the fight on %d days' notice" % (op, wiki_o["notice_days"])))
+    if hf_o.get("ko_loss_last") and hf_o.get("last_days", 999) <= 365:
+        L.append((1.8, "%s was knocked out in his last fight" % op))
+    if hf_o.get("div_move") and hf_o["div_move"][0] == "up":
+        L.append((1.2, "%s moves up from %s" % (op, hf_o["div_move"][1].lower())))
+    if hf_o.get("layoff_m", 0) >= 15:
+        L.append((1.0, "%s has been out %d months" % (op, round(hf_o["layoff_m"]))))
+    # who he is: rating, experience, age, reach, form -- only when the gap is real
+    if g(s, "elo") - g(o, "elo") >= 80:
+        L.append((1.0, "UFC rating %.0f vs %.0f" % (g(s, "elo"), g(o, "elo"))))
+    if g(s, "n") - g(o, "n") >= 8:
+        L.append((0.8, "%d UFC fights to %s's %d" % (g(s, "n"), op, g(o, "n"))))
+    if g(o, "age") - g(s, "age") >= 3 and g(o, "age") >= 34:
+        L.append((0.8, "%s is %.0f, %s %.0f" % (op, g(o, "age"), me, g(s, "age"))))
+    if g(s, "reach") - g(o, "reach") >= 3:
+        L.append((0.6, '%.0f" more reach (%.0f vs %.0f)' % (g(s, "reach") - g(o, "reach"), g(s, "reach"), g(o, "reach"))))
+    if g(o, "streak") <= -2:
+        L.append((0.8, "%s has lost %d straight" % (op, -g(o, "streak"))))
+    elif g(s, "pstreak") >= 4:
+        L.append((0.7, "%s has won %d straight as a pro" % (me, g(s, "pstreak"))))
+    L.sort(key=lambda t: -t[0])
+    return [t for _, t in L]
+
+
+def finish_route(r, s):
+    """his likelier way to finish it: KO/TKO or submission, his wins by each against
+       the other man's losses by each (pro record, UFC Stats where it is missing)"""
+    o = "b" if s == "a" else "a"
+    v = lambda side, a, b: r[side + "_" + a] if r.get(side + "_" + a) == r.get(side + "_" + a) else r[side + "_" + b]
+    ko = (v(s, "pkow", "ko_wins") + 1) * (v(o, "pkol", "been_kod") + 1)
+    sb = (v(s, "psubw", "sub_wins") + 1) * (v(o, "psubl", "been_subbed") + 1)
+    return "KO/TKO" if ko >= sb else "submission"
+
+
+def plays_for(x, pdist, book, pair, allp):
+    """the plays on one fight: the moneyline and the distance, each with the model's
+       chance and the blind 2022-26 hit rate of its market at that chance
+       (CALL_WON), and the method as a lean. The play is the one whose market has
+       hit most often at that chance; ties go to the moneyline.
+       Method of victory and round betting have no backtested hit rate: they are
+       said as a lean with no number and are never the play (falls back to ML)."""
+    pml = x["conf"]
+    route = finish_route(x["row"], "a" if _ln(x["row"]["a"]) == _ln(x["pick"]) else "b")
+    P = []
+    won, n = call_won("ml", pml)
+    ml = dict(market="Moneyline", sel=x["pick"], side="%s wins" % _sur(x["pick"]), p=int(round(100 * pml)), won=won, won_n=n, kind="ml")
+    P.append(ml)
+    if pdist is not None:
+        dec = pdist >= 0.5
+        kind = "dist" if dec else "fin"
+        won, n = call_won(kind, pdist if dec else 1 - pdist)
+        P.append(dict(market="Fight to Go the Distance", sel="Yes" if dec else "No",
+                      side="Fight goes the distance" if dec else "Fight does not go the distance",
+                      p=int(round(100 * (pdist if dec else 1 - pdist))), won=won, won_n=n, kind=kind))
+    for c in P:
+        pr = call_price(book or {}, x, c)
+        if pr:
+            c["price"] = pr         # information only: never in the model
+    best = max(P, key=lambda c: (c["won"], c["kind"] == "ml", c["p"]))
+    best["play"] = True
+    meth = "Decision" if pdist is not None and pdist >= 0.55 else route
+    P.append(dict(market="Method of Victory", sel="%s by %s" % (x["pick"], meth), side="%s by %s" % (_sur(x["pick"]), meth),
+                  p=None, won=None, won_n=None, kind="method", lean=True,
+                  note="a lean only: no backtested hit rate for this market"))
+    # the certainty that ranks the card: the play's blind hit rate, moved by how
+    # the style pairing has gone (shrunk by n / (n + 300)). UNTESTED as a whole
+    # until Phase B grades the ranked plays card by card, 2022-now.
+    adj = 0.0
+    if pair and allp:
+        w = pair["n"] / (pair["n"] + 300.0)
+        if best["kind"] == "ml" and pair["fav"] == pair["fav"]:
+            adj = 100 * w * (pair["fav"] - allp["fav"])
+        elif best["kind"] == "dist":
+            adj = 100 * w * (pair["dec"] - allp["dec"])
+        elif best["kind"] == "fin":
+            adj = 100 * w * (allp["dec"] - pair["dec"])
+    return P, best, adj, meth
+
+
+def headline(x, pdist, meth):
+    """this fight is going to be X: the winner and how it ends (meth: the fight's
+       likeliest ending, "KO/TKO", "submission" or "Decision")"""
+    sur = _sur(x["pick"])
+    how = "on the cards" if meth in ("Decision", "decision") else "by " + meth
+    if x["conf"] >= 0.6:
+        if pdist is not None and 0.42 < pdist < 0.58:
+            return "%s, most likely %s" % (sur, how)
+        return "%s %s" % (sur, how)
+    return "a close fight, lean %s; most likely it ends %s" % (sur, how)
+
+
+def style_line(sa, sb, a, b, pair, allp):
+    if not pair:
+        return None
+    return "%s (%s) vs %s (%s). Men's UFC bouts of this pairing since 2010 (%d): %.0f%% KO/TKO, %.0f%% submission, " \
+           "%.0f%% decision; the higher-rated man won %.0f%% (all bouts: %.0f%%)" % (
+               _sur(a), sa, _sur(b), sb, pair["n"], 100 * pair["ko"], 100 * pair["sub"], 100 * pair["dec"],
+               100 * pair["fav"], 100 * allp["fav"])
+
+
 # ---------------------------------------------------------------- the board's card
 def board_fights():
     import pagefile
@@ -1808,8 +2097,10 @@ def score_card(h, M, card, got, d, facts=None, DM=None, rounds=None):
         X["title_bout"] = ["true" if "title" in str(r["weight_class"]).lower() else "false" for f, r in got.values()]
         FA, FB, S = dist_tables(h, X, fe, cache=False)
         pdist, push = dist_p(DM, FA, FB, S)
+        fas = [FA.iloc[[i]] for i in range(len(X))]
         X = pd.concat([X, extras(fe, X)], axis=1)
     out = []
+    fas = fas if DM is not None and len(X) else [None] * len(X)
     for i, (bid, f) in enumerate(keys):
         r = X.iloc[i]
         s = "a" if p[i] > 0.5 else "b"
@@ -1828,7 +2119,8 @@ def score_card(h, M, card, got, d, facts=None, DM=None, rounds=None):
             fw[k] = v
         out.append(dict(bid=bid, pick=pk[0], id=str(pk[1]), vs=vs[0], conf=float(conf), p_a=float(p[i]), a=r.a, b=r.b,
                         wc=r.wc, why=why(r, s, M, Z[i], FE.iloc[i]), row=r, own=fw[s], opp=fw[o],
-                        pdist=None if pdist[i] is None else float(pdist[i]), push=push[i], f=f))
+                        pdist=None if pdist[i] is None else float(pdist[i]), push=push[i], f=f, fa=fas[i],
+                        nr=int(X.scheduled_rounds.iat[i]) if "scheduled_rounds" in X else 3))
     return sorted(out, key=lambda x: -x["conf"])
 
 
@@ -1848,42 +2140,100 @@ def call_price(book, x, c):
     return None
 
 
-def picks_json(card, us, scored, M, DM=None, book=None):
+def sheet_answers(x, MK, pair, allp):
+    """our answer on every market of the bout's sheet (build/ufc_markets.py), turned
+       to the board's order of the two men; the ticket (the moneyline pick and how
+       the fight ends) and the outcomes to mark. MK = (method model, hit table)."""
+    import ufc_markets as UM
+    MM, W = MK
+    if x.get("fa") is None or x.get("pdist") is None:
+        return {}
+    r, f = x["row"], x["f"]
+    nr = 5 if x.get("nr") == 5 else 3
+    kA, kB = UM.k_ko(MM, x["fa"])
+    P = UM.market_p(x["p_a"], x["pdist"], float(kA[0]), float(kB[0]), nr, MM)
+    A = UM.answer(P, W, nr)
+    flip = _ln(f[3]) != _ln(r["a"])           # the board's left man is UFC Stats' blue corner
+    if flip:
+        A = {k: (v[::-1] if len(v) == 2 else v) for k, v in A.items()}
+    pi = 0 if _ln(f[3]) == _ln(x["pick"]) else 1
+    meth, mp = P["method"]
+    fw, fn = UM.won_of(W, "method", mp)
+    ml = A["ml"][pi]
+    expect = [("%s:%d" % (k, i)) if len(v) == 2 else k for k, v in A.items() for i, a in enumerate(v) if a["ans"] == "yes"]
+    # how sure: the moneyline answer's and the finish answer's blind hit rates,
+    # each moved by how its style pairing has gone (shrunk by n / (n + 300)).
+    # UNTESTED as a whole until Phase B grades the ranking card by card.
+    adj_ml = adj_f = 0.0
+    if pair and allp:
+        w = pair["n"] / (pair["n"] + 300.0)
+        if pair["fav"] == pair["fav"]:
+            adj_ml = 100 * w * (pair["fav"] - allp["fav"])
+        k = {"KO/TKO": "ko", "submission": "sub", "decision": "dec"}[meth]
+        adj_f = 100 * w * (pair[k] - allp[k])
+    sure = ((ml["won"] or 50) + adj_ml + (fw or 33) + adj_f) / 2
+    return dict(sides=[f[3], f[5]], markets=A, expect=expect, sure=sure,
+                ticket=dict(ml=dict(sel=x["pick"], p=ml["p"], won=ml["won"], n=ml["n"]),
+                            finish=dict(sel=meth, p=int(round(100 * mp)), won=fw, n=fn)))
+
+
+def picks_json(card, us, scored, M, DM=None, book=None, h=None, news=None, ST=None, MK=None):
+    """every men's bout's write-up, plays and rank (Dec 12, 2026; see "the write-up")"""
     picks, allb = {}, {}
-    rank = 0
+    news = news or {}
+    ST = ST or {}
+    items = []
     for x in scored:
         pct = int(round(100 * x["conf"]))
         allb[x["bid"]] = dict(pick=x["pick"], vs=x["vs"], p=pct, women=bool(women_row(x["row"])))
-        won = next((w for t, w in TIERS if x["conf"] >= t), None)
         # every bout is scored, but only men's bouts are picks (Jose, Oct 12,
-        # 2026: "it can read everything but don't tell me about women's fights").
-        # Every card gets its top three men's bouts as tickets; only a 75%+ one
-        # carries the tested rate, the rest say they are under the cutoff
-        # (Jose, Oct 12, 2026: "what is the purpose if we're not getting picks")
-        # every men's bout gets a winner (Jose, Oct 12, 2026: "for each one we
-        # should have a decision, winner and loser")
+        # 2026: "it can read everything but don't tell me about women's fights";
+        # held Dec 12, 2026: women's bouts stay out)
         if women_row(x["row"]):
             continue
-        rank += 1
-        # fight-week facts (Oct 12, 2026): said on every pick, whatever the %; a 70-74%
-        # pick whose opponent carries the flag and who carries none himself is tier 2
-        own, opp = fact_lines(x["pick"], x["own"]), fact_lines(x["vs"], x["opp"])
+        r = x["row"]
+        s = "a" if _ln(r["a"]) == _ln(x["pick"]) else "b"
+        o = "b" if s == "a" else "a"
+        hf = {k: hist_flags(h, r[k + "_url"], us["date"], x["wc"]) for k in "ab"} if h is not None else {"a": {}, "b": {}}
+        nw = {}
+        for k, bn in ((s, x["pick"]), (o, x["vs"])):
+            wi, hl = news_for(news, r[k])
+            if not wi and not hl:
+                wi, hl = news_for(news, bn)
+            nw[k] = (wi, hl)
+        own = week_lines(x["pick"], hf[s], nw[s][0], nw[s][1], x["own"])
+        opp = week_lines(x["vs"], hf[o], nw[o][0], nw[o][1], x["opp"])
+        ml = matchup_lines(r, s, hf[o], nw[o][0], x["opp"])
+        why_ = ml[:5]
+        for w in x["why"]:
+            if len(why_) >= 4:
+                break
+            if w not in why_ and not (w.endswith("lost his last fight") and any("knocked out in his last" in v for v in why_)):
+                why_.append(w)
+        against = matchup_lines(r, o, hf[s], nw[s][0], x["own"], weapons_only=True)[:2]
+        sty = {k: style_of(lambda side, c: float(r[side + "_" + c]) if r.get(side + "_" + c) is not None else np.nan, k) for k in "ab"}
+        pair = ST.get(pair_key(sty["a"], sty["b"]))
+        P, best, adj, meth = plays_for(x, x.get("pdist"), book, pair, ST.get("_all"))
+        mk = sheet_answers(x, MK, pair, ST.get("_all")) if MK else {}
+        won = next((w for t, w in TIERS if x["conf"] >= t), None)
         opp_flag = fw_flag(x["opp"]) and not fw_flag(x["own"])
-        tier2 = won is None and opp_flag and x["conf"] >= TIER2[0]
-        why_ = (opp + x["why"] + own) if tier2 else (x["why"] + own + opp)
-        picks[x["bid"]] = dict(rank=rank, pick=x["pick"], vs=x["vs"], box=[pct, 100 - pct], p=pct,
-                               won=TIER2[1] if tier2 else won, why=why_, id=x["id"],
-                               own_facts="; ".join(own), opp_facts="; ".join(opp), opp_flag=bool(opp_flag))
-        if tier2:
-            picks[x["bid"]]["flag"] = "tier2"
-        # the call (Oct 12, 2026): the likeliest side on the bout sheet, the moneyline
-        # favorite or a side of Fight to Go the Distance, with its blind hit rate
-        if x.get("pdist") is not None:
-            c = make_call(dict(x, why=why_), x["pdist"], x["push"], DM["cols_s"])
-            pr = call_price(book or {}, x, c)
-            if pr:
-                c["price"] = pr         # information only: never in the model
-            picks[x["bid"]]["call"] = c
+        c = dict({k: v for k, v in best.items() if k not in ("play", "kind")}, why=list(why_),
+                 p_ml=pct, p_dist=None if x.get("pdist") is None else int(round(100 * x["pdist"])))
+        sure = mk["sure"] if mk else best["won"] + adj
+        items.append((sure, best["p"], x["bid"], dict(
+            pick=x["pick"], vs=x["vs"], box=[pct, 100 - pct], p=pct, won=won, why=why_, against=against, id=x["id"],
+            head="This fight is going to be " + headline(x, x.get("pdist"), meth if not mk else
+                                                         {"decision": "Decision"}.get(mk["ticket"]["finish"]["sel"], mk["ticket"]["finish"]["sel"])),
+            style=style_line(sty[s], sty[o], x["pick"], x["vs"], pair, ST.get("_all")),
+            styles=[sty[s], sty[o]], week=own + opp, sure=round(sure, 1),
+            **{k: mk[k] for k in ("sides", "ticket", "markets", "expect") if k in mk},
+            own_facts="; ".join(own), opp_facts="; ".join(opp), opp_flag=bool(opp_flag), call=c)))
+    # rank every men's bout 1..N by how sure we are of its play (Jose, Dec 12,
+    # 2026, 11:06 a.m.): the play's blind hit rate moved by its style pairing
+    items.sort(key=lambda t: (-t[0], -t[1]))
+    for i, (_, _, bid, v) in enumerate(items):
+        v["rank"] = i + 1
+        picks[bid] = v
     out = {"at": NOW.date().isoformat(), "card": us["date"], "event": card["event"], "name": us["name"],
            "model": M["last_bout"], "picks": picks, "all": allb}
     if DM is not None:
@@ -2240,7 +2590,26 @@ def main():
         n = sum(1 for v in facts.values() if v["replacement"] or v["rebook"] or v["missed_weight"])
         print("  wikipedia: %s (fetched %s): %d men with fight-week facts" % (wpage["title"], wpage.get("fetched", "")[:16], n))
     scored = score_card(h, M, card, got, us["date"], facts, DM, rounds)
-    bp = picks_json(card, us, scored, M, DM, book)
+    import ufc_news
+    names = sorted({n for _, r in got.values() for _, n in r["men"]} | {f[k] for f, _ in got.values() for k in (3, 5)})
+    news = ufc_news.card_news(us["name"], names, dt.date.fromisoformat(us["date"]), dry=dry)
+    print("  news: weigh-in %s (%d men, %d missed), %d men in the headlines; tapology %s" % (
+        "read" if news.get("weigh_in") else "not out", len(news.get("weigh_in") or {}),
+        sum(1 for v in (news.get("weigh_in") or {}).values() if v.get("missed")), len(news.get("headlines") or {}),
+        news.get("tapology", "")))
+    ST = style_table(h)
+    MK = None
+    try:
+        import ufc_markets as UM
+        W = UM.load_won()
+        if W:
+            Xh, FAh, FBh, _ = UM.tables(h)
+            MK = (UM.fit_method(Xh, FAh, FBh, train_mask(Xh, us["date"])), W)
+        else:
+            print("  markets: no hit table yet (python3 build/ufc_markets.py --backtest); the sheet goes unanswered")
+    except Exception as e:
+        print("  markets failed (%s); the sheet goes unanswered" % e)
+    bp = picks_json(card, us, scored, M, DM, book, h, news, ST, MK)
     unread = [f for f in card["rows"] if str(f[1]) not in got]
     print("ufc_reads: %s %s, model through %s | %d bouts read, %d ranked%s | %.1fs" % (
         us["date"], us["name"], M["last_bout"], len(scored), len(bp["picks"]),
@@ -2251,6 +2620,15 @@ def main():
         print("  %s %3.0f%%  %-24s over %-24s %s%s" % (("#%d" % rk) if rk else "  ", 100 * x["conf"], x["pick"], x["vs"],
                                                      "[TIER 2, won %s] " % pk["won"] if pk.get("flag") == "tier2" else "",
                                                      "; ".join(pk.get("why", [])) if rk else ""))
+        if pk.get("head"):
+            print("        %s | sure %s | %s" % (pk["head"], pk.get("sure"), pk.get("style")))
+            print("        WEEK " + "; ".join(pk.get("week", [])))
+            print("        AGAINST " + "; ".join(pk.get("against", [])))
+            if pk.get("ticket"):
+                t = pk["ticket"]
+                print("        TICKET %s %s%% (won %s%%) | %s %s%% (won %s%%) | YES: %s" % (
+                    t["ml"]["sel"], t["ml"]["p"], t["ml"]["won"], t["finish"]["sel"], t["finish"]["p"], t["finish"]["won"],
+                    ", ".join(pk.get("expect", []))))
         c = pk.get("call")
         if c:
             print("        CALL %s: %s  %d%% (won %d%% blind, %d bouts)%s | %s" % (
