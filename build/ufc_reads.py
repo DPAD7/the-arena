@@ -1694,8 +1694,11 @@ def fw_flag(v):
 # Fight-week news comes from build/ufc_news.py (Sherdog's weigh-in results, ESPN's
 # MMA news API, MMA Fighting and MMA Mania RSS; Tapology is tried and refuses plain
 # requests) and from each man's UFC Stats history here (hist_flags). None of these
-# flags is in the winner model yet: each is said as a fact until its 2010-now
-# backtest (Phase B, scratchpad ufc_plays_backtest.md) shows it moves the result.
+# flags is in the winner model. Backtested Dec 12, 2026 on 2010-now (Wikipedia backfilled
+# for 658 events): a man on 14 days' notice or less won 36% (354 bouts), a man who
+# missed weight 44% (256), but fit on 2022-23 as offsets to the model and tested on
+# 2024-26 none lowered the log loss (the model already prices most of it), so they
+# are said as facts against the man who carries them and do not move a chance.
 
 STYLES = ("wrestler", "grappler", "power striker", "volume striker", "balanced", "newcomer")
 
