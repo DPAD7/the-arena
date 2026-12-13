@@ -1,5 +1,5 @@
 {
- "at": "2026-12-12",
+ "at": "2026-12-13",
  "note": "1+ passing TD model (research/nfl_ptd): trained 2016-21, no odds; blind: 80+ hit 84-86%, 75-79 hit 75%, under 75 hit 63-72%",
  "reads": {
   "14012": {
@@ -123,25 +123,11 @@
    "name": "Dak Prescott"
   },
   "14880": {
-   "p": 0.812,
+   "p": 0.798,
    "name": "Kirk Cousins"
-  },
-  "4240391": {
-   "p": 0.712,
-   "name": "Tommy DeVito"
   }
  },
  "by_game": {
-  "401873109": {
-   "14880": {
-    "p": 0.812,
-    "name": "Kirk Cousins"
-   },
-   "4240391": {
-    "p": 0.712,
-    "name": "Tommy DeVito"
-   }
-  },
   "401873110": {
    "14012": {
     "p": 0.708,
@@ -420,6 +406,16 @@
    "12483": {
     "p": 0.87,
     "name": "Matthew Stafford"
+   }
+  },
+  "401873138": {
+   "3046779": {
+    "p": 0.82,
+    "name": "Jared Goff"
+   },
+   "14880": {
+    "p": 0.798,
+    "name": "Kirk Cousins"
    }
   }
  }

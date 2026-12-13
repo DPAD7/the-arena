@@ -1,5 +1,5 @@
 {
- "at": "2026-12-12",
+ "at": "2026-12-13",
  "week": 14,
  "note": "rank by call then won-before within each week; TAKE = model 75+ or model 60+ with the book 65+ on the same team; LEAN = model 60-74; book = sportsbook implied %, shown as information",
  "reads": [
@@ -158,28 +158,6 @@
    "kick": "2026-12-13T18:00Z"
   },
   {
-   "gid": "401873109",
-   "away": "MIN",
-   "home": "NE",
-   "pick": "MIN",
-   "model": 56,
-   "book": 67,
-   "bookpick": "MIN",
-   "agree": true,
-   "won": 61,
-   "n": 119,
-   "call": null,
-   "rank": 8,
-   "why": [
-    "Points allowed per game: MIN 16.0, NE 23.0",
-    "QB play (EPA per dropback): MIN +0.12, NE -0.16",
-    "Win % this season: MIN 75%, NE 58%",
-    "Turnovers per game: MIN 1.1, NE 1.8"
-   ],
-   "week": 14,
-   "kick": "2026-12-11T01:15Z"
-  },
-  {
    "gid": "401873118",
    "away": "LAC",
    "home": "LV",
@@ -191,7 +169,7 @@
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 9,
+   "rank": 8,
    "why": [
     "Points per game: LV 24.2, LAC 15.8",
     "Last 3 games, win %: LV 33%, LAC 0%",
@@ -213,7 +191,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 10,
+   "rank": 9,
    "why": [
     "Last 3 games, win %: PHI 67%, IND 33%",
     "Points allowed per game: PHI 26.2, IND 27.6",
@@ -235,7 +213,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 11,
+   "rank": 10,
    "why": [
     "Points per game: BUF 29.2, GB 22.7",
     "Points allowed per game: BUF 20.3, GB 22.2",
@@ -251,13 +229,13 @@
    "home": "WSH",
    "pick": "HOU",
    "model": 52,
-   "book": 59,
+   "book": 58,
    "bookpick": "HOU",
    "agree": true,
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 12,
+   "rank": 11,
    "why": [
     "Points allowed per game: HOU 21.5, WSH 23.9",
     "Points per game: HOU 24.6, WSH 22.1",
@@ -273,13 +251,13 @@
    "home": "NYJ",
    "pick": "NYJ",
    "model": 54,
-   "book": 60,
+   "book": 59,
    "bookpick": "DEN",
    "agree": false,
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 13,
+   "rank": 12,
    "why": [
     "Last 3 games, point margin: NYJ -1.7, DEN +7.7",
     "Pass defense, EPA allowed: NYJ +0.16, DEN +0.01",
@@ -301,7 +279,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 14,
+   "rank": 13,
    "why": [
     "Points allowed per game: TB 21.6, BAL 26.7",
     "BAL is starting a backup QB",
@@ -323,7 +301,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 15,
+   "rank": 14,
    "why": [
     "Last 3 games, point margin: CIN -3.0, KC +10.3",
     "Points per game: CIN 27.2, KC 24.8",
@@ -640,6 +618,28 @@
    ],
    "week": 15,
    "kick": "2026-12-20T18:00Z"
+  },
+  {
+   "gid": "401873138",
+   "away": "DET",
+   "home": "MIN",
+   "pick": "DET",
+   "model": 54,
+   "book": 55,
+   "bookpick": "MIN",
+   "agree": false,
+   "won": 40,
+   "n": 149,
+   "call": null,
+   "rank": 15,
+   "why": [
+    "Points per game: DET 28.6, MIN 19.5",
+    "MIN is starting a backup QB",
+    "Pass defense, EPA allowed: DET +0.09, MIN -0.11",
+    "QB play (EPA per dropback): DET +0.18, MIN +0.11"
+   ],
+   "week": 15,
+   "kick": "2026-12-21T01:20Z"
   }
  ]
 }
