@@ -1,5 +1,5 @@
 {
- "at": "2026-12-13T19:26:11Z",
+ "at": "2026-12-13T20:08:10Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -87,7 +87,7 @@
     "pick": "Baylor Hayes",
     "pick_id": "5224011",
     "team": "TLSA",
-    "p": 0.656179,
+    "p": 0.656176,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -145,7 +145,7 @@
     "pick": "James Tyre",
     "pick_id": "5159360",
     "team": "UNT",
-    "p": 0.674125,
+    "p": 0.674127,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -203,7 +203,7 @@
     "pick": "Jayden Mandal",
     "pick_id": "5010409",
     "team": "FRES",
-    "p": 0.681342,
+    "p": 0.681343,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -261,7 +261,7 @@
     "pick": "Caden Veltkamp",
     "pick_id": "4869991",
     "team": "FAU",
-    "p": 0.732296,
+    "p": 0.732291,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -319,7 +319,7 @@
     "pick": "Keelon Russell",
     "pick_id": "5141629",
     "team": "ALA",
-    "p": 0.80863,
+    "p": 0.808625,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -377,7 +377,7 @@
     "pick": "Bear Bachmeier",
     "pick_id": "5141367",
     "team": "BYU",
-    "p": 0.558714,
+    "p": 0.558712,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -493,7 +493,7 @@
     "pick": "Arch Manning",
     "pick_id": "4870906",
     "team": "TEX",
-    "p": 0.683112,
+    "p": 0.68311,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -551,7 +551,7 @@
     "pick": "Darian Mensah",
     "pick_id": "5121169",
     "team": "MIA",
-    "p": 0.757019,
+    "p": 0.757012,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -609,7 +609,7 @@
     "pick": "Roman Gagliano",
     "pick_id": "5194626",
     "team": "MTSU",
-    "p": 0.590869,
+    "p": 0.590868,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -639,6 +639,64 @@
      "p1": 0.799378,
      "take1": false,
      "p2": 0.527819,
+     "take2": false,
+     "has_line": true
+    }
+   }
+  },
+  "401874408": {
+   "away": "WMU",
+   "home": "TXST",
+   "kick": "2026-12-21T19:30Z",
+   "ml": {
+    "pick": "TXST",
+    "p": 0.740009,
+    "call": null,
+    "why": [
+     "Points per game: TXST 35.8, WMU 26.1",
+     "Margin rating: TXST +4.2, WMU +0.3",
+     "Passing yards per game: TXST 256, WMU 147",
+     "Rushing yards allowed per game: TXST 116, WMU 148"
+    ],
+    "qbs": [
+     "Broc Lowry",
+     "Brad Jackson"
+    ]
+   },
+   "h2h": {
+    "pick": "Brad Jackson",
+    "pick_id": "5148803",
+    "team": "TXST",
+    "p": 0.760275,
+    "call": null,
+    "has_line": true,
+    "qbs": [
+     [
+      "5074245",
+      "Broc Lowry"
+     ],
+     [
+      "5148803",
+      "Brad Jackson"
+     ]
+    ]
+   },
+   "ptd": {
+    "5074245": {
+     "name": "Broc Lowry",
+     "team": "WMU",
+     "p1": 0.583535,
+     "take1": false,
+     "p2": 0.286506,
+     "take2": false,
+     "has_line": true
+    },
+    "5148803": {
+     "name": "Brad Jackson",
+     "team": "TXST",
+     "p1": 0.861682,
+     "take1": false,
+     "p2": 0.617665,
      "take2": false,
      "has_line": true
     }
