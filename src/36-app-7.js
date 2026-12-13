@@ -2070,7 +2070,7 @@
            legs count (Jose, Nov 14, 2026) */
         /* one line -- amount, odds, payout -- and the line itself opens the
            legs; no arrow (Jose, Nov 14, 2026) */
-        '<div class="sl2head" onclick="if(!window._sl2held)slipOpen(this)"><div class="sl2kv"><span>Amount<b>' + cm0(bet.wager || 0) + '</b></span>' +
+        '<div class="sl2head" onclick="if(!window._sl2held)slipOpen(this)"><div class="sl2kv"><span>Amount<b>' + (bet.wager ? cm0(bet.wager) : "\u2014") + '</b></span>' +
         '<b class="sl2price">' + esc(shortOdds(boostedOdds(bet))) + '</b>' +
         '<span>Payout<b class="cashpay">' + cm0(bet.topay || 0) + '</b></span></div></div>' +
         (op ? cols[ci].map(function (b, r) { return legHtml(b, span[ci][r]); }).join("") : "") +
@@ -2558,7 +2558,7 @@
         setTimeout(function () {
           stepTo(5);
           card.classList.add("slbuild--done");
-          trackSay((bet.legs || []).length + " legs \u00b7 " + fmt$(bet.wager || 0) + " pays " + fmt$(bet.topay || 0));
+          trackSay((bet.legs || []).length + " legs \u00b7 " + (bet.wager ? fmt$(bet.wager) : "\u2014") + " pays " + fmt$(bet.topay || 0));
         }, t1 + 1200);
         setTimeout(function () {
           card.classList.remove("slbuild", "slbuild--pay", "slbuild--done");
