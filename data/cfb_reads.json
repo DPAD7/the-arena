@@ -1,5 +1,5 @@
 {
- "at": "2026-12-13T14:05:03Z",
+ "at": "2026-12-13T16:02:06Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -87,7 +87,7 @@
     "pick": "Baylor Hayes",
     "pick_id": "5224011",
     "team": "TLSA",
-    "p": 0.656174,
+    "p": 0.656179,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -145,7 +145,7 @@
     "pick": "James Tyre",
     "pick_id": "5159360",
     "team": "UNT",
-    "p": 0.674128,
+    "p": 0.674125,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -203,7 +203,7 @@
     "pick": "Jayden Mandal",
     "pick_id": "5010409",
     "team": "FRES",
-    "p": 0.681344,
+    "p": 0.681342,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -261,7 +261,7 @@
     "pick": "Caden Veltkamp",
     "pick_id": "4869991",
     "team": "FAU",
-    "p": 0.732288,
+    "p": 0.732296,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -319,7 +319,7 @@
     "pick": "Keelon Russell",
     "pick_id": "5141629",
     "team": "ALA",
-    "p": 0.808622,
+    "p": 0.80863,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -377,7 +377,7 @@
     "pick": "Bear Bachmeier",
     "pick_id": "5141367",
     "team": "BYU",
-    "p": 0.558711,
+    "p": 0.558714,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -493,7 +493,7 @@
     "pick": "Arch Manning",
     "pick_id": "4870906",
     "team": "TEX",
-    "p": 0.698526,
+    "p": 0.683112,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -511,18 +511,18 @@
     "4870906": {
      "name": "Arch Manning",
      "team": "TEX",
-     "p1": 0.854212,
+     "p1": 0.845008,
      "take1": false,
-     "p2": 0.620445,
+     "p2": 0.604474,
      "take2": false,
      "has_line": true
     },
     "4870513": {
      "name": "Maddux Madsen",
      "team": "BOIS",
-     "p1": 0.554998,
+     "p1": 0.572715,
      "take1": false,
-     "p2": 0.262,
+     "p2": 0.275218,
      "take2": false,
      "has_line": true
     }
@@ -534,8 +534,8 @@
    "kick": "2026-12-20T00:30Z",
    "ml": {
     "pick": "MIA",
-    "p": 0.741349,
-    "call": null,
+    "p": 0.752777,
+    "call": "take",
     "why": [
      "Rushing yards allowed per game: MIA 77, TTU 127",
      "Points allowed per game: MIA 21.3, TTU 25.4",
@@ -551,7 +551,7 @@
     "pick": "Darian Mensah",
     "pick_id": "5121169",
     "team": "MIA",
-    "p": 0.757007,
+    "p": 0.757019,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -581,6 +581,64 @@
      "p1": 0.746679,
      "take1": false,
      "p2": 0.46486,
+     "take2": false,
+     "has_line": true
+    }
+   }
+  },
+  "401874407": {
+   "away": "APP",
+   "home": "MTSU",
+   "kick": "2026-12-21T16:00Z",
+   "ml": {
+    "pick": "MTSU",
+    "p": 0.563343,
+    "call": null,
+    "why": [
+     "Points per game: MTSU 27.9, APP 21.1",
+     "QB INT rate: MTSU 1.8%, APP 2.9%",
+     "Margin rating: MTSU -5.6, APP -7.0",
+     "Last 3 games, average margin: MTSU +4.0, APP -0.7"
+    ],
+    "qbs": [
+     "Malachi Singleton",
+     "Roman Gagliano"
+    ]
+   },
+   "h2h": {
+    "pick": "Roman Gagliano",
+    "pick_id": "5194626",
+    "team": "MTSU",
+    "p": 0.595225,
+    "call": null,
+    "has_line": true,
+    "qbs": [
+     [
+      "4870999",
+      "Malachi Singleton"
+     ],
+     [
+      "5194626",
+      "Roman Gagliano"
+     ]
+    ]
+   },
+   "ptd": {
+    "4870999": {
+     "name": "Malachi Singleton",
+     "team": "APP",
+     "p1": 0.762619,
+     "take1": false,
+     "p2": 0.46103,
+     "take2": false,
+     "has_line": true
+    },
+    "5194626": {
+     "name": "Roman Gagliano",
+     "team": "MTSU",
+     "p1": 0.802252,
+     "take1": false,
+     "p2": 0.532009,
      "take2": false,
      "has_line": true
     }
