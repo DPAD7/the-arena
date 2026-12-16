@@ -266,6 +266,12 @@ def main():
             if var == "GAME_TITLES":
                 val = dict(json.loads(hit.group(0).split(" = ", 1)[1].rstrip(";\n")), **val)
                 line = "  var %s = %s;\n" % (var, json.dumps(val, separators=(",", ":"), sort_keys=True, ensure_ascii=False))
+            # the NFL bracket's waits are nfl_post.py's; only the college's are ours
+            if var == "GAME_FEEDERS":
+                ours = {str(g[1]) for g in rows}
+                old = json.loads(hit.group(0).split(" = ", 1)[1].rstrip(";\n"))
+                val = dict({k: v for k, v in old.items() if k not in ours}, **val)
+                line = "  var %s = %s;\n" % (var, json.dumps(val, separators=(",", ":"), sort_keys=True, ensure_ascii=False))
             new = new[:hit.start()] + line + new[hit.end():]
         else:
             at = new.index("  var CFB = ")

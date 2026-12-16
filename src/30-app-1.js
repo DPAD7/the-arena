@@ -213,7 +213,7 @@
     /* a game with a name of its own -- a bowl, a playoff round -- wears it
        over the clubs; any league's card reads the same table (Dec 16, 2026) */
     var gt = typeof GAME_TITLES === "object" && GAME_TITLES[id];
-    var title = gt ? '<div class="gtitle' + (/^CFP/.test(gt) ? ' gtitle--cfp' : '') + '">' + gt + '</div>' : "";
+    var title = gt ? '<div class="gtitle' + (/^CFP/.test(gt) || lg === "nfl" ? ' gtitle--cfp' : '') + '">' + gt + '</div>' : "";
     return '<div class="gcard" data-espn="' + id + '" data-lg="' + lg + '"' + T.attrs(g) +
       ' data-lqb="' + aq + '" data-lqbid="' + aqid + '"' +
       ' data-rqb="' + hq + '" data-rqbid="' + hqid + '"' +
@@ -1824,7 +1824,8 @@
          first, and that retry is what usually wins */
       if (face) lettersIfNoFace(face, card, p[0], ab);
       /* a playoff side still to be won: the two who can get there */
-      if (!ab && openClub(((p[1].querySelector(".gabbr") || {}).textContent) || "")) splitSide(card, p[0], p[1]);
+      /* (an NFL side draws a mark even for "TBD", so its alt is the word) */
+      if (ab ? openClub(ab) : openClub(((p[1].querySelector(".gabbr") || {}).textContent) || "")) splitSide(card, p[0], p[1]);
       var trav = document.createElement("i");
       trav.className = "gtrav";
       trav.innerHTML = '<svg viewBox="0 0 1024 1024" aria-hidden="true"><use href="#' +

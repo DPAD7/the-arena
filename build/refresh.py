@@ -438,7 +438,7 @@ def sweeps_due(seen):
 
 # ------------------------------------------------------------ the passes ---
 # The three daily sweeps (and the day's close-out) run every job.
-FULL = ("settle.py", "played_qb.py", "cfb_post.py", "kicks.py", "news.py", "wire.py", "depth.py", "starters.py",
+FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "kicks.py", "news.py", "wire.py", "depth.py", "starters.py",
         "dk_sitemap.py", "dk_people.py", "ledger.py", "alt_ptd.py", "mma_year.py", "fill_week.py",
         "dk_promos.py", "cfb_ml.py", "close_prices.py", "keep_prices.py", "fill_fights.py", "dk_kicks.py", "dk_settle.py", "books.py", "boxing.py", "posters.py",
         "alerts.py", "lineups.py", "qbwire.py", "anim_rebuild.py", "guard.py", "qb_search.py",
@@ -481,6 +481,10 @@ def price_drawn(jobs):
     # the college playoffs and bowl games"). It draws any postseason game the
     # board does not hold as an ordinary row; kicks.py then names a "TBD" side
     # as the bracket fills and everything after prices and starts it.
+    # nfl_post.py rides beside it for the NFL: the season was drawn off weeks
+    # 1-18 and the playoffs (ESPN seasontype 3) were never asked for, so the
+    # Leagues drop-down showed WILD CARD through SUPER BOWL dimmed with no
+    # games (Dec 16, 2026). It draws them as weeks 19-22, one round each.
     # kicks.py goes early, because everything after it reads the clock: a
     # college week is drawn before its kickoffs are set, and the networks
     # pick them six to twelve days out. Until they do ESPN files the game

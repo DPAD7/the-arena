@@ -963,8 +963,10 @@
   function spans() { return sport === "college-football" ? CFBSPAN : WEEKSPAN; }
   /* a college postseason week says what it holds -- BOWLS 1, CFP SEMIS --
      where a regular week says its number (build/cfb_post.py, Dec 16, 2026) */
+  /* the NFL's playoff rounds run on from week 18 (build/nfl_post.py) */
+  var NFLGRPNAME = { 19: "WILD CARD", 20: "DIVISIONAL", 21: "CONF CHAMPS", 22: "SUPER BOWL" };
   function weekName(w) {
-    var nm = sport === "college-football" && CFBGRPNAME[w];
+    var nm = sport === "college-football" ? CFBGRPNAME[w] : sport === "nfl" && NFLGRPNAME[w];
     return nm || "WEEK " + w;
   }
   function weekKeyOf(iso) {
@@ -1488,6 +1490,9 @@
     }
     return pick;
   }
+  /* the playoffs are weeks 19 on (build/nfl_post.py): the NFL count is
+     however many weeks the rows hold, never fewer than eighteen */
+  SCHED.forEach(function (g) { if (+g[0] > WEEKS) WEEKS = +g[0]; });
   week = weekOf(SCHED, WEEKS);
   /* the bowls and the playoff are weeks 16 on (build/cfb_post.py), so the
      college count is however many weeks the rows hold, never fewer than the
@@ -1775,12 +1780,14 @@
                 out.push({ label: "WEEK " + w, sub: rg[w] ? span(rg[w][0], rg[w][1]) : said, w: w, cur: w === cur, off: !rg[w] });
               } else {
                 var nm = String(e.label || "").replace(/ Round$/i, "").replace(/^Conference Championships?$/i, "Conf Champs").toUpperCase();
-                out.push({ label: nm, sub: said, off: true });
+                /* the round's week on the board, by its name (build/nfl_post.py) */
+                var pw = +Object.keys(NFLGRPNAME).filter(function (k) { return NFLGRPNAME[k] === nm; })[0] || 0;
+                out.push({ label: nm, sub: pw && rg[pw] ? span(rg[pw][0], rg[pw][1]) : said, w: pw, cur: !!pw && pw === cur, off: !rg[pw] });
               }
             });
           });
         }
-        if (!out.length) Object.keys(rg).forEach(function (w) { w = +w; out.push({ label: "WEEK " + w, sub: span(rg[w][0], rg[w][1]), w: w, cur: w === cur }); });
+        if (!out.length) Object.keys(rg).forEach(function (w) { w = +w; if (w === 19) out.push({ head: "PLAYOFFS" }); out.push({ label: NFLGRPNAME[w] || "WEEK " + w, sub: span(rg[w][0], rg[w][1]), w: w, cur: w === cur }); });
       } else if (k === "cfb") {
         var cr = weekRange(CFBV), cc = cfbNow();
         Object.keys(cr).map(Number).sort(function (a, b) { return a - b; }).forEach(function (w) {
