@@ -275,7 +275,7 @@
   function keepPlace() {
     try {
       sessionStorage.setItem("arena.at", String(window.scrollY));
-      sessionStorage.setItem("arena.sp", String(sport || ""));
+      sessionStorage.setItem("arena.sp", String(sport || "") + (FIGHTKIND ? ":" + FIGHTKIND : ""));
     } catch (e) {}
   }
   window.addEventListener("pagehide", keepPlace);
@@ -355,7 +355,7 @@
         /* where he was, so the new version opens on it rather than at home */
         try {
           sessionStorage.setItem("arena.at", String(window.scrollY));
-          sessionStorage.setItem("arena.sp", String(sport || ""));
+          sessionStorage.setItem("arena.sp", String(sport || "") + (FIGHTKIND ? ":" + FIGHTKIND : ""));
         } catch (e) {}
         try { sessionStorage.setItem("arena.quiet", "1"); } catch (e) {} freshPage(two.join("-"));
         return "";
@@ -380,8 +380,10 @@
     } catch (e) {}
     /* the pill is pressed rather than the variable set, so the reload goes
        through the same switch a tap does and nothing is kept in two places */
-    if (sp && sp !== sport) {
-      var pill = document.querySelector('#sportbar .sptab[data-sp="' + sp + '"]');
+    var fk0 = sp.split(":")[1] || "";
+    sp = sp.split(":")[0];
+    if (sp && (sp !== sport || fk0 !== FIGHTKIND)) {
+      var pill = document.querySelector('#sportbar .sptab[data-sp="' + sp + '"]' + (fk0 ? '[data-fk="' + fk0 + '"]' : ""));
       if (pill) pill.click();
     }
     if (!at) return;
@@ -1791,6 +1793,13 @@
     });
     return out + "</div>";
   }
+  /* the Eastern day a slip was placed on, as 2026-12-16; no argument is today */
+  var BETDAY = "";
+  function betKey(iso) {
+    var d = iso ? new Date(iso) : new Date();
+    if (isNaN(d)) return "";
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(d);
+  }
   var CASHDAY = 0;
   function cashDay(b) {
     CASHDAY = +b.dataset.d;
@@ -2218,6 +2227,12 @@
            on its own, without waiting on the next read of the book (Jose,
            Sep 26, 2026: "it should drop automatically") */
         .filter(function (bet) {
+          /* MY BETS goes by the day a slip was placed: an earlier day shows
+             every slip placed on it, won and lost too; today shows the open
+             ones as before and everything placed today (Jose, Dec 16, 2026) */
+          var pk = betKey(bet.placed), tk = betKey();
+          if (BETDAY && BETDAY !== tk) return pk === BETDAY;
+          if (pk === tk) return true;
           /* the result the clock writes onto the leg counts too: two fight
              slips sat in the bag red after Asher lost, because only the
              tracker's own word was read (Jose, Oct 13, 2026) */
@@ -2236,7 +2251,8 @@
            is gone (Jose, Oct 17, 2026) -- won and lost ones have left already */
         .sort(function (a, b) { return slipDay(a, kickOf) - slipDay(b, kickOf); });
       var LMAP = legMap();
-      if (!open.length) putHTML(box, '<div class="cashnone">No open slips</div>');
+      if (window._betDayDraw) window._betDayDraw();
+      if (!open.length) putHTML(box, '<div class="cashnone">' + (BETDAY && BETDAY !== betKey() ? "No slips placed" : "No open slips") + '</div>');
       else { var BUILT = open.map(function (bet) {
         var ls = (bet.legs || []).map(function (lg) {
           /* a moneyline leg finds its game by the game id it carries when the
@@ -2379,7 +2395,7 @@
       putHTML(box, sl2Html(BUILT, cm)); }
       /* a leg the tracker just saw lose is only known once its slip is drawn:
          draw again at once, and the dead slip is gone */
-      if (open.some(function (bet) { return (bet.legs || []).some(function (lg) { return TRKLOST[lg.sel] || TRKST[lg.sel] === "lost"; }); })) setTimeout(bankDraw, 0);
+      if (open.some(function (bet) { return betKey(bet.placed) !== (BETDAY || betKey()) && (bet.legs || []).some(function (lg) { return TRKLOST[lg.sel] || TRKST[lg.sel] === "lost"; }); })) setTimeout(bankDraw, 0);
       /* the icon's badge while the app is open: slips still being played (the clock sets it while the app is closed) */
       try {
         var liveN = (DKB.bets || []).filter(function (b0) { return !(b0.legs || []).some(function (lg) { return String(lg.status || "").toLowerCase() === "lost" || (BANK.legs[lg.sel] || {}).st === "lost" || TRKLOST[lg.sel]; }); })
@@ -2669,6 +2685,8 @@
     /* the wallet opens off the Stacked mark's double tap; its floating button
        is gone (Jose, Oct 3, 2026: "move the fab to the stacked logo") */
     window._walletOpen = function () { if (sheet.hidden) openSheet(); else sheet.hidden = true; };
+    window._walletShow = function () { openSheet(); };
+    window._walletHide = function () { sheet.hidden = true; };
     if (fab) fab.style.display = "none";
     function up() {
       if (!down) return;
@@ -2681,9 +2699,119 @@
     fab.addEventListener("pointerup", up);
     fab.addEventListener("pointercancel", up);
     document.addEventListener("pointerdown", function (e) {
+      if (document.documentElement.classList.contains("betsmode")) return;   /* a tab, not a panel */
       if (!sheet.hidden && !fab.contains(e.target) && !sheet.contains(e.target)) sheet.hidden = true;
     });
     addEventListener("resize", function () { if (fab.style.left) settle(); });
+  })();
+  /* ---- the middle button: the day and MY BETS, two tabs along the top ----
+     The way theScore draws HOME and MY BETS: the open one white over a bar,
+     the other gray. The calendar is the first tab and the day page is
+     exactly what it was, swipes and all; MY BETS is the wallet, which used
+     to be the STAX mark's double tap, and its swipes go by the day a slip
+     was placed. The tab is kept for the visit; a fresh visit opens on the
+     day (Jose, Dec 16, 2026). */
+  (function () {
+    var sheet = document.getElementById("cashsheet"), legs = document.getElementById("cashlegs");
+    if (!sheet || !legs) return;
+    var root = document.documentElement;
+    var bar = document.createElement("div");
+    bar.id = "midtabs"; bar.className = "midtabs"; bar.setAttribute("role", "tablist"); bar.hidden = true;
+    bar.innerHTML = '<button type="button" role="tab" data-mt="day" aria-label="Today">' + dayIcon() + '</button>' +
+      '<button type="button" role="tab" data-mt="bets">My Bets</button>';
+    document.body.appendChild(bar);
+    var CHEV = function (d) {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? "M14.5 5.5L8 12l6.5 6.5" : "M9.5 5.5L16 12l-6.5 6.5") +
+        '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    };
+    var head = document.createElement("div");
+    head.className = "betday"; head.id = "betday";
+    head.innerHTML = '<button type="button" data-bd="-1" aria-label="Earlier day">' + CHEV(-1) + '</button><b></b>' +
+      '<button type="button" data-bd="1" aria-label="Later day">' + CHEV(1) + '</button>';
+    legs.parentNode.insertBefore(head, legs);
+    var cur = "day";
+    try { cur = sessionStorage.getItem("arena.midtab") === "bets" ? "bets" : "day"; } catch (e) {}
+    /* every day a slip was placed on, oldest first, and today last */
+    function days() {
+      var tk = betKey(), seen = {}, out = [];
+      ((typeof DKB === "object" && DKB && DKB.bets) || []).forEach(function (b) {
+        var k = betKey(b.placed);
+        if (k && k < tk && !seen[k]) { seen[k] = 1; out.push(k); }
+      });
+      out.sort();
+      out.push(tk);
+      return out;
+    }
+    window._betDayDraw = function () {
+      var L = days(), k = BETDAY || betKey(), i = L.indexOf(k);
+      var lab = head.querySelector("b");
+      if (k === betKey()) lab.textContent = "Today";
+      else {
+        var p = etParts(k + "T17:00:00Z");
+        lab.textContent = p.day + " " + p.date;
+      }
+      head.querySelector('[data-bd="-1"]').disabled = i <= 0;
+      head.querySelector('[data-bd="1"]').disabled = i < 0 || i >= L.length - 1;
+    };
+    function step(d) {
+      var L = days(), k = BETDAY || betKey(), i = L.indexOf(k);
+      if (i < 0) i = L.length - 1;
+      var j = Math.max(0, Math.min(L.length - 1, i + d));
+      if (j === i) return;
+      BETDAY = j === L.length - 1 ? "" : L[j];
+      legs.classList.remove("betslide--l", "betslide--r");
+      void legs.offsetWidth;
+      legs.classList.add(d < 0 ? "betslide--r" : "betslide--l");
+      legs.scrollTop = 0;
+      bankDraw();
+    }
+    head.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-bd]");
+      if (b && !b.disabled) step(+b.dataset.bd);
+    });
+    /* a swipe across the slips: to the right is the day before, the way the
+       day page goes; a row of faces wider than its card keeps its own */
+    var sx = null, sy = 0, own = false;
+    sheet.addEventListener("touchstart", function (e) {
+      if (!root.classList.contains("betsmode") || e.touches.length !== 1) { sx = null; return; }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      var row = e.target.closest && e.target.closest(".slavs");
+      own = !!(row && row.scrollWidth > row.clientWidth + 2) || !!(e.target.closest && e.target.closest("input"));
+    }, { passive: true });
+    sheet.addEventListener("touchend", function (e) {
+      if (sx === null || own) { sx = null; return; }
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      sx = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) step(dx > 0 ? -1 : 1);
+    }, { passive: true });
+    function paint() {
+      var on = sport === "all";
+      bar.hidden = !on;
+      root.classList.toggle("midon", on);
+      root.classList.toggle("betsmode", on && cur === "bets");
+      bar.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.mt === cur ? "true" : "false"); });
+    }
+    function show(k) {
+      var was = cur;
+      cur = k;
+      try { sessionStorage.setItem("arena.midtab", k); } catch (e) {}
+      paint();
+      if (sport === "all" && k === "bets") {
+        if (was !== "bets" || sheet.hidden) { BETDAY = ""; legs.scrollTop = 0; }
+        if (sheet.hidden && window._walletShow) window._walletShow(); else bankDraw();
+      } else if (!sheet.hidden && window._walletHide) window._walletHide();
+    }
+    bar.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-mt]");
+      if (b) show(b.dataset.mt);
+    });
+    /* the nav changed sport: the bets go with the page, and come back with it */
+    window._midSync = function () {
+      paint();
+      if (sport === "all") { if (cur === "bets" && sheet.hidden) show("bets"); }
+      else if (!sheet.hidden && window._walletHide) window._walletHide();
+    };
+    window._midSync();
   })();
 </script>
 

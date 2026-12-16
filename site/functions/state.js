@@ -77,6 +77,8 @@ export async function onRequest({ request, env }) {
       stars: obj("stars") || held0.stars || {},
       /* the balance behind the dollar button */
       bank: obj("bank") || held0.bank || null,
+      /* the leagues starred into the nav and their order (Dec 16, 2026) */
+      nav: obj("nav") || held0.nav || null,
       at: Date.now()
     };
     /* a patch: the entries one device changed, laid over the list held */

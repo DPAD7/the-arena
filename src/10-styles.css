@@ -644,7 +644,87 @@
   /* the star keeps the room the other marks have inside the sliding mark,
      so the mark goes round the whole star and not through its points
      (Jose, Oct 13, 2026: "why is it not around the full icon") */
-  #sportbar .sptab[data-sp="form"] > img {
+  /* the nav holds two to five buttons, the group centered: as wide as five
+     always were, and narrower for fewer (Jose, Dec 16, 2026) */
+  #sportbar.tabbar { left: 0; right: 0; margin: 0 auto;
+    width: min(calc(100vw - 24px), calc(var(--n, 5) * 76px + 10px)); box-sizing: border-box; }
+  #sportbar .sptab[hidden] { display: none; }
+  /* Leagues: his leagues, starred into the nav */
+  .lgpage { position: fixed; inset: 0; z-index: 39; background: #000; color: #fff; overflow-y: auto;
+    padding: calc(env(safe-area-inset-top) + 22px) 16px calc(120px + env(safe-area-inset-bottom));
+    font-family: Barlow, "Helvetica Neue", Arial, sans-serif; }
+  .lgpage[hidden] { display: none; }
+  html.lgon, html.lgon body { overflow: hidden; }
+  html.lgon #pbbtn { display: none !important; }
+  .lgwrap { max-width: 520px; margin: 0 auto; }
+  .lghead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px; }
+  .lghead h2 { margin: 0; font: 800 26px/1.1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .02em; }
+  .lgsay { font: 700 13px "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8e8e93;
+    opacity: 0; transition: opacity .2s ease; }
+  .lgsay.on { opacity: 1; }
+  .lgsub { margin: 6px 4px 16px; color: #8e8e93; font-size: 14px; line-height: 1.35; }
+  .lglist { border-radius: 16px; background: #1c1c1e; border: 1px solid rgba(255,255,255,.08); padding: 0 14px; }
+  .lgrow { position: relative; display: flex; align-items: center; gap: 14px; height: 66px; background: #1c1c1e;
+    border-top: 1px solid rgba(255,255,255,.08); touch-action: none; cursor: pointer;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: box-shadow .15s ease; }
+  .lgrow:first-child { border-top: 0; }
+  .lgrow.lift { z-index: 2; margin: 0 -14px; padding: 0 14px; border-radius: 14px; background: #2c2c2e; border-top-color: transparent;
+    box-shadow: 0 12px 28px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.14); }
+  .lgrow.lift + .lgrow { border-top-color: transparent; }
+  .lglogo { width: 40px; height: 40px; display: grid; place-items: center; flex: none; }
+  .lglogo img { max-width: 38px; max-height: 38px; display: block; -webkit-user-drag: none; pointer-events: none; }
+  .lgname { flex: 1; font: 600 19px/1 Barlow, "Helvetica Neue", Arial, sans-serif; }
+  .lgstar { width: 44px; height: 44px; border-radius: 12px; border: 0; background: none; padding: 0; cursor: pointer;
+    display: grid; place-items: center; color: #8e8e93; }
+  .lgstar svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7; transition: transform .15s ease; }
+  .lgstar.on { color: #e3b341; }
+  .lgstar.on svg { fill: currentColor; }
+  .lgstar:active svg { transform: scale(.85); }
+  .lgstar.full { opacity: .35; }
+  /* the middle button's two tabs, along the top the way theScore draws
+     HOME and MY BETS: the open one white over a green bar, the other gray
+     (Jose, Dec 16, 2026) */
+  .midtabs { position: fixed; left: 0; right: 0; top: 0; z-index: 61;
+    padding-top: env(safe-area-inset-top); height: calc(48px + env(safe-area-inset-top)); box-sizing: border-box;
+    display: flex; justify-content: center; align-items: stretch; gap: 28px;
+    background: rgba(0, 0, 0, 0.9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+  .midtabs[hidden] { display: none; }
+  .midtabs button { position: relative; appearance: none; background: none; border: 0; cursor: pointer;
+    min-width: 92px; padding: 0 10px; display: grid; place-items: center; color: #8e8e93;
+    font: 800 15px/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+  .midtabs button .daycal { width: 26px; height: 26px; display: block; color: currentColor; }
+  .midtabs button[aria-selected="true"] { color: #fff; }
+  .midtabs button::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px;
+    border-radius: 2px 2px 0 0; background: var(--green); transform: scaleX(0); transition: transform .2s ease; }
+  .midtabs button[aria-selected="true"]::after { transform: scaleX(1); }
+  .midtabs button:focus-visible { outline: 2px solid var(--green); outline-offset: -4px; border-radius: 8px; }
+  html.midon body { padding-top: calc(88px + env(safe-area-inset-top)); }
+  html.midon header { top: calc(48px + env(safe-area-inset-top)); }
+  html.midon #pbbtn { top: calc(env(safe-area-inset-top) + 54px); }
+  html.betsmode #pbbtn { display: none !important; }
+  /* MY BETS is a page under the tabs, not a panel over the board */
+  html.betsmode .cashsheet:not([hidden]) { left: 0 !important; right: 0; top: calc(48px + env(safe-area-inset-top)) !important; bottom: 0;
+    transform: none; width: auto; height: auto; max-height: none; z-index: 39;
+    border: 0; border-radius: 0; box-shadow: none; background: #000;
+    padding: 12px 12px calc(104px + env(safe-area-inset-bottom)); }
+  html.betsmode .cashsheet > .cashhead, html.betsmode .cashsheet > #cashlegs { width: 100%; max-width: 560px; margin-left: auto; margin-right: auto; }
+  .cashsheet .betday { display: none; }
+  html.betsmode .cashsheet .betday { flex: none; display: flex; align-items: center; justify-content: space-between;
+    width: 100%; max-width: 560px; margin: 0 auto 10px; }
+  /* an earlier day's settled slips wear how they ended */
+  html.betsmode .cashsheet .slipcard.sl2col.slipcard--lost { border-color: rgba(255, 91, 91, .55); }
+  html.betsmode .cashsheet .slipcard.sl2col.slipcard--won { border-color: rgba(23, 194, 87, .6); }
+  .betday b { font: 800 17px/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #fff; }
+  .betday button { width: 36px; height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: none;
+    color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .betday button svg { width: 18px; height: 18px; }
+  .betday button:disabled { opacity: .25; cursor: default; }
+  #cashlegs.betslide--l { animation: betslidel .22s ease; }
+  #cashlegs.betslide--r { animation: betslider .22s ease; }
+  @keyframes betslidel { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+  @keyframes betslider { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+  #sportbar .sptab[data-sp="all"] > img {
     width: auto; height: 42px; padding: 4px;
   }
   /* ---- the mark fills when it is asked for what the day is missing ----

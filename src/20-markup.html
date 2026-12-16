@@ -3068,12 +3068,29 @@
   var SPORTS = [
     /* the nav wears the round card, black and white; the cage stays on the
        UFC and DWCS headings (Jose, Sep 25, 2026) */
-    {key: "mma", label: "UFC", ico: "ico/ufc-round.svg"},
-    {key: "college-football", label: "CFB", ico: "ico/cfp-bw.png"},
-    {key: "form", label: "Form", ico: "ico/stax-xow-nav.png"},
-    {key: "nfl", label: "NFL", ico: "ico/nfl-shield.png"},
-    {key: "all", label: "All", ico: "ico/cal-3.svg"}
+    /* the fights are two leagues now, each its own button and its own
+       cards: UFC (the Contender Series with it) and Zuffa Boxing; both are
+       the fight page, cut by FIGHTKIND (Jose, Dec 16, 2026) */
+    {key: "mma", lg: "ufc", fk: "ufc", label: "UFC", ico: "ico/ufc-round.svg"},
+    {key: "mma", lg: "box", fk: "box", label: "Boxing", ico: "ico/boxing-glove.svg"},
+    {key: "college-football", lg: "cfb", label: "CFB", ico: "ico/cfp-bw.png"},
+    {key: "nfl", lg: "nfl", label: "NFL", ico: "ico/nfl-shield.png"},
+    /* the middle button is the day and his bets, two tabs along the top;
+       the calendar left the nav for the first of them (Jose, Dec 16, 2026) */
+    {key: "all", lg: "xo", label: "Today", ico: "ico/stax-xow-nav.png"},
+    /* and Leagues, always on the right: his leagues, starred into the nav */
+    {key: "leagues", lg: "lg", label: "Leagues", ico: "ico/leagues-trophy.svg"}
   ];
+  /* which fights the fight page shows: "ufc", "box", or "" for all of them */
+  var FIGHTKIND = "";
+  var BOXIDS = {};
+  (typeof BOXCARDS === "object" ? BOXCARDS : []).forEach(function (c) { BOXIDS[c[1]] = 1; });
+  function fightRows() {
+    if (!FIGHTKIND) return FIGHTS;
+    return FIGHTS.filter(function (f) { return FIGHTKIND === "box" ? !!BOXIDS[f[0]] : !BOXIDS[f[0]]; });
+  }
+  /* the open sport's own button: the two fight leagues share the page */
+  function isCur(t) { return !!t && t.dataset.sp === sport && (!t.dataset.fk || t.dataset.fk === FIGHTKIND); }
   var sport = "all";
   var ET = {timeZone: "America/New_York"};
 

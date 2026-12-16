@@ -1096,6 +1096,9 @@
 
     function onDay() {
       var t = document.querySelector("#sportbar .sptab[aria-selected='true']");
+      /* the middle button's TODAY tab only: not MY BETS, not a league page
+         (Jose, Dec 16, 2026) */
+      if (document.documentElement.classList.contains("betsmode")) return false;
       return !!t && t.dataset.sp === "all";
     }
     function dayName() {

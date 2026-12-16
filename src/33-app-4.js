@@ -643,7 +643,7 @@
      by the month") */
   function ufcCards() {
     var has = {}, mo = /^\d{4}-\d{2}$/.test(day) ? day : "";
-    FIGHTS.forEach(function (f) { has[f[0]] = 1; });
+    fightRows().forEach(function (f) { has[f[0]] = 1; });
     return FIGHTCARDS.filter(function (c) { return has[c[1]] && (!mo || monthKeyOf(c[2]) === mo); })
       .sort(function (a, b) { return Date.parse(a[2]) - Date.parse(b[2]); });
   }
@@ -840,7 +840,7 @@
   }
   function monthsNow() {
     var seen = {}, out = [];
-    FIGHTS.slice().sort(function (a, b) { return Date.parse(a[2]) - Date.parse(b[2]); })
+    fightRows().slice().sort(function (a, b) { return Date.parse(a[2]) - Date.parse(b[2]); })
       .forEach(function (f) {
         var k = monthKeyOf(f[2]);
         if (seen[k]) return;
@@ -1182,7 +1182,7 @@
   function monthTabs() {
     wbar.innerHTML = "";
     var seen = {}, keys = [];
-    FIGHTS.forEach(function (f) { var k = monthKeyOf(f[2]); if (!seen[k]) { seen[k] = 1; keys.push(k); } });
+    fightRows().forEach(function (f) { var k = monthKeyOf(f[2]); if (!seen[k]) { seen[k] = 1; keys.push(k); } });
     keys.sort();
     if (keys.length && keys.indexOf(mmaMonth) < 0) {
       /* no event this month: the nearest month that has one */
@@ -1275,13 +1275,14 @@
     t.type = "button";
     t.setAttribute("role", "tab");
     t.dataset.sp = sp.key;
+    t.dataset.lg = sp.lg || sp.key;
+    if (sp.fk) t.dataset.fk = sp.fk;
     /* a flat picture with nothing to recolour: its alpha is the mask and the
        colour comes from the stylesheet, the way the boost mark does it */
     /* the day tab carries the month we are actually in, drawn rather than
        fetched, so it reads 09 in September and 10 in October without anybody
        redrawing a file (Jose, Sep 21, 2026) */
-    t.innerHTML = sp.key === "all" ? dayIcon()
-                : sp.mask ? '<i class="spmask" style="--m:url(\'' + sp.ico + '\')"></i>'
+    t.innerHTML = sp.mask ? '<i class="spmask" style="--m:url(\'' + sp.ico + '\')"></i>'
                           : '<img src="' + sp.ico + '" alt="">';
     t.setAttribute("aria-label", sp.label);
     t.setAttribute("aria-selected", sp.key === sport ? "true" : "false");
@@ -1334,9 +1335,14 @@
       "translateX(" + (r.left - b.left - sbar.clientLeft + (r.width - w) / 2) + "px)";
   }
   function markNow() {
-    seatMark(sbar.querySelector('.sptab[aria-selected="true"]') ||
-             sbar.querySelector(".sptab"));
+    var on = sbar.querySelector('.sptab[aria-selected="true"]');
+    /* a league opened from the Leagues page without a star has no button */
+    spmark.style.opacity = on && on.hidden ? "0" : "";
+    if (on && on.hidden) return;
+    seatMark(on || sbar.querySelector(".sptab:not([hidden])"));
   }
+  window._markNow = markNow;
+  sbar.querySelectorAll("img").forEach(function (im) { if (!im.complete) im.addEventListener("load", function () { requestAnimationFrame(markNow); }); });
   markNow();
   requestAnimationFrame(markNow);          /* once the pictures have laid out */
   window.addEventListener("resize", markNow);
@@ -1345,10 +1351,177 @@
      even when that one returns early */
   sbar.addEventListener("click", function () { requestAnimationFrame(markNow); });
 
+  /* ---- Leagues: his leagues, starred into the nav ----
+     The nav is the X&O in the middle and Leagues on the right, always; up
+     to three starred leagues fill the rest in his order -- the left first,
+     then the seat between the X&O and Leagues. Two buttons, three, four or
+     five, the group sits centered. The Leagues page lists Boxing, UFC, the
+     NFL and college; a star puts one in the nav or takes it out at once,
+     and a row held and dragged sets the order. The stars and the order are
+     his marks, kept on the site so every device shows one nav (Jose,
+     Dec 16, 2026, from theScore's My Leagues). */
+  (function () {
+    var LEAGUES = ["ufc", "box", "nfl", "cfb"];
+    var NAMES = { ufc: "UFC", box: "Boxing", nfl: "NFL", cfb: "College Football" };
+    var MAXSTAR = 3, KEY = "arena.nav";
+    /* the first visit: the leagues the nav carried, in its order */
+    var NAV = { order: ["ufc", "cfb", "nfl", "box"], star: { ufc: 1, cfb: 1, nfl: 1 }, at: 0 };
+    function clean(n) {
+      if (!n || !Array.isArray(n.order) || typeof n.star !== "object") return null;
+      var order = n.order.filter(function (k, i) { return LEAGUES.indexOf(k) >= 0 && n.order.indexOf(k) === i; });
+      LEAGUES.forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
+      var star = {}, c = 0;
+      order.forEach(function (k) { if (n.star[k] && c < MAXSTAR) { star[k] = 1; c++; } });
+      return { order: order, star: star, at: +n.at || 0 };
+    }
+    try { var got = clean(JSON.parse(localStorage.getItem(KEY) || "null")); if (got) NAV = got; } catch (e) {}
+    function tab(lg) { return sbar.querySelector('.sptab[data-lg="' + lg + '"]'); }
+    function starred() { return NAV.order.filter(function (k) { return NAV.star[k]; }).slice(0, MAXSTAR); }
+    function layout() {
+      var s = starred(), seq;
+      if (s.length === 0) seq = ["xo", "lg"];
+      else if (s.length === 1) seq = [s[0], "xo", "lg"];
+      else if (s.length === 2) seq = [s[0], "xo", s[1], "lg"];
+      else seq = [s[0], s[1], "xo", s[2], "lg"];
+      sbar.querySelectorAll(".sptab").forEach(function (t) { t.hidden = seq.indexOf(t.dataset.lg) < 0; });
+      seq.forEach(function (k) { var t = tab(k); if (t) sbar.insertBefore(t, spmark); });
+      sbar.style.setProperty("--n", seq.length);
+      sbar.dataset.n = seq.length;
+      markNow();
+      requestAnimationFrame(markNow);
+      setTimeout(markNow, 360);
+    }
+    function save() {
+      NAV.at = Date.now();
+      try { localStorage.setItem(KEY, JSON.stringify(NAV)); } catch (e) {}
+      try {
+        fetch(ARENAQ(), { method: "POST", headers: { "content-type": "application/json" },
+                          body: JSON.stringify({ nav: NAV }) }).catch(function () {});
+      } catch (e) {}
+    }
+    /* the store's copy, when it is newer than this device's */
+    try {
+      fetch(ARENAQ(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var n = clean(j && j.nav);
+        if (n && n.at > NAV.at) { NAV = n; try { localStorage.setItem(KEY, JSON.stringify(NAV)); } catch (e) {} layout(); draw(); }
+      }).catch(function () {});
+    } catch (e) {}
+
+    var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.87l-5.5 2.88 1.05-6.12L3.1 9.3l6.15-.9z" stroke-linejoin="round"/></svg>';
+    var page = document.createElement("div");
+    page.id = "lgpage"; page.className = "lgpage"; page.hidden = true;
+    page.setAttribute("role", "region"); page.setAttribute("aria-label", "Leagues");
+    page.innerHTML = '<div class="lgwrap"><div class="lghead"><h2>My Leagues</h2><span class="lgsay" id="lgsay"></span></div>' +
+      '<p class="lgsub">Star a league to put it in the nav, three at most. Hold a row and drag it to reorder.</p>' +
+      '<div class="lglist" id="lglist"></div></div>';
+    document.body.appendChild(page);
+    /* a finger on the page is the page's: the board's day swipe never sees it */
+    ["touchstart", "touchmove", "touchend"].forEach(function (k) {
+      page.addEventListener(k, function (e) { e.stopPropagation(); }, { passive: true });
+    });
+    var list = page.querySelector("#lglist"), say = page.querySelector("#lgsay"), sayT = null;
+    function logo(k) {
+      var t = tab(k), im = t && t.querySelector("img");
+      return im ? '<img alt="" src="' + im.getAttribute("src") + '">' : "";
+    }
+    function draw() {
+      var full = starred().length >= MAXSTAR;
+      list.innerHTML = NAV.order.map(function (k) {
+        var on = !!NAV.star[k];
+        return '<div class="lgrow" data-k="' + k + '"><span class="lglogo">' + logo(k) + '</span><span class="lgname">' + NAMES[k] +
+          '</span><button type="button" class="lgstar' + (on ? " on" : "") + (!on && full ? " full" : "") + '" aria-pressed="' + on +
+          '" aria-label="' + (on ? "Take " + NAMES[k] + " out of the nav" : "Put " + NAMES[k] + " in the nav") + '">' + STAR + '</button></div>';
+      }).join("");
+    }
+    function hint(s) {
+      say.textContent = s; say.classList.add("on");
+      clearTimeout(sayT); sayT = setTimeout(function () { say.classList.remove("on"); }, 2400);
+    }
+    function toggle(k) {
+      if (NAV.star[k]) delete NAV.star[k];
+      else if (starred().length >= MAXSTAR) { hint("The nav is full: unstar one first"); return; }
+      else NAV.star[k] = 1;
+      save(); draw(); layout();
+    }
+    /* a tap opens the league; held, the row lifts and follows the finger */
+    var drag = null, holdT = null, down = null;
+    list.addEventListener("pointerdown", function (e) {
+      var row = e.target.closest(".lgrow");
+      if (!row || e.button > 0) return;
+      if (e.target.closest(".lgstar")) return;
+      down = { row: row, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+      clearTimeout(holdT);
+      holdT = setTimeout(function () {
+        if (!down || down.moved) return;
+        var r = row.getBoundingClientRect();
+        drag = { row: row, y0: down.y, top0: r.top, h: r.height };
+        try { row.setPointerCapture(down.id); } catch (e2) {}
+        row.classList.add("lift"); list.classList.add("dragging");
+        if (navigator.vibrate) navigator.vibrate(10);
+      }, 280);
+    });
+    list.addEventListener("pointermove", function (e) {
+      if (down && !drag && Math.abs(e.clientY - down.y) + Math.abs(e.clientX - down.x) > 8) { down.moved = true; clearTimeout(holdT); }
+      if (!drag) return;
+      var dy = e.clientY - drag.y0;
+      drag.row.style.transform = "translateY(" + dy + "px)";
+      /* past a neighbor's middle, the two trade places */
+      var rows = [].slice.call(list.children), i = rows.indexOf(drag.row);
+      var mid = drag.top0 + drag.h / 2 + dy;
+      var prev = rows[i - 1], next = rows[i + 1];
+      if (prev && mid < prev.getBoundingClientRect().top + prev.offsetHeight / 2) {
+        list.insertBefore(drag.row, prev);
+        drag.y0 -= prev.offsetHeight; drag.top0 -= prev.offsetHeight;
+        drag.row.style.transform = "translateY(" + (e.clientY - drag.y0) + "px)";
+      } else if (next && mid > next.getBoundingClientRect().top + next.offsetHeight / 2) {
+        list.insertBefore(next, drag.row);
+        drag.y0 += next.offsetHeight; drag.top0 += next.offsetHeight;
+        drag.row.style.transform = "translateY(" + (e.clientY - drag.y0) + "px)";
+      }
+    });
+    function end(e) {
+      clearTimeout(holdT);
+      if (drag) {
+        var row = drag.row;
+        drag = null;
+        row.classList.remove("lift"); list.classList.remove("dragging");
+        row.style.transform = "";
+        var order = [].map.call(list.children, function (r) { return r.dataset.k; });
+        if (order.join() !== NAV.order.join()) { NAV.order = order; save(); layout(); }
+        down = null;
+        if (e) { list._noTap = true; setTimeout(function () { list._noTap = false; }, 50); }
+        return;
+      }
+      down = null;
+    }
+    list.addEventListener("pointerup", end);
+    list.addEventListener("pointercancel", function () { end(null); });
+    list.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    list.addEventListener("click", function (e) {
+      if (list._noTap) return;
+      var st = e.target.closest(".lgstar"), row = e.target.closest(".lgrow");
+      if (!row) return;
+      if (st) { toggle(row.dataset.k); return; }
+      var t = tab(row.dataset.k);
+      if (t) t.click();
+    });
+    window._lgSync = function () {
+      var on = sport === "leagues";
+      if (on && page.hidden) draw();
+      page.hidden = !on;
+      document.documentElement.classList.toggle("lgon", on);
+    };
+    window._navLayout = layout;
+    window._navState = function () { return JSON.parse(JSON.stringify(NAV)); };
+    window._navSet = function (n) { var c = clean(n); if (c) { NAV = c; save(); draw(); layout(); } };
+    layout();
+    window._lgSync();
+  })();
+
   var spHold = false, spOver = null, spMoved = false;
   function spNearest(x) {
     var best = null, gap = Infinity;
-    sbar.querySelectorAll(".sptab").forEach(function (t) {
+    sbar.querySelectorAll(".sptab:not([hidden])").forEach(function (t) {
       var r = t.getBoundingClientRect(), d = Math.abs(x - (r.left + r.width / 2));
       if (d < gap) { gap = d; best = t; }
     });
@@ -1402,7 +1575,7 @@
     seatMark(spOver);
     /* and it commits, on release. A tap that never moved is left to its own
        click; a drag has to be told, because the click lands where it started. */
-    if (spMoved && spOver && spOver.dataset.sp !== sport) { spOver.click(); }
+    if (spMoved && spOver && !isCur(spOver)) { spOver.click(); }
   });
   window.addEventListener("pointercancel", function () {
     if (!spHold) return;
@@ -1424,7 +1597,9 @@
      only becomes a sport change once the moment has passed without a second
      (Jose, Sep 23, 2026: "workds on the double tab"). */
   var formTab = sbar.querySelector('.sptab[data-sp="form"]');
-  if (formTab) {
+  /* the form tab left the nav (Dec 16, 2026); the fills and the asking below
+     belong to every icon, so they run without it */
+  {
     /* each icon keeps its own fill, so the day, the NFL week and the wallet
        can all be asking at once and each shows its own (Jose, Oct 1, 2026:
        "why? it's so different asks") */
@@ -1720,7 +1895,7 @@
       /* the first of the two taps lit this pill on the way down; the board
          never changed, so the light goes back to the sport that is open */
       sbar.querySelectorAll(".sptab").forEach(function (x) {
-        x.setAttribute("aria-selected", x.dataset.sp === sport ? "true" : "false");
+        x.setAttribute("aria-selected", isCur(x) ? "true" : "false");
       });
       /* quick out to the goggles on the press, slow and smooth on the way
          back (Jose, Sep 23, 2026: "responsive to get there... slow on the
@@ -1771,6 +1946,7 @@
       });
     }
 
+    if (formTab) {
     var tapWait = 0, tapPass = false;
     /* ---- long press the mark: ALL / HOT / NOT / OUT rise above the nav ----
        Held, the four come up in their own glass bar just over the floating
@@ -1876,6 +2052,7 @@
       tapPass = true;
       formTab.click();
     }, true);
+    }
   }
 
   /* ---- long press a sport: its weeks, months or days rise above the nav ----
@@ -1899,7 +2076,8 @@
     function open(t) {
       tab = t;
       /* the rail belongs to the sport, so the sport is opened first */
-      var switched = sport !== t.dataset.sp;
+      if (t.dataset.sp === "leagues") return;      /* Leagues has no days */
+      var switched = !isCur(t);
       if (switched) {
         if (t.dataset.sp === "form" && window._openForm) window._openForm();
         else { t._pass = true; t.click(); }
@@ -2041,8 +2219,11 @@
     var t = e.target.closest(".sptab");
     if (!t) return;
     sport = t.dataset.sp;
+    FIGHTKIND = t.dataset.fk || "";
+    if (window._midSync) setTimeout(window._midSync, 0);
+    if (window._lgSync) setTimeout(window._lgSync, 0);
     sbar.querySelectorAll(".sptab").forEach(function (x) {
-      x.setAttribute("aria-selected", x.dataset.sp === sport ? "true" : "false");
+      x.setAttribute("aria-selected", isCur(x) ? "true" : "false");
     });
     var weekly = sport === "nfl" || sport === "college-football";
     /* the top rail carries the week itself now, so a league's own week picker
@@ -2075,7 +2256,7 @@
        NFL was landing him in November's cards (Jose, Sep 28, 2026) */
     else if (want === "month") {
       var soon = Date.now() - 8 * 3600000, nextCard = null;
-      (typeof FIGHTS === "object" ? FIGHTS : []).forEach(function (f) {
+      (typeof FIGHTS === "object" ? fightRows() : []).forEach(function (f) {
         var t = Date.parse(f[2]);
         if (t >= soon && (nextCard === null || t < nextCard)) nextCard = t;
       });
