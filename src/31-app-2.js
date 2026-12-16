@@ -969,6 +969,126 @@
     else window.scrollTo(0, y);
   }
 
+  /* Hold, then swipe left to hide -- the Fanatics betslip's delete. A finger
+     that holds still on a card for HOLD_MS lifts it; only then does a drag
+     left slide the card off a red square, and letting go past HOLD_GO of its
+     width hides it through flipHide, the same door the corner uses. Any
+     travel before the lift is a plain swipe and is left alone, so rows and
+     days still swipe exactly as before (Jose, Dec 16, 2026). On the shelf
+     the same gesture brings a card back. One listener set for every card,
+     whatever the league. */
+  var HOLD_MS = 350, HOLD_SLOP = 8, HOLD_GO = 0.4;
+  var HOLD_NOT = ".fturf, .fslots, .pickghost, dialog, .slipbar, .drvg, .cashfab, .cashsheet, " +
+                 "#qsearch, input, textarea, .cliprow, .gamerow, #clipstory, #clipshow, #pbsheet";
+  var BIN_HIDE = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" ' +
+    'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.2 7l.9 12.2a1.6 1.6 0 0 0 1.6 1.5h6.6a1.6 1.6 0 0 0 1.6-1.5L17.8 7"/>' +
+    '<path d="M10 11v6M14 11v6"/></svg>';
+  var BIN_SHOW = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" ' +
+    'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  (function holdSwipe() {
+    var H = null, mute = 0;
+    function holdable(card) {
+      return !!card && !!idOf(card) && !isOver(card) &&
+             !document.documentElement.classList.contains("pickmode");
+    }
+    function drop() {
+      if (!H) return;
+      clearTimeout(H.t);
+      if (H.armed) mute = Date.now() + 450;
+      if (H.bin) H.bin.remove();
+      H.card.classList.remove("gcard--lift", "gcard--sliding", "gcard--snap");
+      H.card.style.transform = ""; H.card.style.zIndex = "";
+      H = null;
+    }
+    function lift() {
+      if (!H || !H.card.isConnected) { drop(); return; }
+      H.armed = true;
+      mute = Infinity;                          /* no tap fires out of a hold */
+      H.w = H.card.getBoundingClientRect().width || 1;
+      H.card.classList.add("gcard--lift");
+      H.card.style.zIndex = "8";
+      try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    }
+    function paint() {
+      var c = H.card, d = H.dx;
+      c.style.transform = "translateX(" + d + "px) scale(1.02)";
+      var r = c.getBoundingClientRect(), gap = Math.max(0, -d - 8);
+      if (!H.bin) {
+        H.bin = document.createElement("div");
+        H.bin.className = "holdbin" + (H.back ? " holdbin--show" : "");
+        H.bin.innerHTML = '<span class="holdbin-k">' + (H.back ? BIN_SHOW : BIN_HIDE) +
+                          '<b>' + (H.back ? "SHOW" : "HIDE") + '</b></span>';
+        document.body.appendChild(H.bin);
+      }
+      var s = H.bin.style, right = H.r0.right;
+      s.top = r.top + "px"; s.height = r.height + "px";
+      s.left = (right - gap) + "px"; s.width = gap + "px";
+      H.bin.classList.toggle("holdbin--go", -d >= H.w * HOLD_GO);
+    }
+    addEventListener("touchstart", function (e) {
+      drop();
+      if (e.touches.length !== 1) return;
+      var card = e.target.closest && e.target.closest(".gcard");
+      if (!holdable(card) || e.target.closest(HOLD_NOT)) return;
+      var t = e.touches[0];
+      H = { card: card, x0: t.clientX, y0: t.clientY, dx: 0, armed: false, bin: null,
+            back: !!(hid[idOf(card)] || card.closest(".hidebox")) };
+      H.t = setTimeout(lift, HOLD_MS);
+    }, { capture: true, passive: true });
+    addEventListener("touchmove", function (e) {
+      if (!H) return;
+      var t = e.touches[0], mx = t.clientX - H.x0, my = t.clientY - H.y0;
+      if (!H.armed) {
+        /* moved before the lift: a plain swipe or scroll, never a hide */
+        if (Math.abs(mx) > HOLD_SLOP || Math.abs(my) > HOLD_SLOP) drop();
+        return;
+      }
+      /* the page already took the finger: let it have it */
+      if (!e.cancelable) { drop(); mute = Date.now() + 450; return; }
+      e.preventDefault(); e.stopPropagation();
+      if (!H.r0) { H.r0 = H.card.getBoundingClientRect(); H.card.classList.add("gcard--sliding"); }
+      H.dx = Math.min(0, mx);
+      paint();
+    }, { capture: true, passive: false });
+    function letGo(e) {
+      if (!H) return;
+      if (!H.armed) { drop(); return; }
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+      mute = Date.now() + 450;
+      var h = H, go = e.type === "touchend" && -h.dx >= h.w * HOLD_GO;
+      H = null;
+      clearTimeout(h.t);
+      var c = h.card;
+      c.classList.remove("gcard--sliding");
+      c.classList.add("gcard--snap");
+      c.style.transform = go ? "translateX(" + (-h.w - 24) + "px)" : "";
+      if (h.bin) {
+        h.bin.style.transition = "left .18s ease, width .18s ease";
+        if (go) { h.bin.style.left = (h.r0.left) + "px"; h.bin.style.width = h.w + "px"; }
+        else { h.bin.style.left = h.r0.right + "px"; h.bin.style.width = "0px"; }
+      }
+      setTimeout(function () {
+        if (h.bin) h.bin.remove();
+        c.classList.remove("gcard--lift", "gcard--snap");
+        c.style.transform = ""; c.style.zIndex = "";
+        if (go) flipHide(c, idOf(c));
+      }, 190);
+    }
+    addEventListener("touchend", letGo, { capture: true, passive: false });
+    addEventListener("touchcancel", letGo, { capture: true, passive: false });
+    /* Android's long-press menu, and the tap a hold would otherwise end in */
+    addEventListener("contextmenu", function (e) {
+      if (H || Date.now() < mute) { if (e.target.closest && e.target.closest(".gcard")) e.preventDefault(); }
+    }, true);
+    addEventListener("click", function (e) {
+      if (H && H.armed || Date.now() < mute) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    addEventListener("scroll", function () { if (H && !H.armed) drop(); }, { capture: true, passive: true });
+  })();
+
   function armHide(card) {
     /* the eye rides in the head beside the time now, so it is no longer a
        child of the card -- looked for anywhere (Jose, Sep 18, 2026) */

@@ -4051,6 +4051,26 @@
   .gcard { transition: opacity .12s linear; }
   /* on the shelf a card rests dim: that is what hidden looks like */
   .hidebox .gcard { opacity: .4; }
+  /* hold, then swipe left: the lift, the slide, and the red square left
+     behind as the card goes (Jose, Dec 16, 2026) */
+  @media (hover: none) {
+    .gcard { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  }
+  .gcard.gcard--lift { transform: scale(1.02);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.22);
+    transition: transform .14s ease, box-shadow .14s ease, opacity .12s linear; }
+  .gcard.gcard--sliding { transition: box-shadow .14s ease; }
+  .gcard.gcard--snap { transition: transform .18s cubic-bezier(.22, 1, .36, 1), opacity .12s linear; }
+  .holdbin { position: fixed; z-index: 7; overflow: hidden; pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+    background: #d92d27; border-radius: 16px; color: #fff; }
+  .holdbin--show { background: #2f8f4e; }
+  .holdbin-k { display: flex; flex-direction: column; align-items: center; gap: 4px;
+    min-width: 56px; transition: transform .14s ease; }
+  .holdbin-k b { font: 700 11px/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .08em; }
+  .holdbin--go { background: #ff3b30; }
+  .holdbin--show.holdbin--go { background: #34c759; }
+  .holdbin--go .holdbin-k { transform: scale(1.12); }
   .gcard.done .gcorner, .gcard[data-settled="1"] .gcorner,
   .gcard[data-settled-bout="1"] .gcorner { display: none !important; }
   /* the far end lights up as the eye nears it, so it is clear where to let go */
