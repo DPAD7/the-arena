@@ -2244,6 +2244,29 @@ def picks_json(card, us, scored, M, DM=None, book=None, h=None, news=None, ST=No
     return out
 
 
+def write_card_rows(scored, us):
+    """each men's bout's numbers as of the card, for build/ufc_model.py (the
+       model held against the close): the same row the read above scored, its
+       ESPN id, the board's two men and whether the board has them the other
+       way round from UFC Stats"""
+    rows = []
+    for x in scored:
+        if women_row(x["row"]):
+            continue
+        r, f = x["row"], x["f"]
+        d = {k: v for k, v in r.to_dict().items() if not isinstance(v, (dict, list))}
+        d.update(bid=str(x["bid"]), left=f[3], right=f[5], flip=_ln(f[3]) != _ln(r["a"]), card=us["date"])
+        rows.append(d)
+    if not rows:
+        return
+    X = pd.DataFrame(rows)
+    for c in X.columns:
+        if X[c].dtype == object and c not in ("bid", "left", "right", "card", "event", "wc", "a", "b", "a_url", "b_url", "title_bout", "date"):
+            X[c] = pd.to_numeric(X[c], errors="coerce")
+    X["date"] = pd.to_datetime(X["date"])
+    X.to_parquet(os.path.join(HIST, "card_rows.parquet"), index=False)
+
+
 # ---------------------------------------------------------------- the log
 LOGCOLS = ["card_date", "bout_id", "rank", "pick", "vs", "boxes_pick", "boxes_vs", "lead", "hist_win_pct", "result", "method",
            "model_pct", "flag", "facts"]       # flag: the opponent's fight-week flag (1/0); facts: both men's, in words
@@ -2639,6 +2662,7 @@ def main():
                 "; ".join(c["why"])))
     if dry:
         return 0
+    write_card_rows(scored, us)
     write_out(merge_dwcs(dict(bp, cards=[dict(card=us["date"], event=card["event"], name=us["name"],
                                               start=card["start"].isoformat(), model="ufc")]), dw))
     if started:

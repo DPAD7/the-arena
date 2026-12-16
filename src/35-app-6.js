@@ -1784,10 +1784,15 @@
             note = esc((E && E.note) || "");
           } else {
             var P = BOXPICKS[id] || {};
-            whyHd = "Why"; why = P.why || [];
-            extra = list("Against", P.against, false) + list("Fight week", P.week) +
+            /* the write-up argues for its own man: shown only when the model
+               held against the close (build/ufc_model.py) picks the same one */
+            var fd = function (x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/ig, "").toLowerCase(); };
+            var same = !P.pick || fd(P.pick) === fd(side[ps].full);
+            whyHd = "Why"; why = same ? (P.why || []) : [];
+            extra = (same ? list("Against", P.against, false) : "") + list("Fight week", P.week) +
               (P.style ? '<div class="gpwhy"><div class="gpwhyhd">Styles</div><div class="gpnote">' + esc(P.style) + "</div></div>" : "");
-            note = (P.ticket && P.ticket.ml && P.ticket.ml.won != null ? "Won before: picks like this won <b>" + P.ticket.ml.won + "%</b> (" + P.ticket.ml.n + " fights). " : "") +
+            note = E && E.note ? esc(E.note) :
+                   (P.ticket && P.ticket.ml && P.ticket.ml.won != null ? "Won before: picks like this won <b>" + P.ticket.ml.won + "%</b> (" + P.ticket.ml.n + " fights). " : "") +
                    (x0.c === "take" ? "" : "A TAKE needs our model at 75+.");
             if (P.sides) extra += '<button type="button" class="gpmore">Every market</button>';
           }
@@ -1807,7 +1812,8 @@
           '<div class="tkx tkmen">' + (window.nbMenRows(card) || "") + "</div>";
       } else {
         /* how it ends, each man in his own column as the card shows him */
-        h += '<div class="gpsep"></div><div class="mkt">' + [["KO", "ko", "mko", "BY KO/TKO"], ["SUB", "sub", "msub", "BY SUB"], ["DEC", "dec", "mdec", "BY DEC"]].map(function (r) {
+        h += '<div class="gpsep"></div>' + (E && E.pnote ? '<div class="gpnote gpnote--props">' + esc(E.pnote) + "</div>" : "") +
+          '<div class="mkt">' + [["KO", "ko", "mko", "BY KO/TKO"], ["SUB", "sub", "msub", "BY SUB"], ["DEC", "dec", "mdec", "BY DEC"]].map(function (r) {
           var one = function (w) {
             var x = cellOf(r[0], w), i = +kw(w), ph = withLeg(pkPrice(id, r[1], i), side[w].full + " " + r[3], false);
             return '<div class="gptc">' + paid(ph, x) + chip(x, ph) + "</div>";

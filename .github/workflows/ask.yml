@@ -136,6 +136,25 @@ jobs:
             echo "no NBA game in this tap"
           fi
 
+      # the UFC tap: the card is read again against DraftKings' prices as the
+      # tap left them (the model held against the close, build/ufc_model.py)
+      # and the ticket redrawn (Dec 16, 2026)
+      - name: The UFC card
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GAMES: ${{ inputs.games }}
+        run: |
+          if python3 -c "import json,os,sys; c=json.load(open('data/ufc_model_reads.json')).get('bouts') or {}; sys.exit(0 if set(os.environ['GAMES'].split(',')) & set(c) else 1)" 2>/dev/null; then
+            pip install --quiet curl_cffi numpy pandas pyarrow
+            python build/ufc_model.py || echo "ufc_model failed"
+            python build/ticket.py || echo "ticket failed"
+            python -c "import sys; sys.path.insert(0, 'build'); import pagefile; pagefile.deployable(pagefile.read())"
+            (cd site && npx wrangler pages deploy . --project-name=the-arenasports --branch=main)
+          else
+            echo "no UFC bout in this tap"
+          fi
+
       - name: Keep what it wrote
         env:
           ASK_SECRET: ${{ secrets.ASK_SECRET }}
@@ -145,7 +164,7 @@ jobs:
           git config user.name "the arena"
           git config user.email "185117539+DPAD7@users.noreply.github.com"
           git config merge.pricesjson.driver "python3 build/merge_json.py %O %A %B"   # prices merge by key, never whole-file
-          git add site/prices.json site/prices site/suggest.json src data/dk_qbs.json data/dk_people.json site/nba_cards.json data/nba_faces.json data/nba_reads.json data/nba_hist.json data/models/nba_ml.json data/nba_box data/nba_props site/ticket.json
+          git add site/prices.json site/prices site/suggest.json src data/dk_qbs.json data/dk_people.json site/nba_cards.json data/nba_faces.json data/nba_reads.json data/nba_hist.json data/models/nba_ml.json data/nba_box data/nba_props data/ufc_model_reads.json site/ticket.json
           if git diff --cached --quiet; then
             echo "nothing new"
             exit 0

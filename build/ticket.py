@@ -28,7 +28,9 @@
            fires, LEAN otherwise; the other side PASS. No read at all: none.
              NFL  data/ml_reads.json via suggest.json (TAKE 75%+, blind 76-90%)
              CFB  data/cfb_reads.json via suggest.json (TAKE 75%+)
-             UFC  site/boxpicks.json (TAKE at 75%+, the box model's top tier)
+             UFC  data/ufc_model_reads.json (build/ufc_model.py): our side LEAN,
+                  TAKE only at the edge its blind test against the close
+                  allowed (data/models/ufc_model.json "calls")
              NBA  data/nba_reads.json (no TAKE: the blind test did not beat
                   the closing price, data/models/nba_ml.json)
      NBA props  build/nba_props.py's chance against the price's own %:
@@ -45,7 +47,9 @@
            or 70+ with the book 80%+, else PASS. CFB: TAKE at the model's 90%
            with a line, LEAN 75+, else PASS.
      PTD2  TAKE where the tested 2+ rule fires (NFL rules, CFB 70%+), else PASS.
-     RTD1, KO, SUB, DEC   no model: none.
+     KO, SUB, DEC  build/ufc_model.py's read, only where its blind test beat
+                  the books' closing method prices; otherwise none (NO READ)
+     RTD1  no model: none.
 
    A game keeps the entry it had at kickoff (prices and calls frozen), and is
    graded once it is final: football and NBA off ESPN's box score (the
@@ -317,30 +321,116 @@ def nba(P):
 
 
 # ------------------------------------------------------------------ UFC ---
+# the UFC read (build/ufc_model.py, Dec 16, 2026): the stats read leaned on
+# the closing moneyline, tested blind against the close since 2024; what each
+# market may say is in data/models/ufc_model.json "calls", from that test
+UMK = {"KO": "ko", "SUB": "sub", "DEC": "dec"}
+UNAME = {"ko": "KO/TKO", "sub": "Submission", "dec": "Decision"}
+
+
+def ufc_notes(UM):
+    """the moneyline's cap and the methods' reason, said under the ticket"""
+    c = UM.get("calls") or {}
+    ml = c.get("ml") or {}
+    t = {x["read"]: x for x in ((UM.get("test") or {}).get("ml") or {}).get("test", [])}
+    new = next((x for k, x in t.items() if k.startswith("new: ")), None)
+    old = t.get("old ufc_reads")
+    if not new:
+        return "", ""
+    note = ("Blind test since 2024 (%s men's fights): our side won %.1f%%; the closing price's favorite won %.1f%%; the old stats-only read %.1f%%. " %
+            (format(new["n"], ","), new["hit"], t["close"]["hit"], old["hit"] if old else 0))
+    if ml.get("take"):
+        tk = ml["take"]
+        note += "TAKE when we are %d+ points over the price: %d-%d there, %+.1f units." % (round(100 * tk["edge"]), tk["won"], tk["n"] - tk["won"], tk["units"])
+    else:
+        note += ("It reads fights %s the close, so it never says TAKE; LEAN names our side." %
+                 ("no better than" if not ml.get("beat_close") else "a hair better than, but its bets did not make money at"))
+    parts = []
+    for k in ("ko", "sub", "dec"):
+        x = c.get(k) or {}
+        lt, lv = x.get("at_lean") or {}, x.get("at_lean_val") or {}
+        if x.get("holds"):
+            s_ = "%s: LEAN when our read is %d+ points over the price" % (UNAME[k], round(100 * x["lean_edge"]))
+            if x.get("take"):
+                tk = x["take"]
+                s_ += ", TAKE at %d+ (since 2024: %d of %d won, %+.1f units at the close; 2021-23: %d of %d, %+.1f)" % (
+                    round(100 * tk["edge"]), tk["won"], tk["n"], tk["units"], tk["val"]["won"], tk["val"]["n"], tk["val"]["units"])
+            parts.append(s_ + ".")
+        elif not x.get("beat_close"):
+            parts.append("%s: NO READ. Our read did not beat the books' closing prices (%s prices since 2024)." % (UNAME[k], format(x.get("n") or 0, ",")))
+        else:
+            parts.append("%s: NO READ. Our read edged the closing prices, but its bets lost in 2021-23 (%d of %d won) and are too few since (%d)." % (
+                UNAME[k], lv.get("won", 0), lv.get("n", 0), lt.get("n", 0)))
+    pn = "How it ends. " + " ".join(parts)
+    return note, pn
+
+
 def ufc(page, P):
     out = {}
     B = load("site", "boxpicks.json")
     picks = B.get("picks") or {}
+    UM = load("data", "models", "ufc_model.json")
+    UR = (load("data", "ufc_model_reads.json").get("bouts") or {})
+    C = UM.get("calls") or {}
+    note, pnote = ufc_notes(UM)
     fights = {str(f[1]): f for f in rows_of(page, "FIGHTS")}
     FP = P.get("FPROPS") or {}
-    for bid, p in picks.items():
+    for bid in set(picks) | set(UR):
+        p = picks.get(bid) or {}
         f = fights.get(str(bid))
-        t = p.get("ticket") or {}
-        sides = p.get("sides") or []
-        if not f or len(sides) != 2 or not t.get("ml"):
+        r = UR.get(str(bid))
+        sides = (r or {}).get("sides") or p.get("sides") or []
+        if not f or len(sides) != 2:
             continue
         kick = f[2]
         ml = (P.get("FIGHTS") or {}).get(str(bid)) or [f[8], f[9], f[10], f[11]]
-        pk = sides.index(t["ml"]["sel"]) if t["ml"]["sel"] in sides else -1
-        pp = t["ml"].get("p")
         rows = []
-        for i in (0, 1):
-            call = "none" if pk < 0 else ("take" if i == pk and (pp or 0) >= 75 else "lean" if i == pk else "pass")
-            rows.append(row("ML", i, sides[i], [ml[2 * i], ml[2 * i + 1]], call, (pp if i == pk else 100 - pp) if pp is not None and pk >= 0 else None))
-        for mk, key in (("KO", "ko"), ("SUB", "sub"), ("DEC", "dec")):
+        if r:
+            pr = r["p"]
+            pk = 0 if pr[0] >= pr[1] else 1
+            tk = (C.get("ml") or {}).get("take")
             for i in (0, 1):
-                rows.append(row(mk, i, sides[i], ((FP.get(str(bid)) or {}).get(key) or [None, None])[i], "none", None))
-        out[str(bid)] = {"sp": "ufc", "kick": kick, "event": str(f[0]), "sides": sides, "rank": p.get("rank"), "mlp": pp, "rows": rows}
+                b = implied(ml[2 * i])
+                take = tk and i == pk and r.get("priced") and b is not None and pr[i] / 100.0 - b >= tk["edge"]
+                rows.append(row("ML", i, sides[i], [ml[2 * i], ml[2 * i + 1]], "take" if take else "lean" if i == pk else "pass", pr[i]))
+            for mk, key in UMK.items():
+                c = C.get(key) or {}
+                for i in (0, 1):
+                    slot = ((FP.get(str(bid)) or {}).get(key) or [None, None])[i]
+                    pm = r[key][i]
+                    # tested only pooled with the book's own six method prices:
+                    # without DraftKings' whole method sheet there is no read
+                    if not c.get("holds") or not r.get("pooled"):
+                        call = "none"
+                    else:
+                        b = implied((slot or [None])[0])
+                        gap = None if b is None else pm / 100.0 - b
+                        call = ("take" if c.get("take") and gap is not None and gap >= c["take"]["edge"] else
+                                "lean" if gap is not None and gap >= c.get("lean_edge", 1) else "pass")
+                    rows.append(row(mk, i, sides[i], slot, call, pm if call != "none" else None))
+            mlp = max(pr)
+        else:
+            # no read from the new model (it did not run): the old read's side, never TAKE
+            t = p.get("ticket") or {}
+            if not t.get("ml"):
+                continue
+            pk = sides.index(t["ml"]["sel"]) if t["ml"]["sel"] in sides else -1
+            pp = t["ml"].get("p")
+            for i in (0, 1):
+                call = "none" if pk < 0 else ("lean" if i == pk else "pass")
+                rows.append(row("ML", i, sides[i], [ml[2 * i], ml[2 * i + 1]], call, (pp if i == pk else 100 - pp) if pp is not None and pk >= 0 else None))
+            for mk, key in UMK.items():
+                for i in (0, 1):
+                    rows.append(row(mk, i, sides[i], ((FP.get(str(bid)) or {}).get(key) or [None, None])[i], "none", None))
+            mlp = pp
+        e = {"sp": "ufc", "kick": kick, "event": str(f[0]), "sides": sides, "mlp": mlp, "rows": rows,
+             "note": note + ("" if not r or r.get("priced") else " No price yet: this is the stats read alone."), "pnote": pnote}
+        out[str(bid)] = e
+    # the rank inside the ticket: by our side's chance, within the card
+    for ev in {e["event"] for e in out.values()}:
+        ids = sorted((b for b, e in out.items() if e["event"] == ev and e.get("mlp") is not None), key=lambda b: -out[b]["mlp"])
+        for n, b in enumerate(ids, 1):
+            out[b]["rank"] = n
     return out
 
 
