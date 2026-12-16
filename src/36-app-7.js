@@ -647,9 +647,10 @@
   }
   /* the slip's foot, the way DraftKings' reads: the price, the stake chips
      and the amount (the keypad only when the amount is tapped), a boost only
-     when one fits, then Place Bet with the amount and the total payout, which
-     opens DraftKings with these legs, and under it Track bet, which keeps the
-     bet on the wallet (Jose, Oct 3, 2026) */
+     when one fits, then the three books' buttons, each opening its app with
+     these legs and its own payout (Dec 16, 2026; it was one Place Bet for
+     DraftKings), and under them Track bet, which keeps the bet on the wallet
+     (Jose, Oct 3, 2026) */
   function slipBets() { return window._slipBets || []; }
   function stakeOf() { return money0(document.getElementById("swstake").value) || 0; }
   function cm2(n) { return "$" + (Math.round(n * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -672,7 +673,6 @@
     if (amt && !NSPAD.typing) amt.textContent = stake ? stake.toFixed(2) : "0.00";
     var el = document.getElementById("swpay");
     if (el) el.dataset.pay = pay ? pay.toFixed(2) : "";
-    var total = stake * Math.max(1, bets.length);
     var wasEl = document.getElementById("nswas"), upEl = document.getElementById("nsboosted");
     var d1 = bets.length === 1 ? decOf(document.getElementById("swodds").value) : null;
     if (wasEl && upEl) {
@@ -681,9 +681,83 @@
       upEl.textContent = up ? (up >= 2 ? "+" + Math.round((up - 1) * 100) : "\u2212" + Math.round(100 / (up - 1))) : "";
       document.getElementById("swodds").classList.toggle("nsodds--under", !!up);
     }
-    var b = document.getElementById("nsplaceb"), i = document.getElementById("nspayl");
-    if (b) b.textContent = "Place Bet " + cm2(total);
-    if (i) i.textContent = pay ? "Total Payout: " + cm2(pay) + (BOOST ? " with the " + BOOST.pct + "% boost" : "") : "";
+    booksDraw(pay);
+  }
+  /* Three books, one slip: Fanatics, Caesars, DraftKings, each a button that
+     opens that book's app with these legs on its slip and says what the slip
+     pays at that book's own prices (Jose, Dec 16, 2026: "mapping needs to
+     work to those three, not only DraftKings"). A leg is held by its
+     DraftKings id; site/books.json, written by build/books.py each sweep,
+     says what that leg is at the other two. A book missing a leg cannot take
+     the slip, so its button goes dark and names the leg.
+       DraftKings  sportsbook.draftkings.com/?outcomes=a+b
+       Caesars     sportsbook.caesars.com/us/<state>/bet/betslip?selectionIds=a,b&stake=n
+                   (/us/<state>/bet/* opens the app; the web book fills the same
+                   slip from it too, tried with three SF @ LAC legs Dec 16, 2026)
+       Fanatics    takes a whole slip from its own share link, but its ids are
+                   only in the app -- no web book, no public feed -- so the
+                   button opens the app and says so, and never fakes a payout */
+  var BOOKS = { czr: {}, fan: {}, state: "md" };
+  function booksLoad() {
+    try {
+      fetch("/books.json?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { if (d && d.czr) { BOOKS = d; payDraw(); if (window._pbRedraw) window._pbRedraw(); } })
+        .catch(function () {});
+    } catch (e) {}
+  }
+  booksLoad();
+  setInterval(booksLoad, 5 * 60 * 1000);
+  var BKMARK = {
+    fan: '<svg viewBox="0 0 104 22" width="88" height="19" aria-hidden="true"><path d="M2 3h11l-2 4H7l-1 3h5l-2 4H5l-2 6H0z" fill="#fff"/><text x="17" y="17" fill="#fff" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="18" letter-spacing=".5">FANATICS</text></svg>',
+    czr: '<svg viewBox="0 0 98 22" width="84" height="19" aria-hidden="true"><text x="49" y="17" text-anchor="middle" fill="#1b1407" font-family="Georgia, Times New Roman, serif" font-weight="700" font-size="16" letter-spacing="2.2">CAESARS</text></svg>',
+    dk: '<svg viewBox="0 0 112 22" width="92" height="18" aria-hidden="true"><path d="M3 4h7l-3 7 4 0-8 9 2-7H1z" fill="#000"/><text x="15" y="17" fill="#000" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-style="italic" font-weight="800" font-size="17" letter-spacing=".3">DRAFTKINGS</text></svg>'
+  };
+  function bkDec(o) { var n = parseInt(String(o || "").replace("−", "-").replace("+", ""), 10); if (!n) return 0; return n > 0 ? 1 + n / 100 : 1 + 100 / -n; }
+  /* "PURDY 2+ PTD · 8:15 PM" -> "PURDY 2+ PTD": the leg, without its clock */
+  function bkLeg(b) {
+    var l = String(b.l || "").split(" · ")[0].replace(/\s*‖\s*/, " ").trim();
+    return l || "leg";
+  }
+  /* bets: [[{id, o, l}]]; stake per bet; dkPay: DraftKings' payout as the
+     slip works it (with a boost), or null to work it from the legs */
+  window.booksRow = function (bets, stake, dkPay, small) {
+    bets = (bets || []).filter(function (g) { return g && g.length; });
+    var legs = [];
+    bets.forEach(function (g) { g.forEach(function (b) { if (legs.every(function (x) { return x.id !== b.id; })) legs.push(b); }); });
+    if (!legs.length) return "";
+    var st = BOOKS.state || "md";
+    function pay(key) {
+      var t = 0;
+      bets.forEach(function (g) {
+        var d = 1;
+        g.forEach(function (b) { d *= key ? bkDec((BOOKS[key][b.id] || [])[1]) : bkDec(b.o); });
+        t += stake * d;
+      });
+      return t;
+    }
+    function miss(key) { return legs.filter(function (b) { return !(BOOKS[key] || {})[b.id]; }); }
+    function btn(key, href, line, off, id) {
+      return '<a class="bk bk--' + key + (off ? " bk--off" : "") + (small ? " bk--sm" : "") + '"' + (id ? ' id="' + id + '"' : "") +
+        (off ? ' aria-disabled="true"' : ' href="' + href.replace(/"/g, "&quot;") + '" target="_blank" rel="noopener"') + '>' +
+        BKMARK[key] + '<i>' + line + '</i></a>';
+    }
+    var h = "";
+    /* Fanatics: the app, no slip and no price -- said, not faked */
+    h += btn("fan", "https://fanatics.onelink.me/5kut", small ? "App only" : "Open app \u00b7 no slip link", false);
+    var cm = miss("czr");
+    var czrUrl = "https://sportsbook.caesars.com/us/" + st + "/bet/betslip?selectionIds=" +
+      legs.map(function (b) { return (BOOKS.czr[b.id] || [])[0]; }).join(",") + (bets.length === 1 && stake ? "&stake=" + stake : "");
+    h += btn("czr", czrUrl, cm.length ? "No " + bkLeg(cm[0]) + (cm.length > 1 ? " +" + (cm.length - 1) : "") : cm2(pay("czr")), !!cm.length);
+    var dkUrl = "https://sportsbook.draftkings.com/?outcomes=" + legs.map(function (b) { return String(b.id).replace(/#/g, "%23"); }).join("+");
+    h += btn("dk", dkUrl, cm2(dkPay != null ? dkPay : pay(null)), false, small ? "" : "sliplink");
+    return h;
+  };
+  function booksDraw(pay) {
+    var row = document.getElementById("bkrow");
+    if (!row) return;
+    var html = window.booksRow(slipBets(), stakeOf(), pay);
+    if (row.innerHTML !== html) row.innerHTML = html;
   }
   /* the boost's cap: DraftKings' public list says $25, his own account
      $100 (Jose, Oct 3, 2026), so his is the default */
@@ -739,7 +813,7 @@
     payDraw();
   }
   document.addEventListener("click", function (e) {
-    var t = e.target.closest && e.target.closest(".nsbst, .nschip, #nsamt, #nspad button, #sliplink, #swsave");
+    var t = e.target.closest && e.target.closest(".nsbst, .nschip, #nsamt, #nspad button, #bkrow .bk, #swsave");
     if (!t) return;
     if (t.classList.contains("nsbst")) {
       var p = PROMOS.filter(function (x) { return x.id === t.dataset.id; })[0];
@@ -767,7 +841,7 @@
       try { if (money0(buf)) localStorage.setItem("arena.stake", String(money0(buf))); } catch (e0) {}
       lab0(); payDraw(); return;
     }
-    if (t.id === "sliplink") { padShow(false); return; }
+    if (t.classList.contains("bk")) { padShow(false); return; }
     if (t.id === "swsave") {
       if (CHK.phase === "idle") chkRun();
       else if (CHK.phase === "ready") track(t);

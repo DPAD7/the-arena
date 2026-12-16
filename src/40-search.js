@@ -1221,6 +1221,7 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
 .pb-tot i { font: 800 16px "Barlow Condensed", sans-serif; font-style: normal; color: #17c257; }
 #pbsheet .pb-pks { max-height: 150px; overflow-y: auto; }
 #pbsheet .pb-col { min-height: 0; }
+#pbsheet .pb-bk { gap: 4px; margin-top: 7px; }
 #pbsheet .pb-top { margin-bottom: 8px; }
 #pbsheet .pb-top b { font-size: 15px; }
 #pbsheet[hidden] { display: none; }
@@ -1442,11 +1443,13 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
       var tot = [];
       var h = '<div class="pb-top"><b>Parlays</b><span class="pb-hint">Tap a price to pick it</span><button class="pb-x" type="button" aria-label="Done">' + XB + '</button></div>';
       h += '<div class="pb-cols">' + [1, 2].map(function (p) {
-        var d = 1, n = 0, pks = "";
+        var d = 1, n = 0, pks = "", bl = [];
         Object.keys(S.legs).forEach(function (oid) {
           var x = S.legs[oid];
           if (x.p !== p) return;
           d *= dec(x.o); n++;
+          var pb0 = priceBtn(oid);
+          bl.push({ id: oid, o: x.o, l: pb0 && window._legLabel ? window._legLabel(pb0) : "" });
           pks += '<div class="pb-pk"><img' + (x.fc ? ' class="pb-fc"' : '') + ' alt="" src="' + q(x.img || "") + '"><em><span class="pb-mk">' + (x.mk || "") + '</span>' + so(x.o) + '</em>' +
             '<button type="button" data-x="' + q(oid) + '" aria-label="Remove">' + XS + '</button></div>';
         });
@@ -1455,11 +1458,14 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
         return '<div class="pb-col' + (S.act === p ? " act" : "") + '" data-p="' + p + '"><div class="pb-ch"><b>Parlay ' + p + '</b>' +
           '<input class="pb-amt" data-p="' + p + '" inputmode="decimal" value="$' + (S.amt[p - 1] || 0) + '"></div>' +
           '<div class="pb-pks">' + (pks || '<span class="pb-none">' + (S.act === p ? "Picks land here" : "Tap to fill this one") + '</span>') + '</div>' +
-          '<div class="pb-tot"><b>' + (t ? t.o : "—") + '</b>' + (t ? '<i>' + money(t.pay) + '</i>' : '') + '</div></div>';
+          '<div class="pb-tot"><b>' + (t ? t.o : "—") + '</b>' + (t ? '<i>' + money(t.pay) + '</i>' : '') + '</div>' +
+          /* the three books, the same buttons the slip has (Dec 16, 2026) */
+          (n && window.booksRow ? '<div class="bkrow pb-bk">' + window.booksRow([bl], S.amt[p - 1] || 0, null, true) + '</div>' : '') + '</div>';
       }).join("") + '</div>';
       if (h === LASTH) return;
       LASTH = h; sheet.innerHTML = h;
     }
+    window._pbRedraw = function () { LASTH = ""; draw(); };
     window._pbState = function () { return JSON.parse(JSON.stringify(S)); };
 
     function sync() {

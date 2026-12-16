@@ -440,7 +440,7 @@ def sweeps_due(seen):
 # The three daily sweeps (and the day's close-out) run every job.
 FULL = ("settle.py", "played_qb.py", "cfb_post.py", "kicks.py", "news.py", "wire.py", "depth.py", "starters.py",
         "dk_sitemap.py", "dk_people.py", "ledger.py", "alt_ptd.py", "mma_year.py", "fill_week.py",
-        "dk_promos.py", "cfb_ml.py", "close_prices.py", "keep_prices.py", "fill_fights.py", "dk_kicks.py", "dk_settle.py", "boxing.py", "posters.py",
+        "dk_promos.py", "cfb_ml.py", "close_prices.py", "keep_prices.py", "fill_fights.py", "dk_kicks.py", "dk_settle.py", "books.py", "boxing.py", "posters.py",
         "alerts.py", "lineups.py", "qbwire.py", "anim_rebuild.py", "guard.py", "qb_search.py",
         "qb_clips.py", "ask_fold.py", "networks.py", "birthdays.py", "faces.py", "mirror.py",
         "records_mma.py", "ufc_records.py", "bfo_odds.py", "h2h_week.py", "nfl_reads.py",
@@ -453,7 +453,7 @@ FULL = ("settle.py", "played_qb.py", "cfb_post.py", "kicks.py", "news.py", "wire
 # reads built on them -- not the other thirty jobs (Oct 12, 2026). Same
 # order as FULL.
 PREGAME = ("news.py", "wire.py", "depth.py", "starters.py", "dk_people.py", "fill_week.py", "close_prices.py",
-           "fill_fights.py", "dk_kicks.py", "dk_settle.py", "alerts.py", "lineups.py", "guard.py", "h2h_week.py", "nfl_reads.py",
+           "fill_fights.py", "dk_kicks.py", "dk_settle.py", "books.py", "alerts.py", "lineups.py", "guard.py", "h2h_week.py", "nfl_reads.py",
            "cfb_reads.py", "ufc_reads.py", "suggest.py", "log_reads.py")
 # after the whistle, the clips; the rest of what settle_late used to run is
 # in FULL already, and runs once
@@ -526,6 +526,11 @@ def price_drawn(jobs):
     # the board's own last read from site/prices/<id>.json, then DraftKings'
     # closing moneyline, anytime and passing touchdowns off BettingPros'
     # free feed -- only into empty slots.
+    # books.py rides behind the DraftKings pricers and fill_fights.py: it
+    # reads each leg the board now holds at Caesars, per event, and writes
+    # site/books.json -- the slip's Caesars and Fanatics buttons hand the
+    # same legs to those apps by the books' own ids (Jose, Dec 16, 2026:
+    # "mapping needs to work to those three, not only DraftKings").
     # covered.py is last and fetches nothing. It reads what the sweep has
     # just written and says, per league, how much of the week in front of
     # us has a kickoff, a starter, a price and a price on the men -- naming

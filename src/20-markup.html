@@ -58,7 +58,7 @@
     <div class="nspad" id="nspad" hidden><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k=".">.</button><button type="button" data-k="0">0</button><button type="button" data-k="back" aria-label="Delete"><svg viewBox="0 0 26 18" width="26" height="18" aria-hidden="true"><path d="M8 1h16v16H8L1 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13 6l6 6M19 6l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
     <div class="swpay" id="swpay" hidden></div>
   </div>
-      <a id="sliplink" class="nsplace" href="#" target="_blank" rel="noopener"><b id="nsplaceb">Place Bet</b><i id="nspayl"></i></a>
+      <div class="bkrow" id="bkrow"></div>
       <button type="button" id="swsave" class="nstrack" hidden>Track bet</button>
     </div>
   </div>
@@ -1011,6 +1011,8 @@
     return String(card.dataset.lf || "").split(" ").pop().toUpperCase() + " vs " +
            String(card.dataset.rf || "").split(" ").pop().toUpperCase();
   }
+  /* the parlay trays name a leg a book lacks the way the slip does */
+  window._legLabel = function (btn) { return labelFor(btn); };
   function labelFor(btn) {
     var card = cardOf(btn);
     var gt = card ? card.querySelector(".gtime") : null, when = "";
@@ -1395,8 +1397,6 @@
     document.getElementById("slippay").textContent = parlay(on);
     var kind = document.getElementById("slipkind");
     if (kind) kind.textContent = on.length > 1 ? "parlay" : "single";
-    var outs = on.map(function (b) { return b.id.replace(/#/g, "%23"); }).join("+");
-    document.getElementById("sliplink").href = "https://sportsbook.draftkings.com/?outcomes=" + outs;
     window._slipOn = on.map(function (b) { return { id: b.id, o: b.o, l: b.l, g: b.g, gn: b.gn }; });
     window._slipPrice = parlay(on);
     window._slipDrop = drop;
