@@ -633,7 +633,7 @@
      of a double tap"), the same hold the QB search jerseys use. A tap is
      still the slip; a finger that drifts more than 8px is a scroll, not a
      hold. */
-  var HOLDT = null, HOLDBTN = null, HX = 0, HY = 0;
+  var HOLDT = null, HELDBTN = null, HX = 0, HY = 0;
   function holdOff() { clearTimeout(HOLDT); HOLDT = null; }
   document.addEventListener("pointerdown", function (e) {
     if (e.button) return;
@@ -1662,7 +1662,7 @@
     var what = /^(PTD|ATD)$/.test(m[2]) ? "1+ " + m[2] : m[2];
     return [m[0], m[1], what, m[3], false];
   }
-  var SLIPWHAT = new RegExp("^(.*?)\\s*((?:\\d\\+ )?(?:PTD|ATD)|\\d+\\+ (?:PTS|REB|AST|3PM|PRA)|DOUBLE-DOUBLE|TRIPLE-DOUBLE|ML|H2H|1\\+ REC 1Q|" +
+  var SLIPWHAT = new RegExp("^(.*?)\\s*((?:\\d\\+ )?(?:PTD|ATD)|\\d+\\+ (?:PTS\\+REB|PTS\\+AST|REB\\+AST|PTS|REB|AST|3PM|PRA)|DOUBLE-DOUBLE|TRIPLE-DOUBLE|ML|H2H|1\\+ REC 1Q|" +
     Object.keys(SLIPMARK).sort(function (a, b) { return b.length - a.length; })
       .map(function (k) { return k.replace(/[\/]/g, "\\$&"); }).join("|") + ")\\s*\u00b7\\s*(.*)$");
   /* the slip carries the picture too: a club shows its logo, a man his face
@@ -1737,6 +1737,9 @@
   function slipPic(who, sport, gid) {
     /* an NBA head-to-head leg reads "Tatum MOST POINTS H2H": the man is the name before the stat */
     who = String(who || "").replace(/\s+(MOST\s+)?(POINTS|REBOUNDS|ASSISTS|THREE POINTERS|THREES|3PM|PRA|PTS|REB|AST)$/i, "");
+    /* two men's points together, "Ingram + White": both faces */
+    var plus = /^(.+?)\s+\+\s+(.+)$/.exec(who);
+    if (plus) { var two = slipPic(plus[1], sport, gid) + slipPic(plus[2], sport, gid); if (two) return '<span class="slpair">' + two + "</span>"; }
     var pair = /^(.+?)\s+vs?\s+(.+)$/i.exec(String(who || ""));
     if (pair) {
       var both = slipPic(pair[1].trim(), sport, gid) + slipPic(pair[2].trim(), sport, gid);
@@ -1779,10 +1782,12 @@
     }
     /* an NBA rung wears the card's own stat mark: "20+" and the ball
        (Jose, Dec 16, 2026) */
-    var nb = /^(\d+)\+ (PTS|REB|AST|3PM|PRA)$/.exec(what || "");
+    /* a combo wears each of its stats' marks side by side, the sheet's own */
+    var nb = /^(\d+)\+ (PTS\+REB|PTS\+AST|REB\+AST|PTS|REB|AST|3PM|PRA)$/.exec(what || "");
     if (nb && typeof NBICO === "object") {
-      var nk = {PTS: "pts", REB: "reb", AST: "ast", "3PM": "tpm", PRA: "pra"}[nb[2]];
-      return '<b class="slmkn">' + nb[1] + '+</b><i class="slmk slmk--nba">' + NBICO[nk] + "</i>";
+      var nk = {PTS: "pts", REB: "reb", AST: "ast", "3PM": "tpm"};
+      var ics = (nb[2] === "PRA" ? ["PTS", "REB", "AST"] : nb[2].split("+")).map(function (s) { return NBICO[nk[s]]; }).join("");
+      return '<b class="slmkn">' + nb[1] + '+</b><i class="slmk slmk--nba">' + ics + "</i>";
     }
     if (what === "DOUBLE-DOUBLE" && typeof NBICO === "object") return '<i class="slmk slmk--nba">' + NBICO.dd + "</i>";
     if (what === "TRIPLE-DOUBLE" && typeof NBICO === "object" && NBICO.td) return '<i class="slmk slmk--nba">' + NBICO.td + "</i>";

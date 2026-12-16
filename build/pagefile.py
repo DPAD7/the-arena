@@ -184,6 +184,18 @@ def schedule(page):
         for f in _j.loads(m.group(1)) if m else []:
             if len(f) > 6 and f[2]:
                 out.append(["bout", str(f[1]), kicks.get(str(f[1])) or f[2], lg, f[3], f[5], str(f[4] or ""), str(f[6] or ""), str(f[0])])
+    # every NBA tip still to come, from the season the sweep keeps
+    # (site/nba.json): the clock wakes the pregame reads 120, 60 and 30
+    # minutes out, so build/nba_cards.py takes a man ESPN has out off the
+    # card before the tip. "tip", not "game": the clock's live and final
+    # passes read football's feed for a game (Jose, Dec 16, 2026)
+    try:
+        for rs in (_j.load(open(os.path.join(D, "site", "nba.json"))).get("days") or {}).values():
+            for r in rs:
+                if r[3] != "post" and r[1]:
+                    out.append(["tip", str(r[0]), r[1], "nba"])
+    except (OSError, ValueError):
+        pass
     _j.dump(out, open(os.path.join(D, "site", "schedule.json"), "w"), separators=(",", ":"))
 
 

@@ -4154,6 +4154,12 @@
      above this rather than running under them. */
   :root { --barstack: calc(14px + 67px + 8px + env(safe-area-inset-bottom)); }
   body.slipon { --barstack: calc(14px + 67px + 8px + 67px + 8px + env(safe-area-inset-bottom)); }
+  /* and how much of the top the fixed header is using: a sheet's top stops
+     under it on every page. The TODAY / MY BETS tabs and the < day > header
+     take 101px; on a league page the header scrolls away and the old 8% of
+     the screen stays (Jose, Dec 16, 2026: the NBA sheets ran under TODAY) */
+  :root { --topstack: 8vh; }
+  html.midon { --topstack: calc(109px + env(safe-area-inset-top)); }
   .slipbar {
     position: fixed; left: 12px; right: 12px; z-index: 39;
     bottom: calc(14px + 67px + 8px + env(safe-area-inset-bottom) - var(--vvdrop, 0px));
@@ -4339,7 +4345,7 @@
   @media (max-width: 700px) {
     dialog.sheet {
       width: 100%; max-width: 100%; height: fit-content;
-      max-height: calc(92vh - var(--barstack));
+      max-height: calc(100vh - var(--topstack) - var(--barstack));
       margin: auto 0 0; padding-top: 18px;
       border: 0; border-radius: 20px 20px 0 0;
       box-shadow: 0 -10px 50px rgba(0, 0, 0, 0.62);
@@ -4719,8 +4725,11 @@
   .qst--cfb i em { font-style: normal; color: #e3b341; }
   html { touch-action: manipulation; }
   img.qbface { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
-  .qblog { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; padding: 16px;
+  .qblog { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center;
+    /* in the same box every sheet uses: under the header, above the nav and the slip */
+    padding: var(--topstack) 16px var(--barstack); box-sizing: border-box;
     background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .qblog > .ql-card { max-height: min(80vh, calc(100vh - var(--topstack) - var(--barstack))); box-sizing: border-box; }
   .qblog[hidden] { display: none; }
   /* the hold on a UFC record: his whole career (Jose, Oct 8, 2026) */
   .rh-pop { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; padding: 16px;
@@ -4981,7 +4990,8 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
    answers the rungs (.grn[hidden]) the number goes with it
    (Jose, Dec 16, 2026, iconmock/m5.html) */
 .gnum { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 800; font-style: normal; fill: #3fdc6b;
-  stroke: #000; stroke-width: 2.2; paint-order: stroke; stroke-linejoin: round; letter-spacing: -0.04em; }
+  stroke: none; letter-spacing: -0.04em; }
+.gnum--edge { fill: #000; stroke: #000; stroke-width: 2.2; stroke-linejoin: round; }
 .gknock { fill: #000; }
 .gcard--v3:not(.gcard--bout) .gmk:has(> .rico) > .grn { display: none !important; }
 .gcard--v3 .gmk:has(> .grn[hidden]) .gnum { display: none; }
@@ -5002,7 +5012,6 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .gcard--nba .nbasel-rows { position: absolute; inset: 0; }
 .gcard--nba .nbasel-row { all: unset; position: absolute; left: 9px; right: 6px; top: 0; height: 46px; display: flex; align-items: center; gap: 6px; cursor: pointer; text-align: left; will-change: transform; }
 .gcard--nba .nbasel-face { flex: none; width: 27px; height: 27px; border-radius: 8px; overflow: hidden; background: #2c2d31; border: 1px solid rgba(255,255,255,.18); }
-.gcard--nba .nbasel-face img.__unused { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; transform: scale(1.4); transform-origin: 50% 12%; display: block; pointer-events: none; }
 .gcard--nba .nbasel-nm { display: flex; flex-direction: column; align-items: flex-start; text-align: left; flex: 1 1 auto; min-width: 0; line-height: 1; font-family: "Barlow Condensed","Arial Narrow",sans-serif; }
 .gcard--nba .nbasel-nm b { font-size: 13px; font-weight: 700; letter-spacing: 0; color: #9a9ca3; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gcard--nba .nbasel-nm small { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: #6c6e75; margin-top: 2px; display: block; text-align: left; }
@@ -5029,7 +5038,6 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .nbstats .sr--p { border-bottom: 0; min-height: 38px; }
 .nbstats .sp { display: inline-flex; align-items: center; gap: 7px; font: 800 15px/1 "Barlow Condensed","Arial Narrow",sans-serif; letter-spacing: .03em; }
 .nbstats .sf { width: 32px; height: 32px; border-radius: 8px; overflow: hidden; background: #2c2d31; border: 1px solid rgba(255,255,255,.2); }
-.nbstats .sf img.__unused { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; transform: scale(1.4); transform-origin: 50% 12%; display: block; }
 .nbstats .sh-src { margin-top: 12px; text-align: center; font-size: 10.5px; color: #6c6e75; letter-spacing: .02em; }
 .gcard--nba .ghead.selopen-l .grec--l, .gcard--nba .ghead.selopen-r .grec--r { visibility: hidden; }
 .gcard--nba .h2hnm { z-index: 5; pointer-events: auto; cursor: pointer; touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
@@ -5057,6 +5065,11 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .nbamore .mktmk svg { width: 20px; height: 20px; color: #fff; }
 .nbamore .mktmk svg.rico { width: 28px; height: 28px; }
 .nbamore .nbms { margin-bottom: 8px; }
+/* a past game with no price kept: the number off the box score in the price's own place */
+.nbamore .nbres { display: inline-flex; align-items: center; justify-content: center; height: 40px; min-width: 0;
+  font: 800 20px/1 "Barlow Condensed", "Arial Narrow", sans-serif; color: #fff; font-variant-numeric: tabular-nums; }
+.nbamore .nbres--hit { color: #3fdc6b; }
+.nbamore .mktmk { gap: 2px; }
 .nbamore .nbms .mktrow--head { color: #fff; padding-top: 10px; }
 .nbamore .nbms .mktrow--head span:first-child, .nbamore .nbms .mktrow--head span:last-child { color: #8e8e93; }
 .nbsrc { margin: 12px 2px 0; text-align: center; font: 600 10.5px Barlow, sans-serif; color: #6c6e75; }

@@ -12,8 +12,12 @@
        and his last ten games, each club's record, home and road splits and
        its last five
 
-   and writes site/nba_cards.json, which the page reads. A man is on the card
-   only if DraftKings prices him and ESPN does not have him out. DraftKings'
+   and writes site/nba_cards.json, which the page reads. A man DraftKings
+   prices is on the card unless ESPN has him out or doubtful; a side with no
+   priced man yet (a game DraftKings has not posted) carries the club's
+   leading scorers off ESPN, prices empty until they come. In the last hour
+   an unpriced man ESPN lists as injured comes off, and the next man takes
+   his place: the pregame wakes (120/60/30) run this again. DraftKings'
    name is tied to ESPN's within his own club by whoname.key() (a suffix, an
    accent or a full stop is not another man); a spelling that still differs
    is a recorded fact in data/nba_people.json {"<DK name>|<club>": "<ESPN id>"}.
@@ -49,12 +53,18 @@ ET = ZoneInfo("America/New_York")
 NOW = dt.datetime.now(dt.timezone.utc)
 NASH = "https://sportsbook-nash.draftkings.com/sites/US-MD-SB/api/sportscontent/dkusmd/v1"
 LEAGUE = 42648
-CATS = (487, 1215, 1218, 1216, 1217, 583, 1206)
+CATS = (487, 1215, 1218, 1216, 1217, 583, 1206, 1683)
 SITE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
 WEB = "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/%s/%s"
 MILES = {"Points Milestones": "pts", "Rebounds Milestones": "reb", "Assists Milestones": "ast",
          "Three Pointers Made Milestones": "tpm", "Points + Rebounds + Assists Milestones": "pra",
-         "Double-Double": "dd", "Triple-Double": "td"}
+         "Points + Rebounds Milestones": "pr", "Points + Assists Milestones": "pa",
+         "Rebounds + Assists Milestones": "ra", "Double-Double": "dd", "Triple-Double": "td"}
+# a side DraftKings has priced nobody on yet is drawn from ESPN: the club's
+# men by his points a game, this many, the way the NFL cards name both
+# passers before any odds (Jose, Dec 16, 2026)
+ESPN_MEN = 5
+FINAL = os.path.join(D, "site", "final")
 S = rq.Session()
 
 
@@ -204,6 +214,60 @@ def face(pid, faces):
     return f
 
 
+def ppg():
+    """Points a game for every man, off the season's box scores the board
+       keeps (site/final/nbacard-*.json): what orders a club's men when
+       DraftKings has priced none of them. No request is made for it."""
+    tot = {}
+    for f in os.listdir(FINAL) if os.path.isdir(FINAL) else []:
+        if not f.startswith("nbacard-"):
+            continue
+        try:
+            box = json.load(open(os.path.join(FINAL, f))).get("box") or {}
+        except (OSError, ValueError):
+            continue
+        for pid, b in box.items():
+            if b.get("min") or b.get("pts"):
+                t = tot.setdefault(pid, [0, 0])
+                t[0] += 1; t[1] += b.get("pts") or 0
+    return {pid: t[1] / float(t[0]) for pid, t in tot.items() if t[0]}
+
+
+def benched(man, t0):
+    """Not on the card: ESPN has him out or doubtful, or it is the last hour
+       before the tip, DraftKings prices nothing on him and ESPN lists him
+       with any injury at all."""
+    if man.get("inj") in ("Out", "Doubtful"):
+        return True
+    return not man.get("dk") and bool(man.get("inj")) and (t0 - NOW) <= dt.timedelta(minutes=60)
+
+
+def espn_side(G, s, T, ros, pts, old, faces, t0):
+    """A side with no priced man: the club's leading scorers off ESPN, each
+       with his season line, an empty price for every row until DraftKings
+       posts. A man already drawn this way is not read again."""
+    had = {p["id"]: p for p in ((old or {}).get("players") or {}).get(s, []) if not p.get("dk")}
+    pick = [m for m in ros.get(T["id"], []) if not benched(m, t0) and m["id"] in pts]
+    pick.sort(key=lambda m: -pts[m["id"]])
+    pick = pick[:ESPN_MEN]
+    fresh = [m for m in pick if m["id"] not in had]
+    with ThreadPoolExecutor(8) as ex:
+        lines = dict(zip([m["id"] for m in fresh], ex.map(lambda m: season(m["id"]), fresh)))
+    for m in pick:
+        sl = lines.get(m["id"])
+        if m["id"] in had:
+            p = dict(had[m["id"]], inj=m["inj"])
+        elif sl:
+            p = dict(m, **sl)
+        else:
+            continue
+        p["dk"] = {}
+        f = face(m["id"], faces)
+        if f:
+            p["f"] = f
+        G["players"][s].append(p)
+
+
 def main():
     people = json.load(open(PEOPLE)) if os.path.exists(PEOPLE) else {}
     faces = json.load(open(FACES)) if os.path.exists(FACES) else {}
@@ -219,6 +283,7 @@ def main():
         except Exception:
             old = {}
     out, untied = {}, []
+    pts = ppg()
     teams = {}
     for g in games:
         for s in ("away", "home"):
@@ -248,7 +313,10 @@ def main():
              "ml": {}, "h2h": [], "players": {"away": [], "home": []}}
         out[g["id"]] = G
         if not ev:
-            print("  %s @ %s: no DraftKings event yet" % (A["ab"], H["ab"]))
+            for s, T in (("away", A), ("home", H)):
+                espn_side(G, s, T, ros, pts, old.get(g["id"]), faces, t0)
+            print("  %s @ %s: no DraftKings event yet -- drawn from ESPN, men %d/%d" % (
+                A["ab"], H["ab"], len(G["players"]["away"]), len(G["players"]["home"])))
             continue
         cat = {}
         with ThreadPoolExecutor(7) as ex:
@@ -274,7 +342,7 @@ def main():
             untied.append("%s (%s)" % (part["name"], T["ab"]))
             return s, None
 
-        dk = {}
+        dk, comb = {}, []
         for c, d in cat.items():
             ms = {m["id"]: m for m in d.get("markets", [])}
             for s in d.get("selections", []):
@@ -294,6 +362,14 @@ def main():
                     continue
                 if "1st" in m.get("name", "") or "Quarter" in m.get("name", ""):
                     continue
+                # two men's points together: "A & B - Combined Total Points",
+                # each line "40+"; both names tied in their clubs or no row
+                if mt == "Combined Total Points in Game":
+                    two = m.get("name", "").split(" - ")[0].split(" & ")
+                    lab = str(s.get("label", "")).rstrip("+")
+                    if len(two) == 2 and lab.isdigit():
+                        comb.append((two, lab, [am, s["id"]]))
+                    continue
                 k = MILES.get(mt)
                 parts = s.get("participants") or []
                 if k and parts:
@@ -310,13 +386,24 @@ def main():
                     side, p = who(parts[0])
                     G["h2h"].append({"m": m["id"], "type": mt, "pid": p["id"] if p else None, "odds": am,
                                      "line": s.get("points"), "sel": s["id"]})
+        # the combined points, tied the way a priced man is
+        byname = {}
+        for (s, k), L in idx.items():
+            if len(L) == 1:
+                byname.setdefault(k, []).append(L[0]["id"])
+        cm = {}
+        for two, lab, slot in comb:
+            ids = [byname.get(whoname.key(n), []) for n in two]
+            if all(len(x) == 1 for x in ids):
+                cm.setdefault((ids[0][0], ids[1][0]), {})[lab] = slot
+        G["combo"] = [{"k": "pts", "a": a, "b": b, "ln": ln} for (a, b), ln in cm.items()]
         want = [(s, pid) for (s, pid) in dk]
         with ThreadPoolExecutor(8) as ex:
             lines = dict(zip(want, ex.map(lambda w: season(w[1]), want)))
         for (s, pid), mk in dk.items():
             T = A if s == "away" else H
             man = [p for p in ros.get(T["id"], []) if p["id"] == pid][0]
-            if man["inj"] == "Out":
+            if benched(dict(man, dk=mk), t0):
                 continue
             sl = lines.get((s, pid))
             if not sl:
@@ -331,6 +418,9 @@ def main():
             # the man with the most of DraftKings' markets on him first, his
             # points ladder reaching highest breaking a tie
             G["players"][s].sort(key=lambda p: (-len(p["dk"]), -max([int(x) for x in p["dk"].get("pts", {})] or [0]), -p["pts"]))
+            # DraftKings up with nobody priced on this side yet: ESPN's men
+            if not G["players"][s]:
+                espn_side(G, s, A if s == "away" else H, ros, pts, old.get(g["id"]), faces, t0)
         print("  %s @ %s  dk %s  ML %s/%s  men %d/%d  %s v %s" % (
             A["ab"], H["ab"], ev["id"], (G["ml"].get("away") or ["-"])[0], (G["ml"].get("home") or ["-"])[0],
             len(G["players"]["away"]), len(G["players"]["home"]),

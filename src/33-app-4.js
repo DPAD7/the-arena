@@ -785,18 +785,31 @@
     if (!k) return null;
     if (k.g) return k.g;
     var d = k.d || {}, box = d.box || (NBBOX[id] && NBBOX[id].box) || null;
-    if (d.card && (d.card.players.away.length || d.card.players.home.length)) return (k.g = d.card);
+    /* how it stood at the tip (nba_final.py's "pre"): the clubs' records,
+       splits and last five, each man's season line -- what the stats sheet
+       reads for a past game, under whatever the card itself kept */
+    var pre = d.pre || {}, preMen = pre.men || {};
+    var club = function (c, s) { return Object.assign({}, pre[s] || {}, c || {}); };
+    var line = function (p) {
+      var s = preMen[p.id];
+      return s ? Object.assign({}, s, p.gp != null ? { gp: p.gp, pts: p.pts, reb: p.reb, ast: p.ast, tpm: p.tpm, dd: p.dd } : {}, p) : p;
+    };
+    if (d.card && (d.card.players.away.length || d.card.players.home.length)) {
+      var c = d.card;
+      return (k.g = Object.assign({}, c, { away: club(c.away, "away"), home: club(c.home, "home"),
+        players: { away: c.players.away.map(line), home: c.players.home.map(line) } }));
+    }
     if (!box || !Object.keys(box).some(function (pid) { return box[pid].s; })) return null;
     var cl = d.clubs || {}, men = { away: [], home: [] };
     Object.keys(box).forEach(function (pid) {
       var b = box[pid], nm = String(b.n || "");
       if (!b.s || !men[b.s] || !(b.min > 0 || b.pts > 0)) return;
-      men[b.s].push({ id: pid, name: nm, last: nm.split(" ").slice(1).join(" ") || nm, pos: b.p || "", dk: {}, _b: b });
+      men[b.s].push(line({ id: pid, name: nm, last: nm.split(" ").slice(1).join(" ") || nm, pos: b.p || "", dk: {}, _b: b }));
     });
     ["away", "home"].forEach(function (s) {
       men[s].sort(function (a, b) { return b._b.pts - a._b.pts || b._b.min - a._b.min; });
     });
-    return (k.g = { away: cl.away || {}, home: cl.home || {}, ml: (d.card && d.card.ml) || {}, players: men, boxOnly: 1 });
+    return (k.g = { away: club(cl.away, "away"), home: club(cl.home, "home"), ml: (d.card && d.card.ml) || {}, players: men, boxOnly: 1 });
   }
   var NBHS = "https://a.espncdn.com/i/headshots/nba/players/full/";
   /* each face placed by its own eyes, measured once per headshot in the
@@ -838,7 +851,6 @@
     tpm: '<img class="nbico" src="ico/nba/threes.svg?v=4" alt="">',
     reb: '<img class="nbico" src="ico/nba/rebounds.svg?v=4" alt="">',
     ast: '<img class="nbico" src="ico/nba/assist.svg?v=4" alt="">',
-    pra: '<img class="nbico" src="ico/nba/points.svg?v=4" alt="">',
     dd: '<img class="nbico nbico--dd" src="ico/nba/dd.png?v=1" alt="">',
     td: '<img class="nbico nbico--dd" src="ico/nba/td.png?v=1" alt="">'
   };
@@ -864,6 +876,9 @@
   }
   function nbaFrame(r) {
     var G = nbG(r.id), w = nbWhen(r.kick);
+    /* the national network ESPN names for the game, into the one map the
+       play mark reads for every sport */
+    if (r.net && !NETWORKS[r.id]) NETWORKS[r.id] = r.net;
     if (G) { if (G.away && G.away.color) r.away.color = G.away.color; if (G.home && G.home.color) r.home.color = G.home.color; }
     var ml = function (s) {
       var d = G && G.ml && G.ml[s];
@@ -1181,19 +1196,20 @@
       });
     }
     var G = nbG(card.dataset.nba) || {}, me = G[w === "l" ? "away" : "home"] || {}, op = G[w === "l" ? "home" : "away"] || {};
-    var f1 = function (x) { return (+x || 0).toFixed(1); };
+    var f1 = function (x) { return typeof x === "number" ? x.toFixed(1) : "—"; };
     var hit = function (v, k) { return '<td class="ql-n"><b' + (v >= k ? ' class="hit"' : "") + ">" + v + "</b></td>"; };
     var rows = (p.log || []).map(function (g) {
       return '<tr><td class="ql-d">' + g.d + '</td><td><span class="ql-wl ' + (g.r === "W" ? "w" : "l") + '">' + (g.r || " ") + '</span> <span class="ql-sc">' + nbEsc(g.sc) + "</span></td>" +
         '<td class="ql-o">' + (g.h ? "vs " : "@ ") + nbEsc(g.o) + "</td>" + hit(g.pts, 20) + hit(g.reb, 10) + hit(g.ast, 10) + hit(g.tpm, 2) + "</tr>";
     }).join("");
     var wn = nbWhen(card.dataset.kick);
-    var next = (w === "l" ? "@ " : "vs ") + (op.ab || "") + ", " + wn.wd.charAt(0) + wn.wd.slice(1).toLowerCase() + " " + wn.hm;
+    /* a game still to come is his next one; a past one is the game itself */
+    var next = (nbState(card) === "post" ? "" : "next: ") + (w === "l" ? "@ " : "vs ") + (op.ab || "") + ", " + wn.wd.charAt(0) + wn.wd.slice(1).toLowerCase() + " " + wn.hm;
     NBQL.innerHTML = '<div class="ql-card nbalog"><div class="ql-hd">' + nbThumb(p, 46, "qsface") + "<div><b>" + nbEsc(p.name) + "</b><i>" + nbEsc(me.ab || "") + " · " + nbEsc(p.pos) +
-      (p.inj ? " · " + nbEsc(p.inj) : "") + " · next: " + nbEsc(next) + "</i></div></div>" +
+      (p.inj ? " · " + nbEsc(p.inj) : "") + " · " + nbEsc(next) + "</i></div></div>" +
       '<div class="ql-sum"><div><b>' + f1(p.pts) + "</b><span>PTS</span></div><div><b>" + f1(p.reb) + "</b><span>REB</span></div><div><b>" + f1(p.ast) +
-      "</b><span>AST</span></div><div><b>" + f1(p.tpm) + "</b><span>3PM</span></div><div><b>" + (p.dd || 0) + "</b><span>DD</span></div></div>" +
-      (rows ? '<table class="ql-t"><tr><th>Date</th><th>Result</th><th>Opp</th><th>PTS</th><th>REB</th><th>AST</th><th>3PM</th></tr>' + rows + "</table>" : '<div class="ql-none">No games played yet</div>') +
+      "</b><span>AST</span></div><div><b>" + f1(p.tpm) + "</b><span>3PM</span></div><div><b>" + (typeof p.dd === "number" ? p.dd : "—") + "</b><span>DD</span></div></div>" +
+      (rows ? '<table class="ql-t"><tr><th>Date</th><th>Result</th><th>Opp</th><th>PTS</th><th>REB</th><th>AST</th><th>3PM</th></tr>' + rows + "</table>" : p.log ? '<div class="ql-none">No games played yet</div>' : "") +
       "</div>";
     /* centered, the same sheet the passers and fighters open (cards are universal) */
     NBQL.hidden = false; NBQLAT = Date.now(); document.documentElement.classList.add("qblog-on");
@@ -1207,13 +1223,14 @@
     var l5 = function (a) { return '<span class="nbl5">' + (a || []).map(function (g) { return '<i class="' + (g.r === "W" ? "w" : "l") + '">' + g.r + "</i>"; }).join("") + "</span>"; };
     var opp = function (a) { return '<span class="nbl5o">' + (a || []).map(function (g) { return "<em>" + (g.ha === "away" ? "@" : "") + nbEsc(g.o) + "</em>"; }).join("") + "</span>"; };
     var row = function (lbl, a, b) { return '<div class="sr"><span class="sv">' + a + '</span><span class="sl">' + lbl + '</span><span class="sv">' + b + "</span></div>"; };
-    var f1 = function (p, k) { return p ? (+p[k] || 0).toFixed(1) : "–"; };
+    var f1 = function (p, k) { return p && typeof p[k] === "number" ? p[k].toFixed(1) : "—"; };
+    var dd = function (p) { return p && typeof p.dd === "number" && typeof p.gp === "number" && p.gp ? p.dd + " of " + p.gp : "—"; };
     /* the same frosted sheet every other one on the board opens (nbSheet) */
     var title = nbEsc(String(A.name || A.ab).toUpperCase()) + " @ " + nbEsc(String(H.name || H.ab).toUpperCase());
     var body = '<div class="nbstats">' +
       '<div class="sh-head"><img src="' + logo(A) + '" alt=""><div><small>' + wn.wd + " " + wn.md + " · " + wn.hm + '</small></div><img src="' + logo(H) + '" alt=""></div>' +
-      '<div class="sh-sec">TEAMS</div>' + row("RECORD", A.rec || "–", H.rec || "–") +
-      row(nbEsc(A.ab) + " ROAD · " + nbEsc(H.ab) + " HOME", A.road || "–", H.home || "–") +
+      '<div class="sh-sec">TEAMS</div>' + row("RECORD", A.rec || "—", H.rec || "—") +
+      row(nbEsc(A.ab) + " ROAD · " + nbEsc(H.ab) + " HOME", A.road || "—", H.home || "—") +
       '<div class="sr sr--nbl5">' + l5(A.l5) + '<span class="sl">LAST 5</span>' + l5(H.l5) + "</div>" +
       '<div class="sr sr--o">' + opp(A.l5) + '<span class="sl"></span>' + opp(H.l5) + "</div>" +
       (pl.l || pl.r ? '<div class="sh-sec">SEASON AVERAGES</div>' +
@@ -1221,7 +1238,7 @@
         (pl.r ? "<b>" + nbEsc(nbLast(pl.r).toUpperCase()) + "</b>" + nbThumb(pl.r, 32, "sf") : "") + "</span></div>" +
         row("PTS", f1(pl.l, "pts"), f1(pl.r, "pts")) + row("REB", f1(pl.l, "reb"), f1(pl.r, "reb")) + row("AST", f1(pl.l, "ast"), f1(pl.r, "ast")) +
         row("3PM", f1(pl.l, "tpm"), f1(pl.r, "tpm")) +
-        row("DOUBLE-DOUBLES", pl.l ? pl.l.dd + " of " + pl.l.gp : "–", pl.r ? pl.r.dd + " of " + pl.r.gp : "–") : "") +
+        row("DOUBLE-DOUBLES", dd(pl.l), dd(pl.r)) : "") +
       "</div>";
     nbSheet(card, "nbstatsheet", title, body);
   }
@@ -1243,61 +1260,130 @@
     if (typeof openSheet === "function") openSheet(dl); else dl.showModal();
   }
   /* the green trend: DraftKings' own sheet for the two men on the card, the
-     way a fight's opens -- the matchup, then each man's ladders, three rungs
-     around his own season average */
-  var NBSTATN = { pts: "POINTS", reb: "REBOUNDS", ast: "ASSISTS", tpm: "THREES", pra: "PTS + REB + AST" };
-  var NBSTATL = { pts: "PTS", reb: "REB", ast: "AST", tpm: "3PM", pra: "PRA" };
-  function nbAvg(p, k) { return k === "pra" ? p.pts + p.reb + p.ast : p[k]; }
+     way a fight's opens (fightSheet's tabs, through tabSheet): H2H, each
+     stat's ladder, then COMBOS, the NBA's DBL CHANCE -- two or three stats
+     together, the double- and triple-double and the two men's points added
+     up, each row wearing its stats' marks side by side. A tab with no price
+     is not drawn. Once the game is over every price that paid turns green,
+     the card's own .paid; a game whose prices were not kept shows each
+     tab's numbers off the box score instead (Jose, Dec 16, 2026) */
+  var NBSTATN = { pts: "POINTS", reb: "REBOUNDS", ast: "ASSISTS", tpm: "THREES", pr: "PTS + REB", pa: "PTS + AST", ra: "REB + AST", pra: "PTS + REB + AST" };
+  var NBSTATL = { pts: "PTS", reb: "REB", ast: "AST", tpm: "3PM", pr: "PTS+REB", pa: "PTS+AST", ra: "REB+AST", pra: "PRA" };
+  var NBPART = { pts: ["pts"], reb: ["reb"], ast: ["ast"], tpm: ["tpm"], pr: ["pts", "reb"], pa: ["pts", "ast"], ra: ["reb", "ast"], pra: ["pts", "reb", "ast"] };
+  function nbAvg(p, k) {
+    var parts = NBPART[k] || [k], s = 0;
+    for (var i = 0; i < parts.length; i++) { if (!p || typeof p[parts[i]] !== "number") return null; s += p[parts[i]]; }
+    return s;
+  }
+  /* his count in this game for a market, off the box score: null before
+     the tip or when the box does not have him */
+  function nbGot(card, p, k) {
+    var b = p && nbBox(card)[p.id];
+    if (!b) return null;
+    if (k === "dd" || k === "td") {
+      var n = ["pts", "reb", "ast"].filter(function (x) { return (+b[x] || 0) >= 10; }).length;
+      return n >= (k === "dd" ? 2 : 3) ? 1 : 0;
+    }
+    return (NBPART[k] || [k]).reduce(function (s, x) { return s + (+b[x] || 0); }, 0);
+  }
   function nbRungs(p, k) {
     var d = nbDk(p, k);
     if (!p || !d) return [];
     var L = Object.keys(d).map(Number).sort(function (a, b) { return a - b; }), a = nbAvg(p, k), i = 0;
+    if (a == null) return L.slice(0, 3);
     for (var j = 0; j < L.length; j++) if (L[j] < a) i = j;
     if (L[0] >= a) i = 0;
     return L.slice(i, i + 3);
   }
+  function nbIcons(k) { return (NBPART[k] || [k]).map(function (x) { return NBICO[x]; }).join(""); }
+  var NBVS = '<svg viewBox="0 0 26 22" aria-hidden="true" style="width:22px;height:18px;color:#fff"><use href="#vs"></use></svg>';
   function nbMore(card) {
     var L = nbMan(card, "l"), R = nbMan(card, "r"), G = nbG(card.dataset.nba) || {};
     if (!L && !R) return;
+    var over = nbState(card) === "post";
     var ln = function (p) { return p ? nbEsc(nbLast(p).toUpperCase()) : ""; };
     var head = function (a, b, mid) { return '<div class="mktrow mktrow--head"><span>' + a + "</span><span>" + (mid || "") + "</span><span>" + b + "</span></div>"; };
     var lab = function (t, ic) { return '<span class="mktlab">' + (ic ? '<span class="mktmk">' + ic + "</span>" : "") + t + "</span>"; };
     var row = function (x, mid, y) { return '<div class="mktrow">' + x + mid + y + "</div>"; };
-    var m = "";
-    if (nbDk(L, "dd") || nbDk(R, "dd")) m += row(nbBtn(nbDk(L, "dd"), L && nbLast(L) + " DOUBLE-DOUBLE"), lab("DOUBLE-DOUBLE", NBICO.dd), nbBtn(nbDk(R, "dd"), R && nbLast(R) + " DOUBLE-DOUBLE"));
-    if (nbDk(L, "td") || nbDk(R, "td")) m += row(nbBtn(nbDk(L, "td"), L && nbLast(L) + " TRIPLE-DOUBLE"), lab("TRIPLE-DOUBLE", NBICO.td), nbBtn(nbDk(R, "td"), R && nbLast(R) + " TRIPLE-DOUBLE"));
+    var faces = head((L ? nbThumb(L, 30, "nbmface") : "") + ln(L), ln(R) + (R ? nbThumb(R, 30, "nbmface") : ""));
+    /* a price, and once it is over whether it paid */
+    var btn = function (slot, leg, sub, hit) {
+      var h = nbBtn(slot, leg, sub);
+      return over && hit != null && h !== GHOST ? h.replace(/class="price/, 'class="price' + (hit ? " paid won" : "")) : h;
+    };
+    /* a number off the box score, where no price was kept */
+    var num = function (v, win) { return '<span class="nbres' + (win ? " nbres--hit" : "") + '">' + (v == null ? "—" : v) + "</span>"; };
+    var gL = function (k) { return nbGot(card, L, k); }, gR = function (k) { return nbGot(card, R, k); };
+    var panes = [], m = "";
+    /* H2H: every head to head DraftKings posts for the pair */
     var by = {};
     (G.h2h || []).forEach(function (h) { (by[h.m] = by[h.m] || []).push(h); });
-    Object.keys(by).forEach(function (k) {
-      var g = by[k], a = L && g.filter(function (h) { return h.pid === L.id; })[0], b = R && g.filter(function (h) { return h.pid === R.id; })[0];
+    var H2HK = { "POINTS": "pts", "REBOUNDS": "reb", "ASSISTS": "ast", "THREE POINTERS": "tpm", "THREES": "tpm" };
+    Object.keys(by).forEach(function (id) {
+      var g = by[id], a = L && g.filter(function (h) { return h.pid === L.id; })[0], b = R && g.filter(function (h) { return h.pid === R.id; })[0];
       /* no spreads, ever: H2H only (Jose, Dec 16, 2026) */
       if (!a || !b || /Spread/i.test(a.type)) return;
-      var sp = false, what = a.type.replace(/^Most /, "").replace(/ H2H.*$/, "").toUpperCase();
-      var l2 = function (h) { return sp ? (h.line > 0 ? "+" : "") + h.line : null; };
-      m += row(nbBtn([a.odds, a.sel], nbLast(L) + " " + what + (sp ? " " + l2(a) : " H2H"), l2(a)),
-               lab(what + (sp ? " SPREAD" : " H2H"), sp ? "" : '<svg viewBox="0 0 26 22" aria-hidden="true" style="width:22px;height:18px;color:#fff"><use href="#vs"></use></svg>'),
-               nbBtn([b.odds, b.sel], nbLast(R) + " " + what + (sp ? " " + l2(b) : " H2H"), l2(b)));
+      var what = a.type.replace(/^Most /, "").replace(/ H2H.*$/, "").toUpperCase(), k = H2HK[what];
+      var x = k ? gL(k) : null, y = k ? gR(k) : null;
+      m += row(btn([a.odds, a.sel], nbLast(L) + " " + what + " H2H", null, x != null && y != null ? x > y : null), lab(what, NBVS),
+               btn([b.odds, b.sel], nbLast(R) + " " + what + " H2H", null, x != null && y != null ? y > x : null));
     });
-    /* one tab a market, the way a fight's sheet opens: the matchup, then
-       each stat's ladder; a tab with no prices is not drawn (Jose, Dec 16, 2026) */
-    var panes = m ? [["MATCHUP", '<div class="mkt">' + head((L ? nbThumb(L, 30, "nbmface") : "") + ln(L), ln(R) + (R ? nbThumb(R, 30, "nbmface") : "")) + m + "</div>"]] : [];
-    var NBTAB = { pts: "POINTS", reb: "REBOUNDS", ast: "ASSISTS", tpm: "THREES", pra: "PRA" };
-    ["pts", "reb", "ast", "tpm", "pra"].forEach(function (k) {
-      var A = nbRungs(L, k), B = nbRungs(R, k);
-      if (!A.length && !B.length) return;
-      var ms = '<div class="mkt nbms">' + head(A.length ? nbAvg(L, k).toFixed(1) + " AVG" : "", B.length ? nbAvg(R, k).toFixed(1) + " AVG" : "", NBSTATN[k]);
+    if (m) panes.push(["H2H", '<div class="mkt">' + faces + m + "</div>"]);
+    /* a ladder, three rungs around his own average */
+    var ladder = function (k, icon) {
+      var A = nbRungs(L, k), B = nbRungs(R, k), out = "";
+      if (!A.length && !B.length) return "";
+      var av = function (p, has) { var v = has ? nbAvg(p, k) : null; return v == null ? "" : v.toFixed(1) + " AVG"; };
+      out += head(av(L, A.length), av(R, B.length), NBSTATN[k]);
       for (var i = 0; i < Math.max(A.length, B.length); i++) {
-        ms += row(A[i] != null ? nbBtn(nbDk(L, k, A[i]), nbLast(L) + " " + A[i] + "+ " + NBSTATL[k], A[i] + "+") : GHOST, lab("", A[i] != null && B[i] != null && A[i] !== B[i] ? NBICO[k] : window.rungIco(k === "pra" ? "pts" : k, A[i] != null ? A[i] : B[i])),
-                  B[i] != null ? nbBtn(nbDk(R, k, B[i]), nbLast(R) + " " + B[i] + "+ " + NBSTATL[k], B[i] + "+") : GHOST);
+        var mk = icon ? icon : (A[i] != null && B[i] != null && A[i] !== B[i] ? NBICO[k] : window.rungIco(k, A[i] != null ? A[i] : B[i]));
+        out += row(A[i] != null ? btn(nbDk(L, k, A[i]), nbLast(L) + " " + A[i] + "+ " + NBSTATL[k], A[i] + "+", gL(k) == null ? null : gL(k) >= A[i]) : GHOST, lab("", mk),
+                   B[i] != null ? btn(nbDk(R, k, B[i]), nbLast(R) + " " + B[i] + "+ " + NBSTATL[k], B[i] + "+", gR(k) == null ? null : gR(k) >= B[i]) : GHOST);
       }
-      panes.push([NBTAB[k], ms + "</div>"]);
+      return out;
+    };
+    var NBTAB = { pts: "POINTS", reb: "REBOUNDS", ast: "ASSISTS", tpm: "THREES" };
+    ["pts", "reb", "ast", "tpm"].forEach(function (k) {
+      var ms = ladder(k);
+      if (ms) panes.push([NBTAB[k], '<div class="mkt nbms">' + ms + "</div>"]);
     });
-    nbSheet(card, "nbamore", ln(L) + " v " + ln(R), !panes.length ? '<div class="fsnone">Nothing posted yet</div>' :
-      '<div class="mtabs">' + panes.map(function (t, i) {
-        return '<button class="mtab' + (i ? "" : " on") + '" type="button" data-tab="' + t[0] + '">' + t[0] + "</button>";
-      }).join("") + "</div>" + panes.map(function (t, i) {
-        return '<div class="tpane' + (i ? " off" : "") + '" data-tab="' + t[0] + '">' + t[1] + "</div>";
-      }).join(""));
+    /* COMBOS: PTS+REB, PTS+AST, REB+AST, PTS+REB+AST, the double- and
+       triple-double, and the two men's points together */
+    var cm = "";
+    ["pr", "pa", "ra", "pra"].forEach(function (k) { cm += ladder(k, nbIcons(k)); });
+    var dt = "";
+    ["dd", "td"].forEach(function (k) {
+      var nm = k === "dd" ? "DOUBLE-DOUBLE" : "TRIPLE-DOUBLE";
+      if (nbDk(L, k) || nbDk(R, k)) dt += row(btn(nbDk(L, k), L && nbLast(L) + " " + nm, null, gL(k) == null ? null : gL(k) === 1), lab(nm, NBICO[k]),
+                                               btn(nbDk(R, k), R && nbLast(R) + " " + nm, null, gR(k) == null ? null : gR(k) === 1));
+    });
+    if (dt) cm += head("", "", "DOUBLE &amp; TRIPLE") + dt;
+    var both = L && R && (G.combo || []).filter(function (c) { return c.k === "pts" && ((c.a === L.id && c.b === R.id) || (c.a === R.id && c.b === L.id)); })[0];
+    if (both) {
+      var sum = nbAvg(L, "pts") != null && nbAvg(R, "pts") != null ? nbAvg(L, "pts") + nbAvg(R, "pts") : null;
+      var lines = Object.keys(both.ln).map(Number).sort(function (a, b) { return a - b; }), at = 0;
+      if (sum != null) for (var j = 0; j < lines.length; j++) if (lines[j] < sum) at = j;
+      var got = gL("pts") != null && gR("pts") != null ? gL("pts") + gR("pts") : null;
+      cm += head("", sum == null ? "" : sum.toFixed(1) + " AVG", ln(L) + " + " + ln(R) + " POINTS");
+      lines.slice(at, at + 3).forEach(function (v) {
+        cm += '<div class="mktrow mktrow--one">' + lab(v + "+ TOGETHER", NBICO.pts + NBICO.pts) +
+          btn(both.ln[String(v)], nbLast(L) + " + " + nbLast(R) + " " + v + "+ PTS", v + "+", got == null ? null : got >= v) + "</div>";
+      });
+    }
+    if (cm) panes.push(["COMBOS", '<div class="mkt nbms">' + cm + "</div>"]);
+    /* over, and no price kept: each tab's numbers off the box score */
+    if (!panes.length && over && (gL("pts") != null || gR("pts") != null)) {
+      var res = function (k, mk, nm) { var x = gL(k), y = gR(k); return row(num(x, x != null && y != null && x > y), lab(nm || "", mk), num(y, x != null && y != null && y > x)); };
+      panes.push(["H2H", '<div class="mkt">' + faces + ["pts", "reb", "ast", "tpm"].map(function (k) { return res(k, NBVS, NBSTATN[k]); }).join("") + "</div>"]);
+      ["pts", "reb", "ast", "tpm"].forEach(function (k) {
+        panes.push([NBTAB[k], '<div class="mkt nbms">' + faces + res(k, NBICO[k], NBSTATL[k]) + "</div>"]);
+      });
+      var yn = function (k) { var x = gL(k), y = gR(k); return row(num(x == null ? null : x ? "YES" : "NO", x === 1), lab(k === "dd" ? "DOUBLE-DOUBLE" : "TRIPLE-DOUBLE", NBICO[k]), num(y == null ? null : y ? "YES" : "NO", y === 1)); };
+      var tog = gL("pts") != null && gR("pts") != null ? gL("pts") + gR("pts") : null;
+      panes.push(["COMBOS", '<div class="mkt nbms">' + faces + ["pr", "pa", "ra", "pra"].map(function (k) { return res(k, nbIcons(k), NBSTATL[k]); }).join("") +
+        yn("dd") + yn("td") + '<div class="mktrow mktrow--one">' + lab("POINTS TOGETHER", NBICO.pts + NBICO.pts) + num(tog) + "</div></div>"]);
+    }
+    nbSheet(card, "nbamore", ln(L) + " v " + ln(R), !panes.length ? '<div class="fsnone">Nothing posted yet</div>' : tabSheet(panes));
   }
   /* the ticket: the game page -- both clubs' moneylines and every man the
      book prices, each with the card's four lines */

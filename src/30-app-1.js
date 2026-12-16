@@ -82,13 +82,18 @@
       ["KO", R["KO"]], ["SUB", R["SUB"]], ["DEC", R["DEC"]],
       ["FINISH", R["FINISH"]], ["DBL CHANCE", R["DBL CHANCE"]]
     ].filter(function (t) { return t[1]; });    /* boxing has no SUB tab */
+    return tabSheet(panes.map(function (t) { return [t[0], fsPane(t[1], f)]; })) + '<p class="mktnote" hidden></p>';
+  }
+  /* the strip of tabs and their panes, the first one open: every market
+     sheet on the board draws its tabs through this, a fight's and an NBA
+     game's alike. panes: [[TAB, html], ...] */
+  function tabSheet(panes) {
     return '<div class="mtabs">' + panes.map(function (t, i) {
       return '<button class="mtab' + (i ? "" : " on") + '" type="button" data-tab="' +
              t[0] + '">' + t[0] + '</button>';
     }).join("") + '</div>' + panes.map(function (t, i) {
-      return '<div class="tpane' + (i ? " off" : "") + '" data-tab="' + t[0] + '">' +
-             fsPane(t[1], f) + '</div>';
-    }).join("") + '<p class="mktnote" hidden></p>';
+      return '<div class="tpane' + (i ? " off" : "") + '" data-tab="' + t[0] + '">' + t[1] + '</div>';
+    }).join("");
   }
 
 
@@ -151,8 +156,12 @@
       "M" + f(cx + a) + " " + f(cy - a) + "C" + f(cx + c) + " " + f(cy - e) + " " + f(cx + c) + " " + f(cy + e) + " " + f(cx + a) + " " + f(cy + a) + '"/></g>';
   }
   function rungIco(k, n) {
+    /* the black edge is its own copy under the green one: Safari paints a
+       text's stroke glyph by glyph, so the 0's edge covered the 1 of a 10
+       (Jose's iPhone, Dec 16, 2026: the assists mark read "0") */
     var t = function (x, y, fs) {
-      return '<text class="gnum" x="' + x + '" y="' + y + '" font-size="' + fs + '" text-anchor="middle">' + n + "</text>";
+      var a = '" x="' + x + '" y="' + y + '" font-size="' + fs + '" text-anchor="middle">' + n + "</text>";
+      return '<text class="gnum gnum--edge' + a + '<text class="gnum' + a;
     };
     var o = ' fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
     if (k === "pts") return '<svg class="rico rico--pts" viewBox="-0.375 -0.375 24.75 24.75"' + o + ' stroke-width="1.08">' +
@@ -311,8 +320,11 @@
     [/^tbs\b/i, "tbs-UCGnXBk1h27lUxOyTG1TaUjw"],
     [/^trutv\b/i, "trutv-UCGJCbPiaofLGUbkTTjfKcbg"]
   ];
+  /* the app claims every path on tv.youtube.com except "/" itself (its
+     apple-app-site-association: "NOT /"), so the bare address opened the
+     browser; the live guide is a path the app takes (Jose, Dec 16, 2026) */
   function watchMark(eid) {
-    var net = NETWORKS[eid] || "", where = "YouTube TV", url = "https://tv.youtube.com/";
+    var net = NETWORKS[eid] || "", where = "YouTube TV", url = "https://tv.youtube.com/live";
     for (var j = 0; j < YTV_CH.length; j++) {
       if (YTV_CH[j][0].test(net)) { url = "https://tv.youtube.com/browse/" + YTV_CH[j][1]; break; }
     }

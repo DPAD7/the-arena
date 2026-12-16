@@ -283,6 +283,19 @@
     if (document.hidden) keepPlace();
   });
   window.busy = busy;
+  /* the day the page was opened on: TODAY is worked out once, at load, so a
+     page left open past midnight went on calling yesterday TODAY, finals and
+     all, until something reloaded it. A new Eastern day reloads it the next
+     time he comes back to it, or after two idle minutes, never while a sheet
+     or the wallet is up (Dec 16, 2026: yesterday's SA @ CLE under TODAY) */
+  var DAY0 = dayKeyOf(new Date().toISOString());
+  function newDay() { return dayKeyOf(new Date().toISOString()) !== DAY0; }
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && newDay() && !busy()) location.reload();
+  });
+  setInterval(function () {
+    if (newDay() && !busy() && Date.now() - LASTTOUCH > 120000) location.reload();
+  }, 60000);
   /* a new version is read from the network, never from the copy the phone
      keeps (?v= tells the service worker so), and asked for once: if it comes
      back the same, it is not asked again this session */

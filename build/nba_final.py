@@ -36,7 +36,8 @@ SEASON = os.path.join(D, "site", "nba.json")
 SUM = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=%s"
 DRY = "--dry" in sys.argv
 NOW = dt.datetime.now(dt.timezone.utc)
-KEEP = ("id", "name", "last", "pos", "f", "dk")
+KEEP = ("id", "name", "last", "pos", "inj", "f", "dk", "gp", "pts", "reb", "ast", "tpm", "dd")
+CLUB = ("ab", "name", "full", "color", "rec", "home", "road", "l5")
 
 
 def path(gid):
@@ -59,9 +60,9 @@ def save(gid, d):
 
 def slim(G):
     """what a past card draws: the clubs' colors, the moneyline, the men and their prices"""
-    return {"away": {k: (G.get("away") or {}).get(k) for k in ("ab", "color")},
-            "home": {k: (G.get("home") or {}).get(k) for k in ("ab", "color")},
-            "ml": G.get("ml") or {},
+    return {"away": {k: (G.get("away") or {}).get(k) for k in CLUB},
+            "home": {k: (G.get("home") or {}).get(k) for k in CLUB},
+            "ml": G.get("ml") or {}, "h2h": G.get("h2h") or [], "combo": G.get("combo") or [],
             "players": {s: [{k: p[k] for k in KEEP if k in p} for p in (G.get("players") or {}).get(s, [])]
                         for s in ("away", "home")}}
 
@@ -74,6 +75,59 @@ def archive(gid, G):
     d["card"] = slim(G)
     save(gid, d)
     return True
+
+
+def context():
+    """Each finished game as it stood at the tip, from what the board already
+       holds: the clubs' records, home and road splits and last five off
+       site/nba.json, and every man's season averages and double-doubles over
+       his games before it, off the box scores kept here. A past game's stats
+       sheet reads this (Jose, Dec 16, 2026: DEN @ POR read "-", 0.0 and
+       "undefined of undefined"). A double-double is counted on points,
+       rebounds and assists, the three the box keeps. Written as "pre"."""
+    try:
+        days = json.load(open(SEASON)).get("days") or {}
+    except (OSError, ValueError):
+        return 0
+    rows = sorted((r for rs in days.values() for r in rs if r[3] == "post"), key=lambda r: (r[1], r[0]))
+    club, men, wrote = {}, {}, 0
+    wl = lambda a: "%d-%d" % (a[0], a[1])
+    for r in rows:
+        gid, A, H = str(r[0]), r[5], r[6]
+        d = load(gid)
+        pre = {}
+        for side, T in (("away", A), ("home", H)):
+            c = club.setdefault(T[0], {"all": [0, 0], "home": [0, 0], "road": [0, 0], "l5": [], "last": ""})
+            # the record ESPN gave the club after its game before this one: a
+            # game outside the standings (the Cup final) is then not counted
+            pre[side] = {"rec": c["last"] or wl(c["all"]), "home": wl(c["home"]), "road": wl(c["road"]), "l5": c["l5"][-5:]}
+        box = d.get("box") or {}
+        pre["men"] = {}
+        for pid, b in box.items():
+            m = men.get(pid)
+            if m and m[0]:
+                n = float(m[0])
+                pre["men"][pid] = {"gp": m[0], "pts": round(m[1] / n, 1), "reb": round(m[2] / n, 1),
+                                   "ast": round(m[3] / n, 1), "tpm": round(m[4] / n, 1), "dd": m[5]}
+        if box and d.get("pre") != pre:
+            d["pre"] = pre
+            save(gid, d)
+            wrote += 1
+        # then the game itself goes into the running counts
+        aw = bool(A[3])
+        for side, T, O, won in (("away", A, H, aw), ("home", H, A, not aw)):
+            c = club[T[0]]
+            c["all"][0 if won else 1] += 1
+            c["home" if side == "home" else "road"][0 if won else 1] += 1
+            c["l5"].append({"r": "W" if won else "L", "o": O[0], "ha": side})
+            c["last"] = T[1] or ""
+        for pid, b in box.items():
+            if not (b.get("min") or b.get("pts")):
+                continue
+            m = men.setdefault(pid, [0, 0, 0, 0, 0, 0])
+            m[0] += 1; m[1] += b["pts"]; m[2] += b["reb"]; m[3] += b["ast"]; m[4] += b["tpm"]
+            m[5] += 1 if sum(1 for k in ("pts", "reb", "ast") if b[k] >= 10) >= 2 else 0
+    return wrote
 
 
 def get(u):
@@ -168,6 +222,7 @@ def main():
         wrote += 1
     print("nba_final: %d finished games, %d written now (%d with the card's prices, the rest box score only)%s" % (
         len(post), wrote, priced, " -- dry run, nothing written" if DRY else ""))
+    print("nba_final: %d games given their standing at the tip" % context())
 
 
 if __name__ == "__main__":
