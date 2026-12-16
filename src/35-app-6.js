@@ -1802,7 +1802,8 @@
       if (foot) h += footBody(sg, cellOf, chip, paid);
       else if (sp === "nba") {
         var panes = window.nbPanes(card) || [];
-        h += '<div class="gpsep"></div>' + (panes.length ? '<div class="tkx">' + tabSheet(panes) + "</div>" : "") +
+        h += '<div class="gpsep"></div>' + (panes.length && E && E.pnote ? '<div class="gpnote gpnote--props">' + esc(E.pnote) + "</div>" : "") +
+          (panes.length ? '<div class="tkx">' + tabSheet(panes) + "</div>" : "") +
           '<div class="tkx tkmen">' + (window.nbMenRows(card) || "") + "</div>";
       } else {
         /* how it ends, each man in his own column as the card shows him */
@@ -1816,15 +1817,19 @@
       }
       h += '<div class="gpfoot"></div>';
       root.innerHTML = h;
-      /* the NBA's tabs and rows: no model behind them yet, so every price
-         says so (Jose, Dec 16, 2026: NBA ships with no calls until its model
-         beats the close) */
+      /* the NBA's tabs and rows: each price wears the prop read's call,
+         found by the price's own id (build/nba_props.py through ticket.py;
+         LEAN at most until it beats DraftKings' close). A price the ticket
+         does not hold says NO READ */
+      var byOid = {};
+      ((E || {}).rows || []).forEach(function (r) { if (r[4]) byOid[r[4]] = { c: r[5], p: r[6], r: r[7] }; });
       root.querySelectorAll(".tkx button.price").forEach(function (b) {
+        var x = byOid[b.dataset.oid] || { c: "none" };
         var w = document.createElement("div");
         w.className = "gptc";
         b.parentNode.insertBefore(w, b);
         w.appendChild(b);
-        w.insertAdjacentHTML("beforeend", '<i class="gptw gptw--none">' + TKW.none + "</i>");
+        w.insertAdjacentHTML("beforeend", '<i class="gptw gptw--' + x.c + '">' + TKW[x.c] + "</i>");
       });
       if (st.tab) {
         var tb = root.querySelector('.mtab[data-tab="' + st.tab + '"]');

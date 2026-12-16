@@ -11,7 +11,12 @@
             college by the week, NBA by the day, UFC by the card)
      rows   [market, side, who, odds, oid, call, model %, result]
               market  ML | H2H | PTD1 | PTD2 | RTD1 (football)
-                      ML | KO | SUB | DEC (UFC)      ML (NBA)
+                      ML | KO | SUB | DEC (UFC)
+                      ML, "PTS 25+" (and REB, AST, 3PM, PTS+REB,
+                      PTS+AST, REB+AST, PRA), DD, TD, "H2H PTS" (REB,
+                      AST, 3PM, BLK), "PTS TOG 44+" (NBA); an NBA prop
+                      row carries a ninth item, the man's ESPN id (or
+                      "a|b" for a pair), and the page finds it by its oid
               side    away | home (football, NBA); 0 | 1 (UFC, the card's order)
               call    take | lean | pass | none (no model: NO READ on the page)
               result  W | L | P | "" (not over), DNP for a man who did not play
@@ -26,6 +31,13 @@
              UFC  site/boxpicks.json (TAKE at 75%+, the box model's top tier)
              NBA  data/nba_reads.json (no TAKE: the blind test did not beat
                   the closing price, data/models/nba_ml.json)
+     NBA props  build/nba_props.py's chance against the price's own %:
+           LEAN at 5 to 15 points over it with the model at 25%+ (more
+           than 15 over is news the model lacks), else PASS;
+           TAKE at 8+ points over only in a market the price test
+           (build/nba_props_grade.py, data/models/nba_props_prices.json)
+           says beats DraftKings' close. A man the model has never seen
+           play: none.
      H2H   NFL: the tested read (lead 4+ with every line) on its man, TAKE at
            the read's take, else LEAN; no read PASS. CFB: TAKE at 83.2%+,
            LEAN 60%+, else PASS, on the model's man; the other man PASS.
@@ -182,10 +194,106 @@ def nba_note():
              "It reads games better than the close." if beat else "It does not beat the closing price yet, so it never says TAKE."))
 
 
+# the prop read (build/nba_props.py): our chance against the price
+PROP_LEAN = 0.05        # LEAN: the model 5+ points over the price's own %
+PROP_TAKE = 0.08        # TAKE: 8+ points over, only once a market beats the close
+PROP_MIN = 0.25         # and never on a long shot the model gives under 25%
+PROP_MAX = 0.15         # a gap of more than 15 points is news the model does not
+                        # have (a minutes limit, a man back from injury): PASS
+NBK = {"pts": "PTS", "reb": "REB", "ast": "AST", "tpm": "3PM", "pr": "PTS+REB", "pa": "PTS+AST", "ra": "REB+AST", "pra": "PRA"}
+H2HN = {"pts": "PTS", "reb": "REB", "ast": "AST", "tpm": "3PM", "blk": "BLK", "pra": "PRA"}
+
+
+def prop_note(Q):
+    """where the prop calls stop and why, under the NBA tabs"""
+    t = load("data", "models", "nba_props.json").get("test") or {}
+    if not t:
+        return ""
+    n = sum((x.get("model") or {}).get("n", 0) for x in t.values())
+    better = sum(1 for x in t.values() if (x.get("model") or {}).get("logloss", 9) < (x.get("base_avg") or {}).get("logloss", 0))
+    unlocked = sorted(k for k, v in (Q.get("markets") or {}).items() if v.get("beats_close"))
+    return ("Prop calls: our model against the price. LEAN when it is %d to %d points over the price (and %d%%+); further over than that, the book knows something it does not. Blind test this season: "
+            "better than a season-average read on %d of %d markets (%s lines). %s" %
+            (round(100 * PROP_LEAN), round(100 * PROP_MAX), round(100 * PROP_MIN), better, len(t), format(n, ","),
+             ("TAKE is on for %s, which beat the closing price." % ", ".join(unlocked)) if unlocked else
+             "No TAKE until it beats DraftKings' closing prices, kept since Dec 16."))
+
+
+def prop_lean(p, b):
+    """the model far enough over the price to call, and not so far it must be missing news"""
+    return p is not None and b is not None and p >= PROP_MIN and PROP_LEAN <= p - b <= PROP_MAX
+
+
+def prop_call(p, o, mk, Q):
+    b = implied(o)
+    if p is None or b is None:
+        return "none"
+    if not prop_lean(p, b):
+        return "pass"
+    if p - b >= PROP_TAKE and ((Q.get("markets") or {}).get(mk) or {}).get("beats_close"):
+        return "take"
+    return "lean"
+
+
+def nba_props(gid, G, Q):
+    """every NBA player price on the card, each with its call"""
+    import nba_props as NP
+    R = load("data", "nba_props", "%s.json" % gid)
+    men = R.get("men") or {}
+    rows = []
+    name = {}
+    for side in ("away", "home"):
+        for pl in (G.get("players") or {}).get(side, []):
+            name[str(pl["id"])] = (pl.get("name") or "", side)
+    for side in ("away", "home"):
+        for pl in (G.get("players") or {}).get(side, []):
+            pid, me = str(pl["id"]), men.get(str(pl["id"]))
+            dk = pl.get("dk") or {}
+            for k in ("pts", "reb", "ast", "tpm", "pr", "pa", "ra", "pra"):
+                for v, slot in sorted((dk.get(k) or {}).items(), key=lambda x: int(x[0])):
+                    p = NP.p_at(me["sf"][k], int(v)) if me else None
+                    rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, prop_call(p, (slot or [None])[0], k, Q),
+                                    None if p is None else round(100 * p, 1)) + [pid])
+            for k in ("dd", "td"):
+                slot = dk.get(k)
+                if slot and slot[0]:
+                    p = me.get(k) if me else None
+                    rows.append(row(k.upper(), side, pl.get("name"), slot, prop_call(p, slot[0], k, Q), None if p is None else round(100 * p, 1)) + [pid])
+    # head to head: each pair DraftKings posts, the model's chance of each man
+    pairs = {}
+    for h in G.get("h2h") or []:
+        pairs.setdefault(h["m"], []).append(h)
+    for mid, two in pairs.items():
+        k = NP.h2h_kind(two[0].get("type")) if len(two) == 2 else None
+        if not k:
+            continue
+        for i, h in enumerate(two):
+            o = two[1 - i]
+            nm, sd = name.get(str(h["pid"]), ("", None))
+            on = name.get(str(o["pid"]), ("", None))[0]
+            p = (R.get("h2h") or {}).get(h["sel"])
+            rows.append(row("H2H " + H2HN.get(k, k.upper()), sd or "", "%s (v %s)" % (nm or h["pid"], (on.split() or ["?"])[-1]), [h.get("odds"), h["sel"]],
+                            prop_call(p, h.get("odds"), "h2h_" + k, Q), None if p is None else round(100 * p, 1)) + ["%s|%s" % (h["pid"], o["pid"])])
+    # the two men's points together
+    for c in G.get("combo") or []:
+        if c.get("k") != "pts":
+            continue
+        a, b = str(c["a"]), str(c["b"])
+        both = (R.get("both") or {}).get("%s|%s" % (a, b)) or {}
+        who = "%s + %s" % (name.get(a, (a,))[0], name.get(b, (b,))[0])
+        for v, slot in sorted((c.get("ln") or {}).items(), key=lambda x: int(x[0])):
+            p = both.get(v)
+            rows.append(row("PTS TOG %s+" % v, "", who, slot, prop_call(p, (slot or [None])[0], "together", Q), None if p is None else round(100 * p, 1)) + ["%s|%s" % (a, b)])
+    return rows
+
+
 def nba(P):
     out = {}
     R = load("data", "nba_reads.json")
     note = nba_note()
+    C = (load("site", "nba_cards.json").get("games") or {})
+    Q = load("data", "models", "nba_props_prices.json")
+    pnote = prop_note(Q)
     N = load("site", "nba.json")
     for day in sorted((N.get("days") or {})):
         for r in N["days"][day]:
@@ -201,8 +309,10 @@ def nba(P):
                 call = "none" if not side else ("take" if w == side and rd.get("call") == "take" else "lean" if w == side else "pass")
                 p = None if not side else (rd["p"] if w == side else round(100 - rd["p"], 1))
                 rows.append(row("ML", w, t[0], [t[4], t[5]], call, p))
+            if gid in C:
+                rows += nba_props(gid, C[gid], Q)
             out[gid] = {"sp": "nba", "kick": kick, "away": a[0], "home": h[0], "mlp": rd.get("p"), "rows": rows,
-                        "why": rd.get("why") or [], "note": note if side else ""}
+                        "why": rd.get("why") or [], "note": note if side else "", "pnote": pnote if gid in C else ""}
     return out
 
 
@@ -288,6 +398,55 @@ def grade_team(e, j):
     return True
 
 
+def grade_nba(e, j):
+    """the moneyline off the score, every prop off the box (data/nba_box/)"""
+    if not grade_team(e, j):
+        return False
+    import nba_box
+    B = nba_box.load(nba_box.CUR)
+    gid = e.get("_id")
+    rec = B.get(gid) or nba_box.read(gid)
+    if not rec:
+        return False
+    got = {}
+    for r in rec[5]:
+        got[r[0]] = {"pts": r[5], "reb": r[6], "ast": r[7], "tpm": r[8], "blk": r[13] if len(r) > 13 else 0}
+    def val(pid, k):
+        g = got.get(pid)
+        if g is None:
+            return None
+        if k in ("pr", "pa", "ra", "pra"):
+            return sum(g[x] for x in {"pr": ("pts", "reb"), "pa": ("pts", "ast"), "ra": ("reb", "ast"), "pra": ("pts", "reb", "ast")}[k])
+        return g[k]
+    back = {v: k for k, v in NBK.items()}
+    hb = {v: k for k, v in H2HN.items()}
+    for r in e["rows"]:
+        if r[0] == "ML" or len(r) < 9:
+            continue
+        m, ref = r[0], str(r[8])
+        if m.startswith("H2H "):
+            a, b = ref.split("|")
+            k = hb.get(m[4:])
+            x, y = val(a, k), val(b, k)
+            r[7] = "DNP" if x is None or y is None else "W" if x > y else "P" if x == y else "L"
+        elif m.startswith("PTS TOG "):
+            a, b = ref.split("|")
+            x, y = val(a, "pts"), val(b, "pts")
+            r[7] = "DNP" if x is None or y is None else "W" if x + y >= int(m[8:-1]) else "L"
+        elif m in ("DD", "TD"):
+            g = got.get(ref)
+            if g is None:
+                r[7] = "DNP"
+            else:
+                n = sum(1 for x in ("pts", "reb", "ast") if g[x] >= 10)
+                r[7] = "W" if n >= (2 if m == "DD" else 3) else "L"
+        else:
+            lab, v = m.rsplit(" ", 1)
+            x = val(ref, back.get(lab))
+            r[7] = "DNP" if x is None else "W" if x >= int(v.rstrip("+")) else "L"
+    return True
+
+
 def grade_ufc(e, bouts):
     c = bouts.get(e.get("_id"))
     if not c or not (((c.get("status") or {}).get("type") or {}).get("completed")):
@@ -360,7 +519,12 @@ def main():
             e.pop("_id", None)
         else:
             j = espn(e["sp"], gid)
-            ok = bool(j) and grade_team(e, j)
+            if e["sp"] == "nba":
+                e["_id"] = gid
+                ok = bool(j) and grade_nba(e, j)
+                e.pop("_id", None)
+            else:
+                ok = bool(j) and grade_team(e, j)
         if ok:
             e["done"] = 1
             graded += 1

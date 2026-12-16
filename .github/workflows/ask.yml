@@ -127,6 +127,8 @@ jobs:
             pip install --quiet curl_cffi numpy
             python build/nba_cards.py
             python build/nba_reads.py || echo "nba_reads failed"
+            python build/nba_box.py || echo "nba_box failed"
+            python build/nba_props.py || echo "nba_props failed"
             python build/ticket.py || echo "ticket failed"
             python -c "import sys; sys.path.insert(0, 'build'); import pagefile; pagefile.deployable(pagefile.read())"
             (cd site && npx wrangler pages deploy . --project-name=the-arenasports --branch=main)
@@ -143,7 +145,7 @@ jobs:
           git config user.name "the arena"
           git config user.email "185117539+DPAD7@users.noreply.github.com"
           git config merge.pricesjson.driver "python3 build/merge_json.py %O %A %B"   # prices merge by key, never whole-file
-          git add site/prices.json site/prices site/suggest.json src data/dk_qbs.json data/dk_people.json site/nba_cards.json data/nba_faces.json data/nba_reads.json data/nba_hist.json data/models/nba_ml.json site/ticket.json
+          git add site/prices.json site/prices site/suggest.json src data/dk_qbs.json data/dk_people.json site/nba_cards.json data/nba_faces.json data/nba_reads.json data/nba_hist.json data/models/nba_ml.json data/nba_box data/nba_props site/ticket.json
           if git diff --cached --quiet; then
             echo "nothing new"
             exit 0

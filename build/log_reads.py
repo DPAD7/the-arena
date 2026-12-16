@@ -8,7 +8,9 @@
    is not written.
 
      sport   NFL | CFB | NBA | UFC
-     market  ML | H2H | 1+ PTD | 2+ PTD          (the market alone)
+     market  ML | H2H | 1+ PTD | 2+ PTD          (the market alone; an NBA
+             prop is its rung, "PTS 25+", "H2H REB", "PTS TOG 44+", DD, TD,
+             and its qid the man's ESPN id, or "a|b" for a pair)
      tier    TAKE | LEAN | PASS                  (the call)
      rule    the old rows' tested rule (ML 75%+, 1+ PTD 80/85 ...); before
              Dec 16 only TAKEs were written and the market column held the
@@ -142,13 +144,19 @@ def ticket_rows():
             continue                       # frozen at the start, written then
         et = ET_of(k)
         game = "%s at %s" % (e.get("away"), e.get("home")) if e["sp"] != "ufc" else " vs ".join(e.get("sides") or [])
-        for m, side, who, odds, _oid, call, p, res in e["rows"]:
+        for r in e["rows"]:
+            m, side, who, odds, _oid, call, p, res = r[:8]
             if call not in ("take", "lean", "pass") or not odds:
+                continue
+            # an NBA prop's PASS is not written: there are thousands a night
+            # (every rung of every man), and every one of them is graded
+            # against the price by build/nba_props_grade.py instead
+            if e["sp"] == "nba" and len(r) > 8 and call == "pass":
                 continue
             out.append({"date": et.strftime("%Y-%m-%d"), "kick": et.strftime("%-I:%M %p"), "sport": SP[e["sp"]], "market": MK.get(m, m),
                         "tier": call.upper(), "rule": "", "game": game, "pick": who, "model": "" if p is None else p, "book": "",
                         "price": odds, "result": res or "", "gid": gid, "kick_utc": e["kick"],
-                        "qid": (e.get("qid") or {}).get(side, "") if m != "ML" else ""})
+                        "qid": str(r[8]) if len(r) > 8 else (e.get("qid") or {}).get(side, "") if m != "ML" else ""})
             b = implied(odds)
             out[-1]["book"] = round(100 * b, 1) if b else ""
     return out
