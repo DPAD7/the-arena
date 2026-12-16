@@ -692,6 +692,31 @@
   .lgstar.on svg { fill: currentColor; }
   .lgstar:active svg { transform: scale(.85); }
   .lgstar.full { opacity: .35; }
+  /* each league drops down to its season: weeks, rounds, bowls, months */
+  .lgchev { width: 36px; height: 44px; border-radius: 10px; border: 0; background: none; padding: 0; margin-right: -8px; cursor: pointer;
+    display: grid; place-items: center; color: #8e8e93; }
+  .lgchev svg { width: 22px; height: 22px; transition: transform .2s ease; }
+  .lgrow.open .lgchev { color: #fff; }
+  .lgrow.open .lgchev svg { transform: rotate(180deg); }
+  .lgdrop { position: relative; max-height: 46vh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    margin: 0 -6px; padding: 2px 6px 14px; touch-action: pan-y; }
+  .lggrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .lgdrop--cards .lggrid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .lghd { grid-column: 1 / -1; padding: 10px 2px 0; font: 700 13px/1 "Barlow Condensed", sans-serif; letter-spacing: .1em; color: #8e8e93; }
+  .lgper { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-height: 54px;
+    padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.08); background: #2c2c2e; color: #fff;
+    text-align: left; cursor: pointer; font-family: inherit; min-width: 0; width: 100%; box-sizing: border-box; }
+  .lgper b { font: 700 16px/1.05 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .03em; }
+  .lgper.long b { font-size: 13.5px; letter-spacing: .01em; }
+  .lgper small { font: 600 12px/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .06em; color: #8e8e93; }
+  .lgdrop--cards .lgper { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; }
+  .lgdrop--cards .lgper b { font-size: 15px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lgdrop--cards .lgper small { flex: none; }
+  .lgper.cur { border-color: #e3b341; background: #2c2716; }
+  .lgper.cur b { color: #e3b341; }
+  .lgper.off { opacity: .4; cursor: default; }
+  .lgper:not(.off):active { transform: scale(.97); }
+  .lgwait { margin: 0; padding: 6px 2px 16px; color: #8e8e93; font-size: 14px; }
   /* the middle button's two tabs, along the top the way theScore draws
      HOME and MY BETS: the open one white over a green bar, the other gray
      (Jose, Dec 16, 2026) */

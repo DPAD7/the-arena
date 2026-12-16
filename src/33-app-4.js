@@ -629,20 +629,29 @@
       NBA.at[ymd] = Date.now();
       NBA.rows[ymd].forEach(function (r) { if (r.net && !NETWORKS[r.id]) NETWORKS[r.id] = r.net; });
       var first = !NBA.days, cal = (((j.leagues || [])[0] || {}).calendar) || [];
-      if (first && cal.length) {
-        /* three weeks back and a month ahead: the season is 177 days */
-        var lo = Date.now() - 21 * 86400000, hi = Date.now() + 31 * 86400000, out = [];
-        cal.forEach(function (iso) {
-          var d = String(iso).slice(0, 10), at = Date.parse(d + "T23:00:00Z");
-          if (at < lo || at > hi) return;
-          var k = dayKeyOf(at ? new Date(at).toISOString() : iso);
-          NBA.ymd[k] = d.replace(/-/g, "");
-          out.push([k, new Date(at).toISOString()]);
-        });
-        if (out.length) NBA.days = out;
-      }
+      if (first && cal.length) { nbaCal(cal); nbaWindow(Date.now()); }
       if (done) done(first);
     }).catch(function () { NBA.ask[ymd] = 0; });
+  }
+  /* the season's game days, as ESPN's calendar lists them */
+  function nbaCal(cal) {
+    if (NBA.cal) return;
+    NBA.cal = [];
+    cal.forEach(function (iso) {
+      var d = String(iso).slice(0, 10), at = Date.parse(d + "T23:00:00Z");
+      if (!at) return;
+      var k = dayKeyOf(new Date(at).toISOString());
+      NBA.ymd[k] = d.replace(/-/g, "");
+      NBA.cal.push([k, new Date(at).toISOString()]);
+    });
+  }
+  /* the rail: three weeks back and a month ahead of the day asked for (the
+     season is 177 days); a month picked on the Leagues page moves it there */
+  function nbaWindow(at) {
+    if (!NBA.cal) return;
+    var lo = at - 21 * 86400000, hi = at + 31 * 86400000;
+    var out = NBA.cal.filter(function (d) { var t = Date.parse(d[1]); return t >= lo && t <= hi; });
+    if (out.length) NBA.days = out;
   }
   function nbaClub(t) {
     var src = t.logo ? "https://a.espncdn.com/combiner/i?img=" + t.logo.replace(/^https?:\/\/[^/]+/, "") + "&w=96&h=96" : "";
@@ -1666,23 +1675,221 @@
       var t = tab(k), im = t && t.querySelector("img");
       return im ? '<img alt="" src="' + im.getAttribute("src") + '">' : "";
     }
+    var CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5L12 15l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var OPEN = {};
     function draw() {
       var full = starred().length >= MAXSTAR;
       list.innerHTML = NAV.order.map(function (k) {
-        var on = !!NAV.star[k];
-        return '<div class="lgrow" data-k="' + k + '"><span class="lglogo">' + logo(k) + '</span><span class="lgname">' + NAMES[k] +
-          '</span><button type="button" class="lgstar' + (on ? " on" : "") + (!on && full ? " full" : "") + '" aria-pressed="' + on +
-          '" aria-label="' + (on ? "Take " + NAMES[k] + " out of the nav" : "Put " + NAMES[k] + " in the nav") + '">' + STAR + '</button></div>';
+        var on = !!NAV.star[k], op = !!OPEN[k];
+        return '<div class="lgrow' + (op ? " open" : "") + '" data-k="' + k + '"><span class="lglogo">' + logo(k) + '</span><span class="lgname">' + NAMES[k] +
+          '</span><button type="button" class="lgchev" aria-expanded="' + op + '" aria-label="' + NAMES[k] + ' season">' + CHEV + '</button>' +
+          '<button type="button" class="lgstar' + (on ? " on" : "") + (!on && full ? " full" : "") + '" aria-pressed="' + on +
+          '" aria-label="' + (on ? "Take " + NAMES[k] + " out of the nav" : "Put " + NAMES[k] + " in the nav") + '">' + STAR + '</button></div>' +
+          (op ? season(k) : "");
       }).join("");
+      seatCur();
+    }
+    /* ---- each league drops down to its own season ----
+       The football runs on weeks and its postseason rounds, college on its
+       weeks, CONF CHAMPS, BOWLS and the playoff rounds as the page groups
+       them, the fights on months with their cards under each, and the NBA on
+       months and then its play-in and playoff rounds. The periods come from
+       ESPN's own league calendars and the board's rows, never from a date
+       written here; a period the board holds no games for yet is shown dim
+       and does nothing. A tap opens the league on that period (Jose, Dec 16,
+       2026: "add a drop down so we can see the month for some and the others
+       who use weeks including playoffs, bowl season"). */
+    var CAL = {}, CALASK = {};
+    var ESPNSB = "https://site.api.espn.com/apis/site/v2/sports/";
+    function ymdNow() { return new Date().toLocaleDateString("en-CA", ET).replace(/-/g, ""); }
+    function getJ(u) { return fetch(u, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }); }
+    function calOf(j) { return (((j && j.leagues) || [])[0] || {}); }
+    function readCals() {
+      if (!CALASK.nfl) {
+        CALASK.nfl = 1;
+        getJ(ESPNSB + "football/nfl/scoreboard?limit=1&dates=" + ymdNow()).then(function (j) {
+          var c = calOf(j).calendar; if (Array.isArray(c) && c.length) { CAL.nfl = c; if (OPEN.nfl) draw(); }
+        }).catch(function () { CALASK.nfl = 0; });
+      }
+      if (!CALASK.ufc) {
+        CALASK.ufc = 1;
+        /* the next season's cards, the ones not on the board yet */
+        getJ(ESPNSB + "mma/ufc/scoreboard?limit=1").then(function (j) {
+          var c = calOf(j).calendar; if (Array.isArray(c)) { CAL.ufc = c; if (OPEN.ufc) draw(); }
+        }).catch(function () { CALASK.ufc = 0; });
+      }
+      if (!CALASK.nba) {
+        CALASK.nba = 1;
+        getJ(ESPNSB + "basketball/nba/scoreboard?limit=1&dates=" + ymdNow()).then(function (j) {
+          var L = calOf(j), c = L.calendar, yr = L.season && L.season.year;
+          if (!Array.isArray(c) || !c.length) { CALASK.nba = 0; return; }
+          nbaCal(c);
+          CAL.nba = { types: {} };
+          if (OPEN.nba) draw();
+          /* the season's parts and their dates: regular, play-in, postseason */
+          var core = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/" + yr + "/types/";
+          [2, 5, 3].forEach(function (t) {
+            getJ(core + t + "?lang=en").then(function (y) {
+              if (y && y.startDate) { CAL.nba.types[t] = { from: Date.parse(y.startDate), to: Date.parse(y.endDate) }; if (OPEN.nba) draw(); }
+            }).catch(function () {});
+          });
+        }).catch(function () { CALASK.nba = 0; });
+      }
+    }
+    var MO = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    function etMD(t) { var p = new Date(t).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "numeric", day: "numeric" }).split("/"); return [+p[0], +p[1]]; }
+    /* SEP 6–15, NOV 30–DEC 6, JAN 13 */
+    function span(a, b) {
+      var x = etMD(a), y = etMD(b == null ? a : b);
+      if (x[0] === y[0] && x[1] === y[1]) return MO[x[0] - 1] + " " + x[1];
+      return MO[x[0] - 1] + " " + x[1] + "–" + (x[0] === y[0] ? "" : MO[y[0] - 1] + " ") + y[1];
+    }
+    function moName(mk) { return MO[+mk.slice(5) - 1] + " " + mk.slice(0, 4); }
+    /* the kickoffs of each week's rows: [first, last] */
+    function weekRange(rows) {
+      var r = {};
+      rows.forEach(function (g) {
+        var w = +g[0], t = Date.parse(g[2]);
+        if (!r[w]) r[w] = [t, t]; else { r[w][0] = Math.min(r[w][0], t); r[w][1] = Math.max(r[w][1], t); }
+      });
+      return r;
+    }
+    /* the cards of one kind (FIGHTKIND names it), oldest first */
+    function cardsOf(fk) {
+      var keep = FIGHTKIND; FIGHTKIND = fk;
+      try { return allCards(); } finally { FIGHTKIND = keep; }
+    }
+    function periods(k) {
+      var out = [];
+      if (k === "nfl") {
+        var rg = weekRange(SCHED), cur = weekOf(SCHED, WEEKS);
+        if (CAL.nfl) {
+          CAL.nfl.forEach(function (sec) {
+            var reg = /^Regular/i.test(sec.label || ""), post = /^Post/i.test(sec.label || "");
+            if (!reg && !post) return;
+            if (post) out.push({ head: "PLAYOFFS" });
+            (sec.entries || []).forEach(function (e) {
+              /* ESPN's own "Jan 13-19"; its end instant is the next morning */
+              var from = Date.parse(e.startDate), to = Date.parse(e.endDate) - 8 * 3600e3;
+              var said = e.detail ? String(e.detail).replace(/-/g, "–").toUpperCase() : span(from, to);
+              if (reg) {
+                var w = +e.value;
+                out.push({ label: "WEEK " + w, sub: rg[w] ? span(rg[w][0], rg[w][1]) : said, w: w, cur: w === cur, off: !rg[w] });
+              } else {
+                var nm = String(e.label || "").replace(/ Round$/i, "").replace(/^Conference Championships?$/i, "Conf Champs").toUpperCase();
+                out.push({ label: nm, sub: said, off: true });
+              }
+            });
+          });
+        }
+        if (!out.length) Object.keys(rg).forEach(function (w) { w = +w; out.push({ label: "WEEK " + w, sub: span(rg[w][0], rg[w][1]), w: w, cur: w === cur }); });
+      } else if (k === "cfb") {
+        var cr = weekRange(CFBV), cc = cfbNow();
+        Object.keys(cr).map(Number).sort(function (a, b) { return a - b; }).forEach(function (w) {
+          if (w === 16) out.push({ head: "POSTSEASON" });
+          out.push({ label: CFBGRPNAME[w] || "WEEK " + w, sub: span(cr[w][0], cr[w][1]), w: w, cur: w === cc });
+        });
+      } else if (k === "ufc" || k === "box") {
+        var cs = cardsOf(k === "box" ? "box" : "ufc"), soon = Date.now() - 12 * 3600e3, items = [];
+        var pick = cs.filter(function (c) { return Date.parse(c[2]) >= soon; })[0] || cs[cs.length - 1];
+        var has = {};
+        cs.forEach(function (c) {
+          has[c[1]] = 1; has[dayKeyOf(c[2])] = 1;
+          items.push({ label: String(c[3] || ""), at: c[2], ev: c[1], cur: !!pick && c[1] === pick[1] });
+        });
+        /* the cards ESPN has set that the board has not drawn yet */
+        if (k === "ufc" && CAL.ufc) CAL.ufc.forEach(function (e) {
+          var id = (/events\/(\d+)/.exec((e.event && e.event.$ref) || "") || [])[1];
+          var at = e.startDate;
+          if (!at || (id && has[id]) || has[dayKeyOf(at)] || Date.parse(at) < soon) return;
+          items.push({ label: String(e.label || ""), at: at, off: true });
+        });
+        items.sort(function (a, b) { return Date.parse(a.at) - Date.parse(b.at); });
+        var mo = "";
+        items.forEach(function (it) {
+          var mk = monthKeyOf(it.at);
+          if (mk !== mo) { mo = mk; out.push({ head: moName(mk) }); }
+          var p = etParts(it.at);
+          it.sub = p.day.toUpperCase() + " " + p.date;
+          it.card = 1;
+          out.push(it);
+        });
+      } else if (k === "nba") {
+        if (!CAL.nba || !NBA.cal) return null;
+        var ty = CAL.nba.types, reg2 = ty[2], nowMk = monthKeyOf(new Date().toISOString()), mos = {}, keys = [];
+        NBA.cal.forEach(function (d) {
+          var t = Date.parse(d[1]);
+          if (reg2 && (t < reg2.from || t >= reg2.to)) return;
+          var mk = monthKeyOf(d[1]);
+          if (!mos[mk]) { mos[mk] = []; keys.push(mk); }
+          mos[mk].push(d);
+        });
+        keys.forEach(function (mk) {
+          var ds = mos[mk], t0 = Date.parse(ds[0][1]), t1 = Date.parse(ds[ds.length - 1][1]);
+          out.push({ label: moName(mk), sub: span(t0, t1), nba: ds, cur: mk === nowMk });
+        });
+        if (ty[5]) out.push({ head: "POSTSEASON" }, { label: "PLAY-IN", sub: span(ty[5].from, ty[5].to - 8 * 3600e3), off: true });
+        if (ty[3]) {
+          if (!ty[5]) out.push({ head: "POSTSEASON" });
+          ["FIRST ROUND", "CONF SEMIS", "CONF FINALS", "FINALS"].forEach(function (nm, i) {
+            out.push({ label: nm, sub: i === 0 ? "FROM " + span(ty[3].from) : (i === 3 ? "BY " + span(ty[3].to - 8 * 3600e3) : "TBD"), off: true });
+          });
+        }
+      }
+      return out;
+    }
+    var PER = {};
+    function season(k) {
+      var ps = periods(k);
+      PER[k] = ps || [];
+      if (!ps) return '<div class="lgdrop" data-k="' + k + '"><p class="lgwait">Reading ESPN&hellip;</p></div>';
+      if (!ps.length) return '<div class="lgdrop" data-k="' + k + '"><p class="lgwait">Nothing on the board yet</p></div>';
+      var card = ps.some(function (p) { return p.card; });
+      return '<div class="lgdrop' + (card ? " lgdrop--cards" : "") + '" data-k="' + k + '"><div class="lggrid">' + ps.map(function (p, i) {
+        if (p.head) return '<div class="lghd">' + p.head + '</div>';
+        /* a long single word (QUARTERFINALS) is set a size down to fit its square */
+        return '<button type="button" class="lgper' + (p.cur ? " cur" : "") + (!p.card && /\S{12,}/.test(p.label) ? " long" : "") + (p.off ? " off" : "") + '" data-i="' + i + '"' +
+          (p.off ? ' aria-disabled="true"' : "") + '><b>' + p.label.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</b><small>' + p.sub + '</small></button>';
+      }).join("") + '</div></div>';
+    }
+    /* an opened list shows its current period, not the season's first */
+    function seatCur() {
+      list.querySelectorAll(".lgdrop").forEach(function (d) {
+        var c = d.querySelector(".lgper.cur");
+        if (!c) return;
+        /* the fights keep the month's name in sight above the card */
+        var at = c, h = c;
+        while ((h = h.previousElementSibling)) { if (h.classList.contains("lghd")) { at = h; break; } if (!d.classList.contains("lgdrop--cards")) break; }
+        d.scrollTop = Math.max(0, at.offsetTop - 8);
+      });
+    }
+    function openAt(k, p) {
+      var t = tab(k);
+      if (!t || !p || p.off) return;
+      t.click();
+      var st = stateNow();
+      if (k === "nfl") { st.week = p.w; st.day = "W" + p.w; }
+      else if (k === "cfb") { st.cfbWeek = p.w; st.day = "W" + p.w; }
+      else if (k === "ufc" || k === "box") { st.ev = p.ev; st.day = st.mmaMonth = monthKeyOf(p.at); }
+      else if (k === "nba") {
+        /* the month's next game day, or its first when the month is past */
+        var now = Date.now() - 6 * 3600e3, d = p.nba.filter(function (x) { return Date.parse(x[1]) >= now; })[0] || p.nba[0];
+        nbaWindow(Date.parse(d[1])); st.day = d[0];
+      }
+      commit(st);
     }
     function hint(s) {
       say.textContent = s; say.classList.add("on");
       clearTimeout(sayT); sayT = setTimeout(function () { say.classList.remove("on"); }, 2400);
     }
+    /* one star a second: a brush of the thumb tapped two stars 330 ms apart
+       on his phone and changed his nav (Jose, Dec 16, 2026) */
+    var starAt = 0;
     function toggle(k, e) {
-      if (NAV.star[k]) delete NAV.star[k];
+      if (Date.now() - starAt < 1000) return;
+      if (NAV.star[k]) { delete NAV.star[k]; starAt = Date.now(); }
       else if (starred().length >= MAXSTAR) { hint("The nav is full: unstar one first"); return; }
-      else NAV.star[k] = 1;
+      else { NAV.star[k] = 1; starAt = Date.now(); }
       save(e); draw(); layout();
     }
     /* a tap opens the league; held, the row lifts and follows the finger */
@@ -1695,6 +1902,12 @@
       clearTimeout(holdT);
       holdT = setTimeout(function () {
         if (!down || down.moved) return;
+        /* a row is dragged with every list folded, so the rows are all the list holds */
+        OPEN = {};
+        list.querySelectorAll(".lgdrop").forEach(function (d) { d.remove(); });
+        list.querySelectorAll(".lgrow.open").forEach(function (x) {
+          x.classList.remove("open"); var c = x.querySelector(".lgchev"); if (c) c.setAttribute("aria-expanded", "false");
+        });
         var r = row.getBoundingClientRect();
         drag = { row: row, y0: down.y, top0: r.top, h: r.height, real: down.real };
         try { row.setPointerCapture(down.id); } catch (e2) {}
@@ -1747,14 +1960,23 @@
     list.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     list.addEventListener("click", function (e) {
       if (list._noTap) return;
+      var per = e.target.closest(".lgper");
+      if (per) {
+        var dk = per.closest(".lgdrop").dataset.k;
+        openAt(dk, (PER[dk] || [])[+per.dataset.i]);
+        return;
+      }
       var st = e.target.closest(".lgstar"), row = e.target.closest(".lgrow");
       if (!row) return;
       if (st) { toggle(row.dataset.k, e); return; }
-      var t = tab(row.dataset.k);
-      if (t) t.click();
+      /* the row, or its chevron, folds the season open or shut */
+      var k = row.dataset.k;
+      if (OPEN[k]) delete OPEN[k]; else OPEN[k] = 1;
+      draw();
     });
     window._lgSync = function () {
       var on = sport === "leagues";
+      if (on) readCals();
       if (on && page.hidden) draw();
       page.hidden = !on;
       document.documentElement.classList.toggle("lgon", on);
@@ -2515,7 +2737,7 @@
        just looking at: coming off Week 2 it landed on Thursday 9/17, the
        week's first kickoff, three days behind (Jose, Sep 20, 2026: "it needs
        to take me to today, it's been taking me to 9/17") */
-    else if (sport === "nba") day = (openingDay(nbaDays()) || [today])[0];
+    else if (sport === "nba") { nbaWindow(Date.now()); day = (openingDay(nbaDays()) || [today])[0]; }
     else day = (openingDay(DAYS) || [dayKeyOf(anchor)])[0];
     if (sport === "mma") {
       mmaMonth = day;
