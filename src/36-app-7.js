@@ -1243,7 +1243,7 @@
     var over = r && r.state === "post", pre = !r || r.state === "pre";
     var mid = man && man.id ? man.id : x.lg.pid ? String(x.lg.pid) : "";
     var fl = sportOf(x.lg.g) || "nfl";
-    var face = mid ? trkFace("face/" + fl + "/" + mid + ".png", "https://a.espncdn.com/i/headshots/" + fl + "/players/full/" + mid + ".png") : "";
+    var face = mid ? trkFace("face/" + fl + "/" + mid + ".png" + (fl === "mma" ? faceV(mid) : ""), "https://a.espncdn.com/i/headshots/" + fl + "/players/full/" + mid + ".png") : "";
     var name = esc(famName(P.who || ""));
     /* a yes or no that asks when: the first quarter, read off the plays */
     var q1 = /1st quarter|first quarter/i.test(P.mk || "");

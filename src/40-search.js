@@ -775,7 +775,7 @@
         if (!x) {
           if (!id) return;
           var nm = card.dataset[mine] || "";
-          var src = /^box:/.test(id) ? "faces/box/" + id.slice(4) + ".jpg" : "face/mma/" + id + ".png";
+          var src = /^box:/.test(id) ? "faces/box/" + id.slice(4) + ".jpg" : facePic(id);
           x = { head: '<h3><img class="rh-hf" src="' + src + '" alt="" onerror="var s=document.createElement(\'span\');s.className=this.className;this.replaceWith(s)">' +
                   esc(nm) + "</h3>", path: "", st: /^box:/.test(id) ? "Boxing" : "UFC debut", chips: "", loss: "", rows: "", uw: /^box:/.test(id) ? "1" : "" };
         }
@@ -807,7 +807,7 @@
         else if (fw === "nc") wl = '<b class="rh-nc">NC</b>';
         var res = wl && card.dataset.fres ? esc(card.dataset.fres) + " · " : "";
         var next = (wl ? '<div class="rh-r">' + wl : '<div class="rh-r rh-nx"><b class="rh-nxb"><svg width="8" height="9" viewBox="0 0 8 9"><path d="M1 .5 7.5 4.5 1 8.5Z" fill="#fff"/></svg></b>') +
-          '<div class="rh-o"><div>' + (oid ? '<img class="rh-fc" src="' + (/^box:/.test(oid) ? "faces/box/" + oid.slice(4) + ".jpg" : "face/mma/" + oid + ".png") + '" alt="" onerror="var s=document.createElement(\'span\');s.className=this.className;this.replaceWith(s)">' : '<span class="rh-fc"></span>') +
+          '<div class="rh-o"><div>' + (oid ? '<img class="rh-fc" src="' + (/^box:/.test(oid) ? "faces/box/" + oid.slice(4) + ".jpg" : facePic(oid)) + '" alt="" onerror="var s=document.createElement(\'span\');s.className=this.className;this.replaceWith(s)">' : '<span class="rh-fc"></span>') +
           esc(opp) + tags + "</div><small>" + (res || (lb && RHLB[lb] ? RHLB[lb] + " · " : "")) + when + "</small></div>" +
           '<div class="rh-od">' + esc(price === "–" || !window.shortOdds ? price : window.shortOdds(price)) + "</div></div>";
         /* once the bout is settled, ufc_records.py lists it with the rest;
