@@ -170,7 +170,7 @@
     if (k === "rush") return '<svg class="rushmk rico" viewBox="0 0 52 47" aria-hidden="true"><use href="#rush"/>' + t(RUSHNUM[0], RUSHNUM[1], RUSHNUM[2]) + "</svg>";
     return '<svg class="rico" viewBox="0 0 50 50" aria-hidden="true"><use href="#fb"/>' + t(BALLNUM[0], BALLNUM[1], BALLNUM[2]) + "</svg>";
   }
-  var BALLNUM = [25, 18.5, 24], RUSHNUM = [44, 21, 24];
+  var BALLNUM = [25, 18.1, 17], RUSHNUM = [26.5, 26.5, 16];
   window.rungIco = rungIco;
   function ballChip(n, slot) {
     return '<span class="ptdbtn ptdbtn--n' + n + '">' +
