@@ -1076,27 +1076,20 @@
        call running), and a fixed bar then floats halfway up the board
        (Jose, Oct 6, 2026: "what's up with the NAV?"). The gap between the two
        is measured and the bars are dropped by it. */
-    /* and against the screen itself: the bar floated up again with no call
-       on (Jose, Oct 6, 9:09 PM), so iOS had shrunk both viewports alike and
-       the gap above read nothing. What the page loses against the screen,
-       past what it lost when it opened, is put back under the bars -- never
-       while he is typing, when the keyboard is meant to take that room */
-    var GAP0 = null;
-    function typing() {
-      var a = document.activeElement;
-      return !!a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.isContentEditable);
-    }
     function keepBars() {
       var vv = window.visualViewport, drop = 0;
       if (vv) {
         var gap = Math.round(vv.offsetTop + vv.height - window.innerHeight);
         if (gap > 2) drop = gap;
       }
-      var lost = (screen.height || 0) - window.innerHeight;
-      if (GAP0 === null && !typing()) GAP0 = lost;
-      if (!drop && !typing() && GAP0 !== null && lost - GAP0 > 40) drop = lost - GAP0;
+      /* only a real gap under the layout viewport moves them. The guess
+         from what the page had lost against the screen moved with Safari's
+         toolbar, which a locked page (a sheet, the Leagues page, a season
+         card) shows and a scrolled board hides: the nav sat at a different
+         height on every page, with black bands where the bars had been
+         dropped below the board (Jose, Dec 16, 2026) */
       document.documentElement.style.setProperty("--vvdrop", drop + "px");
-      /* never past the glass: the screen-loss guess pushed the nav half off
+      /* never past the glass: a drop once pushed the nav half off
          the bottom edge (Jose, Oct 24, 2026: "why is the nav smushed at the
          bottom") -- whatever hangs below what is visible is taken back */
       var bar = document.getElementById("sportbar");
