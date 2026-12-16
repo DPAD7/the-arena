@@ -955,7 +955,6 @@
            both sports. */
         card.classList.add("done");
         markOver(card.dataset.bout);
-        dropHide(card);
         askSink();
         if (typeof sinkDone === "function") sinkDone();
         paidMethods(card, winner, (c.how && c.how.type) || how,

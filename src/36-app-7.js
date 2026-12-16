@@ -101,7 +101,6 @@
     if (typeof seatTicket === "function") seatTicket(c);
     if (typeof seatPick === "function") seatPick(c);
     if (c.dataset && c.dataset.lg === "nba" && window.nbDressCard) window.nbDressCard(c);
-    if (typeof seatTrack === "function") seatTrack(c);
     if (typeof orderTop === "function") orderTop(c);
     /* its prices from prices.json, already read, not a fetch of
        prices/<id>.json per card (Oct 12, 2026); pullCard stays for the

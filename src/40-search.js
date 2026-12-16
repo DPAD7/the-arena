@@ -406,10 +406,10 @@
       y0 = null;
       if (box.classList.contains("open") || drag || window.scrollY > 2 || document.documentElement.classList.contains("hotlock")) return;
       if (tabNow() !== "nfl" && tabNow() !== "college-football") return;
-      if (document.querySelector("dialog[open]")) return;
-      /* a drag that starts on a card's hide corner is the hide, never the
-         search (Jose, Sep 28, 2026: "conflicting with the drag down to hide") */
-      if (e.target.closest && e.target.closest((window.OWNDRAG || ".gcorner") + ", .gcorner--pulling")) return;
+      if (document.querySelector("dialog[open]") || (window.boardLocked && window.boardLocked())) return;
+      /* a drag that starts on something with a drag of its own is that
+         thing's, never the search (Jose, Sep 28, 2026) */
+      if (e.target.closest && e.target.closest(window.OWNDRAG || "#qsearch")) return;
       /* nor while a sheet of the wallet's is up */
       if (document.querySelector(".cashsheet:not([hidden]), .cashfab.drag")) return;
       y0 = e.touches[0].clientY;
@@ -419,7 +419,7 @@
       var y = e.touches[0].clientY;
       if (!drag) {
         if (y - y0 < 10) { if (y - y0 < -10) y0 = null; return; }
-        if (document.querySelector(".gcorner--pulling, .gcorner--armed, .cashfab.drag") || !prep()) { y0 = null; return; }
+        if (document.querySelector("html.holdarmed, .cashfab.drag") || !prep()) { y0 = null; return; }
         H = 0; dragStart(y0 + 10, e.timeStamp);
       }
       dragMove(y, e.timeStamp);
@@ -428,7 +428,7 @@
       if (y0 === null) return;
       y0 = null;
       if (!drag) return;
-      if (document.querySelector(".gcorner--pulling, .gcorner--armed, .cashfab.drag")) { drag = null; snapTo("closed"); return; }
+      if (document.querySelector("html.holdarmed, .cashfab.drag")) { drag = null; snapTo("closed"); return; }
       dragEnd();
     }, { passive: true });
     addEventListener("touchcancel", function () { if (y0 !== null && drag) dragEnd(); y0 = null; }, { passive: true });
@@ -871,7 +871,10 @@
       }
       held = false;
       clearTimeout(hold); hold = null;
-      if (!im || !e.isPrimary) return;
+      /* a finger's hold is the card's one hold now (31-app-2, holdSwipe):
+         lifted in place it opens this, slid left it hides. This timer is
+         the mouse's alone, so the two never both fire (Dec 16, 2026) */
+      if (!im || !e.isPrimary || e.pointerType !== "mouse") return;
       /* a college face may be a picture from anywhere: the man is the card's own
          passer on that side, never the picture's name */
       var card = im.closest(".gcard"), cfb = card.dataset.lg === "college-football";
@@ -1010,7 +1013,8 @@
     }
     document.addEventListener("pointerdown", function (e) {
       rhHeld = false; clearTimeout(rhHold); rhHold = null;
-      if (!e.isPrimary || !rhPop.hidden) return;
+      /* the mouse's alone: a finger's hold is the card's (holdSwipe) */
+      if (!e.isPrimary || !rhPop.hidden || e.pointerType !== "mouse") return;
       var f = rhAtPoint(e.clientX, e.clientY);
       if (!f) return;
       /* his half of the card is his side: the left face is the left man */

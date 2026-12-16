@@ -1030,10 +1030,14 @@
       side.addEventListener("pointerdown", function (e) {
         var car = side.querySelector(".nbacar");
         if (!car || e.target.closest(".h2hnm") || e.target.closest(".nbasel")) return;
+        if (window.boardLocked && window.boardLocked()) return;   /* a sheet is up over it */
         x0 = e.clientX; y0 = e.clientY; horiz = false;
         var r = car.getBoundingClientRect(), fy = (e.clientY - r.top) / (r.height || 1);
         clearTimeout(hold); hold = null;
-        if (fy > 0.12 && fy < 0.8) hold = setTimeout(function () { hold = null; x0 = null; car._dx = 0; nbPlace(card, w); nbLog(card, w); }, 450);
+        /* a finger's hold is the card's one hold (holdSwipe, which opens
+           this through nbFaceLog when the finger lifts in place); the timer
+           here is the mouse's alone, so the two never both fire */
+        if (e.pointerType === "mouse" && fy > 0.12 && fy < 0.8) hold = setTimeout(function () { hold = null; x0 = null; car._dx = 0; nbPlace(card, w); nbLog(card, w); }, 450);
       });
       side.addEventListener("pointermove", function (e) {
         if (x0 == null) return;
@@ -1061,7 +1065,7 @@
       var nm = side.querySelector(".h2hnm"), nh = null, sel = null, nx = null, ny = null;
       if (!nm) return;
       nm.addEventListener("pointerdown", function (e) {
-        if (!nbList(card, w).length) return;
+        if (!nbList(card, w).length || (window.boardLocked && window.boardLocked())) return;
         nx = e.clientX; ny = e.clientY;
         try { nm.setPointerCapture(e.pointerId); } catch (er) {}
         clearTimeout(nh);
@@ -1166,6 +1170,7 @@
   /* hold a face: his season and his last ten games, the QB's sheet, numbers
      green where they cleared the card's lines */
   var NBQL = null, NBQLAT = 0;
+  window.nbFaceLog = function (card, w) { var car = card.querySelector(".gside--" + w + " .nbacar"); if (car) car._dx = 0; nbPlace(card, w); nbLog(card, w); };
   function nbLog(card, w) {
     var p = nbMan(card, w);
     if (!p) return;
@@ -1394,7 +1399,7 @@
         if (r.home.score != null) card.dataset.rs = r.home.score;
         card.dataset.clk = r.state === "in" ? r.detail : (r.state === "post" ? "FINAL" : "");
         if (r.state === "post" && !card.classList.contains("done")) {
-          card.classList.add("done"); card.dataset.settled = "1"; dropHide(card);
+          card.classList.add("done"); card.dataset.settled = "1";
           var w = card.querySelector(".gwatch"); if (w) w.remove();
         }
         if (r.state !== "pre") lockOne(card);
@@ -2066,7 +2071,7 @@
   /* the clips rows slide on their own, and a swipe down on a story leaves it
      (Jose, Sep 29, 2026: the row took him to the next week, and the swipe
      down out of a clip opened the search) */
-  var OWNDRAG = window.OWNDRAG = ".fturf, .fslots, .pickghost, dialog, .slipbar, .htrack, .gcorner, .drvg, .cashfab, .cashsheet, #qsearch, input, textarea, .cliprow, .gamerow, #clipstory, #clipshow, html.pickmode .gcard button.price, #pbsheet";
+  var OWNDRAG = window.OWNDRAG = ".fturf, .fslots, .pickghost, dialog, .slipbar, .drvg, .cashfab, .cashsheet, #qsearch, input, textarea, .cliprow, .gamerow, #clipstory, #clipshow, html.pickmode .gcard button.price, #pbsheet";
   (function () {
     var x0 = 0, y0 = 0, t0 = 0, ok = false, drag = false, dx = 0, sides = {}, primed = "", raf = 0;
     function width() { return TRACK.getBoundingClientRect().width; }
@@ -2092,10 +2097,7 @@
     setTimeout(window._swipePrime, 3000);
     document.addEventListener("touchstart", function (e) {
       var t = e.touches[0], caro = e.target.closest(".caro, .form.qcards");
-      /* .htrack is the eye's own room: a finger that starts there is hiding a
-         card, not swiping the board, and both at once means the card slides
-         out from under the thumb (Jose, Sep 22, 2026: "if I'm on that actual
-         piece it should not swipe"). .drvg is the live graph, read by holding
+      /* .drvg is the live graph, read by holding
          a finger on it and dragging along it, which is the same argument.The
          dollar button is dragged the same way (Jose, Sep 25, 2026). */
       ok = !e.target.closest(".pcar, .daybar, .weekbar, .tabbar, .fview, " + OWNDRAG) &&
@@ -2104,6 +2106,8 @@
       /* the search sits over the board: while it is open nothing under it is
          swiped (Jose, Sep 28, 2026: its row of quarterbacks swiped the page) */
       if (document.querySelector("#qsearch.open")) ok = false;
+      /* nor anything under an open sheet or a man's season card */
+      if (window.boardLocked && window.boardLocked()) ok = false;
       /* an NBA face swipes its own players: the day stays put under it
          (Jose, Dec 16, 2026) */
       var nbs = e.target.closest(".gside");

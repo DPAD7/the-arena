@@ -976,7 +976,6 @@
           card.classList.add("done");
           card.dataset.settled = "1";
           markOver(card.dataset.espn);
-          dropHide(card);
           askSink();
           ledgerNow(card.dataset.espn, d);
         }

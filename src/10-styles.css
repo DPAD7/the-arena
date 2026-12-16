@@ -3888,21 +3888,7 @@
     text-transform: uppercase; color: var(--muted);
   }
   .gcard { position: relative; }
-  /* the eye and the watch mark sit on the card's bottom corners, on the
-     arrow's line (Jose, Sep 16, 2026) */
-  /* the padding is the tap target: the eye itself is 17px, which is under half
-     what a thumb needs, so it is given 13px of reach on every side and the
-     corner offsets are pulled in by the same amount -- the eye does not move,
-     the thing you can hit is 43px square (Jose, Sep 17, 2026) */
-  .ghide {
-    position: absolute; bottom: 2px; right: 2px; z-index: 5;
-    appearance: none; background: none; border: 0; cursor: pointer;
-    padding: 12px; line-height: 0; color: var(--muted); opacity: 0.5;
-    transition: opacity 0.15s, color 0.15s;
-  }
-  .ghide:hover, .ghide:focus-visible { opacity: 1; color: var(--amber); }
-  .ghide svg { display: block; }
-  /* the watch mark, the eye's twin on the other corner */
+  /* the watch mark */
   .gwatch {
     position: absolute; bottom: 10px; left: 8px; z-index: 5;
     padding: 4px 6px; line-height: 0; color: var(--muted); opacity: 0.7;
@@ -3914,11 +3900,6 @@
   /* and beside the LIVE badge once the game is on, the pair centered together */
   .glivebar { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 5px; }
   .glivebar .glive { margin: 0; }
-  .gwhen .ghide, .glivebar .ghide, .gtime--live .ghide {
-    position: static; bottom: auto; right: auto; opacity: 0.55;
-    /* the reach stays 40px; the negative margins keep the head its own height */
-    padding: 10px; margin: -10px -5px -10px -7px;
-  }
   .gwhen .gwatch, .glivebar .gwatch, .gtime--live .gwatch {
     position: static; bottom: auto; left: auto; padding: 0; z-index: auto;
   }
@@ -3962,13 +3943,8 @@
     transition: transform 0.15s;
   }
   .gmorebtn.open { transform: rotate(180deg); }
-  /* ---- the foot's track, and the trend mark that opens the sheet ----
-     The chevron used to be the way into the sheet and the eye sat up in the
-     head. They have swapped: the trend mark opens the sheet from the top row,
-     and the eye comes down to where the chevron was, in the middle of a track
-     it is dragged along (Jose, Sep 22, 2026: "from the middle I hold the eye,
-     drag it over to the right corner, let go, and it disappears into the
-     hidden section"). Football only for now; the bouts keep what they have. */
+  /* ---- the trend mark opens the sheet from the top row; the chevron is
+     not drawn on these cards (Jose, Sep 22, 2026) ---- */
   .gcard--v3 .gmorebtn { display: none !important; }
   /* the chevron used to hold the foot open, and the lead chip hangs below the
      bar. With the chevron gone and no track on a finished card, the chip fell
@@ -3978,76 +3954,6 @@
      has to hold room for something hanging below (Jose, Sep 22, 2026:
      "literally right underneath the versus, and at the bottom of the card") */
   .gcard.gcard--v3 > .gbody { padding-bottom: 6px !important; }
-  /* and a finished card shows no track at all. The done class is put on after
-     the first paint, so the track can already exist by then -- said here as
-     well as in seatTrack, because CSS does not care what order things
-     happened in (Jose, Sep 22, 2026: "no eye on final, once it's final we
-     can't unhide it"). */
-  .gcard.done .htrack, .gcard[data-settled="1"] .htrack,
-  .gcard[data-settled-bout="1"] .htrack { display: none !important; }
-  .htrack {
-    /* half the card, from its middle to the right edge -- not the whole width.
-       The eye sits at the track's left end, which is the card's middle, and is
-       pulled to the far corner (Jose, Sep 22, 2026: "it needs to be half of
-       the button we first started with, not the whole entire thing"). */
-    /* and nothing to look at: the track is the room the eye has, not a thing
-       on the card. Only the eye is drawn (Jose, Sep 22, 2026: "it needs to be
-       invisible, you just have to know that it's there"). */
-    /* wide enough that the eye's own middle lands on the card's middle -- the
-       axis the moneyline badge and the touchdown marks stand on -- and no
-       taller than the eye needs (Jose, Sep 22, 2026: "centered with the
-       moneyline icon, and it can be skinnier") */
-    position: relative; height: 48px; width: calc(50% + 10px);
-    margin: -12px 14px 0 auto;
-    touch-action: pan-y;
-  }
-  .htrack .ghide {
-    position: absolute !important; top: 1px; left: 0;
-    margin: 0 !important; padding: 8px !important;
-    width: 46px; height: 46px; opacity: 0.8 !important;
-    display: inline-flex !important; align-items: center; justify-content: center;
-    touch-action: none; cursor: grab;
-    /* it travels the same way the nav's mark does: on transform, which is
-       composited, with the same ease on release -- that is what makes the
-       snap read as a snap (Jose, Sep 22, 2026: "make the swipe like we have
-       the bottom nav, smooth") */
-    will-change: transform;
-    transition: transform .26s cubic-bezier(.22, 1, .36, 1),
-                opacity .16s ease, color .16s ease;
-  }
-  .htrack .ghide svg { width: 30px; height: 30px; }
-  /* under a finger it does not animate at all -- it is the finger */
-  .htrack--pulling .ghide { transition: opacity .16s ease, color .16s ease; }
-  /* the only sign it is at the end is the eye itself, since the track is not
-     drawn */
-  .htrack--armed .ghide { opacity: 1 !important; color: var(--amber); }
-  .htrack--pulling .ghide { cursor: grabbing; }
-  /* ---- the corner: a second way to hide, and to bring back ---------------
-     The card's bottom right corner is the eye's job done as a swipe: a finger
-     that starts in the corner and pulls toward it, diagonally -- not on the
-     line exactly, roughly that way -- draws a red wedge into the corner as it
-     goes. Let go with the corner red and the card hides; on the hidden shelf
-     the same swipe the other way, up and left, brings it back. Nothing is
-     drawn until the finger moves, so there is nothing to see
-     (Jose, Sep 23, 2026: "swipe at a diagonal... like a red corner... once
-     released when it's red it hides it, and then the reverse... invisible"). */
-  /* the bout card lays its children out in flow, so the zone stood in the
-     card as a block and left a hole under the timeline (Jose, Sep 23, 2026:
-     "check out MMA, look what you did to the card") */
-  .gcard > .gcorner { position: absolute !important; right: 0; bottom: 0; width: 110px; height: 110px;
-    z-index: 6; touch-action: none; overflow: hidden;
-    border-bottom-right-radius: inherit; }
-  /* just the border: the card's own two edges, red from the corner outward
-     as far as the finger has come, round the corner with the card, nothing
-     filled (Jose, Sep 23, 2026: "the red needs to be just the border") */
-  .gcorner i { position: absolute; right: -1px; bottom: -1px; width: 0; height: 0;
-    border: 2.5px solid #ff3b30; border-top: 0; border-left: 0;
-    border-bottom-right-radius: inherit; background: none; opacity: 0;
-    transition: width .22s cubic-bezier(.22, 1, .36, 1),
-                height .22s cubic-bezier(.22, 1, .36, 1), opacity .16s ease; }
-  /* the border stays unused: the card's own dimming is the indicator */
-  .gcorner i { display: none; }
-  .gcorner--pulling { }
   .gcard { transition: opacity .12s linear; }
   /* on the shelf a card rests dim: that is what hidden looks like */
   .hidebox .gcard { opacity: .4; }
@@ -4071,9 +3977,6 @@
   .holdbin--go { background: #ff3b30; }
   .holdbin--show.holdbin--go { background: #34c759; }
   .holdbin--go .holdbin-k { transform: scale(1.12); }
-  .gcard.done .gcorner, .gcard[data-settled="1"] .gcorner,
-  .gcard[data-settled-bout="1"] .gcorner { display: none !important; }
-  /* the far end lights up as the eye nears it, so it is clear where to let go */
   .gtrend {
     display: inline-flex; align-items: center; justify-content: center;
     width: 28px; height: 26px; padding: 0; border: 0; background: none;
@@ -4470,6 +4373,10 @@
   /* the page behind a sheet is held where it was */
   body.sheeted { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden;
     overscroll-behavior: none; }
+  /* and nothing on it takes a finger: no scroll, no day swipe, no face swipe
+     (Jose, Dec 16, 2026) -- only what is inside the open sheet moves */
+  html.boardlock { overflow: hidden; overscroll-behavior: none; }
+  html.boardlock #board, html.boardlock #track { touch-action: none; }
   @media (prefers-reduced-motion: reduce) {
     dialog.sheet { animation: none; }
     dialog.sheet--settling { transition: none; }

@@ -413,10 +413,7 @@
       when.parentNode.insertBefore(seat, when);
       seat.appendChild(when);
     }
-    /* the eye on the left of the time, the play mark on the right, the three
-       of them on one line (Jose, Sep 18, 2026) */
-    var eye = card.querySelector(".ghide");
-    if (eye) seat.insertBefore(eye, when);
+    /* the play mark on the right of the time, on one line (Jose, Sep 18, 2026) */
     if (mark) seat.appendChild(mark);
   }
 
@@ -460,12 +457,6 @@
                       card.dataset.settledBout === "1");
   }
   window.isOver = isOver;
-  /* and the eye comes off the moment it is */
-  function dropHide(card) {
-    var b = card && card.querySelector(".ghide");
-    if (b) b.parentNode.removeChild(b);
-  }
-  window.dropHide = dropHide;
   /* The eye, the LIVE mark and the play button are one row, on every card,
      on the board and inside the shelf alike, and they stay there for as long
      as the thing can still change. When it is final all three go and the card
@@ -478,20 +469,17 @@
      -- but this is still what seats the play mark and builds the top row a
      bout card lifts into its capsule. It stopped at "no eye" and the bout
      card lost its whole top row (Jose, Sep 23, 2026: "check out MMA, look
-     what you did to the card"). The eye is optional here now. */
+     what you did to the card"). The eye, the track and the corner are all
+     gone now -- a hold, then a swipe left, hides any card (Dec 16, 2026). */
   function seatEye(card) {
     if (!card) return;
-    if (isOver(card)) { dropHide(card); return; }
-    var eye = card.querySelector(".ghide");
-    var own = card.querySelector(".htrack");
-    if (eye && own) { if (eye.parentNode !== own) own.appendChild(eye); return; }
+    if (isOver(card)) return;
     /* a live card has a bar of its own -- football builds one inside the
        clock, a bout turns the clock itself into one -- and the play mark
        rides it */
     var bar = card.querySelector(".glivebar") ||
               card.querySelector(".gtime--live");
     if (bar) {
-      if (eye && eye.parentNode !== bar) bar.insertBefore(eye, bar.firstChild);
       var wat = card.querySelector(".gwatch");
       /* a bout's clock is not drawn, so its play mark stays in the top row
          beside LIVE (Jose, Oct 24, 2026: "where's the play button for MMA") */
@@ -784,154 +772,6 @@
   }
   window.orderTop = orderTop;
 
-  /* The eye sits in the middle of a track at the foot and is dragged to the
-     right corner to hide the card; on the hidden shelf the same drag brings it
-     back. A tap still works, because a thumb that means to press should not
-     have to swipe. Only a card that can still change has one at all -- a
-     finished game is not something to decide about (Jose, Sep 19, 2026). */
-  function seatTrack(card) {
-    if (!card) return;
-    var id = idOf(card);
-    /* the class as well as isOver(), and before anything else: a card that
-       settled while it was on screen keeps its track otherwise, and an empty
-       track under a finished game looks like something failed to draw */
-    if (!id || isOver(card) || card.classList.contains("done") ||
-        card.dataset.settled === "1") {
-      var gone = card.querySelector(".htrack");
-      if (gone) gone.remove();
-      return;
-    }
-    wireCorner(card, id);
-    /* the corner is the eye now, on every card that can still be hidden;
-       the button and its track are not built (Jose, Sep 23, 2026: "we can
-       remove the eye button since we have this") */
-    var oldTrack = card.querySelector(".htrack");
-    if (oldTrack) oldTrack.remove();
-    var oldEye = card.querySelector(".ghide");
-    if (oldEye) oldEye.remove();
-    return;
-    var more = card.querySelector(".gmorebtn");
-    if (!more) return;
-    var track = card.querySelector(".htrack");
-    if (!track) {
-      track = document.createElement("div");
-      track.className = "htrack";
-      /* at the end, never straight after the chevron: the sheet is the
-         chevron's next sibling and that is how the opener finds it, so a track
-         put in between made the trend open a div instead of the dialog
-         (Jose, Sep 22, 2026: "the trend button doesn't open the modal") */
-      more.parentNode.appendChild(track);
-    }
-    var eye = card.querySelector(".ghide");
-    if (!eye) { armHide(card); eye = card.querySelector(".ghide"); }
-    if (!eye) return;
-    if (eye.parentNode !== track) track.appendChild(eye);
-    if (eye.dataset.dragged === "1") return;
-    eye.dataset.dragged = "1";
-
-    var from = 0, wide = 0, at = 0, live = false;
-    /* how far it has to go: the eye starts at the left end, so the reach is
-       the whole track less its own width and the padding either end */
-    function reach() { return track.clientWidth - 46; }
-    eye.addEventListener("pointerdown", function (e) {
-      if (e.button) return;
-      e.stopPropagation();
-      live = true; at = 0; from = e.clientX; wide = reach();
-      track.classList.add("htrack--pulling");
-      eye.setPointerCapture(e.pointerId);
-    });
-    eye.addEventListener("pointermove", function (e) {
-      if (!live) return;
-      e.stopPropagation();
-      at = Math.max(0, Math.min(wide, e.clientX - from));
-      eye.style.transform = "translateX(" + at + "px)";
-      track.classList.toggle("htrack--armed", at >= wide - 4);
-      if (at > 3) e.preventDefault();
-    });
-    function letGo(e) {
-      if (!live) return;
-      live = false;
-      track.classList.remove("htrack--pulling", "htrack--armed");
-      eye.style.transform = "";
-      try { eye.releasePointerCapture(e.pointerId); } catch (err) {}
-      if (at < wide - 4) return;            /* short of the end: nothing happened */
-      if (hid[id]) { delete hid[id]; } else { hid[id] = 1; }
-      saveHidden();
-      render();
-    }
-    eye.addEventListener("pointerup", letGo);
-    eye.addEventListener("pointercancel", letGo);
-  }
-
-  /* the corner swipe. Progress is the finger's travel projected onto the
-     diagonal, so an off-line swipe still counts for as far as it went that
-     way; ARM is how far along the diagonal it has to reach. */
-  var CORNER_ARM = 56;
-  function wireCorner(card, id) {
-    var zone = card.querySelector(":scope > .gcorner");
-    if (!zone) {
-      zone = document.createElement("div");
-      zone.className = "gcorner";
-      zone.innerHTML = "<i></i>";
-      card.appendChild(zone);
-    }
-    if (zone.dataset.wired === "1") return;
-    zone.dataset.wired = "1";
-    var wedge = zone.firstElementChild;
-    var x0 = 0, y0 = 0, p = 0, live = false;
-    zone.addEventListener("pointerdown", function (e) {
-      if (e.button) return;
-      e.stopPropagation();                   /* not the board's day swipe */
-      live = true; p = 0; x0 = e.clientX; y0 = e.clientY;
-      zone.classList.add("gcorner--pulling");
-      try { zone.setPointerCapture(e.pointerId); } catch (err) {}
-    });
-    zone.addEventListener("pointermove", function (e) {
-      if (!live) return;
-      e.stopPropagation();
-      var dx = e.clientX - x0, dy = e.clientY - y0;
-      /* toward the corner, to hide and to bring back alike -- the same pull
-         on the shelf undoes it (Jose, Sep 23, 2026: "no, just towards") */
-      var along = (dx + dy) / Math.SQRT2;
-      p = Math.max(0, Math.min(1, along / CORNER_ARM));
-      /* nothing drawn: the card itself dims as the finger comes, and is at
-         its dimmest where letting go hides it (Jose, Sep 23, 2026: "make it
-         invisible and the card turns dim, that's the indicator") */
-      /* a hidden card rests dim on the shelf, and the reverse brings it up to
-         full as the finger comes: let go bright and it is back
-         (Jose, Sep 23, 2026: "the hidden is dimmer... it goes from dimmed to
-         regular for the reverse") */
-      card.style.opacity = !p ? "" : (hid[id] ? 0.4 + 0.6 * p : 1 - 0.6 * p).toFixed(3);
-      zone.classList.toggle("gcorner--armed", p >= 1);
-      if (p > 0.05 && e.cancelable) e.preventDefault();
-    });
-    function letGo(e) {
-      if (!live) return;
-      live = false;
-      var armed = p >= 1;
-      zone.classList.remove("gcorner--pulling", "gcorner--armed");
-      card.style.opacity = "";
-      try { zone.releasePointerCapture(e.pointerId); } catch (err) {}
-      /* a tap, not a swipe: it was meant for what lies under the corner --
-         the head to head's right price sits in it, and could not be pressed
-         (Jose, Sep 24, 2026: "why can't I click it?") */
-      if (e.type === "pointerup" && Math.abs(e.clientX - x0) < 10 && Math.abs(e.clientY - y0) < 10) {
-        zone.style.pointerEvents = "none";
-        var under = document.elementFromPoint(e.clientX, e.clientY);
-        zone.style.pointerEvents = "";
-        if (under && under !== zone) {
-          var hit = under.closest("button, a, [role=button]") || under;
-          if (typeof hit.click === "function") hit.click();
-        }
-        return;
-      }
-      if (!armed) return;                    /* short of red: nothing happened */
-      flipHide(card, id);
-    }
-    zone.addEventListener("pointerup", letGo);
-    zone.addEventListener("pointercancel", letGo);
-  }
-
   /* Hiding touches the one card: it leaves its row for the shelf and the
      rest of the board stays exactly where it is. Redrawing the whole board
      for it made the page jump under him (Jose, Sep 28, 2026: "it's rebuilding
@@ -972,14 +812,18 @@
   /* Hold, then swipe left to hide -- the Fanatics betslip's delete. A finger
      that holds still on a card for HOLD_MS lifts it; only then does a drag
      left slide the card off a red square, and letting go past HOLD_GO of its
-     width hides it through flipHide, the same door the corner uses. Any
+     width hides it through flipHide, the one door hiding has. Any
      travel before the lift is a plain swipe and is left alone, so rows and
      days still swipe exactly as before (Jose, Dec 16, 2026). On the shelf
      the same gesture brings a card back. One listener set for every card,
      whatever the league. */
   var HOLD_MS = 350, HOLD_SLOP = 8, HOLD_GO = 0.4;
-  var HOLD_NOT = ".fturf, .fslots, .pickghost, dialog, .slipbar, .drvg, .cashfab, .cashsheet, .htrack, .gcorner, " +
-                 "#qsearch, input, textarea, .cliprow, .gamerow, #clipstory, #clipshow, #pbsheet";
+  var HOLD_NOT = ".fturf, .fslots, .pickghost, dialog, .slipbar, .drvg, .cashfab, .cashsheet, " +
+                 "#qsearch, input, textarea, .cliprow, .gamerow, #clipstory, #clipshow, #pbsheet, " +
+                 /* a price keeps its own hold (to mark it placed, or in pick
+                    mode to drag it onto a tray), and an NBA name its own (the
+                    room's wheel): the card's hold never starts on them */
+                 ".gcard button.price, .gcard--nba .h2hnm, .gcard--nba .nbasel";
   var BIN_HIDE = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" ' +
     'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.2 7l.9 12.2a1.6 1.6 0 0 0 1.6 1.5h6.6a1.6 1.6 0 0 0 1.6-1.5L17.8 7"/>' +
@@ -989,9 +833,51 @@
     '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   (function holdSwipe() {
     var H = null, mute = 0;
+    /* every card, every sport, before, during and after -- the hold is the
+       only way to hide now. In pick mode the card holds as well; only its
+       prices do not, because a price held there is dragged onto a parlay
+       tray (HOLD_NOT) */
     function holdable(card) {
-      return !!card && !!idOf(card) && !isOver(card) &&
-             !document.documentElement.classList.contains("pickmode");
+      return !!card && !!idOf(card);
+    }
+    /* Hold a man's face and lift without sliding: his season. The same hold
+       slid left hides the card -- one hold, and what the finger does next
+       decides (Jose, Dec 16, 2026). The face's own section only, as the
+       old face holds had it: not the strip above it, not the name and price
+       under it. Returns the opener, or null when the finger is not on a face. */
+    function faceAt(card, x, y) {
+      var under = document.elementsFromPoint ? document.elementsFromPoint(x, y) : [];
+      var inFace = function (el, lo, hi) {
+        var r = el.getBoundingClientRect(), fy = (y - r.top) / (r.height || 1);
+        return fy >= lo && fy <= hi;
+      };
+      var pick = function (sel) {
+        return under.filter(function (el) { return el.matches && el.matches(sel) && card.contains(el); })[0] || null;
+      };
+      var lg = card.dataset.lg;
+      var qb = (lg === "nfl" || lg === "college-football") && pick("img.qbface");
+      if (qb && inFace(qb, 0.17, 0.78) && window._qbLog) {
+        var cr = card.getBoundingClientRect(), cfb = lg === "college-football";
+        var m = cfb ? [0, x < cr.left + cr.width / 2 ? card.dataset.lqbid : card.dataset.rqbid]
+                    : /face\/nfl\/(\d+)\.png/.exec(qb.getAttribute("src") || "");
+        if (!m || !m[1]) return null;
+        return function () { window._qbLog(m[1], null, cfb ? "cfb" : "nfl"); };
+      }
+      /* a fighter, UFC and boxing alike: his career card */
+      var ff = card.dataset.sport === "mma" && pick("img.ffab");
+      if (ff && inFace(ff, 0.17, 0.78) && window._rhOpen) {
+        var c2 = card.getBoundingClientRect(), f2 = ff.getBoundingClientRect();
+        var side = (f2.left + f2.width / 2) < (c2.left + c2.width / 2) ? "l" : "r";
+        return function () { window._rhOpen(card, side); };
+      }
+      /* an NBA man: his season and last ten, the picture the carousel shows */
+      var car = lg === "nba" && pick(".nbacar");
+      if (car && inFace(car, 0.12, 0.8) && window.nbFaceLog) {
+        var sd = car.closest(".gside--l") ? "l" : car.closest(".gside--r") ? "r" : "";
+        if (!sd) return null;
+        return function () { window.nbFaceLog(card, sd); };
+      }
+      return null;
     }
     /* armed, the finger is the hide's alone: the day pager and the NBA
        carousel read this and stand still (Jose, Dec 16, 2026: a hold-swipe
@@ -1044,11 +930,13 @@
     }
     addEventListener("touchstart", function (e) {
       drop();
-      if (e.touches.length !== 1) return;
+      /* nothing on the board is held while a sheet is up over it */
+      if (e.touches.length !== 1 || (window.boardLocked && window.boardLocked())) return;
       var card = e.target.closest && e.target.closest(".gcard");
       if (!holdable(card) || e.target.closest(HOLD_NOT)) return;
       var t = e.touches[0];
-      H = { card: card, tg: e.target, x0: t.clientX, y0: t.clientY, dx: 0, armed: false, bin: null,
+      H = { card: card, tg: e.target, x0: t.clientX, y0: t.clientY, dx: 0, far: 0, armed: false, bin: null,
+            face: faceAt(card, t.clientX, t.clientY),
             back: !!(hid[idOf(card)] || card.closest(".hidebox")) };
       H.t = setTimeout(lift, HOLD_MS);
     }, { capture: true, passive: true });
@@ -1064,6 +952,7 @@
          pager, not a carousel, not the pull-down */
       if (e.cancelable) e.preventDefault();
       e.stopImmediatePropagation();
+      H.far = Math.max(H.far, Math.abs(mx), Math.abs(my));
       if (!H.r0) { H.r0 = H.card.getBoundingClientRect(); H.card.classList.add("gcard--sliding"); }
       H.dx = Math.min(0, mx);
       paint();
@@ -1076,6 +965,8 @@
       own(false);
       mute = Date.now() + 450;
       var h = H, go = e.type === "touchend" && -h.dx >= h.w * HOLD_GO;
+      /* lifted where it was held, on a face: that man's season */
+      var open = e.type === "touchend" && !go && h.far <= HOLD_SLOP && h.face;
       H = null;
       clearTimeout(h.t);
       var c = h.card;
@@ -1093,6 +984,7 @@
         c.style.transform = ""; c.style.zIndex = "";
         if (go) flipHide(c, idOf(c));
       }, 190);
+      if (open) { try { if (navigator.vibrate) navigator.vibrate(8); } catch (er) {} open(); }
     }
     addEventListener("touchend", letGo, { capture: true, passive: false });
     addEventListener("touchcancel", letGo, { capture: true, passive: false });
@@ -1110,31 +1002,6 @@
     }, true);
     addEventListener("scroll", function () { if (H && !H.armed) drop(); }, { capture: true, passive: true });
   })();
-
-  function armHide(card) {
-    /* the eye rides in the head beside the time now, so it is no longer a
-       child of the card -- looked for anywhere (Jose, Sep 18, 2026) */
-    var old = card.querySelector(".ghide");
-    if (old) old.remove();
-    var id = idOf(card);
-    if (!id) return;
-    /* the eye stays on a card for as long as the card can still change: not
-       to come, kicked off, being played. It goes when the thing is over,
-       because a finished game is not something to decide about any more
-       (Jose, Sep 19, 2026: "the hidden should always be an icon on the card,
-       live or pregame, so before the end of the day I can swap them between
-       lists -- no final card will have an eye icon"). */
-    if (isOver(card)) return;
-    return;                                  /* the corner swipe took the eye's job (Sep 23, 2026) */
-    var b = hideBtn(!!hid[id]);
-    b.addEventListener("click", function (e) {
-      e.stopPropagation();
-      if (hid[id]) { delete hid[id]; } else { hid[id] = 1; }
-      saveHidden();
-      render();
-    });
-    card.appendChild(b);
-  }
 
   /* A row is rebuilt from scratch whenever anything changes, which used to
      throw away how far along it had been swiped -- hide the third card and
@@ -1504,7 +1371,6 @@
         paintSides(card);
         card.hidden = false;
         lockOne(card);
-        armHide(card);
         seatEye(card);
         fightRec(card);
         nameUnder(card);
@@ -1628,7 +1494,6 @@
         card.hidden = false;
         paintSides(card);
         lockOne(card);
-        armHide(card);
         seatEye(card);
         fightRec(card);
         nameUnder(card);
@@ -1653,7 +1518,6 @@
       card.hidden = false;
       paintSides(card);
       lockOne(card);
-      armHide(card);
       seatEye(card);
       fightRec(card);
       nameUnder(card);

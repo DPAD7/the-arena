@@ -769,11 +769,82 @@
       vt.finished.catch(function () {}).then(function () { self.style.viewTransitionName = ""; document.documentElement.classList.remove("vt-sheet"); });
     };
   })();
+  /* ---- The board held still behind anything open over it ----
+     One lock for every sheet (the stats, the green arrow, the ticket, a
+     fight's, the slip, the clips) and for a man's season card: the body is
+     pinned where it was (the fixed-body hold iOS Safari honors, which
+     overflow alone does not), html.boardlock tells the day pager, the NBA
+     faces and the hold-to-hide to leave the finger alone, and a touch that
+     is not on something inside the open sheet that can scroll is refused.
+     Let go of the last one and the board is put back on the same spot.
+     The second sheet opened over the first used to read the pinned page's
+     offset (0) and send him to the top on close (Jose, Dec 16, 2026: the
+     cards scrolled behind the CLIPPERS @ HORNETS stats). */
+  var LOCKS = {};
+  function lockBoard(key, on) {
+    var was = Object.keys(LOCKS).length > 0;
+    if (on) LOCKS[key] = 1; else delete LOCKS[key];
+    var now = Object.keys(LOCKS).length > 0, root = document.documentElement;
+    if (now && !was) {
+      heldAt = window.pageYOffset || root.scrollTop || 0;
+      document.body.style.top = (-heldAt) + "px";
+      document.body.classList.add("sheeted");
+      root.classList.add("boardlock");
+    } else if (!now && was) {
+      document.body.classList.remove("sheeted");
+      document.body.style.top = "";
+      root.classList.remove("boardlock");
+      window.scrollTo(0, heldAt);
+    }
+  }
+  window.lockBoard = lockBoard;
+  window.boardLocked = function () { return document.documentElement.classList.contains("boardlock"); };
+  /* a man's season card (QB, NBA, fighter) says it is up with html.qblog-on,
+     from three places, and the wallet's panel with html.cashlock; the lock
+     follows the classes rather than each of them */
+  new MutationObserver(function () {
+    var cl = document.documentElement.classList;
+    lockBoard("face", cl.contains("qblog-on"));
+    lockBoard("cash", cl.contains("cashlock"));
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  (function () {
+    var y0 = 0;
+    /* the scrollers a finger may move while the board is held: inside the
+       open sheet or the season card, and only while it has room that way */
+    function scrollerIn(node, top) {
+      while (node && node !== top.parentNode) {
+        if (node.scrollHeight > node.clientHeight + 1) {
+          var how = getComputedStyle(node).overflowY;
+          if (how === "auto" || how === "scroll") return node;
+        }
+        node = node.parentElement;
+      }
+      return null;
+    }
+    function room(e) { return e.target.closest && e.target.closest("dialog.sheet[open], .qblog:not([hidden]), .rh-pop:not([hidden]), .cashsheet:not([hidden])"); }
+    document.addEventListener("touchstart", function (e) {
+      if (e.touches && e.touches[0]) y0 = e.touches[0].clientY;
+    }, { passive: true, capture: true });
+    document.addEventListener("touchmove", function (e) {
+      if (!window.boardLocked()) return;
+      var y = e.touches && e.touches[0] ? e.touches[0].clientY : y0, dy = y - y0;
+      y0 = y;
+      var top = room(e), sc = top && scrollerIn(e.target, top);
+      if (sc) {
+        var atTop = sc.scrollTop <= 0, atEnd = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
+        if (!((dy > 0 && atTop) || (dy < 0 && atEnd))) return;
+      }
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false, capture: true });
+    document.addEventListener("wheel", function (e) {
+      if (!window.boardLocked()) return;
+      var top = room(e);
+      if (!(top && scrollerIn(e.target, top))) e.preventDefault();
+    }, { passive: false, capture: true });
+  })();
   function openSheet(d) {
     if (!d || d.open) return;
-    heldAt = window.pageYOffset || document.documentElement.scrollTop || 0;
-    document.body.style.top = (-heldAt) + "px";
-    document.body.classList.add("sheeted");
+    lockBoard("sheet", true);
     /* lifted to the body first. A sheet is written inside its card, and a
        card is its own containing block, so a sheet shown plainly anchored to
        the card and drew as a slab across the board. Out here there is nothing
@@ -809,9 +880,7 @@
     if (document.querySelector("dialog.sheet[open]")) return;
     var sc = document.getElementById("scrim");
     if (sc) sc.hidden = true;
-    document.body.classList.remove("sheeted");
-    document.body.style.top = "";
-    window.scrollTo(0, heldAt);
+    lockBoard("sheet", false);
   }
   /* A dialog's close does not bubble, so it is caught on the way down. Every
      way out comes through here — the arrow, Escape, and the pull. */

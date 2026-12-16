@@ -1114,30 +1114,6 @@
     try { localStorage.setItem(HIDEKEY, JSON.stringify(hid)); } catch (e) {}
     pushState();
   }
-  /* the eye Jose gave: a solid eye inside a rounded square -- lens filled,
-     pupil cut out of it, the catchlight sat in the pupil. It rides the same
-     line as the arrow and the watch mark (Jose, Sep 17, 2026) */
-  var EYE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' +
-    '<rect x="1.4" y="4.6" width="21.2" height="14.8" rx="4" fill="var(--ground)" ' +
-    'stroke="currentColor" stroke-width="1.3"/>' +
-    '<path fill="currentColor" fill-rule="evenodd" ' +
-    'd="M3.4 12s3-4.6 8.6-4.6 8.6 4.6 8.6 4.6-3 4.6-8.6 4.6S3.4 12 3.4 12z' +
-    'M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z"/>' +
-    '<circle cx="10.8" cy="10.9" r="0.95" fill="currentColor"/>' +
-    /* the bar is cut through the eye first, so the slash reads on a solid shape */
-    '<path class="slash" d="M5.4 16.6L18.6 7.4" stroke="var(--ground)" stroke-width="3.4" ' +
-    'stroke-linecap="round"/>' +
-    '<path class="slash" d="M5.4 16.6L18.6 7.4" stroke="currentColor" stroke-width="1.6" ' +
-    'stroke-linecap="round"/></svg>';
-  function hideBtn(on) {
-    var b = document.createElement("button");
-    b.className = "ghide";
-    b.type = "button";
-    b.setAttribute("aria-label", on ? "Show this game" : "Hide this game");
-    b.innerHTML = EYE;
-    b.querySelectorAll(".slash").forEach(function (s) { s.style.display = on ? "" : "none"; });
-    return b;
-  }
   /* the HBD bubble beside the passer's face on his birthday game: the first
      game he plays on or after the day, a bye moving it to the next one. A
      mark only; it touches no price (Jose, Sep 16, 2026). */
@@ -1807,9 +1783,8 @@
     /* the card does not say when it kicks off -- the row's own heading does
        (the design note, Sep 21, 2026: "No kickoff time -- it is already at
        the top of the day") */
-    var eye = card.querySelector(".ghide"), clock2 = card.querySelector(".gtime");
+    var clock2 = card.querySelector(".gtime");
     var watch = card.querySelector(".gwatch");
-    if (eye) when.insertBefore(eye, when.firstChild);
     if (clock2 && clock2.parentNode !== when) when.appendChild(clock2);
     if (watch) when.appendChild(watch);
     strip.appendChild(when);
