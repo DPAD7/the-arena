@@ -1,0 +1,350 @@
+"""The NBA player cards: who stands on each side, and DraftKings' prices on him.
+
+   The NBA page draws each game as the passer card, one player a side
+   (Jose, Dec 16, 2026). This reads, for the day's games and the next day's:
+
+     DraftKings, per event (league 42648): the moneyline (487), points (1215),
+       threes (1218), rebounds (1216), assists (1217), the combos with the
+       double- and triple-double (583) and the head-to-heads (1206) -- each
+       price with its own selection id, read off the event, never a
+       league-wide list
+     ESPN: each club's roster and who is out, each priced man's season line
+       and his last ten games, each club's record, home and road splits and
+       its last five
+
+   and writes site/nba_cards.json, which the page reads. A man is on the card
+   only if DraftKings prices him and ESPN does not have him out. DraftKings'
+   name is tied to ESPN's within his own club by whoname.key() (a suffix, an
+   accent or a full stop is not another man); a spelling that still differs
+   is a recorded fact in data/nba_people.json {"<DK name>|<club>": "<ESPN id>"}.
+   A name tied to nobody is said loudly at the end of the run.
+
+   Each face's eyes are measured once (mediapipe, where it is installed) and
+   kept in data/nba_faces.json, so every picture is framed on its own eyes.
+
+       python3 build/nba_cards.py          read and write
+       python3 build/nba_cards.py --dry    read and say, write nothing
+"""
+import datetime as dt
+os_env = __import__("os").environ
+os_env.setdefault("GLOG_minloglevel", "3"); os_env.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
+import json
+import os
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import whoname
+
+from curl_cffi import requests as rq
+
+D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(D, "site", "nba_cards.json")
+PEOPLE = os.path.join(D, "data", "nba_people.json")
+FACES = os.path.join(D, "data", "nba_faces.json")
+DRY = "--dry" in sys.argv
+ET = ZoneInfo("America/New_York")
+NOW = dt.datetime.now(dt.timezone.utc)
+NASH = "https://sportsbook-nash.draftkings.com/sites/US-MD-SB/api/sportscontent/dkusmd/v1"
+LEAGUE = 42648
+CATS = (487, 1215, 1218, 1216, 1217, 583, 1206)
+SITE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
+WEB = "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/%s/%s"
+MILES = {"Points Milestones": "pts", "Rebounds Milestones": "reb", "Assists Milestones": "ast",
+         "Three Pointers Made Milestones": "tpm", "Points + Rebounds + Assists Milestones": "pra",
+         "Double-Double": "dd", "Triple-Double": "td"}
+S = rq.Session()
+
+
+def get(u, dk=False):
+    for i in range(3):
+        try:
+            r = S.get(u, impersonate="chrome124", timeout=30)
+            if r.status_code == 200:
+                return r.json()
+            if r.status_code == 404:
+                return None
+        except Exception:
+            pass
+        time.sleep(1 + i)
+    return None
+
+
+def odds(s):
+    return str(((s.get("displayOdds") or {}).get("american")) or "").replace("−", "-")
+
+
+def espn_games():
+    out = []
+    for k in (0, 1):
+        day = (NOW.astimezone(ET) + dt.timedelta(days=k)).strftime("%Y%m%d")
+        j = get(SITE + "/scoreboard?dates=" + day) or {}
+        for e in j.get("events", []):
+            c = (e.get("competitions") or [{}])[0]
+            side = {}
+            for t in c.get("competitors", []):
+                tm = t.get("team", {})
+                rec = {r.get("type") or r.get("name"): r.get("summary") for r in t.get("records", [])}
+                side[t["homeAway"]] = {"id": tm.get("id"), "ab": tm.get("abbreviation"), "name": tm.get("name"),
+                                       "full": tm.get("displayName"), "color": tm.get("color"),
+                                       "rec": rec.get("total") or rec.get("overall") or "",
+                                       "home": rec.get("home") or rec.get("Home") or "",
+                                       "road": rec.get("road") or rec.get("Road") or ""}
+            out.append({"id": str(e["id"]), "when": e.get("date"), "state": (e.get("status", {}).get("type") or {}).get("state"),
+                        "away": side.get("away"), "home": side.get("home")})
+    return out
+
+
+def last5(tid):
+    j = get(SITE + "/teams/%s/schedule" % tid) or {}
+    done = [e for e in j.get("events", []) if ((e.get("competitions") or [{}])[0].get("status", {}).get("type") or {}).get("completed")]
+    done.sort(key=lambda e: e.get("date", ""))
+    out = []
+    for e in done[-5:]:
+        c = e["competitions"][0]
+        me = [x for x in c["competitors"] if str(x["team"]["id"]) == str(tid)]
+        op = [x for x in c["competitors"] if str(x["team"]["id"]) != str(tid)]
+        if not me or not op:
+            continue
+        out.append({"r": "W" if me[0].get("winner") else "L", "o": op[0]["team"].get("abbreviation"), "ha": me[0].get("homeAway")})
+    return out
+
+
+def roster(tid):
+    j = get(SITE + "/teams/%s/roster" % tid) or {}
+    out = []
+    for a in j.get("athletes", []):
+        inj = [i.get("status") for i in a.get("injuries", []) if i.get("status")]
+        out.append({"id": str(a["id"]), "name": a.get("fullName") or a.get("displayName"),
+                    "last": a.get("lastName") or (a.get("fullName") or "").split()[-1],
+                    "pos": (a.get("position") or {}).get("abbreviation", ""), "inj": inj[0] if inj else ""})
+    return out
+
+
+def season(pid):
+    """His season line and his last ten regular-season games."""
+    st = get(WEB % (pid, "stats")) or {}
+    cats = {c.get("name"): c for c in st.get("categories", [])}
+    av = cats.get("averages") or {}
+    rows = av.get("statistics") or []
+    if not rows:
+        return None
+    yr = max(r["season"]["year"] for r in rows)
+    row = [r for r in rows if r["season"]["year"] == yr][-1]["stats"]
+    L = av.get("labels", [])
+    g = lambda k: row[L.index(k)] if k in L else "0"
+    try:
+        p = {"gp": int(float(g("GP"))), "pts": float(g("PTS")), "reb": float(g("REB")), "ast": float(g("AST")),
+             "tpm": float(str(g("3PT")).split("-")[0])}
+    except ValueError:
+        return None
+    p["dd"] = 0
+    m = cats.get("miscellaneous")
+    if m and "DD2" in m.get("labels", []):
+        mr = [x for x in m.get("statistics", []) if x["season"]["year"] == yr]
+        if mr:
+            p["dd"] = int(float(mr[-1]["stats"][m["labels"].index("DD2")]))
+    gl = get(WEB % (pid, "gamelog")) or {}
+    EV, GL, log = gl.get("events", {}), gl.get("labels", []), []
+    for stt in gl.get("seasonTypes", []):
+        if "Regular" not in stt.get("displayName", "") and "Postseason" not in stt.get("displayName", ""):
+            continue
+        for c in stt.get("categories", []):
+            if c.get("type") != "event":
+                continue
+            for e in c.get("events", []):
+                ev = EV.get(e["eventId"])
+                if not ev:
+                    continue
+                x = e["stats"]
+                gx = lambda k: x[GL.index(k)]
+                d = dt.datetime.fromisoformat(ev["gameDate"].replace("Z", "+00:00")).astimezone(ET)
+                try:
+                    log.append({"t": ev["gameDate"], "d": "%d/%d" % (d.month, d.day), "h": ev.get("atVs") != "@",
+                                "o": (ev.get("opponent") or {}).get("abbreviation", ""), "r": ev.get("gameResult", ""),
+                                "sc": ev.get("score", ""), "pts": int(gx("PTS")), "reb": int(gx("REB")),
+                                "ast": int(gx("AST")), "tpm": int(str(gx("3PT")).split("-")[0])})
+                except (ValueError, IndexError):
+                    pass
+    log.sort(key=lambda r: r["t"], reverse=True)
+    p["log"] = [{k: v for k, v in r.items() if k != "t"} for r in log[:10]]
+    return p
+
+
+def face(pid, faces):
+    if pid in faces:
+        return faces[pid]
+    try:
+        import cv2
+        import mediapipe as mp
+        import numpy as np
+    except Exception:
+        return None
+    r = S.get("https://a.espncdn.com/i/headshots/nba/players/full/%s.png" % pid, impersonate="chrome124", timeout=30)
+    if r.status_code != 200:
+        return None
+    im = cv2.imdecode(np.frombuffer(r.content, np.uint8), cv2.IMREAD_UNCHANGED)
+    if im is None:
+        return None
+    if im.ndim == 3 and im.shape[2] == 4:
+        a = im[:, :, 3:4] / 255.0
+        rgb = (im[:, :, :3] * a + 128 * (1 - a)).astype(np.uint8)
+    else:
+        rgb = im[:, :, :3]
+    fd = mp.solutions.face_detection.FaceDetection(model_selection=1, min_detection_confidence=0.4)
+    res = fd.process(cv2.cvtColor(rgb, cv2.COLOR_BGR2RGB))
+    if not res.detections:
+        return None
+    d = max(res.detections, key=lambda d: d.score[0])
+    kp = d.location_data.relative_keypoints
+    f = {"ey": round((kp[0].y + kp[1].y) / 2, 4), "ex": round((kp[0].x + kp[1].x) / 2, 4), "ed": round(abs(kp[0].x - kp[1].x), 4)}
+    faces[pid] = f
+    return f
+
+
+def main():
+    people = json.load(open(PEOPLE)) if os.path.exists(PEOPLE) else {}
+    faces = json.load(open(FACES)) if os.path.exists(FACES) else {}
+    games = [g for g in espn_games() if g["away"] and g["home"]]
+    lg = get(NASH + "/leagues/%d" % LEAGUE) or {}
+    dkev = lg.get("events", [])
+    if not dkev:
+        print("nba_cards: DraftKings answered with no NBA events -- nothing priced")
+    old = {}
+    if os.path.exists(OUT):
+        try:
+            old = json.load(open(OUT)).get("games", {})
+        except Exception:
+            old = {}
+    out, untied = {}, []
+    teams = {}
+    for g in games:
+        for s in ("away", "home"):
+            teams[g[s]["id"]] = None
+    with ThreadPoolExecutor(8) as ex:
+        l5 = dict(zip(teams, ex.map(last5, teams)))
+        ros = dict(zip(teams, ex.map(roster, teams)))
+    for g in games:
+        # a game under way or over keeps what it was drawn with
+        if g["state"] != "pre" and g["id"] in old:
+            out[g["id"]] = old[g["id"]]
+            continue
+        A, H = g["away"], g["home"]
+        t0 = dt.datetime.fromisoformat(g["when"].replace("Z", "+00:00"))
+        ev = None
+        for e in dkev:
+            nm = {(p.get("metadata") or {}).get("rosettaTeamName", "").lower(): p.get("venueRole") for p in e.get("participants", [])}
+            try:
+                t1 = dt.datetime.fromisoformat(e["startEventDate"][:19] + "+00:00")
+            except Exception:
+                continue
+            if nm.get(A["name"].lower()) == "Away" and nm.get(H["name"].lower()) == "Home" and abs((t1 - t0).total_seconds()) < 12 * 3600:
+                ev = e
+                break
+        G = {"dk": ev["id"] if ev else "", "when": g["when"],
+             "away": dict(A, l5=l5.get(A["id"], [])), "home": dict(H, l5=l5.get(H["id"], [])),
+             "ml": {}, "h2h": [], "players": {"away": [], "home": []}}
+        out[g["id"]] = G
+        if not ev:
+            print("  %s @ %s: no DraftKings event yet" % (A["ab"], H["ab"]))
+            continue
+        cat = {}
+        with ThreadPoolExecutor(7) as ex:
+            for c, d in zip(CATS, ex.map(lambda c: get(NASH + "/events/%s/categories/%d" % (ev["id"], c)), CATS)):
+                cat[c] = d or {}
+        idx = {}
+        for s, T in (("away", A), ("home", H)):
+            for p in ros.get(T["id"], []):
+                idx.setdefault((s, whoname.key(p["name"])), []).append(p)
+
+        def who(part):
+            s = {"AwayPlayer": "away", "HomePlayer": "home"}.get(part.get("venueRole"))
+            if not s:
+                return None, None
+            T = A if s == "away" else H
+            pin = people.get("%s|%s" % (part["name"], T["ab"]))
+            if pin:
+                hit = [p for p in ros.get(T["id"], []) if p["id"] == str(pin)]
+                return s, (hit[0] if hit else None)
+            hit = idx.get((s, whoname.key(part["name"])), [])
+            if len(hit) == 1:
+                return s, hit[0]
+            untied.append("%s (%s)" % (part["name"], T["ab"]))
+            return s, None
+
+        dk = {}
+        for c, d in cat.items():
+            ms = {m["id"]: m for m in d.get("markets", [])}
+            for s in d.get("selections", []):
+                m = ms.get(s.get("marketId"))
+                if not m:
+                    continue
+                mt = (m.get("marketType") or {}).get("name", "")
+                am = odds(s)
+                if not am:
+                    continue
+                if c == 487 and m.get("name") == "Moneyline":
+                    side = "away" if s.get("outcomeType") == "Away" or str(s.get("label", "")).startswith(A["ab"]) else "home"
+                    for part in s.get("participants", []):
+                        if part.get("venueRole") in ("Away", "Home"):
+                            side = part["venueRole"].lower()
+                    G["ml"][side] = [am, s["id"]]
+                    continue
+                if "1st" in m.get("name", "") or "Quarter" in m.get("name", ""):
+                    continue
+                k = MILES.get(mt)
+                parts = s.get("participants") or []
+                if k and parts:
+                    side, p = who(parts[0])
+                    if not p:
+                        continue
+                    o = dk.setdefault((side, p["id"]), {})
+                    if k in ("dd", "td"):
+                        if str(s.get("label", "")).lower() in ("yes", "") or "yes" in str(s.get("label", "")).lower():
+                            o[k] = [am, s["id"]]
+                    elif s.get("milestoneValue") is not None:
+                        o.setdefault(k, {})[str(int(s["milestoneValue"]))] = [am, s["id"]]
+                elif mt.endswith("H2H ML") and parts:  # no spreads (Jose, Dec 16, 2026)
+                    side, p = who(parts[0])
+                    G["h2h"].append({"m": m["id"], "type": mt, "pid": p["id"] if p else None, "odds": am,
+                                     "line": s.get("points"), "sel": s["id"]})
+        want = [(s, pid) for (s, pid) in dk]
+        with ThreadPoolExecutor(8) as ex:
+            lines = dict(zip(want, ex.map(lambda w: season(w[1]), want)))
+        for (s, pid), mk in dk.items():
+            T = A if s == "away" else H
+            man = [p for p in ros.get(T["id"], []) if p["id"] == pid][0]
+            if man["inj"] == "Out":
+                continue
+            sl = lines.get((s, pid))
+            if not sl:
+                continue
+            p = dict(man, **sl)
+            p["dk"] = mk
+            f = face(pid, faces)
+            if f:
+                p["f"] = f
+            G["players"][s].append(p)
+        for s in ("away", "home"):
+            # the man with the most of DraftKings' markets on him first, his
+            # points ladder reaching highest breaking a tie
+            G["players"][s].sort(key=lambda p: (-len(p["dk"]), -max([int(x) for x in p["dk"].get("pts", {})] or [0]), -p["pts"]))
+        print("  %s @ %s  dk %s  ML %s/%s  men %d/%d  %s v %s" % (
+            A["ab"], H["ab"], ev["id"], (G["ml"].get("away") or ["-"])[0], (G["ml"].get("home") or ["-"])[0],
+            len(G["players"]["away"]), len(G["players"]["home"]),
+            (G["players"]["away"] or [{"last": "-"}])[0]["last"], (G["players"]["home"] or [{"last": "-"}])[0]["last"]))
+    if untied:
+        print("nba_cards: UNTIED -- %d DraftKings names with no ESPN man in their club: %s" %
+              (len(set(untied)), ", ".join(sorted(set(untied)))))
+    if DRY:
+        print("dry run -- nothing written")
+        return
+    json.dump({"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "games": out}, open(OUT, "w"), separators=(",", ":"))
+    json.dump(faces, open(FACES, "w"), indent=0, sort_keys=True)
+    print("site/nba_cards.json: %d games" % len(out))
+
+
+if __name__ == "__main__":
+    main()

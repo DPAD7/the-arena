@@ -100,6 +100,7 @@
     if (typeof seatTrend === "function") seatTrend(c);
     if (typeof seatTicket === "function") seatTicket(c);
     if (typeof seatPick === "function") seatPick(c);
+    if (c.dataset && c.dataset.lg === "nba" && window.nbDressCard) window.nbDressCard(c);
     if (typeof seatTrack === "function") seatTrack(c);
     if (typeof orderTop === "function") orderTop(c);
     /* its prices from prices.json, already read, not a fetch of

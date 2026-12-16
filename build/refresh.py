@@ -440,7 +440,7 @@ def sweeps_due(seen):
 # The three daily sweeps (and the day's close-out) run every job.
 FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "kicks.py", "news.py", "wire.py", "depth.py", "starters.py",
         "dk_sitemap.py", "dk_people.py", "ledger.py", "alt_ptd.py", "mma_year.py", "fill_week.py",
-        "dk_promos.py", "cfb_ml.py", "close_prices.py", "keep_prices.py", "fill_fights.py", "dk_kicks.py", "dk_settle.py", "books.py", "boxing.py", "posters.py",
+        "nba_cards.py", "dk_promos.py", "cfb_ml.py", "close_prices.py", "keep_prices.py", "fill_fights.py", "dk_kicks.py", "dk_settle.py", "books.py", "boxing.py", "posters.py",
         "alerts.py", "lineups.py", "qbwire.py", "anim_rebuild.py", "guard.py", "qb_search.py",
         "qb_clips.py", "ask_fold.py", "networks.py", "birthdays.py", "faces.py", "mirror.py", "face_frame.py",
         "records_mma.py", "ufc_records.py", "bfo_odds.py", "h2h_week.py", "nfl_reads.py",
@@ -452,7 +452,7 @@ FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "ki
 # is hurt and who starts, the prices, the lineups and the alerts, and the
 # reads built on them -- not the other thirty jobs (Oct 12, 2026). Same
 # order as FULL.
-PREGAME = ("nba.py", "news.py", "wire.py", "depth.py", "starters.py", "dk_people.py", "fill_week.py", "close_prices.py",
+PREGAME = ("nba.py", "news.py", "wire.py", "depth.py", "starters.py", "dk_people.py", "fill_week.py", "nba_cards.py", "close_prices.py",
            "fill_fights.py", "dk_kicks.py", "dk_settle.py", "books.py", "alerts.py", "lineups.py", "guard.py", "h2h_week.py", "nfl_reads.py",
            "cfb_reads.py", "ufc_reads.py", "suggest.py", "log_reads.py")
 # after the whistle, the clips; the rest of what settle_late used to run is
@@ -541,6 +541,11 @@ def price_drawn(jobs):
     # site/books.json -- the slip's Caesars and Fanatics buttons hand the
     # same legs to those apps by the books' own ids (Jose, Dec 16, 2026:
     # "mapping needs to work to those three, not only DraftKings").
+    # nba_cards.py rides with the DraftKings pricers: the NBA page's player
+    # cards -- each game's moneyline and every priced man's points, threes,
+    # rebounds and assists ladders, read per event, with ESPN's season line
+    # and last ten under each man -- to site/nba_cards.json (Jose, Dec 16,
+    # 2026: the NBA player card).
     # covered.py is last and fetches nothing. It reads what the sweep has
     # just written and says, per league, how much of the week in front of
     # us has a kickoff, a starter, a price and a price on the men -- naming

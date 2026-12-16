@@ -942,6 +942,9 @@
   }
   function refresh(card) {
     var id = card.dataset.espn, lg = card.dataset.lg;
+    /* a football game's read: an NBA card (data-nba) is read by its own
+       page code, and asked here it lost its play mark to the clock (Dec 16, 2026) */
+    if (!id) return;
     if (!id) return;
     if (card.dataset.settled) return;           /* drawn from its file already; nothing changes */
     var kick = card.dataset.kick ? Date.parse(card.dataset.kick) : 0;

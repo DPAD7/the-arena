@@ -593,7 +593,7 @@
     btn.classList.toggle("on", on);
     var card = cardOf(btn);
     saved[id] = on ? {o: priceOf(btn), l: labelFor(btn),
-                      g: card ? (card.dataset.espn || card.dataset.bout || "") : "",
+                      g: card ? (card.dataset.espn || card.dataset.bout || card.dataset.nba || "") : "",
                       gn: card ? gameName(card) : ""}
                    : undefined;
     if (on && typeof legAlert === "function") legAlert(btn, card);
