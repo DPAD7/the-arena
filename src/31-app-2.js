@@ -1434,7 +1434,7 @@
       later.forEach(function (pair) { watch.observe(pair[0]); });
     }
     if (!items.length && !away.length) {
-      BOARD.appendChild(head("wkempty", "Nothing on the board."));
+      BOARD.appendChild(head("wkempty", sport === "mma" ? "No bouts announced yet." : "Nothing on the board."));
     } else if (!items.length) {
       BOARD.appendChild(head("wkempty", "Everything here is hidden."));
     }

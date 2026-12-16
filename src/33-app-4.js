@@ -1432,16 +1432,24 @@
   var UFCEV = null, POSTERS = null, PCAR = null;
   /* the month the rail is on, its cards only (Jose, Sep 25, 2026: "sorting
      by the month") */
+  /* a card on the board: one with bouts drawn, or a UFC card still to come
+     that ESPN has set with no bout signed yet -- it opens, and says so,
+     rather than sitting dim in the Leagues list (Jose, Dec 16, 2026) */
+  function cardOn(c, has) {
+    if (has[c[1]]) return true;
+    if (FIGHTKIND === "box" || BOXIDS[c[1]]) return false;
+    return Date.parse(c[2]) >= Date.now() - 12 * 3600e3;
+  }
   function allCards() {
     var has = {};
     fightRows().forEach(function (f) { has[f[0]] = 1; });
-    return FIGHTCARDS.filter(function (c) { return has[c[1]]; })
+    return FIGHTCARDS.filter(function (c) { return cardOn(c, has); })
       .sort(function (a, b) { return Date.parse(a[2]) - Date.parse(b[2]); });
   }
   function ufcCards() {
     var has = {}, mo = /^\d{4}-\d{2}$/.test(day) ? day : "";
     fightRows().forEach(function (f) { has[f[0]] = 1; });
-    return FIGHTCARDS.filter(function (c) { return has[c[1]] && (!mo || monthKeyOf(c[2]) === mo); })
+    return FIGHTCARDS.filter(function (c) { return cardOn(c, has) && (!mo || monthKeyOf(c[2]) === mo); })
       .sort(function (a, b) { return Date.parse(a[2]) - Date.parse(b[2]); });
   }
   /* the card on show: the one picked, kept while the rail's month holds it;
@@ -1518,6 +1526,12 @@
       }).join("");
     };
     draw();
+    /* the posters' file answers late: it redraws the row the board holds
+       then, not the one it held when it was asked for. A card opened from
+       the Leagues list before it answered had its month's posters swapped
+       back for the opening month's, and the row settled on one of those --
+       a February card opened January's (Dec 16, 2026) */
+    PCAR._draw = draw;
     BOARD.insertBefore(PCAR, BOARD.firstChild);
     var seat = function (smooth) {
       var el = PCAR.querySelector('.pc[data-ev="' + UFCEV + '"]');
@@ -1527,7 +1541,7 @@
     if (!POSTERS) {
       POSTERS = {};
       fetch("posters.json", { cache: "no-cache" }).then(function (r) { return r.json(); })
-        .then(function (j) { POSTERS = j || {}; var keep = PCAR.scrollLeft; draw(); PCAR.scrollLeft = keep; })
+        .then(function (j) { POSTERS = j || {}; var keep = PCAR.scrollLeft; PCAR._draw(); PCAR.scrollLeft = keep; })
         .catch(function () {});
     }
   }
@@ -1657,9 +1671,17 @@
     if (sport === "nba") return nbaDays();
     return DAYS;
   }
+  /* the fights' rows, and a [card, "", date] stand-in for each card still to
+     come that has no bout signed yet, so its month is on the rails too */
+  function fightDates() {
+    var has = {}, rows = fightRows();
+    rows.forEach(function (f) { has[f[0]] = 1; });
+    return rows.concat(FIGHTCARDS.filter(function (c) { return !has[c[1]] && cardOn(c, has); })
+      .map(function (c) { return [c[1], "", c[2]]; }));
+  }
   function monthsNow() {
     var seen = {}, out = [];
-    fightRows().slice().sort(function (a, b) { return Date.parse(a[2]) - Date.parse(b[2]); })
+    fightDates().slice().sort(function (a, b) { return Date.parse(a[2]) - Date.parse(b[2]); })
       .forEach(function (f) {
         var k = monthKeyOf(f[2]);
         if (seen[k]) return;
@@ -2065,7 +2087,7 @@
   function monthTabs() {
     wbar.innerHTML = "";
     var seen = {}, keys = [];
-    fightRows().forEach(function (f) { var k = monthKeyOf(f[2]); if (!seen[k]) { seen[k] = 1; keys.push(k); } });
+    fightDates().forEach(function (f) { var k = monthKeyOf(f[2]); if (!seen[k]) { seen[k] = 1; keys.push(k); } });
     keys.sort();
     if (keys.length && keys.indexOf(mmaMonth) < 0) {
       /* no event this month: the nearest month that has one */

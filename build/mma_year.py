@@ -1,4 +1,5 @@
-"""The whole UFC year on the board: every event ESPN lists for 2026.
+"""The whole UFC year on the board: every event ESPN lists for 2026, and
+   every card it has set after that (through the end of next year).
 
    Cards and bouts come from ESPN's UFC scoreboard (the Contender Series is
    on it too): event, date, both men and their ids, the weight class. A bout
@@ -26,6 +27,19 @@ D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DRY = "--dry" in sys.argv
 NOW = dt.datetime.now(dt.timezone.utc)
 YEAR = "2026"
+# ESPN sets cards months ahead -- the January and February 2027 cards were
+# listed in mid-December with their bouts -- and the Leagues drop-down lists
+# every one of them. Read only through December 31, 2026, they sat there dim
+# and would not open (Jose, Dec 16, 2026: why are they greyed out). It is a
+# running schedule, not a one-time fill: every sweep reads on a year at a
+# time until a year after this one holds nothing, so a card is drawn the day
+# ESPN sets it, a changed bout is redrawn, and a cancelled card or bout drops
+# off with the next sweep -- the rows are rebuilt from ESPN's list each run.
+# The cards live in the page's FIGHTS and FIGHTCARDS: no file per card.
+AHEAD = 3                 # how many years past this one it will look, at most
+# ESPN holds a slot on a card with a placeholder man until the bout is
+# signed: "TBA" against "Opponent TBA". That is no bout, so it is not drawn.
+TBA = re.compile(r"^\s*(opponent\s+)?(tba|tbd)\s*$", re.I)
 
 
 def get(u):
@@ -202,8 +216,18 @@ def main():
     m_f = re.search(r"var FIGHTS = (\[\[.*?\]\]);", s, re.S)
     m_c = re.search(r"var FIGHTCARDS = (\[\[.*?\]\]);", s, re.S)
     old = {f[1]: f for f in json.loads(m_f.group(1))}
-    sb = get("https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=%s0101-%s1231&limit=1000" % (YEAR, YEAR))
-    events = sb.get("events") or []
+    # one read a year: ESPN refuses a range that crosses a new year (400)
+    events = []
+    for y in range(int(YEAR), NOW.year + AHEAD + 1):
+        sb = get("https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=%d0101-%d1231&limit=1000" % (y, y))
+        if sb is None and y <= NOW.year + 1:
+            # a year that did not answer is not a year with no cards: writing
+            # without it would drop every card in it
+            raise SystemExit("ESPN's %d scoreboard did not answer -- nothing written" % y)
+        got = (sb or {}).get("events") or []
+        events += got
+        if not got and y > NOW.year:
+            break
     cards, fights, finals, past = [], [], {}, []
     for e in sorted(events, key=lambda e: e["date"]):
         eid = str(e["id"])
@@ -229,6 +253,8 @@ def main():
             if len(xs) != 2:
                 continue
             l, r = xs[0], xs[1]
+            if any(TBA.match((x.get("athlete") or {}).get("displayName") or "TBA") for x in xs):
+                continue
             lid, rid = str(l.get("id") or ""), str(r.get("id") or "")
             row = [eid, str(c["id"]), c.get("date") or e["date"],
                    (l.get("athlete") or {}).get("displayName") or "", lid,

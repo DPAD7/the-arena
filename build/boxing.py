@@ -46,6 +46,11 @@ DRY = "--dry" in sys.argv
 UA = {"User-Agent": "the-arena/1.0 (185117539+DPAD7@users.noreply.github.com)"}
 API = "https://en.wikipedia.org/w/api.php"
 PAGE = "2026 in Zuffa Boxing"
+# a running schedule, like the UFC's: each sweep also reads the years ahead
+# ("2027 in Zuffa Boxing" and on) as soon as Wikipedia has a page for them,
+# so a card set for next year is drawn without anyone adding it, and the
+# cards are rebuilt from the pages each run, so a cancelled one drops off
+AHEAD = 2
 DK_BOXING = 72061
 FACES = os.path.join(D, "site", "faces", "box")
 
@@ -569,6 +574,12 @@ def write_ranks(evs):
 
 def main():
     evs = events(wiki(PAGE))
+    for y in range(max(2027, dt.date.today().year), dt.date.today().year + AHEAD + 1):
+        more = wiki("%d in Zuffa Boxing" % y)
+        if not more:
+            break
+        seen = {e["id"] for e in evs}
+        evs += [e for e in events(more) if e["id"] not in seen]
     have = {e["id"] for e in evs}
     evs += [e for e in extras() if e["id"] not in have]
     # the promoter's own results laid over Wikipedia's for any card it has
