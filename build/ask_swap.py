@@ -139,8 +139,7 @@ def main():
         if not cares(team):
             print("not told (not starred, nothing on it): %s %s" % (team, now))
             continue
-        tell("swap@%s@%s" % (team, now), "%s: %s starts" % (team, now),
-             "DraftKings prices %s, not %s -- the card has him and his odds now." % (now, was))
+        pass  # no starter pushes: the card updates itself (Jose, Dec 4 and Dec 16, 2026)
 
 
 if __name__ == "__main__":

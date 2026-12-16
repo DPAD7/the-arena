@@ -698,8 +698,7 @@ def open_pass(before):
             if m and not cares(m.group(1)):
                 log("   swap not told (not starred, nothing on it): %s %s" % (m.group(1), m.group(3)))
             elif m:
-                tell("swap@%s@%s" % (m.group(1), m.group(3)), "%s: %s starts" % (m.group(1), m.group(3)),
-                     "DraftKings prices %s, not %s -- the card has him now." % (m.group(3), m.group(2)))
+                pass  # no starter pushes: the card updates itself (Jose, Dec 4 and Dec 16, 2026)
 
 
 def settle_late(fight):
