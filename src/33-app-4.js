@@ -602,6 +602,13 @@
     return NBA.days || [[today, new Date().toISOString()]];
   }
   function nbaYmdOf(k) { return NBA.ymd[k] || (k === today ? nbaYmdNow() : ""); }
+  /* the day page's day as the NBA files it: the rail's own date, in ET */
+  function nbaYmdAll() {
+    var y = nbaYmdOf(day);
+    if (y) return y;
+    var d = (DAYS.filter(function (x) { return x[0] === day; })[0] || [])[1];
+    return d ? new Date(d).toLocaleDateString("en-CA", ET).replace(/-/g, "") : "";
+  }
   function nbaOdds(o) {
     var t = String(o == null ? "" : o).trim().toUpperCase();
     if (t === "EVEN" || t === "EV") return "+100";
@@ -749,10 +756,11 @@
         var fresh = !NBAC || NBAC.at !== j.at;
         NBAC = j;
         if (fresh) Object.keys(MADE).forEach(function (id) { var c = MADE[id]; if (c && c.dataset.lg === "nba") nbDress(c, true); });
+        if (fresh && typeof slip === "function") slip();
       }).catch(function () { NBACAT = 0; });
   }
   nbacLoad();
-  setInterval(function () { if (sport === "nba" && !document.hidden) nbacLoad(); }, 300000);
+  setInterval(function () { if ((sport === "nba" || sport === "all") && !document.hidden) nbacLoad(); }, 300000);
   function nbG(id) { return NBAC && NBAC.games ? NBAC.games[String(id)] : null; }
   var NBHS = "https://a.espncdn.com/i/headshots/nba/players/full/";
   /* each face placed by its own eyes, measured once per headshot in the
@@ -1332,11 +1340,14 @@
       });
     });
   }
-  function nbaItems() {
-    var y = nbaYmdOf(day), rows = NBA.rows[y];
+  function nbaItems(all) {
+    /* all: the day page, every sport by its own clock (Jose, Dec 16, 2026) */
+    var mine = function () { return sport === (all ? "all" : "nba"); };
+    var ymd = function () { return all ? nbaYmdAll() : nbaYmdOf(day); };
+    var y = ymd(), rows = NBA.rows[y];
     if (!NBA.store) nbaStore(function () {
-      if (sport !== "nba") return;
-      buildDays();
+      if (!mine()) return;
+      if (!all) buildDays();
       var sy = window.scrollY; render(); window.scrollTo(0, sy);
     });
     /* the sweep's copy draws the day at once; a day played out is that
@@ -1348,19 +1359,20 @@
     }
     if (y && (!rows || Date.now() - (NBA.at[y] || 0) > 60000)) {
       nbaLoad(y, function (first) {
-        if (sport !== "nba") return;
-        if (first) buildDays();
-        if (nbaYmdOf(day) === y) { var sy = window.scrollY; render(); window.scrollTo(0, sy); }
+        if (!mine()) return;
+        if (first && !all) buildDays();
+        if (ymd() === y) { var sy = window.scrollY; render(); window.scrollTo(0, sy); }
         if (window._swipePrime) window._swipePrime();
       });
     }
-    return (rows || []).map(function (r) { return ["nba", r.id, r.kick, nbaFrame(r)]; });
+    return (rows || []).filter(function (r) { return !all || dayKeyOf(r.kick) === day; })
+      .map(function (r) { return ["nba", r.id, r.kick, nbaFrame(r)]; });
   }
   /* a game on: its day is read again every thirty seconds, straight from
      ESPN, and only while the NBA page is open */
   setInterval(function () {
-    if (sport !== "nba" || document.hidden) return;
-    var y = nbaYmdOf(day), rows = NBA.rows[y] || [], now = Date.now();
+    if ((sport !== "nba" && sport !== "all") || document.hidden) return;
+    var y = sport === "all" ? nbaYmdAll() : nbaYmdOf(day), rows = NBA.rows[y] || [], now = Date.now();
     if (!rows.some(function (r) { return r.state === "in" || (r.state === "pre" && Date.parse(r.kick) < now + 300000); })) return;
     nbaLoad(y, function () { nbaPaint(); });
   }, 30000);
@@ -1414,7 +1426,9 @@
       items = items.concat(fightItems(FIGHTS.filter(function (f) { return on(f[2]); })));
     }
     if (sport === "nba") items = nbaItems();
+    else if (sport === "all") items = items.concat(nbaItems(true));
     build(items, sport === "all");
+    if (sport === "all") nbaPaint();
     if (sport === "nba") {
       nbaPaint();
       /* the day not read yet says so, rather than that it is empty */

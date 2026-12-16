@@ -3771,6 +3771,10 @@
   .slleg--one .slwho { flex: none; }
   .slmk--vs svg { width: 24px; height: 20px; display: block; color: var(--ink); }
   .slml { width: 34px; height: 13px; display: block; flex: none; }
+  .slmk--nba img, .slmk--nba svg { width: 100%; height: 100%; display: block; color: var(--ink); }
+  /* on the avatar's white badge the white stat mark is drawn dark, at the badge's size */
+  .slav .slavmk .slmk--nba img, #slipsheet .slav .slavmk .slmk--nba img { width: 12px; height: 12px; border-radius: 0; filter: invert(1); }
+  #slipsheet .slav .slavmk .slmk--nba img, #slipsheet .slavmk .slmk--nba svg { width: 14px; height: 14px; }
   .slpic { width: 20px; height: 20px; object-fit: contain; flex: none; display: block; }
   /* a bout names two men, so it shows two faces */
   .slpair { display: inline-flex; align-items: center; flex: none; }

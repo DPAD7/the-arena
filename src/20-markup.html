@@ -1453,7 +1453,7 @@
       lab.innerHTML = slipLabel(b.l, b.g) + (secRoadTrap(b) ? '<i class="sltrap">SEC road</i>' : "");
       var odds = document.createElement("span");
       odds.className = "so";
-      odds.textContent = b.o;
+      odds.textContent = typeof shortOdds === "function" ? shortOdds(b.o) : b.o;
       var x = document.createElement("button");
       x.className = "slipx"; x.type = "button"; x.textContent = "\u00d7";
       x.addEventListener("click", function () { drop(b.id); });
@@ -1593,7 +1593,7 @@
     var what = /^(PTD|ATD)$/.test(m[2]) ? "1+ " + m[2] : m[2];
     return [m[0], m[1], what, m[3], false];
   }
-  var SLIPWHAT = new RegExp("^(.*?)\\s*((?:\\d\\+ )?(?:PTD|ATD)|ML|H2H|1\\+ REC 1Q|" +
+  var SLIPWHAT = new RegExp("^(.*?)\\s*((?:\\d\\+ )?(?:PTD|ATD)|\\d+\\+ (?:PTS|REB|AST|3PM|PRA)|DOUBLE-DOUBLE|TRIPLE-DOUBLE|ML|H2H|1\\+ REC 1Q|" +
     Object.keys(SLIPMARK).sort(function (a, b) { return b.length - a.length; })
       .map(function (k) { return k.replace(/[\/]/g, "\\$&"); }).join("|") + ")\\s*\u00b7\\s*(.*)$");
   /* the slip carries the picture too: a club shows its logo, a man his face
@@ -1607,7 +1607,7 @@
     var n = (typeof SCHED !== "undefined" && SCHED ? SCHED.length : 0) +
             (typeof CFB !== "undefined" && CFB ? CFB.length : 0) +
             (typeof FIGHTS !== "undefined" && FIGHTS ? FIGHTS.length : 0) +
-            Object.keys(CFBNAME || {}).length;
+            Object.keys(CFBNAME || {}).length + nbaPicN();
     if (SLIPPIC && SLIPPICN === n) return SLIPPIC;
     SLIPPICN = n;
     /* a sport apiece, because a written name means different things in
@@ -1617,7 +1617,7 @@
        than one man or club. Whichever board was read first used to win them
        all, so a fighter wore a school's badge (Jose, Sep 19, 2026: "it's a
        different sport") */
-    var maps = {nfl: {}, ncaaf: {}, mma: {}, any: {}};
+    var maps = {nfl: {}, ncaaf: {}, mma: {}, nba: {}, any: {}};
     function put(sport, key, src, round, alt) {
       if (!key || !src) return;
       var v = {src: src, round: !!round, alt: alt || ""};
@@ -1655,6 +1655,13 @@
         put("mma", famName(m[0]).toUpperCase(), espn, true, back);
       });
     });
+    /* the NBA in its own map alone, never "any": a leg is tied to its
+       game first (gamePics), and a Johnson off a football slip must never
+       find a basketball face (Jose, Dec 16, 2026) */
+    nbaPicRows(function (gid, keys, src, round, alt) {
+      var v = {src: src, round: !!round, alt: alt || ""};
+      keys.forEach(function (k) { if (k && !maps.nba[k]) maps.nba[k] = v; });
+    });
     SLIPPIC = maps;
     return SLIPPIC;
   }
@@ -1670,7 +1677,8 @@
        and then anything at all are only for a leg with no game on it */
     /* a leg whose game is known takes a face from that game or none: "Smith"
        on an Eagles prop wore Geno Smith (Jose, Sep 29, 2026) */
-    var hit = gamePic(gid, who) || (gid && sportOf(gid) ? null : (sport && look(m[sport])) || look(m.any));
+    var known = gid && (sportOf(gid) || (typeof nbG === "function" && nbG(gid)));
+    var hit = gamePic(gid, who) || (known ? null : (sport && look(m[sport])) || look(m.any));
     /* DraftKings writes a club "PHI Eagles": the letters are the club, so
        the wallet wears the logo the slip does, not "PHI" in type
        (Jose, Sep 28, 2026) */
@@ -1698,6 +1706,14 @@
       var n = +td[1];
       return (n > 1 ? '<b class="slmkn">' + n + "</b>" : "") + one;
     }
+    /* an NBA rung wears the card's own stat mark: "20+" and the ball
+       (Jose, Dec 16, 2026) */
+    var nb = /^(\d+)\+ (PTS|REB|AST|3PM|PRA)$/.exec(what || "");
+    if (nb && typeof NBICO === "object") {
+      var nk = {PTS: "pts", REB: "reb", AST: "ast", "3PM": "tpm", PRA: "pra"}[nb[2]];
+      return '<b class="slmkn">' + nb[1] + '+</b><i class="slmk slmk--nba">' + NBICO[nk] + "</i>";
+    }
+    if (what === "DOUBLE-DOUBLE" && typeof NBICO === "object") return '<i class="slmk slmk--nba">' + NBICO.dd + "</i>";
     if (what === "ML") return '<img class="slml" src="ico/moneyline.svg?v=3" alt="Moneyline">';
     if (what === "H2H" || what === "H2H YDS") return '<i class="slmk slmk--vs"><svg viewBox="0 0 26 22" aria-hidden="true"><use href="#vs"/></svg></i>';
     if (SLIPMARK[what]) {
@@ -1727,7 +1743,7 @@
     var gpn = (typeof SCHED !== "undefined" && SCHED ? SCHED.length : 0) +
               (typeof CFB !== "undefined" && CFB ? CFB.length : 0) +
               (typeof FIGHTS !== "undefined" && FIGHTS ? FIGHTS.length : 0) +
-              Object.keys(typeof CFBNAME !== "undefined" && CFBNAME ? CFBNAME : {}).length;
+              Object.keys(typeof CFBNAME !== "undefined" && CFBNAME ? CFBNAME : {}).length + nbaPicN();
     if (GAMEPIC && GAMEPICN === gpn) return GAMEPIC;
     GAMEPICN = gpn;
     var byGame = {};
@@ -1768,8 +1784,30 @@
         add(f[1], [lastName(m[0]), famName(m[0]), m[0]], espn, true, back);
       });
     });
+    nbaPicRows(add);
     GAMEPIC = byGame;
     return GAMEPIC;
+  }
+  /* the NBA's pictures, off nba_cards.json (the card's own file): each
+     club's logo by its letters and name, each man's ESPN headshot by the
+     name the leg writes him by (nbLast: "Gilgeous-Alexander") */
+  function nbaPicN() {
+    return typeof NBAC !== "undefined" && NBAC && NBAC.games ? Object.keys(NBAC.games).length * 1000 + (NBAC.at ? 1 : 0) : 0;
+  }
+  function nbaPicRows(add) {
+    var games = typeof NBAC !== "undefined" && NBAC && NBAC.games ? NBAC.games : {};
+    Object.keys(games).forEach(function (gid) {
+      var G = games[gid] || {};
+      ["away", "home"].forEach(function (s) {
+        var T = G[s] || {}, ab = String(T.ab || "").toLowerCase();
+        if (ab) add(gid, [T.ab, T.name, T.full], ESPN_CLUB + "nba/500/" + ab + ".png&w=96&h=96", false,
+                    "https://a.espncdn.com/i/teamlogos/nba/500/" + ab + ".png");
+        ((G.players || {})[s] || []).forEach(function (p) {
+          if (p && /^\d+$/.test(String(p.id)))
+            add(gid, [nbLast(p), p.last, p.name], NBHS + p.id + ".png", true);
+        });
+      });
+    });
   }
   function gamePic(gid, who) {
     if (!gid || !who) return null;

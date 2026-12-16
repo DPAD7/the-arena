@@ -1121,7 +1121,8 @@
   var LEAGUE_MARK = {
     "nfl": '<img src="ico/nfl-shield.png" alt=""> NFL',
     "college-football": '<img src="ico/cfp-new.png" alt=""> CFB',
-    "mma": '<img src="ico/octagon-2.svg" alt=""> UFC'
+    "mma": '<img src="ico/octagon-2.svg" alt=""> UFC',
+    "nba": '<img src="ico/nba.png?v=3" alt=""> NBA'
   };
 
   function build(all, showLeague) {
