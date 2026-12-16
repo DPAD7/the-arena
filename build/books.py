@@ -73,6 +73,7 @@ NOW = dt.datetime.now(dt.timezone.utc)
 HORIZON = NOW + dt.timedelta(days=8)
 STATE = "md"
 API = "https://api.americanwagering.com/regions/us/locations/%s/brands/czr/sb/" % STATE
+NBA_RAW = {"czr": {}, "oc": []}
 HOME = "https://sportsbook.caesars.com/us/%s/bet/americanfootball/" % STATE
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/%s Safari/537.36"
 
@@ -106,9 +107,16 @@ def american(a):
 # a leg by that id and by nothing written. Read with Maryland's headers.
 OC = "https://www.oddschecker.com"
 OC_H = {"Accept": "application/json", "repub": "US", "country-code": "US", "subdivision-code": STATE.upper()}
-OC_LEAGUES = ("/us/football/nfl", "/us/football/college-football", "/us/boxing-mma/ufc-mma", "/us/boxing-mma/boxing")
+OC_LEAGUES = ("/us/football/nfl", "/us/football/college-football", "/us/boxing-mma/ufc-mma", "/us/boxing-mma/boxing",
+              "/us/basketball/nba")
+OC_NBA = "/us/basketball/nba/"
 OC_MARKETS = {"Moneyline", "Anytime Touchdown Scorer", "Player To Score 2 or More Touchdowns",
               "Player To Score 3 or More Touchdowns", "Player Passing Touchdowns Milestones"}
+# the NBA: the moneyline and every player market Oddschecker grids (the
+# milestones -- points, rebounds, assists, threes, steals, blocks -- the
+# double- and triple-double, and the over/unders), so the whole list at
+# Fanatics is kept for the archive, not only the legs the board prices
+OC_NBA_EXTRA = ("Player ",)
 
 
 def board_ids(pr):
@@ -128,9 +136,10 @@ def board_ids(pr):
     return out
 
 
-def oddschecker(ids):
+def oddschecker(ids, extra=()):
     """{dk id: [[event, market, selection], odds]} for Fanatics and
-       {dk id: [selection, odds]} for Caesars, from every event in the window."""
+       {dk id: [selection, odds]} for Caesars, from every event in the window,
+       and every NBA row as it stands on the grid (nba_rows below)."""
     import html
     import urllib.parse
     from concurrent.futures import ThreadPoolExecutor
@@ -153,13 +162,20 @@ def oddschecker(ids):
                     paths.add(path)
             except ValueError:
                 pass
+    # the league page lists only its first dozen or so games: the rest are
+    # asked for at their own address (an address, not a tie -- a row still
+    # joins the board only by DraftKings' id on it)
+    paths |= set(extra)
     with ThreadPoolExecutor(6) as ex:
         pages = list(ex.map(page, sorted(paths)))
-    mids = set()
-    for t in pages:
+    mids, mname = set(), {}
+    for path, t in zip(sorted(paths), pages):
+        nba = path.startswith(OC_NBA)
         for mid, name in re.findall(r'"ocMarketId":\[0,(\d+)\],"ocBetTypeId":\[0,\d+\],"marketName":\[0,"[^"]*"\],"marketDisplayName":\[0,"([^"]*)"\]', t):
-            if name in OC_MARKETS:
+            if name in OC_MARKETS or (nba and name.startswith(OC_NBA_EXTRA)):
                 mids.add(mid)
+                if nba:
+                    mname[mid] = name
 
     def grid(mid):
         try:
@@ -169,12 +185,23 @@ def oddschecker(ids):
             return {}
     with ThreadPoolExecutor(6) as ex:
         grids = list(ex.map(grid, sorted(mids)))
-    fan, czr = {}, {}
-    for g in grids:
+    fan, czr, nba_rows = {}, {}, []
+    for mid, g in zip(sorted(mids), grids):
         for b in g.get("bets") or []:
             od = {o.get("bookmakerCode"): o for o in b.get("odds") or [] if o.get("status", "ACTIVE") == "ACTIVE"}
             dk = (od.get("DQ") or {}).get("selectionId") or ""
             oid = dk.rsplit("*", 1)[0]
+            if mid in mname:
+                # an NBA row whole: which game it is comes from DraftKings'
+                # event (the DQ id's tail) or Caesars' (K8's head), never a name
+                k8 = (od.get("K8") or {}).get("selectionId") or ""
+                nba_rows.append({"m": mname[mid], "n": bare(b.get("name")),
+                                 "ln": ((b.get("line") or {}).get("absolute") or ""),
+                                 "dkev": dk.rsplit("*", 1)[1] if "*" in dk else "", "dk": oid,
+                                 "czev": k8.split("*")[0] if k8.count("*") == 2 else "",
+                                 "fan": american((od.get("FNP") or {}).get("american")),
+                                 "czr": american((od.get("K8") or {}).get("american")),
+                                 "dq": american((od.get("DQ") or {}).get("american"))})
             if oid not in ids:
                 continue
             f = od.get("FNP")
@@ -187,9 +214,9 @@ def oddschecker(ids):
             c = od.get("K8")
             if c and c.get("selectionId", "").count("*") == 2:
                 czr[oid] = [c["selectionId"].split("*")[2], american(c.get("american"))]
-    print("Oddschecker: %d events, %d markets, %d Fanatics legs, %d Caesars legs"
-          % (len(paths), len(mids), len(fan), len(czr)))
-    return fan, czr
+    print("Oddschecker: %d events, %d markets, %d Fanatics legs, %d Caesars legs, %d NBA rows"
+          % (len(paths), len(mids), len(fan), len(czr), len(nba_rows)))
+    return fan, czr, nba_rows
 
 
 # ------------------------------------------------------------ Caesars ----
@@ -279,6 +306,186 @@ def split_name(e):
     return (bare(m.group(1)), bare(m.group(2))) if m else (None, None)
 
 
+# --------------------------------------------------------------- NBA ----
+# Caesars' player markets, "<man> - <kind>", each rung "25+"; the over/
+# unders ("<man> - Total Points", a line and Over/Under) and the game-wide
+# ones (double-double, triple-double, top scorer, most rebounds ...) are
+# read too, for the archive. Tabs past the event's own (Popular) hold the
+# rest: steals, blocks, the combos, the first quarter.
+NBA_CARDS = os.path.join(D, "site", "nba_cards.json")
+NBA_PEOPLE = os.path.join(D, "data", "nba_people.json")
+CZ_NBA_TABS = ("Points", "Rebounds", "Assists", "3pt", "Combos", "Defense")
+CZ_NBA_KIND = {"Points": "pts", "Rebounds": "reb", "Assists": "ast", "Threes Made": "tpm",
+               "Points + Assists + Rebounds": "pra", "Points + Rebounds": "pr", "Points + Assists": "pa",
+               "Rebounds + Assists": "ra", "Steals": "stl", "Blocks": "blk", "Blocks + Steals": "bs"}
+CZ_NBA_YES = {"Player to Score a Double Double": "dd", "Player to Score a Triple Double": "td"}
+
+
+def nba_cards():
+    try:
+        return json.load(open(NBA_CARDS)).get("games") or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def nba_ids(cards):
+    """Every DraftKings selection on the NBA cards."""
+    out = set()
+
+    def walk(y):
+        if isinstance(y, dict):
+            for v in y.values():
+                walk(v)
+        elif isinstance(y, list):
+            for v in y:
+                walk(v)
+        elif isinstance(y, str) and len(y) > 6 and y[:1] == "0" and not y.startswith("0."):
+            out.add(y)
+    for g in cards.values():
+        walk(g.get("ml"))
+        walk(g.get("h2h"))
+        walk(g.get("combo"))
+        for side in ("away", "home"):
+            for p in (g.get("players") or {}).get(side) or []:
+                walk(p.get("dk"))
+    return out
+
+
+class NbaGame:
+    """One NBA game's two sides, for tying a book's written man to ESPN's id:
+       within his own club, by whoname.key() or a recorded spelling in
+       data/nba_people.json ("<written>|<club>": "<ESPN id>"); where a key
+       fits two men, neither takes it."""
+
+    def __init__(self, gid, g, people):
+        self.gid, self.g, self.people = gid, g, people
+        self.by = {}
+        for side in ("away", "home"):
+            for p in (g.get("players") or {}).get(side) or []:
+                self.by.setdefault((side, whoname.key(p["name"])), []).append(p)
+        self.pid = {p["id"]: p for side in ("away", "home") for p in (g.get("players") or {}).get(side) or []}
+
+    def side_of(self, club):
+        """Caesars' club name ("Boston Celtics") to the card's side, by ESPN's
+           own full name for the same club -- the game is already tied by id."""
+        k = whoname.key(club)
+        for side in ("away", "home"):
+            if k and k == whoname.key(self.g[side].get("full")):
+                return side
+        return None
+
+    def man(self, written, side=None):
+        w = bare(written)
+        sides = (side,) if side else ("away", "home")
+        hit = []
+        for s_ in sides:
+            pin = self.people.get("%s|%s" % (w, self.g[s_]["ab"]))
+            if pin and str(pin) in self.pid:
+                return self.pid[str(pin)]
+            hit += self.by.get((s_, whoname.key(w)), [])
+        return hit[0] if len(hit) == 1 else None
+
+
+def nba_tie(cards, cz_evs, oc_rows):
+    """{espn game: caesars event}: by id first -- the Oddschecker row that
+       carries DraftKings' event (the card's own) and Caesars' on the same
+       line -- then by the two clubs' full names at the same hour."""
+    dk2g = {str(g.get("dk")): gid for gid, g in cards.items() if g.get("dk")}
+    out = {}
+    for r in oc_rows:
+        gid = dk2g.get(r["dkev"])
+        if gid and r["czev"]:
+            out.setdefault(gid, r["czev"])
+    ids = {e["id"] for e in cz_evs}
+    out = {k: v for k, v in out.items() if v in ids}
+    for gid, g in cards.items():
+        if gid in out:
+            continue
+        kick = T(g["when"])
+        for e in cz_evs:
+            a, h = split_name(e)
+            if abs((T(e["startTime"]) - kick).total_seconds()) <= 6 * 3600 and \
+                    whoname.same(a, g["away"].get("full")) and whoname.same(h, g["home"].get("full")):
+                out[gid] = e["id"]
+                break
+    return out
+
+
+def nba_caesars(cz, cards, people, oc_rows, czr, czrev, held, untied):
+    """The NBA at Caesars: each board leg to its Caesars selection (czr),
+       and every player price Caesars posts, per game (returned)."""
+    evs = [e for e in events(cz, "basketball") if e.get("_comp") == "NBA"]
+    print("Caesars: %d NBA events" % len(evs))
+    tie = nba_tie(cards, evs, oc_rows)
+    raw = {}
+    for gid, g in cards.items():
+        try:
+            if T(g["when"]) <= NOW - dt.timedelta(hours=1) or T(g["when"]) > HORIZON:
+                continue
+        except (KeyError, ValueError):
+            continue
+        ev = tie.get(gid)
+        if not ev:
+            untied.append("nba %s %s@%s (Caesars has not posted it)" % (gid, g["away"]["ab"], g["home"]["ab"]))
+            continue
+        czrev[gid] = ev
+        G = NbaGame(gid, g, people)
+        ms = markets(cz.get("v4/events/%s" % ev))
+        for tab in CZ_NBA_TABS:
+            ms += markets(cz.get("v4/events/%s/tabs/%s" % (ev, tab)))
+        seen, rows, legs, n = set(), [], [], 0
+        for m in ms:
+            if m.get("id") in seen:
+                continue
+            seen.add(m.get("id"))
+            mn = bare(m["name"])
+            sels = [x for x in m.get("selections") or [] if x.get("active", True)]
+            if mn == "Money Line":
+                for x in sels:
+                    side = x.get("type") if x.get("type") in ("away", "home") else None
+                    if side:
+                        rows.append(["", "ml", side, american((x.get("price") or {}).get("a"))])
+                        oid = ((g.get("ml") or {}).get(side) or [None, None])[1]
+                        legs.append((oid, x))
+                continue
+            if " - " in mn:
+                who, kind = mn.split(" - ", 1)
+                side = G.side_of((m.get("metadata") or {}).get("teamName") or "")
+                p = G.man(who, side)
+                key = p["id"] if p else "?" + who
+                k = CZ_NBA_KIND.get(kind)
+                for x in sels:
+                    sn = bare(x["name"])
+                    am = american((x.get("price") or {}).get("a"))
+                    r = re.match(r"^(\d+)\+$", sn)
+                    if k and r:
+                        rows.append([key, k, r.group(1), am])
+                        if p:
+                            legs.append((((p.get("dk") or {}).get(k) or {}).get(r.group(1), [None, None])[1], x))
+                    else:
+                        # over/under and the first quarter: kept as Caesars writes it
+                        ln = m.get("line")
+                        rows.append([key, kind + (" " + str(ln) if ln is not None else ""), sn, am])
+                continue
+            yes = CZ_NBA_YES.get(mn)
+            for x in sels:
+                sn = bare(x["name"])
+                side = x.get("type") if x.get("type") in ("away", "home") else None
+                p = G.man(sn, side)
+                key = p["id"] if p else "?" + sn
+                am = american((x.get("price") or {}).get("a"))
+                rows.append([key, yes or mn, "", am])
+                if yes and p:
+                    legs.append((((p.get("dk") or {}).get(yes) or [None, None])[1], x))
+        for oid, x in legs:
+            if oid and x.get("active", True):
+                czr[oid] = [x["id"], american((x.get("price") or {}).get("a"))]
+                n += 1
+        raw[gid] = rows
+        held[gid] = "nba %s@%s %d legs, %d prices" % (g["away"]["ab"], g["home"]["ab"], n, len(rows))
+    return raw
+
+
 def main():
     s = pagefile.read()
     pr = json.load(open(os.path.join(D, "site", "prices.json")))
@@ -307,7 +514,17 @@ def main():
 
     czr, czrev, untied, unmatched = {}, {}, [], []
     held = {}
-    fan, oc_czr = oddschecker(board_ids(pr))
+    cards = {gid: g for gid, g in nba_cards().items()
+             if NOW - dt.timedelta(hours=1) < T(g["when"]) <= HORIZON}
+    try:
+        people = json.load(open(NBA_PEOPLE))
+    except (OSError, ValueError):
+        people = {}
+    slug = lambda n: re.sub(r"[^a-z0-9]+", "-", whoname.key(n)).strip("-")
+    fan, oc_czr, oc_nba = oddschecker(board_ids(pr) | nba_ids(cards),
+                                      [OC_NBA + "%s-at-%s" % (slug(g["away"]["full"]), slug(g["home"]["full"])) for g in cards.values()])
+    global NBA_RAW
+    NBA_RAW = {"czr": {}, "oc": oc_nba}
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
@@ -444,6 +661,8 @@ def main():
                                         czr[oid] = [x["id"], american((x.get("price") or {}).get("a"))]
                                         n += 1
                         held[bout] = "fight %s v %s %d/2" % (f[3], f[5], n)
+                if cards:
+                    NBA_RAW["czr"] = nba_caesars(cz, cards, people, oc_nba, czr, czrev, held, untied)
                 print("Caesars: %d asks, %d refused" % (cz.asked, cz.bad))
             finally:
                 cz.close()
@@ -460,7 +679,7 @@ def main():
         print("BOOKS passer not one of the card's two: " + u)
     print("Caesars: %d legs mapped across %d games and bouts" % (len(czr), len(czrev)))
     print("Fanatics: %d legs mapped" % len(fan))
-    if (games or fights) and not czr and not fan:
+    if (games or fights or cards) and not czr and not fan:
         print("BOOKS: nothing mapped at either book -- the old file is kept")
         return
     out = {"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "state": STATE, "czr": czr, "czrev": czrev, "fan": fan}
