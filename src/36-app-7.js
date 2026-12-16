@@ -2213,7 +2213,7 @@
                 (card && card.dataset.kick ? new Date(card.dataset.kick).toLocaleTimeString("en-US",
                   {timeZone: "America/New_York", hour: "numeric", minute: "2-digit"}) : "");
       var now = {o: was.o || (pick && pick.o) || priceOf(b), l: lab,
-                 g: card ? (card.dataset.espn || card.dataset.bout || "") : (was.g || ""), st: st,
+                 g: card ? (card.dataset.espn || card.dataset.bout || card.dataset.nba || "") : (was.g || ""), st: st,
                  k: (card && card.dataset.kick) || was.k || ""};
       if (JSON.stringify(now) !== JSON.stringify(was)) { BANK.legs[id] = now; moved = true; }
     });

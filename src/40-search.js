@@ -1279,7 +1279,7 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
       if (document.documentElement.classList.contains("betsmode")) return false;
       return !!t && t.dataset.sp === "all";
     }
-    function idOf(c) { return c ? c.dataset.espn || c.dataset.bout || c.dataset.fight || "" : ""; }
+    function idOf(c) { return c ? c.dataset.espn || c.dataset.bout || c.dataset.fight || c.dataset.nba || "" : ""; }
     /* the market's own mark off the card: the middle column's icon for the
        row the price sits on */
     function mkOf(b) {

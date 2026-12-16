@@ -954,7 +954,7 @@
   var hid = {};
   try { hid = JSON.parse(localStorage.getItem(HIDEKEY) || "{}") || {}; } catch (e) { hid = {}; }
   function idOf(card) {
-    return card.dataset.espn || card.dataset.bout || card.dataset.fight || "";
+    return card.dataset.espn || card.dataset.bout || card.dataset.fight || card.dataset.nba || "";
   }
   function saveHidden() {
     try { localStorage.setItem(HIDEKEY, JSON.stringify(hid)); } catch (e) {}

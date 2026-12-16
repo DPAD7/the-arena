@@ -580,6 +580,129 @@
   /* when the board last finished drawing: a double tap on a sport icon is
      timed from here, since the first tap's drawing holds the second one up */
   window._render = function () { var y = window.scrollY; render(); window.scrollTo(0, y); };
+  /* ---- the NBA ----
+     The day's games off ESPN's NBA scoreboard, read straight from the
+     browser (ESPN sends CORS; nothing goes through a function). A card is the
+     football card's own head -- the price, the club, the clock, the club, the
+     price -- and nothing under it yet: the props are still being designed.
+     The moneyline is DraftKings' own, which ESPN's scoreboard carries with
+     DraftKings' selection id, so a price here is the same kind of button as
+     on every other card; a game with none shows the empty slot, never a
+     made-up number. The days are the season's own calendar from the same
+     read (Jose, Dec 16, 2026). */
+  var NBA = { days: null, ymd: {}, rows: {}, at: {}, ask: {} };
+  var NBAURL = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=";
+  function nbaYmdNow() { return new Date().toLocaleDateString("en-CA", ET).replace(/-/g, ""); }
+  function nbaDays() { return NBA.days || [[today, new Date().toISOString()]]; }
+  function nbaYmdOf(k) { return NBA.ymd[k] || (k === today ? nbaYmdNow() : ""); }
+  function nbaOdds(o) {
+    var t = String(o == null ? "" : o).trim().toUpperCase();
+    if (t === "EVEN" || t === "EV") return "+100";
+    return /^[+\-]\d+$/.test(t) ? t : "";
+  }
+  function nbaRow(e) {
+    var c = ((e.competitions || [])[0]) || {}, st = ((c.status || e.status || {}).type) || {};
+    var odds = ((c.odds || [])[0]) || {}, ml = odds.moneyline || {};
+    var side = function (ha) {
+      var t = (c.competitors || []).filter(function (x) { return x.homeAway === ha; })[0] || {};
+      var tm = t.team || {}, m = ml[ha] || {}, now = m.close || m.open || {};
+      var href = decodeURIComponent((now.link || {}).href || "");
+      var oid = (/outcomes=([0-9A-Za-z_]+)/.exec(href) || [])[1] || "";
+      return { ab: tm.abbreviation || "", name: tm.displayName || "", logo: tm.logo || "",
+               rec: ((t.records || [])[0] || {}).summary || "", score: t.score, win: !!t.winner,
+               ml: nbaOdds(now.odds), oid: oid };
+    };
+    var nat = (c.broadcasts || []).filter(function (b) { return b.market === "national"; })[0];
+    /* an 11 PM tip is 04:00Z in the winter, the instant etParts reads as a
+       college TBD: written out in full, the NBA's real clock stays a clock */
+    var kick = e.date && !isNaN(Date.parse(e.date)) ? new Date(e.date).toISOString() : e.date;
+    return { id: String(e.id), kick: kick, away: side("away"), home: side("home"),
+             state: st.state || "pre", detail: st.shortDetail || "", net: nat && nat.names ? nat.names[0] : "" };
+  }
+  function nbaLoad(ymd, done) {
+    if (!ymd || NBA.ask[ymd]) return;
+    NBA.ask[ymd] = 1;
+    fetch(NBAURL + ymd, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      NBA.ask[ymd] = 0;
+      if (!j) return;
+      NBA.rows[ymd] = (j.events || []).map(nbaRow);
+      NBA.at[ymd] = Date.now();
+      NBA.rows[ymd].forEach(function (r) { if (r.net && !NETWORKS[r.id]) NETWORKS[r.id] = r.net; });
+      var first = !NBA.days, cal = (((j.leagues || [])[0] || {}).calendar) || [];
+      if (first && cal.length) {
+        /* three weeks back and a month ahead: the season is 177 days */
+        var lo = Date.now() - 21 * 86400000, hi = Date.now() + 31 * 86400000, out = [];
+        cal.forEach(function (iso) {
+          var d = String(iso).slice(0, 10), at = Date.parse(d + "T23:00:00Z");
+          if (at < lo || at > hi) return;
+          var k = dayKeyOf(at ? new Date(at).toISOString() : iso);
+          NBA.ymd[k] = d.replace(/-/g, "");
+          out.push([k, new Date(at).toISOString()]);
+        });
+        if (out.length) NBA.days = out;
+      }
+      if (done) done(first);
+    }).catch(function () { NBA.ask[ymd] = 0; });
+  }
+  function nbaClub(t) {
+    var src = t.logo ? "https://a.espncdn.com/combiner/i?img=" + t.logo.replace(/^https?:\/\/[^/]+/, "") + "&w=96&h=96" : "";
+    return '<span class="gclub">' + (src ? '<img class="glogo" alt="' + t.ab + '" src="' + src + '">' : "") +
+      '<span class="gabbr">' + t.ab + '</span>' + (t.rec ? '<small class="grec">' + t.rec + '</small>' : "") + '</span>';
+  }
+  function nbaClock(r) {
+    var a = r.away.score, h = r.home.score, sc = a != null && h != null ? a + "–" + h : "";
+    if (r.state === "post") return "FINAL<br>" + sc;
+    if (r.state === "in") return r.detail + "<br>" + sc +
+      '<span class="glivebar"><img class="glive" src="ico/live-white.svg" alt="Live" width="34" height="34"></span>';
+    return etParts(r.kick).time;
+  }
+  function nbaFrame(r) {
+    return '<div class="gcard gcard--team" data-nba="' + r.id + '" data-lg="nba" data-lhome="0" data-kick="' + r.kick + '">' +
+      '<div class="ghead"><span class="gteam gteam--flip"><span class="gml">' + priceSlot(r.away.ml, r.away.oid) + '</span>' +
+      nbaClub(r.away) + '</span><span class="gtime">' + nbaClock(r) + '</span><span class="gteam">' + nbaClub(r.home) +
+      '<span class="gml">' + priceSlot(r.home.ml, r.home.oid) + '</span></span></div>' + watchMark(r.id) + '</div>';
+  }
+  /* a card is kept and handed back (nodeFor), so the clock and the score
+     are written onto the one already standing */
+  function nbaPaint() {
+    Object.keys(NBA.rows).forEach(function (y) {
+      NBA.rows[y].forEach(function (r) {
+        var card = MADE[r.id];
+        if (!card || card.dataset.lg !== "nba") return;
+        var when = card.querySelector(".gtime"), html = nbaClock(r);
+        if (when && when.innerHTML !== html) when.innerHTML = html;
+        if (r.away.score != null) card.dataset.ls = r.away.score;
+        if (r.home.score != null) card.dataset.rs = r.home.score;
+        card.dataset.clk = r.state === "in" ? r.detail : (r.state === "post" ? "FINAL" : "");
+        if (r.state === "post" && !card.classList.contains("done")) {
+          card.classList.add("done"); card.dataset.settled = "1"; dropHide(card);
+          var w = card.querySelector(".gwatch"); if (w) w.remove();
+        }
+        if (r.state !== "pre") lockOne(card);
+        seatEye(card);
+      });
+    });
+  }
+  function nbaItems() {
+    var y = nbaYmdOf(day), rows = NBA.rows[y];
+    if (y && (!rows || Date.now() - (NBA.at[y] || 0) > 60000)) {
+      nbaLoad(y, function (first) {
+        if (sport !== "nba") return;
+        if (first) buildDays();
+        if (nbaYmdOf(day) === y) { var sy = window.scrollY; render(); window.scrollTo(0, sy); }
+        if (window._swipePrime) window._swipePrime();
+      });
+    }
+    return (rows || []).map(function (r) { return ["nba", r.id, r.kick, nbaFrame(r)]; });
+  }
+  /* a game on: its day is read again every thirty seconds, straight from
+     ESPN, and only while the NBA page is open */
+  setInterval(function () {
+    if (sport !== "nba" || document.hidden) return;
+    var y = nbaYmdOf(day), rows = NBA.rows[y] || [], now = Date.now();
+    if (!rows.some(function (r) { return r.state === "in" || (r.state === "pre" && Date.parse(r.kick) < now + 300000); })) return;
+    nbaLoad(y, function () { nbaPaint(); });
+  }, 30000);
   function render() {
     try { return render0.apply(this, arguments); } finally { window._drawnAt = performance.now(); }
   }
@@ -629,7 +752,14 @@
     } else if (sport === "all") {
       items = items.concat(fightItems(FIGHTS.filter(function (f) { return on(f[2]); })));
     }
+    if (sport === "nba") items = nbaItems();
     build(items, sport === "all");
+    if (sport === "nba") {
+      nbaPaint();
+      /* the day not read yet says so, rather than that it is empty */
+      var nbe = !NBA.rows[nbaYmdOf(day)] && BOARD.querySelector(".wkempty");
+      if (nbe) nbe.textContent = "Reading the NBA…";
+    }
     if (BOARD === MAINBOARD) weekHead();
     if (sport === "mma" && BOARD === MAINBOARD) {
       posterRow();
@@ -862,6 +992,7 @@
     var k = railKind();
     if (k === "week") return weeksNow();
     if (k === "month") return monthsNow();
+    if (sport === "nba") return nbaDays();
     return DAYS;
   }
   function monthsNow() {
@@ -1113,7 +1244,7 @@
   }
   var WKHEAD = null;
   function weekHead() {
-    var on = sport === "nfl" || sport === "college-football" || sport === "mma";
+    var on = sport === "nfl" || sport === "college-football" || sport === "mma" || sport === "nba";
     if (!WKHEAD) {
       if (!on) return;
       WKHEAD = stepHead("Earlier", "Later");
@@ -1134,6 +1265,7 @@
       var id = ufcCard(), c = allCards().filter(function (x) { return x[1] === id; })[0];
       lab = c ? cardLabel(c) : "";
     } else if (/^W\d+$/.test(day)) lab = weekName(+day.slice(1));
+    else if (sport === "nba") lab = day === today ? "Today" : day;
     WKHEAD.querySelector("b").textContent = lab;
     WKHEAD.querySelector('[data-bd="-1"]').disabled = !neighborState(-1);
     WKHEAD.querySelector('[data-bd="1"]').disabled = !neighborState(1);
@@ -1457,11 +1589,11 @@
      his marks, kept on the site so every device shows one nav (Jose,
      Dec 16, 2026, from theScore's My Leagues). */
   (function () {
-    var LEAGUES = ["ufc", "box", "nfl", "cfb"];
-    var NAMES = { ufc: "UFC", box: "Boxing", nfl: "NFL", cfb: "College Football" };
+    var LEAGUES = ["ufc", "box", "nfl", "cfb", "nba"];
+    var NAMES = { ufc: "UFC", box: "Boxing", nfl: "NFL", cfb: "College Football", nba: "NBA" };
     var MAXSTAR = 3, KEY = "arena.nav";
     /* the first visit: the leagues the nav carried, in its order */
-    var NAV = { order: ["ufc", "cfb", "nfl", "box"], star: { ufc: 1, cfb: 1, nfl: 1 }, at: 0 };
+    var NAV = { order: ["ufc", "cfb", "nfl", "box", "nba"], star: { ufc: 1, cfb: 1, nfl: 1 }, at: 0 };
     function clean(n) {
       if (!n || !Array.isArray(n.order) || typeof n.star !== "object") return null;
       var order = n.order.filter(function (k, i) { return LEAGUES.indexOf(k) >= 0 && n.order.indexOf(k) === i; });
@@ -2323,7 +2455,7 @@
        change is not faded, because on the phone the second tap landed on the
        fade's picture and never reached the icon (Jose, Oct 3, 2026: "it's not
        even loading anything, just the page") */
-    if (!t || window._vtNow || t.dataset.sp === "form" || t.dataset.sp === "nfl" || t.dataset.sp === "all" || t.dataset.sp === "college-football" || t.dataset.sp === "mma" || !document.startViewTransition ||
+    if (!t || window._vtNow || t.dataset.sp === "form" || t.dataset.sp === "nfl" || t.dataset.sp === "all" || t.dataset.sp === "college-football" || t.dataset.sp === "mma" || t.dataset.sp === "nba" || !document.startViewTransition ||
         (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
     e.stopImmediatePropagation(); e.preventDefault();
     var vt0 = document.startViewTransition(function () { window._vtNow = true; try { t.click(); } finally { window._vtNow = false; } });
@@ -2381,6 +2513,7 @@
        just looking at: coming off Week 2 it landed on Thursday 9/17, the
        week's first kickoff, three days behind (Jose, Sep 20, 2026: "it needs
        to take me to today, it's been taking me to 9/17") */
+    else if (sport === "nba") day = (openingDay(nbaDays()) || [today])[0];
     else day = (openingDay(DAYS) || [dayKeyOf(anchor)])[0];
     if (sport === "mma") {
       mmaMonth = day;
