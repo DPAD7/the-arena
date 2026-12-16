@@ -803,7 +803,8 @@
     reb: '<img class="nbico" src="ico/nba/rebounds.svg?v=4" alt="">',
     ast: '<img class="nbico" src="ico/nba/assist.svg?v=4" alt="">',
     pra: '<img class="nbico" src="ico/nba/points.svg?v=4" alt="">',
-    dd: '<img class="nbico nbico--dd" src="ico/nba/dd.svg?v=1" alt="">'
+    dd: '<img class="nbico nbico--dd" src="ico/nba/dd.svg?v=2" alt="">',
+    td: '<img class="nbico nbico--dd" src="ico/nba/td.svg?v=1" alt="">'
   };
   /* the card's own rows, in Jose's order */
   var NBROWS = [["pts", 20, "PTS"], ["tpm", 2, "3PM"], ["reb", 10, "REB"], ["ast", 10, "AST"]];
@@ -1210,7 +1211,7 @@
     var row = function (x, mid, y) { return '<div class="mktrow">' + x + mid + y + "</div>"; };
     var m = "";
     if (nbDk(L, "dd") || nbDk(R, "dd")) m += row(nbBtn(nbDk(L, "dd"), L && nbLast(L) + " DOUBLE-DOUBLE"), lab("DOUBLE-DOUBLE", NBICO.dd), nbBtn(nbDk(R, "dd"), R && nbLast(R) + " DOUBLE-DOUBLE"));
-    if (nbDk(L, "td") || nbDk(R, "td")) m += row(nbBtn(nbDk(L, "td"), L && nbLast(L) + " TRIPLE-DOUBLE"), lab("TRIPLE-DOUBLE"), nbBtn(nbDk(R, "td"), R && nbLast(R) + " TRIPLE-DOUBLE"));
+    if (nbDk(L, "td") || nbDk(R, "td")) m += row(nbBtn(nbDk(L, "td"), L && nbLast(L) + " TRIPLE-DOUBLE"), lab("TRIPLE-DOUBLE", NBICO.td), nbBtn(nbDk(R, "td"), R && nbLast(R) + " TRIPLE-DOUBLE"));
     var by = {};
     (G.h2h || []).forEach(function (h) { (by[h.m] = by[h.m] || []).push(h); });
     Object.keys(by).forEach(function (k) {
