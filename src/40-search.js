@@ -205,12 +205,20 @@
       load().then(ended).then(function () { try { fromBoard(); } catch (e) {} draw(); });
       /* the QB Room is drawn into the sheet once, at the start: the peek shows
          its row, the full sheet shows the rest of it under the same row */
+      /* drawn the moment the pull starts, and kept between pulls, so a short
+         pull to the peek always has the row in it. It used to wait for the
+         sheet to be open, and with the ledger already read that test ran
+         before the pull had begun: the room was never drawn and the peek was
+         blank on his phone (Jose, Dec 16, 2026: "How far must I drag for it
+         to work?") */
       if (!CFBMODE && room && window.qbRoom) window.qbRoom.ready(function () {
-        if (!live() || CFBMODE) return;
-        if (!room.firstChild) window.qbRoom.draw(room);
+        if (CFBMODE) return;
+        if (!room.querySelector(".cliprow")) window.qbRoom.draw(room);
         if (window.qsRow) window.qsRow();
         refit();
       });
+      var rw0 = room && room.querySelector(".cliprow");
+      if (rw0) rw0.scrollLeft = 0;
       return true;
     }
     function live() { return box.classList.contains("open") || box.classList.contains("qs--drag"); }
@@ -287,7 +295,6 @@
       SNAP = "closed"; H = 0;
       box.classList.remove("open", "qs--full", "qs--drag", "qs--settling");
       box.style.height = ""; box.style.transform = "";
-      if (room) room.innerHTML = "";
       scroller.scrollTop = 0;
       try { inp.blur(); } catch (e) {}
     }
@@ -303,7 +310,7 @@
       box.classList.remove("qs--settling");
       box.classList.add("qs--drag");
       P = peekH(); F = fullH();
-      drag = { y0: y, h0: Math.max(0, H), s0: scroller.scrollTop, ly: y, lt: t, v: 0 };
+      drag = { y0: y, h0: Math.max(0, H), from: SNAP, s0: scroller.scrollTop, ly: y, lt: t, v: 0 };
       try { inp.blur(); } catch (e) {}
     }
     function dragMove(y, t) {
@@ -323,14 +330,17 @@
     function dragEnd() {
       if (!drag) return;
       var v = drag.v, h = H, pts = [-40, P].concat(roomMode() ? [F] : []), names = ["closed", "peek", "full"];
+      var from = Math.max(0, names.indexOf(drag.from)), moved = h - (from ? pts[from] : 0);
       drag = null;
-      var at = 0;
-      /* fast enough and it goes on to the next rest that way; else the nearest */
-      if (Math.abs(v) > 0.5) {
-        if (v > 0) { at = pts.length - 1; for (var i = 0; i < pts.length; i++) if (pts[i] > h + 1) { at = i; break; } }
-        else { at = 0; for (var k = pts.length - 1; k >= 0; k--) if (pts[k] < h - 1) { at = k; break; } }
-      } else {
-        pts.forEach(function (p0, j) { if (Math.abs(p0 - h) < Math.abs(pts[at] - h)) at = j; });
+      var at = from;
+      /* past 60px, or a small flick, and it goes on to the next rest that
+         way -- or the nearest of those it has passed (Jose, Dec 16, 2026: a
+         short pull opens it) */
+      if (Math.abs(moved) > 60 || Math.abs(v) > 0.3) {
+        var dir = Math.abs(moved) > 8 ? (moved > 0 ? 1 : -1) : (v > 0 ? 1 : -1), best = -1;
+        for (var i = from + dir; i >= 0 && i < pts.length; i += dir)
+          if (best < 0 || Math.abs(pts[i] - h) < Math.abs(pts[best] - h)) best = i;
+        if (best >= 0) at = best;
       }
       eatClick = Date.now();
       snapTo(names[at]);
