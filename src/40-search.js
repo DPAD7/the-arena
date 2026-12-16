@@ -188,68 +188,196 @@
       close();
       if (card && !card.closest(".hidebox")) card.scrollIntoView({ block: "center", behavior: "smooth" });
     });
-    function open() {
-      if (box.classList.contains("open")) return;
+    /* the sheet's content for the page it is on: false where it has none */
+    function prep() {
       var tab = tabNow();
-      if (tab !== "nfl" && tab !== "college-football") return;
+      if (tab !== "nfl" && tab !== "college-football") return false;
       CFBMODE = tab === "college-football";
       box.classList.toggle("qs--cfb", CFBMODE);
+      box.classList.toggle("qs--typing", CFBMODE);
       if (crow) crow.hidden = !CFBMODE;
       if (row) row.hidden = CFBMODE;
       inp.placeholder = CFBMODE ? "Search a QB or a school" : "Search a QB, or a few for a parlay";
       if (CFBMODE) fetch("ranks.json", { cache: "no-cache" }).then(function (r) { return r.json(); })
-        .then(function (j) { RANKS = j || {}; cfbRow(); }).catch(function () { RANKS = RANKS || {}; });
+        .then(function (j) { RANKS = j || {}; cfbRow(); refit(); }).catch(function () { RANKS = RANKS || {}; });
       if (CFBMODE && !SCHOOLS) fetch("cfb_schools.json").then(function (r) { return r.json(); })
-        .then(function (j) { SCHOOLS = j || {}; cfbRow(); }).catch(function () { SCHOOLS = {}; });
-      box.classList.add("open"); load().then(ended).then(function () { try { fromBoard(); } catch (e) {} draw(); });
-      /* the row takes the QB Room's ranks once its order is read */
-      if (!CFBMODE && window.qbRoom) window.qbRoom.ready(function () { if (box.classList.contains("open")) qsRow(); });
+        .then(function (j) { SCHOOLS = j || {}; cfbRow(); refit(); }).catch(function () { SCHOOLS = {}; });
+      load().then(ended).then(function () { try { fromBoard(); } catch (e) {} draw(); });
+      /* the QB Room is drawn into the sheet once, at the start: the peek shows
+         its row, the full sheet shows the rest of it under the same row */
+      if (!CFBMODE && room && window.qbRoom) window.qbRoom.ready(function () {
+        if (!live() || CFBMODE) return;
+        if (!room.firstChild) window.qbRoom.draw(room);
+        if (window.qsRow) window.qsRow();
+        refit();
+      });
+      return true;
+    }
+    function live() { return box.classList.contains("open") || box.classList.contains("qs--drag"); }
+    function open() {
+      if (box.classList.contains("open") || !prep()) return;
+      P = peekH(); place(-40);
+      box.getBoundingClientRect();
+      snapTo("peek");
       setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
     }
-    /* pulled on down from the grabber, the sheet is the whole QB Room: its
-       row, the clips behind every face, and the QB Wire, scrolling inside the
-       sheet; the schedule under it is never moved (Jose, Dec 16, 2026) */
-    var room = document.getElementById("qsroom");
-    function expand() {
-      if (!room || CFBMODE || box.classList.contains("qs--room") || !window.qbRoom) return;
-      box.classList.add("qs--room");
-      document.documentElement.classList.add("qsroomon");
+    /* ---- the sheet, the bet slip's mirrored (Jose, Dec 16, 2026: "I pull it
+       down and it should work like the bet slip just in reverse") ----
+       Three rests: shut, the peek -- the box and the QB Room's row -- and the
+       whole room down to the nav. Between them it follows the finger, eased
+       and flicked the way the slip is. Only the sheet's height moves; what is
+       in it is drawn once and never laid out again on the way. */
+    var room = document.getElementById("qsroom"), scroller = document.getElementById("qsscroll"),
+        grab = document.getElementById("qsgrab");
+    var SNAP = "closed", H = 0, P = 0, F = 0, drag = null, cand = null, settleT = 0, eatClick = 0;
+    function roomMode() { return !CFBMODE && !box.classList.contains("qs--typing") && !!(room && room.querySelector(".cliprow")); }
+    /* full reaches down to the nav (and the slip bar over it), never under it */
+    function fullH() {
+      var t = window.innerHeight;
+      ["sportbar", "slipbar"].forEach(function (id) {
+        var el = document.getElementById(id), r = el && el.getBoundingClientRect();
+        if (r && r.height > 0 && r.top > 120 && r.top < t && getComputedStyle(el).visibility !== "hidden") t = r.top;
+      });
+      return Math.round(t - 8);
+    }
+    /* the peek ends under the room's row; with no room (college, or a search
+       being typed) it fits what is in the sheet */
+    function peekH() {
+      var sr = scroller.getBoundingClientRect(), end = 0;
+      var rw = roomMode() && room.querySelector(".cliprow");
+      if (rw) end = rw.getBoundingClientRect().bottom - sr.top + scroller.scrollTop + 8;
+      else {
+        [].forEach.call(scroller.children, function (c) {
+          var r = c.getBoundingClientRect();
+          if (r.height > 0) end = Math.max(end, r.bottom - sr.top + scroller.scrollTop);
+        });
+        end += 12;
+      }
+      return Math.min(fullH(), Math.ceil(end + grab.offsetHeight));
+    }
+    /* up to the peek the sheet slides down whole; past it, it grows */
+    function place(h) {
+      H = h;
+      if (h <= P) { box.style.height = P + "px"; box.style.transform = "translateY(" + Math.round(h - P) + "px)"; }
+      else { box.style.height = Math.round(h) + "px"; box.style.transform = "none"; }
+    }
+    function snapTo(s) {
+      SNAP = s; P = peekH(); F = fullH();
+      if (s === "full" && !roomMode()) s = SNAP = "peek";
+      clearTimeout(settleT);
+      box.classList.remove("qs--drag");
+      box.classList.add("qs--settling");
+      box.classList.toggle("qs--full", s === "full");
+      if (s !== "closed") box.classList.add("open");
+      if (s === "peek" && roomMode()) scroller.scrollTop = 0;
+      place(s === "full" ? F : s === "peek" ? P : -40);
+      settleT = setTimeout(function () {
+        box.classList.remove("qs--settling");
+        if (s === "closed") shut();
+      }, 280);
+    }
+    /* a sheet resting at the peek fits again when what is in it changes */
+    function refit() {
+      if (drag || !box.classList.contains("open") || SNAP === "closed") return;
+      if (SNAP === "full" && roomMode()) return;
+      var p = peekH();
+      if (Math.abs(p - H) > 1 || SNAP !== "peek") snapTo("peek");
+    }
+    function shut() {
+      SNAP = "closed"; H = 0;
+      box.classList.remove("open", "qs--full", "qs--drag", "qs--settling");
+      box.style.height = ""; box.style.transform = "";
+      if (room) room.innerHTML = "";
+      scroller.scrollTop = 0;
       try { inp.blur(); } catch (e) {}
-      window.qbRoom.ready(function () { if (box.classList.contains("qs--room")) window.qbRoom.draw(room); });
     }
     function close() {
-      box.classList.remove("open", "qs--room");
-      document.documentElement.classList.remove("qsroomon");
-      if (room) room.innerHTML = "";
-      box.scrollTop = 0;
+      if (!box.classList.contains("open") && !drag) return;
+      drag = null; cand = null;
       try { inp.blur(); } catch (e) {}
+      snapTo("closed");
     }
     window.openSearch = open;
-    /* the grabber: a tap or a push up closes the sheet, a pull down opens the room */
-    (function () {
-      var g = document.getElementById("qsgrab"), gy = null;
-      g.addEventListener("pointerdown", function (e) { gy = e.clientY; try { g.setPointerCapture(e.pointerId); } catch (e2) {} });
-      g.addEventListener("pointerup", function (e) {
-        if (gy === null) return;
-        var dy = e.clientY - gy; gy = null;
-        if (dy > 30) expand(); else close();
-      });
-      g.addEventListener("pointercancel", function () { gy = null; });
-    })();
-    /* a swipe up on the sheet puts it away, once there is nothing further
-       down to scroll to; a pull down on the short sheet opens the room */
-    var sy = null, sx = 0;
-    box.addEventListener("touchstart", function (e) {
-      sy = e.target.closest("#qsgrab") ? null : e.touches[0].clientY; sx = e.touches[0].clientX;
+    function dragStart(y, t) {
+      clearTimeout(settleT);
+      box.classList.remove("qs--settling");
+      box.classList.add("qs--drag");
+      P = peekH(); F = fullH();
+      drag = { y0: y, h0: Math.max(0, H), s0: scroller.scrollTop, ly: y, lt: t, v: 0 };
+      try { inp.blur(); } catch (e) {}
+    }
+    function dragMove(y, t) {
+      if (!drag) return;
+      P = peekH();
+      var top = roomMode() ? F : P, h = drag.h0 + (y - drag.y0);
+      if (h > top) h = top + (h - top) * 0.25;           /* past the last rest it gives, a little */
+      if (h < 0) h = 0;
+      var dt = Math.max(1, t - drag.lt);
+      drag.v = 0.7 * ((y - drag.ly) / dt) + 0.3 * drag.v;
+      drag.ly = y; drag.lt = t;
+      /* a room read part-way down is rolled back to its top on the way up,
+         so the row is where it belongs when it reaches the peek */
+      if (drag.s0 > 0 && h < F) scroller.scrollTop = drag.s0 * Math.max(0, (h - P) / Math.max(1, F - P));
+      place(h);
+    }
+    function dragEnd() {
+      if (!drag) return;
+      var v = drag.v, h = H, pts = [-40, P].concat(roomMode() ? [F] : []), names = ["closed", "peek", "full"];
+      drag = null;
+      var at = 0;
+      /* fast enough and it goes on to the next rest that way; else the nearest */
+      if (Math.abs(v) > 0.5) {
+        if (v > 0) { at = pts.length - 1; for (var i = 0; i < pts.length; i++) if (pts[i] > h + 1) { at = i; break; } }
+        else { at = 0; for (var k = pts.length - 1; k >= 0; k--) if (pts[k] < h - 1) { at = k; break; } }
+      } else {
+        pts.forEach(function (p0, j) { if (Math.abs(p0 - h) < Math.abs(pts[at] - h)) at = j; });
+      }
+      eatClick = Date.now();
+      snapTo(names[at]);
+    }
+    /* a drag on the sheet: anywhere on the grabber strip, and on the peek's
+       face too, since the peek does not scroll; at full the room scrolls and
+       only the grabber moves the sheet */
+    box.addEventListener("pointerdown", function (e) {
+      if (!box.classList.contains("open") || drag) return;
+      var onGrab = e.target === grab;
+      if (!onGrab) {
+        if (e.pointerType === "mouse" || e.target.closest("input, textarea, select")) return;
+        if (SNAP === "full" || (box.classList.contains("qs--typing") && scroller.scrollHeight > scroller.clientHeight + 1)) return;
+      }
+      cand = { x: e.clientX, y: e.clientY, grab: onGrab, id: e.pointerId };
+      if (onGrab) try { grab.setPointerCapture(e.pointerId); } catch (e2) {}
+    });
+    document.addEventListener("pointermove", function (e) {
+      if (cand && !drag && e.pointerId === cand.id) {
+        var dx = e.clientX - cand.x, dy = e.clientY - cand.y;
+        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) && !cand.grab) { cand = null; return; }
+        if (Math.abs(dy) > 6 && Math.abs(dy) >= Math.abs(dx)) dragStart(cand.y, e.timeStamp);
+      }
+      if (drag && cand && e.pointerId === cand.id) { dragMove(e.clientY, e.timeStamp); if (e.cancelable) e.preventDefault(); }
+    }, { passive: false });
+    document.addEventListener("pointerup", function (e) {
+      if (!cand || e.pointerId !== cand.id) return;
+      var wasGrab = cand.grab; cand = null;
+      if (drag) dragEnd();
+      else if (wasGrab) close();               /* a tap on the grabber puts it away */
+    });
+    document.addEventListener("pointercancel", function (e) {
+      if (!cand || e.pointerId !== cand.id) return;
+      cand = null;
+      if (drag) dragEnd();
+    });
+    /* Safari honours only a touchmove's refusal */
+    box.addEventListener("touchmove", function (e) { if (drag && e.cancelable) e.preventDefault(); }, { passive: false });
+    /* a drag that ends on a face is not a tap on it */
+    box.addEventListener("click", function (e) {
+      if (Date.now() - eatClick < 350) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
+    /* a wheel at the peek opens the room, the way a pull would */
+    box.addEventListener("wheel", function (e) {
+      if (SNAP === "peek" && e.deltaY > 0 && roomMode()) snapTo("full");
     }, { passive: true });
-    box.addEventListener("touchend", function (e) {
-      if (sy === null) return;
-      var t = e.changedTouches[0] || {}, dy = t.clientY - sy, dx = Math.abs(t.clientX - sx);
-      sy = null;
-      if (Math.abs(dy) < dx * 1.5) return;
-      if (dy < -60 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2) close();
-      else if (dy > 80 && box.scrollTop <= 0 && box.scrollHeight <= box.clientHeight + 2) expand();
-    }, { passive: true });
+    addEventListener("resize", function () { if (box.classList.contains("open") && !drag && SNAP !== "closed") snapTo(SNAP); });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") close();
       if (e.key === "/" && !box.classList.contains("open") && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) { e.preventDefault(); open(); }
@@ -261,11 +389,12 @@
       if (e.target.closest && e.target.closest("#clipstory, #clipshow, #cliphowsheet")) return;
       close();
     });
-    /* pull down at the very top of the page; HOT and the sheets keep their own gestures */
+    /* pull down at the very top of the page and the sheet comes with the
+       finger; HOT and the sheets keep their own gestures */
     var y0 = null;
     addEventListener("touchstart", function (e) {
       y0 = null;
-      if (box.classList.contains("open") || window.scrollY > 2 || document.documentElement.classList.contains("hotlock")) return;
+      if (box.classList.contains("open") || drag || window.scrollY > 2 || document.documentElement.classList.contains("hotlock")) return;
       if (tabNow() !== "nfl" && tabNow() !== "college-football") return;
       if (document.querySelector("dialog[open]")) return;
       /* a drag that starts on a card's hide corner is the hide, never the
@@ -277,17 +406,22 @@
     }, { passive: true });
     addEventListener("touchmove", function (e) {
       if (y0 === null) return;
-      var dy = e.touches[0].clientY - y0;
-      if (dy > 10) { hint.style.opacity = Math.min(1, dy / 70); hint.style.transform = "translate(-50%, " + Math.min(0, dy - 80) + "px)"; }
+      var y = e.touches[0].clientY;
+      if (!drag) {
+        if (y - y0 < 10) { if (y - y0 < -10) y0 = null; return; }
+        if (document.querySelector(".gcorner--pulling, .gcorner--armed, .cashfab.drag") || !prep()) { y0 = null; return; }
+        H = 0; dragStart(y0 + 10, e.timeStamp);
+      }
+      dragMove(y, e.timeStamp);
     }, { passive: true });
-    addEventListener("touchend", function (e) {
+    addEventListener("touchend", function () {
       if (y0 === null) return;
-      if (document.querySelector(".gcorner--pulling, .gcorner--armed, .cashfab.drag")) { y0 = null; hint.style.opacity = 0; hint.style.transform = ""; return; }
-      var dy = (e.changedTouches[0] || {}).clientY - y0;
-      hint.style.opacity = 0; hint.style.transform = "";
       y0 = null;
-      if (dy > 70) open();
+      if (!drag) return;
+      if (document.querySelector(".gcorner--pulling, .gcorner--armed, .cashfab.drag")) { drag = null; snapTo("closed"); return; }
+      dragEnd();
     }, { passive: true });
+    addEventListener("touchcancel", function () { if (y0 !== null && drag) dragEnd(); y0 = null; }, { passive: true });
 
     function face(id, lg) { return '<img class="qsface" alt="" loading="lazy" src="face/' + (lg === "cfb" ? "college-football" : "nfl") + "/" + esc(id) + '.png" onerror="this.style.visibility=\'hidden\'">'; }
     function num(p) { var n = parseInt(String(p || "").replace(/[−]/g, "-"), 10); return isNaN(n) ? null : n; }
@@ -328,7 +462,7 @@
       return hits.slice(0, 8);
     }
     function draw() {
-      if (CFBMODE) { cfbRow(); sug.innerHTML = ""; out.innerHTML = ""; return; }
+      if (CFBMODE) { cfbRow(); sug.innerHTML = ""; out.innerHTML = ""; refit(); return; }
       var qs = DATA ? DATA.qbs : {};
       [].slice.call(bar.querySelectorAll(".qschip")).forEach(function (c) { c.remove(); });
       picked.forEach(function (id) {
@@ -349,6 +483,11 @@
         sug.innerHTML = '<li class="qsnone"><div><b>No QB called “' + esc(inp.value.trim()) + '”</b><br><span>NFL starters and anyone who has played this season</span></div></li>';
       out.innerHTML = picked.length === 1 ? card(picked[0]) : picked.length > 1 ? parlay(picked) : "";
       qsRow();
+      /* a search being typed sets the room aside; the sheet fits the answer */
+      var typing = !!inp.value.trim() || picked.length > 0;
+      box.classList.toggle("qs--typing", typing);
+      if (room) room.hidden = typing;
+      refit();
     }
     sug.addEventListener("click", function (e) {
       var li = e.target.closest("li[data-id]"); if (!li) return;

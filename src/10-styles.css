@@ -306,12 +306,24 @@
 
   /* the search: pull down from the top of any page, type a quarterback, get
      his season; type a few, get the 1+ PTD parlay (Jose, Sep 28, 2026) */
+  /* one sheet, the bet slip's mirrored: it comes down from the top under
+     the finger and rests at three heights -- shut, the peek (the box and the
+     QB Room's row) and the whole room down to the nav. Only its height moves;
+     nothing inside it is drawn again on the way (Jose, Dec 16, 2026: "I pull
+     it down and it should work like the bet slip just in reverse") */
   #qsearch { position: fixed; left: 0; right: 0; top: 0; z-index: 90; box-sizing: border-box;
-    padding: calc(14px + env(safe-area-inset-top)) 14px 10px; background: #0b0b0c;
-    border-bottom: 1px solid #26262a; border-radius: 0 0 22px 22px; box-shadow: 0 18px 40px rgba(0,0,0,.7);
-    max-height: 88vh; overflow-y: auto; transform: translateY(-105%); transition: transform .28s cubic-bezier(.22,1,.36,1);
+    display: flex; flex-direction: column; overflow: hidden; height: auto; max-height: none; background: #000;
+    border-bottom: 1px solid #26262a; border-radius: 0 0 20px 20px; box-shadow: 0 10px 50px rgba(0,0,0,.62);
+    transform: translateY(calc(-100% - 60px)); visibility: hidden;
     font-family: Barlow, "Helvetica Neue", Arial, sans-serif; color: #fff; }
+  #qsearch.open, #qsearch.qs--drag { visibility: visible; }
   #qsearch.open { transform: none; }
+  #qsearch.qs--settling { transition: transform .26s cubic-bezier(0.32, 0.72, 0, 1), height .26s cubic-bezier(0.32, 0.72, 0, 1); }
+  #qsearch .qsscroll { flex: 1 1 auto; min-height: 0; overflow: hidden; box-sizing: border-box;
+    padding: calc(14px + env(safe-area-inset-top)) 14px 0; touch-action: pan-x; overscroll-behavior: contain; }
+  /* it scrolls in itself only at full, or while a search is being typed */
+  #qsearch.qs--full .qsscroll, #qsearch.qs--typing .qsscroll { overflow-y: auto; touch-action: auto;
+    -webkit-overflow-scrolling: touch; padding-bottom: 12px; }
   #qsearch .qsbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: rgba(255,255,255,.08);
     border: 1px solid rgba(255,255,255,.14); border-radius: 14px; padding: 9px 12px; }
   #qsearch .qsbar svg { width: 18px; height: 18px; flex: none; opacity: .7; }
@@ -435,30 +447,27 @@
   #qsearch .qstot b { display: block; font: 800 24px "Barlow Condensed", sans-serif; }
   #qsearch .qsnote { margin-top: 12px; background: rgba(227,179,65,.1); border: 1px solid rgba(227,179,65,.35); border-radius: 10px;
     padding: 9px 11px; font-size: 13px; color: #f1d99a; line-height: 1.35; }
-  #qsearch .qsgrab { width: 40px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.3); margin: 12px auto 2px; cursor: pointer;
-    position: relative; touch-action: none; }
-  /* a finger-sized target around the grabber, for the pull */
-  #qsearch .qsgrab::after { content: ""; position: absolute; inset: -14px -40px; }
-  /* the QB Room's number on a face in the sheet's row, the clips page's badge */
-  #qsearch .qst-rank { position: absolute; left: -5px; top: -5px; min-width: 24px; height: 24px; padding: 0 5px; box-sizing: border-box;
-    border-radius: 8px; background: #fff; color: #000; display: grid; place-items: center;
-    font: 800 13px Barlow, "Helvetica Neue", Arial, sans-serif; border: 2px solid #0b0b0c; }
-  /* pulled on down from the grabber: the sheet is the whole QB Room, down
-     to the nav, scrolling in itself (Jose, Dec 16, 2026) */
-  #qsearch.qs--room { bottom: 0; max-height: none; border-radius: 0; border-bottom: 0; background: #000;
-    overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-    padding-bottom: calc(118px + env(safe-area-inset-bottom)); }
-  #qsearch.qs--room #qsrow { display: none; }
-  #qsearch #qsroom:empty { display: none; }
-  #qsearch #qsroom .clipspage { margin: 0 -14px; }
-  #qsearch #qsroom .cliphead { margin-top: 14px; }
+  /* the grabber is the slip's, on the sheet's bottom edge: the whole strip
+     takes the finger */
+  #qsearch .qsgrab { flex: none; position: relative; height: 22px; cursor: grab; touch-action: none; }
+  #qsearch .qsgrab::before { content: ""; position: absolute; left: 50%; top: 8px; width: 38px; height: 5px; margin-left: -19px;
+    background: rgba(255, 255, 255, 0.3); border-radius: 999px; }
+  /* the QB Room drawn in the sheet: its own row is the sheet's row, one tile
+     size, whole tiles only -- the row pages four at a time and the fifth is
+     never cut in half (Jose, Dec 16, 2026) */
+  #qsearch:not(.qs--cfb) #qsrow { display: none; }
+  #qsearch #qsroom:empty, #qsearch #qsroom[hidden] { display: none; }
+  #qsearch #qsroom .clipspage { margin: 0 -14px; background: none; }
+  #qsearch #qsroom .cliphead { margin-top: 12px; }
+  #qsearch #qsroom .cliprow { --n: 4; gap: 12px; margin: 0 10px; padding: 8px 6px 4px; scroll-snap-type: x mandatory;
+    scroll-padding: 0 6px; overscroll-behavior-x: contain; }
+  @media (min-width: 501px) { #qsearch #qsroom .cliprow { --n: 6; } }
+  @media (min-width: 801px) { #qsearch #qsroom .cliprow { --n: 8; } }
+  #qsearch #qsroom .cliptile { width: auto; flex: 0 0 calc((100% - (var(--n) - 1) * 12px) / var(--n)); scroll-snap-align: start; }
+  #qsearch #qsroom .cliptile .cring { width: 100%; height: auto; aspect-ratio: 1 / 1; }
+  #qsearch #qsroom .cliptile .cname { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #qsearch #qsroom .qbwire.qwbox { height: auto !important; overflow: visible; padding-bottom: 6px; }
   #qsearch #qsroom .qbwire.qwbox > .cliphead { position: static; margin: 0; }
-  /* its grabber rides just above the nav: a push up puts the room away */
-  #qsearch.qs--room .qsgrab { position: fixed; left: 50%; margin: 0 0 0 -20px;
-    bottom: calc(100px + env(safe-area-inset-bottom)); z-index: 3; background: rgba(255,255,255,.55);
-    box-shadow: 0 0 0 6px rgba(0,0,0,.55); }
-  html.qsroomon .tabbar { z-index: 92; }
   #qspull { position: fixed; left: 50%; top: calc(8px + env(safe-area-inset-top)); z-index: 89; transform: translate(-50%, -80px);
     font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .14em; color: #c9ccd2; background: rgba(28,28,30,.9);
     border-radius: 10px; padding: 7px 12px; pointer-events: none; opacity: 0; }

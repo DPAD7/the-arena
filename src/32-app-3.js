@@ -1103,7 +1103,10 @@
       };
       /* one row of all 32 starters, the ranked men first with their numbers
          (Jose, Oct 13, 2026: "gimme 1 list not 2") */
+      /* a star repaints the row where it was scrolled to, not back at the first */
+      var was = page.querySelector(".cliprow"), sl = was ? was.scrollLeft : 0;
       page.innerHTML = '<h3 class="cliphead">QBs' + howBtn() + '</h3><div class="cliprow">' + all.map(tile).join("") + "</div>";
+      if (sl) page.querySelector(".cliprow").scrollLeft = sl;
       qbWire(page);
     };
     if (QBCLIPS) draw();
