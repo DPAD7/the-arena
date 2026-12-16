@@ -771,8 +771,10 @@
     var f = nbFF(p), B = Math.max(W, H), S = B * Math.min(1.5, Math.max(0.85, 0.116 / f.ed)),
         cx = (f.ex * 600 - 82) / 436, top = 0.38 * B - f.ey * S;
     if (top + S < H) { S = (H - 0.38 * B) / (1 - f.ey); top = 0.38 * B - f.ey * S; }
-    return "position:absolute;inset:auto;max-width:none;max-height:none;object-fit:fill;transform:none;width:" + S.toFixed(1) +
-      "px;height:" + S.toFixed(1) + "px;left:" + (W / 2 - cx * S).toFixed(1) + "px;top:" + top.toFixed(1) + "px";
+    /* the headshot is 600x436: keep its shape, never squeeze it into a square */
+    var Wi = S * 600 / 436;
+    return "position:absolute;inset:auto;max-width:none;max-height:none;object-fit:fill;transform:none;width:" + Wi.toFixed(1) +
+      "px;height:" + S.toFixed(1) + "px;left:" + (W / 2 - f.ex * Wi).toFixed(1) + "px;top:" + top.toFixed(1) + "px";
   }
   function nbThumb(p, S, cls) {
     return '<span class="' + (cls || "nbfx") + '" style="position:relative;overflow:hidden;display:inline-block;flex:none;width:' + S + "px;height:" + S +
