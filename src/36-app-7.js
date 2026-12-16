@@ -2824,8 +2824,9 @@
     var head = stepHead("Earlier day", "Later day");
     head.id = "betday";
     bar.appendChild(head);
+    /* MY BETS is put away for now: TODAY is the only tab, so the page opens
+       on the day every time (Jose, Dec 16, 2026, 5:02 PM) */
     var cur = "day";
-    try { cur = sessionStorage.getItem("arena.midtab") === "bets" ? "bets" : "day"; } catch (e) {}
     /* every day a slip was placed on, oldest first, and today last */
     function days() {
       var tk = betKey(), seen = {}, out = [];
@@ -2898,10 +2899,17 @@
       sx = null;
       if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) step(dx > 0 ? -1 : 1);
     }, { passive: true });
+    /* TODAY wears the league pages' header: the same < TODAY > row in the
+       same sticky <header>, at the same height, and no tab strip over it
+       (Jose, Dec 16, 2026, 5:02 PM: "match every other page's header"). The
+       tab strip is kept, hidden, for when MY BETS comes back. */
     function paint() {
       var on = sport === "all";
-      bar.hidden = !on;
-      root.classList.toggle("midon", on);
+      bar.hidden = true;
+      var hd = document.querySelector(".sheet > header");
+      if (on && hd && head.parentNode !== hd) hd.appendChild(head);
+      head.hidden = !on;
+      root.classList.toggle("midon", false);
       root.classList.toggle("betsmode", on && cur === "bets");
       bar.querySelectorAll("[data-mt]").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.mt === cur ? "true" : "false"); });
       if (on) { if (cur === "bets") betDraw(); else dayDraw(); }

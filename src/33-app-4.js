@@ -1289,11 +1289,9 @@
   function nbRungs(p, k) {
     var d = nbDk(p, k);
     if (!p || !d) return [];
-    var L = Object.keys(d).map(Number).sort(function (a, b) { return a - b; }), a = nbAvg(p, k), i = 0;
-    if (a == null) return L.slice(0, 3);
-    for (var j = 0; j < L.length; j++) if (L[j] < a) i = j;
-    if (L[0] >= a) i = 0;
-    return L.slice(i, i + 3);
+    /* every rung DraftKings posted, not three around his average (Jose,
+       Dec 16, 2026, 5:04 PM) */
+    return Object.keys(d).map(Number).filter(function (v) { return d[String(v)] && d[String(v)][0]; }).sort(function (a, b) { return a - b; });
   }
   function nbIcons(k) { return (NBPART[k] || [k]).map(function (x) { return NBICO[x]; }).join(""); }
   var NBVS = '<svg viewBox="0 0 26 22" aria-hidden="true" style="width:22px;height:18px;color:#fff"><use href="#vs"></use></svg>';
@@ -1335,11 +1333,18 @@
       if (!A.length && !B.length) return "";
       var av = function (p, has) { var v = has ? nbAvg(p, k) : null; return v == null ? "" : v.toFixed(1) + " AVG"; };
       out += head(av(L, A.length), av(R, B.length), NBSTATN[k]);
-      for (var i = 0; i < Math.max(A.length, B.length); i++) {
-        var mk = icon ? icon : (A[i] != null && B[i] != null && A[i] !== B[i] ? NBICO[k] : window.rungIco(k, A[i] != null ? A[i] : B[i]));
-        out += row(A[i] != null ? btn(nbDk(L, k, A[i]), nbLast(L) + " " + A[i] + "+ " + NBSTATL[k], A[i] + "+", gL(k) == null ? null : gL(k) >= A[i]) : GHOST, lab("", mk),
-                   B[i] != null ? btn(nbDk(R, k, B[i]), nbLast(R) + " " + B[i] + "+ " + NBSTATL[k], B[i] + "+", gR(k) == null ? null : gR(k) >= B[i]) : GHOST);
-      }
+      /* one row a rung: the two men's rungs lined up by the number, so every
+         row's mark carries its number the way the card's rows do, and a man
+         the book has no price for at that rung gets the empty slot (Jose,
+         Dec 16, 2026, 5:03 PM: "13+ vs 15+" left bare basketballs) */
+      var at = {};
+      A.concat(B).forEach(function (v) { at[v] = 1; });
+      Object.keys(at).map(Number).sort(function (a, b) { return a - b; }).forEach(function (v) {
+        var a = A.indexOf(v) >= 0, b = B.indexOf(v) >= 0;
+        out += row(a ? btn(nbDk(L, k, v), nbLast(L) + " " + v + "+ " + NBSTATL[k], v + "+", gL(k) == null ? null : gL(k) >= v) : GHOST,
+                   icon ? lab(v + "+", icon) : lab("", window.rungIco(k, v)),
+                   b ? btn(nbDk(R, k, v), nbLast(R) + " " + v + "+ " + NBSTATL[k], v + "+", gR(k) == null ? null : gR(k) >= v) : GHOST);
+      });
       return out;
     };
     var NBTAB = { pts: "POINTS", reb: "REBOUNDS", ast: "ASSISTS", tpm: "THREES" };
@@ -2518,8 +2523,7 @@
     var page = document.createElement("div");
     page.id = "lgpage"; page.className = "lgpage"; page.hidden = true;
     page.setAttribute("role", "region"); page.setAttribute("aria-label", "Leagues");
-    page.innerHTML = '<div class="lgwrap"><div class="lghead"><h2>My Leagues</h2><span class="lgsay" id="lgsay"></span></div>' +
-      '<p class="lgsub">Star a league to put it in the nav, three at most. Hold a row and drag it to reorder.</p>' +
+    page.innerHTML = '<div class="lgwrap"><div class="lghead"><h2>Leagues</h2><span class="lgsay" id="lgsay"></span></div>' +
       '<div class="lglist" id="lglist"></div></div>';
     document.body.appendChild(page);
     /* a finger on the page is the page's: the board's day swipe never sees it */

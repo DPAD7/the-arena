@@ -666,8 +666,13 @@
   html.lgon, html.lgon body { overflow: hidden; }
   html.lgon #pbbtn { display: none !important; }
   .lgwrap { max-width: 520px; margin: 0 auto; }
-  .lghead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px; }
-  .lghead h2 { margin: 0; font: 800 26px/1.1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .02em; }
+  /* the title sits where every other page's < label > does: centered, the
+     header row's height and type, no how-to line under it (Jose, Dec 16,
+     2026, 5:04-5:05 PM: "Leagues", centered) */
+  .lghead { position: relative; display: flex; align-items: center; justify-content: center; height: 44px;
+    margin: -12px 0 16px; padding: 0 4px; }
+  .lghead h2 { margin: 0; font: 800 17px/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #fff; }
+  .lghead .lgsay { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
   .lgsay { font: 700 13px "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8e8e93;
     opacity: 0; transition: opacity .2s ease; }
   .lgsay.on { opacity: 1; }
