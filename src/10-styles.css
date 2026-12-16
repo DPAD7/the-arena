@@ -1551,6 +1551,15 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 0 2px;
   }
   .gtitle--cfp { color: #e3b341; }
+  /* on a laid-out card it is a line of the strip, under the marks and over
+     the club price, in the strip's own label grey (Jose, Dec 16, 2026). The
+     strip gives back what the line takes -- its padding, its gaps and the
+     marks' box -- so the card is no taller than an untitled one */
+  .gcard--v3 .gmid > .gtitle, .gcard--v3 .gmid > .gtitle--cfp {
+    color: var(--muted); font-size: 10px; letter-spacing: .06em;
+    line-height: 11px; margin: 3px 0 0; padding: 0; min-width: 0; }
+  .gcard--v3 .gmid.gmid--titled { gap: 0; padding-top: 3px; padding-bottom: 3px; }
+  .gcard--v3 .gmid.gmid--titled > .gtop { padding-top: 1px; padding-bottom: 1px; }
   .gtime {
     font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
     font-weight: 700; font-size: 13px; color: var(--amber);
@@ -1603,6 +1612,10 @@
   /* Questionable is a caution and Out is a fact, and the mark says which
      without being read: the man who does not play goes solid (Jose, Sep 22,
      2026). The letter itself rides in the title, which is ESPN's own. */
+  /* on the club line under a passer's name it is that line's height
+     (Jose, Dec 16, 2026: "#13 ALA" and the mark on one line) */
+  .gcard--v3 .h2hnm .gschool .hurt { width: 12px; height: 12px; margin: 0 0 0 4px;
+    vertical-align: -2px; }
   .hurt--nogo { opacity: 1; }
   .hurt:not(.hurt--nogo) { opacity: .62; }
   /* ---- the fixture card: the mock's own measurements ---------------------

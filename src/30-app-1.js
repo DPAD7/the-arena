@@ -1477,8 +1477,13 @@
       if (had) had.remove();
       /* beside the head-to-head price on its inner side, as on the NFL card --
          at the end it fell under the school and sat mid-card (Jose, Oct 9, 2026) */
-      var od = nm.querySelector(".h2hodds");
-      if (od) od.insertAdjacentHTML(p[0] === "l" ? "afterend" : "beforebegin", want);
+      /* where a club line stands under the name (#13 ALA), the mark rides
+         the end of that line at its own height -- at the end of the name
+         block it fell to a row of its own and lifted the name (Jose, Dec 16,
+         2026). Any card with the line gets it; one without keeps it by the name */
+      var od = nm.querySelector(".h2hodds"), sch = nm.querySelector(".gschool");
+      if (sch) sch.insertAdjacentHTML("beforeend", want);
+      else if (od) od.insertAdjacentHTML(p[0] === "l" ? "afterend" : "beforebegin", want);
       else nm.insertAdjacentHTML("beforeend", want);
       var mk = nm.querySelector(".hurt");
       if (mk) mk.dataset.said = want;
@@ -1585,6 +1590,24 @@
     if (clock2 && clock2.parentNode !== when) when.appendChild(clock2);
     if (watch) when.appendChild(watch);
     strip.appendChild(when);
+    /* a bowl's or a round's name is a line of the strip, under the marks and
+       over the club price -- not a band across the top of the card (Jose,
+       Dec 16, 2026) */
+    var gtl = card.querySelector(":scope > .gtitle");
+    if (gtl) {
+      strip.appendChild(gtl);
+      strip.classList.add("gmid--titled");
+      /* a long one (CFP QUARTERFINAL · COTTON BOWL) gives up type, not
+         letters; fitted whenever it gets a width, since a card laid out on
+         a hidden day has none */
+      var fitT = function () {
+        if (!gtl.clientWidth) return;
+        var fs = 10; gtl.style.fontSize = "";
+        while (gtl.scrollWidth > gtl.clientWidth && fs > 7) { fs -= 0.5; gtl.style.fontSize = fs + "px"; }
+      };
+      if (window.ResizeObserver) new ResizeObserver(fitT).observe(gtl);
+      else requestAnimationFrame(fitT);
+    }
     seatEye(card);
     if (typeof seatWatch === "function") seatWatch(card);
 
