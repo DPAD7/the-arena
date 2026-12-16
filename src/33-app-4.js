@@ -761,6 +761,13 @@
   }
   nbacLoad();
   setInterval(function () { if ((sport === "nba" || sport === "all") && !document.hidden) nbacLoad(); }, 300000);
+  /* for the NBA icon's double tap (_askWeek): the games on the cards, the
+     stamp of the copy in hand, and a read past the four-minute hold */
+  window._nbac = {
+    games: function () { return (NBAC && NBAC.games) || {}; },
+    at: function () { return NBAC ? NBAC.at : ""; },
+    reload: function () { NBACAT = 0; nbacLoad(); }
+  };
   function nbG(id) { return (NBAC && NBAC.games && NBAC.games[String(id)]) || nbFinG(String(id)); }
   /* a past game: the card it carried and its box score, kept in
      site/final/nbacard-<id>.json by build/nba_final.py once nba_cards.json
@@ -1994,7 +2001,7 @@
   }, true);
   var firedAt = {};
   function runTap(sp) {
-    var key = sp.dataset.sp, job = { "nfl": "nfl", "college-football": "cfb", "mma": "mma", "all": "day" }[key];
+    var key = sp.dataset.sp, job = { "nfl": "nfl", "college-football": "cfb", "mma": "mma", "nba": "nba", "all": "day" }[key];
     if (!job) return false;
     var t = performance.now();
     if (firedAt[key] && t - firedAt[key] < 800) return true;      /* once per double tap */
@@ -2038,8 +2045,9 @@
     };
     /* each icon's double tap: the NFL shield, the college playoff mark and
        the ROUND card ask for their own league's week (the fights: the next
-       card); the calendar asks for the day open (Jose, Oct 3, 2026) */
-    var JOB = { "nfl": "nfl", "college-football": "cfb", "mma": "mma", "all": "day" };
+       card); the calendar asks for the day open (Jose, Oct 3, 2026); the NBA
+       ball asks for the day's NBA cards read again (Jose, Dec 16, 2026) */
+    var JOB = { "nfl": "nfl", "college-football": "cfb", "mma": "mma", "nba": "nba", "all": "day" };
     var key = sp.dataset.sp, job = JOB[key];
     if (!job) return;
     if (firedAt[key] && heard - firedAt[key] < 800) return;   /* the touch already ran it */
@@ -3249,6 +3257,7 @@
       var u = fillStart(tab);
       if (navigator.onLine === false) { fillDone(u, "none"); return; }
       var now = Date.now(), short = [];
+      if (league === "nba") { askNba(u); return; }
       if (league === "mma") {
         /* the next card: every bout on it still to start and short of a price */
         var bouts = (typeof FIGHTS === "object" ? FIGHTS : []).filter(function (f) { return Date.parse(f[2]) > now; });
@@ -3280,6 +3289,50 @@
       fillAt(u, 28);
       askDK(short, u);
     };
+    /* the NBA ball, double tapped: every game on the NBA cards not yet
+       started goes to /ask like the other leagues' games; the run's save job
+       reads the NBA cards again (nba_cards.py, nba_reads.py, ticket.py) and
+       deploys, and the fill finishes green when a newer nba_cards.json is
+       here -- grey if none came within six minutes, red if the run failed */
+    function askNba(u) {
+      var G = window._nbac ? window._nbac.games() : {}, now = Date.now(), ids = [];
+      Object.keys(G).forEach(function (id) { if (Date.parse(G[id].when) > now - 3 * 3600000) ids.push(id); });
+      ids.sort(function (a, b) { return Date.parse(G[a].when) - Date.parse(G[b].when); });
+      if (!ids.length) { fillDone(u, "none"); return; }
+      u.until = Math.max.apply(null, ids.map(function (id) { return Date.parse(G[id].when); })) + 4 * 3600000;
+      var was = window._nbac.at(), t0 = Date.now(), LIMIT = 360000;
+      fillAt(u, 28);
+      fetch("ask", { method: "POST", headers: { "content-type": "application/json" },
+                     body: JSON.stringify({ games: ids.slice(0, 40) }) })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (run) {
+          if (!run || !run.key) { fillDone(u, "bad"); return; }
+          var look = function () {
+            var p = Math.min(1, (Date.now() - t0) / 150000);
+            fillAt(u, Math.round(40 + 52 * (1 - Math.pow(1 - p, 2))), "ok");
+            fetch("ask?key=" + encodeURIComponent(run.key), { cache: "no-store" })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (st) {
+                if (st && st.state === "failed") { fillDone(u, "bad"); return; }
+                return fetch("nba_cards.json?t=" + Date.now(), { cache: "no-store" })
+                  .then(function (r) { return r.ok ? r.json() : null; })
+                  .then(function (j) {
+                    if (j && j.at && j.at !== was && Date.parse(j.at) >= t0 - 120000) {
+                      window._nbac.reload(); fillDone(u, "ok"); return;
+                    }
+                    if (Date.now() - t0 > LIMIT) { fillDone(u, "none"); return; }
+                    setTimeout(look, 8000);
+                  });
+              })
+              .catch(function () {
+                if (Date.now() - t0 > LIMIT) { fillDone(u, "bad"); return; }
+                setTimeout(look, 8000);
+              });
+          };
+          setTimeout(look, 5000);
+        })
+        .catch(function () { fillDone(u, "bad"); });
+    }
     function askDay(tab) {
       /* the first of the two taps lit this pill on the way down; the board
          never changed, so the light goes back to the sport that is open */

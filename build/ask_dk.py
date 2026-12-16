@@ -231,8 +231,17 @@ def main():
         for r in rows(page, var):
             board[(var, str(r[1]))] = r
     why = {}
+    # the NBA icon's tap sends the NBA games: they are not priced here but
+    # read again whole by the save job (nba_cards.py), so they are said so
+    try:
+        from curl_cffi import requests as rq
+        nba = set((rq.get(SITE + "/nba_cards.json", impersonate="chrome", timeout=20).json() or {}).get("games") or {})
+    except Exception:
+        nba = set()
     for gid in asked:
-        if not any((var, gid) in board for var in ("SCHED", "CFB", "FIGHTS")):
+        if gid in nba:
+            why[gid] = "nba (the save job reads the NBA cards again)"
+        elif not any((var, gid) in board for var in ("SCHED", "CFB", "FIGHTS")):
             why[gid] = "unmapped (not on the board)"
     print("asked about %d: %s" % (len(asked), ", ".join(asked)))
     prices = {}
