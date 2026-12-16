@@ -791,7 +791,7 @@
     pts: '<img class="nbico" src="ico/nba/points.svg" alt="">',
     tpm: '<img class="nbico" src="ico/nba/threes.svg?v=2" alt="">',
     reb: '<img class="nbico" src="ico/nba/rebounds.svg?v=2" alt="">',
-    ast: '<img class="nbico" src="ico/nba/assist.svg" alt="">',
+    ast: '<img class="nbico" src="ico/nba/assist.svg?v=2" alt="">',
     pra: '<img class="nbico" src="ico/nba/points.svg" alt="">',
     dd: '<svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M1.8 4.2v11.6h2.6c3.2 0 4.9-2.4 4.9-5.8s-1.7-5.8-4.9-5.8z"/><path d="M10.9 4.2v11.6h2.6c3.2 0 4.9-2.4 4.9-5.8s-1.7-5.8-4.9-5.8z"/></g></svg>'
   };
