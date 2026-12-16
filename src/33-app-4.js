@@ -593,12 +593,61 @@
   var NBA = { days: null, ymd: {}, rows: {}, at: {}, ask: {} };
   var NBAURL = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=";
   function nbaYmdNow() { return new Date().toLocaleDateString("en-CA", ET).replace(/-/g, ""); }
-  function nbaDays() { return NBA.days || [[today, new Date().toISOString()]]; }
+  function nbaDays() {
+    /* a day stepped to past the rail's edge moves the rail with it */
+    if (NBA.days && NBA.cal && !NBA.days.some(function (d) { return d[0] === day; })) {
+      var at = NBA.cal.filter(function (d) { return d[0] === day; })[0];
+      if (at) nbaWindow(Date.parse(at[1]));
+    }
+    return NBA.days || [[today, new Date().toISOString()]];
+  }
   function nbaYmdOf(k) { return NBA.ymd[k] || (k === today ? nbaYmdNow() : ""); }
   function nbaOdds(o) {
     var t = String(o == null ? "" : o).trim().toUpperCase();
     if (t === "EVEN" || t === "EV") return "+100";
     return /^[+\-]\d+$/.test(t) ? t : "";
+  }
+  /* the season the sweep keeps (build/nba.py): every game with its
+     DraftKings moneyline, the finished ones at DraftKings' close -- ESPN's
+     scoreboard drops the price the moment a game is over (Jose, Dec 16,
+     2026). Read once, by the NBA page alone. */
+  function nbaStore(done) {
+    if (NBA.store || NBA.storeAsk) return;
+    NBA.storeAsk = 1;
+    fetch("nba.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.days) { NBA.storeAsk = 0; return; }
+      NBA.store = j; NBA.byId = {};
+      Object.keys(j.days).forEach(function (y) { j.days[y].forEach(function (r) { NBA.byId[r[0]] = r; }); });
+      /* ESPN not answering yet: the season's own days stand in for its calendar */
+      if (!NBA.cal) { NBA.cal = []; nbaMerge(); nbaWindow(Date.now()); }
+      nbaMerge();
+      if (done) done();
+    }).catch(function () { NBA.storeAsk = 0; });
+  }
+  function nbaKeyOf(ymd) {
+    var at = Date.parse(ymd.slice(0, 4) + "-" + ymd.slice(4, 6) + "-" + ymd.slice(6, 8) + "T23:00:00Z");
+    return [dayKeyOf(new Date(at).toISOString()), new Date(at).toISOString()];
+  }
+  /* a day the store holds and ESPN's calendar does not (the Play-In, the
+     playoffs as they are filed) joins the rail */
+  function nbaMerge() {
+    if (!NBA.store || !NBA.cal) return;
+    var have = {};
+    NBA.cal.forEach(function (d) { have[d[0]] = 1; });
+    var add = 0;
+    Object.keys(NBA.store.days).forEach(function (y) {
+      var kd = nbaKeyOf(y);
+      NBA.ymd[kd[0]] = y;
+      if (!have[kd[0]]) { NBA.cal.push(kd); have[kd[0]] = 1; add = 1; }
+    });
+    if (add) NBA.cal.sort(function (a, b) { return Date.parse(a[1]) - Date.parse(b[1]); });
+  }
+  function nbaStoreRow(r) {
+    var tl = (NBA.store && NBA.store.teams) || {};
+    var side = function (x) {
+      return { ab: x[0], name: "", logo: tl[x[0]] || "", rec: x[1], score: x[2], win: !!x[3], ml: x[4], oid: x[5] };
+    };
+    return { id: r[0], kick: r[1], away: side(r[5]), home: side(r[6]), state: r[3], detail: r[4], net: r[7] };
   }
   function nbaRow(e) {
     var c = ((e.competitions || [])[0]) || {}, st = ((c.status || e.status || {}).type) || {};
@@ -626,6 +675,14 @@
       NBA.ask[ymd] = 0;
       if (!j) return;
       NBA.rows[ymd] = (j.events || []).map(nbaRow);
+      /* a game over, or one DraftKings took down at the tip: the price the
+         sweep kept, shown as a closing line (no selection id) */
+      NBA.rows[ymd].forEach(function (r) {
+        var k = NBA.byId && NBA.byId[r.id];
+        if (!k) return;
+        if (!r.away.ml && k[5][4]) { r.away.ml = k[5][4]; r.away.oid = ""; }
+        if (!r.home.ml && k[6][4]) { r.home.ml = k[6][4]; r.home.oid = ""; }
+      });
       NBA.at[ymd] = Date.now();
       NBA.rows[ymd].forEach(function (r) { if (r.net && !NETWORKS[r.id]) NETWORKS[r.id] = r.net; });
       var first = !NBA.days, cal = (((j.leagues || [])[0] || {}).calendar) || [];
@@ -644,6 +701,7 @@
       NBA.ymd[k] = d.replace(/-/g, "");
       NBA.cal.push([k, new Date(at).toISOString()]);
     });
+    nbaMerge();
   }
   /* the rail: three weeks back and a month ahead of the day asked for (the
      season is 177 days); a month picked on the Leagues page moves it there */
@@ -694,6 +752,18 @@
   }
   function nbaItems() {
     var y = nbaYmdOf(day), rows = NBA.rows[y];
+    if (!NBA.store) nbaStore(function () {
+      if (sport !== "nba") return;
+      buildDays();
+      var sy = window.scrollY; render(); window.scrollTo(0, sy);
+    });
+    /* the sweep's copy draws the day at once; a day played out is that
+       copy alone and ESPN is not asked, any other day is read fresh behind it */
+    var kept = NBA.store && NBA.store.days[y];
+    if (!rows && kept && kept.length) {
+      rows = NBA.rows[y] = kept.map(nbaStoreRow);
+      NBA.at[y] = kept.every(function (r) { return r[3] === "post"; }) ? 9e15 : 0;
+    }
     if (y && (!rows || Date.now() - (NBA.at[y] || 0) > 60000)) {
       nbaLoad(y, function (first) {
         if (sport !== "nba") return;
@@ -1210,6 +1280,8 @@
       var sm = stateNow(); sm.ev = nc[1]; sm.day = sm.mmaMonth = monthKeyOf(nc[2]); return sm;
     }
     var list = daysNow(), i = -1;
+    /* the NBA steps through the whole season, the rail following it */
+    if (sport === "nba" && NBA.cal) list = NBA.cal;
     list.forEach(function (d, k) { if (d[0] === day) i = k; });
     var j = i + dir;
     if (j >= 0 && j < list.length) { var st0 = stateNow(); st0.day = list[j][0]; return st0; }
@@ -1727,6 +1799,7 @@
           var L = calOf(j), c = L.calendar, yr = L.season && L.season.year;
           if (!Array.isArray(c) || !c.length) { CALASK.nba = 0; return; }
           nbaCal(c);
+          nbaStore(function () { if (OPEN.nba) draw(); });
           CAL.nba = { types: {} };
           if (OPEN.nba) draw();
           /* the season's parts and their dates: regular, play-in, postseason */
@@ -1833,12 +1906,30 @@
           var ds = mos[mk], t0 = Date.parse(ds[0][1]), t1 = Date.parse(ds[ds.length - 1][1]);
           out.push({ label: moName(mk), sub: span(t0, t1), nba: ds, cur: mk === nowMk });
         });
-        if (ty[5]) out.push({ head: "POSTSEASON" }, { label: "PLAY-IN", sub: span(ty[5].from, ty[5].to - 8 * 3600e3), off: true });
+        /* the Play-In and the playoffs open the moment ESPN files a game in
+           them (build/nba.py keeps them in site/nba.json) */
+        var within = function (w) { return NBA.cal.filter(function (d) { var t = Date.parse(d[1]); return t >= w.from && t < w.to; }); };
+        if (ty[5]) {
+          var pin = within(ty[5]);
+          out.push({ head: "POSTSEASON" }, pin.length
+            ? { label: "PLAY-IN", sub: span(Date.parse(pin[0][1]), Date.parse(pin[pin.length - 1][1])), nba: pin }
+            : { label: "PLAY-IN", sub: span(ty[5].from, ty[5].to - 8 * 3600e3), off: true });
+        }
         if (ty[3]) {
           if (!ty[5]) out.push({ head: "POSTSEASON" });
-          ["FIRST ROUND", "CONF SEMIS", "CONF FINALS", "FINALS"].forEach(function (nm, i) {
-            out.push({ label: nm, sub: i === 0 ? "FROM " + span(ty[3].from) : (i === 3 ? "BY " + span(ty[3].to - 8 * 3600e3) : "TBD"), off: true });
-          });
+          var po = within(ty[3]);
+          if (po.length) {
+            var pm = {}, pk = [];
+            po.forEach(function (d) { var mk = monthKeyOf(d[1]); if (!pm[mk]) { pm[mk] = []; pk.push(mk); } pm[mk].push(d); });
+            pk.forEach(function (mk) {
+              var ds = pm[mk];
+              out.push({ label: moName(mk), sub: span(Date.parse(ds[0][1]), Date.parse(ds[ds.length - 1][1])), nba: ds, cur: mk === nowMk });
+            });
+          } else {
+            ["FIRST ROUND", "CONF SEMIS", "CONF FINALS", "FINALS"].forEach(function (nm, i) {
+              out.push({ label: nm, sub: i === 0 ? "FROM " + span(ty[3].from) : (i === 3 ? "BY " + span(ty[3].to - 8 * 3600e3) : "TBD"), off: true });
+            });
+          }
         }
       }
       return out;
