@@ -1183,7 +1183,7 @@
     }
     dl.innerHTML = '<div class="sheet__head"><button class="sheet__x" type="button" data-shut aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' +
       '<path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-      '<h2 class="sheet__title">' + title + '</h2><span aria-hidden="true"></span></div><div class="sheet__scroll xpall">' + body + "</div>";
+      '<h2 class="sheet__title">' + title + '</h2><span aria-hidden="true"></span></div><div class="sheet__scroll">' + body + "</div>";
     dl._card = card;
     if (typeof markSaved === "function") markSaved(dl);
     if (typeof openSheet === "function") openSheet(dl); else dl.showModal();
@@ -1224,21 +1224,26 @@
                lab(what + (sp ? " SPREAD" : " H2H"), sp ? "" : '<svg viewBox="0 0 26 22" aria-hidden="true" style="width:22px;height:18px;color:#fff"><use href="#vs"></use></svg>'),
                nbBtn([b.odds, b.sel], nbLast(R) + " " + what + (sp ? " " + l2(b) : " H2H"), l2(b)));
     });
-    var ms = "";
+    /* one tab a market, the way a fight's sheet opens: the matchup, then
+       each stat's ladder; a tab with no prices is not drawn (Jose, Dec 16, 2026) */
+    var panes = m ? [["MATCHUP", '<div class="mkt">' + head((L ? nbThumb(L, 30, "nbmface") : "") + ln(L), ln(R) + (R ? nbThumb(R, 30, "nbmface") : "")) + m + "</div>"]] : [];
+    var NBTAB = { pts: "POINTS", reb: "REBOUNDS", ast: "ASSISTS", tpm: "THREES", pra: "PRA" };
     ["pts", "reb", "ast", "tpm", "pra"].forEach(function (k) {
       var A = nbRungs(L, k), B = nbRungs(R, k);
       if (!A.length && !B.length) return;
-      ms += '<div class="mkt nbms">' + head(A.length ? nbAvg(L, k).toFixed(1) + " AVG" : "", B.length ? nbAvg(R, k).toFixed(1) + " AVG" : "", NBSTATN[k]);
+      var ms = '<div class="mkt nbms">' + head(A.length ? nbAvg(L, k).toFixed(1) + " AVG" : "", B.length ? nbAvg(R, k).toFixed(1) + " AVG" : "", NBSTATN[k]);
       for (var i = 0; i < Math.max(A.length, B.length); i++) {
         ms += row(A[i] != null ? nbBtn(nbDk(L, k, A[i]), nbLast(L) + " " + A[i] + "+ " + NBSTATL[k], A[i] + "+") : GHOST, lab("", NBICO[k]),
                   B[i] != null ? nbBtn(nbDk(R, k, B[i]), nbLast(R) + " " + B[i] + "+ " + NBSTATL[k], B[i] + "+") : GHOST);
       }
-      ms += "</div>";
+      panes.push([NBTAB[k], ms + "</div>"]);
     });
-    nbSheet(card, "nbamore", ln(L) + " v " + ln(R),
-      '<div class="xphd">THE MATCHUP</div><div class="mkt">' + head((L ? nbThumb(L, 30, "nbmface") : "") + ln(L), ln(R) + (R ? nbThumb(R, 30, "nbmface") : "")) +
-      (m || '<div class="fsnone">Nothing posted yet</div>') + "</div>" +
-      '<div class="xphd">MILESTONES · AROUND EACH MAN\'S SEASON AVERAGE</div>' + (ms || '<div class="fsnone">No milestones posted</div>'));
+    nbSheet(card, "nbamore", ln(L) + " v " + ln(R), !panes.length ? '<div class="fsnone">Nothing posted yet</div>' :
+      '<div class="mtabs">' + panes.map(function (t, i) {
+        return '<button class="mtab' + (i ? "" : " on") + '" type="button" data-tab="' + t[0] + '">' + t[0] + "</button>";
+      }).join("") + "</div>" + panes.map(function (t, i) {
+        return '<div class="tpane' + (i ? " off" : "") + '" data-tab="' + t[0] + '">' + t[1] + "</div>";
+      }).join(""));
   }
   /* the ticket: the game page -- both clubs' moneylines and every man the
      book prices, each with the card's four lines */
