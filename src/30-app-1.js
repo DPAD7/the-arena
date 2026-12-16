@@ -570,6 +570,126 @@
            id + ".png&w=220&h=220&scale=crop";
   }
   function scorePic(id) { return "face/mma/s" + id + ".png" + faceV("s" + id); }
+  /* Faces frame themselves. ESPN frames a headshot on the top of the head,
+     so tall hair pushes a man's face down and shrinks it: Stephon Castle sat
+     low and cut off in a crop every other face fills (Jose, Dec 16, 2026:
+     "Just auto fix if a MFer has weird hair or not formatting"). The build
+     (build/face_frame.py) finds each picture's eye line and face height once
+     and writes them to face_frame.json with the board's standard face. Every
+     face the page draws -- an <img> or a background picture, whichever
+     renderer made it -- is found here, by its address, and lined up: a face
+     smaller than the standard is brought up to it (never past it, never
+     zoomed beyond today's cards) and its eyes set where the standard's sit
+     in that same box. A picture with no entry draws exactly as before. */
+  var FACEFRAME = null, FFDIM = {};
+  var FFRE = /(?:faces?|headshots)\/(nfl|college-football|mma|box|nba)\/(?:players\/full\/)?([\w-]+)\.(?:png|jpe?g|webp)/;
+  function ffKey(url) { var m = FFRE.exec(String(url || "")); return m ? m[1] + "/" + m[2] : ""; }
+  function ffPos(v, box, img) {
+    /* a computed object- or background-position, one axis, as the offset */
+    v = String(v || "50%");
+    if (/%$/.test(v)) return (box - img) * parseFloat(v) / 100;
+    if (/px$/.test(v)) return parseFloat(v);
+    return (box - img) * ({ left: 0, top: 0, center: 0.5, right: 1, bottom: 1 }[v] || 0.5);
+  }
+  function ffClear(el) {
+    if (!el._ff) return;
+    var s = el.style, o = el._ff;
+    ["background-size", "background-position", "background-image", "background-repeat", "object-position"].forEach(function (p) { s.removeProperty(p); });
+    if (el.tagName === "IMG") s.objectPosition = o.op || "";
+    else { s.backgroundImage = o.bi; s.backgroundSize = o.bs || ""; s.backgroundPosition = o.bp || ""; }
+    el._ff = null;
+  }
+  function ffUrl(el) {
+    if (el.tagName === "IMG") return el.currentSrc || el.src;
+    var m = /url\(["']?([^"')]+)/.exec(el.style.backgroundImage || "");
+    return m ? m[1] : "";
+  }
+  function frameFace(el) {
+    if (!FACEFRAME || !el.isConnected) return;
+    var img = el.tagName === "IMG", url = ffUrl(el), k = ffKey(url), m = k && FACEFRAME[k], std = FACEFRAME._std;
+    if (el._ff && el._ff.url !== url) ffClear(el);
+    if (!m || !std) return;
+    var dim = img ? (el.complete && el.naturalWidth ? [el.naturalWidth, el.naturalHeight] : null) : FFDIM[url];
+    if (!dim) {
+      if (!img && FFDIM[url] === undefined) {
+        FFDIM[url] = null;
+        var p = new Image();
+        p.onload = function () { FFDIM[url] = [p.naturalWidth, p.naturalHeight]; frameFace(el); };
+        p.src = url;
+      }
+      return;
+    }
+    var W = el.clientWidth, H = el.clientHeight;
+    if (!W || !H) return;
+    /* what the element drew before we touched it, read once */
+    var o = el._ff;
+    if (!o) {
+      var cs = getComputedStyle(el);
+      if (img ? cs.objectFit !== "cover" : cs.backgroundSize !== "cover") return;
+      var pos = (img ? cs.objectPosition : cs.backgroundPosition).split(/\s+/);
+      o = { url: url, op: el.style.objectPosition, bi: el.style.backgroundImage, bs: el.style.backgroundSize, bp: el.style.backgroundPosition,
+            px: pos[0], py: pos[1] || pos[0] };
+    }
+    var c = Math.max(W / dim[0], H / dim[1]), dw = dim[0] * c, dh = dim[1] * c;
+    var ox = ffPos(o.px, W, dw), oy = ffPos(o.py, H, dh);
+    var e = m[0] / 1000, f = m[1] / 1000, e0 = std[0] / 1000, f0 = std[1] / 1000;
+    /* a face near the standard is left exactly as it was: only one clearly
+       off -- eyes lower by 3.5% of the picture or more, or the face 20%
+       smaller -- is touched */
+    if (e < e0 + 0.035 && f > f0 * 0.8) { if (el._ff) ffClear(el); return; }
+    /* the size that matches the standard face and never past it (1.35 at the
+       very most); the eyes then go as near the line as the bottom of the
+       picture allows */
+    var z = Math.max(1, Math.min(1.35, f0 / f)), dw2 = dw * z, dh2 = dh * z;
+    /* the standard face's eyes would sit at oy + e0*dh in this box */
+    var oy2 = Math.min(0, Math.max(H - dh2, oy + e0 * dh - e * dh2));
+    var u = (W / 2 - ox) / dw, ox2 = Math.min(0, Math.max(W - dw2, W / 2 - u * dw2));
+    if (z < 1.01 && Math.abs(oy2 - oy) < 0.5) { if (el._ff) ffClear(el); return; }
+    var pc = function (off, box, size) { return Math.abs(box - size) < 0.01 ? "50%" : (off / (box - size) * 100).toFixed(2) + "%"; };
+    /* important, because a card's own rules clear a face's background with
+       !important (.gcard--v3 .h2hqb) and only an inline !important beats it */
+    var s = el.style, put = function (p, v) { s.setProperty(p, v, "important"); };
+    put("background-size", (dw2 / W * 100).toFixed(2) + "% " + (dh2 / H * 100).toFixed(2) + "%");
+    put("background-position", pc(ox2, W, dw2) + " " + pc(oy2, H, dh2));
+    put("background-repeat", "no-repeat");
+    if (img) {
+      /* the picture itself is drawn as the img's own background, under its
+         rounded corners and border, and the img's content is set aside --
+         its src, its fallbacks and every selector stay as they were */
+      put("background-image", 'url("' + url + '")');
+      put("object-position", "-99999px -99999px");
+    }
+    el._ff = o;
+  }
+  var ffRO = typeof ResizeObserver === "function" ? new ResizeObserver(function (es) { es.forEach(function (x) { frameFace(x.target); }); }) : null;
+  function ffWatch(el) {
+    if (el._ffw) { if (!el._ff || el._ff.url !== ffUrl(el)) frameFace(el); return; }
+    if (!ffKey(ffUrl(el))) return;
+    el._ffw = 1;
+    if (ffRO) ffRO.observe(el); else frameFace(el);
+  }
+  function frameFaces(root) {
+    if (!root || root.nodeType !== 1) return;
+    if (root.matches("img,[style*='background-image']")) ffWatch(root);
+    var all = root.querySelectorAll("img,[style*='background-image']");
+    for (var i = 0; i < all.length; i++) ffWatch(all[i]);
+  }
+  (function () {
+    /* a picture that loads (first time, or its fallback) is framed again */
+    document.addEventListener("load", function (ev) { if (ev.target.tagName === "IMG") ffWatch(ev.target); }, true);
+    if (typeof MutationObserver === "function") new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var a = ms[i].addedNodes;
+        for (var j = 0; j < a.length; j++) frameFaces(a[j]);
+        if (ms[i].type === "attributes") ffWatch(ms[i].target);
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "src"] });
+    fetch("face_frame.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j) return;
+      FACEFRAME = j;
+      frameFaces(document.documentElement);
+    }).catch(function () {});
+  })();
   function scoreAway(id) {
     return "https://assets-sports-gcp.thescore.com/mma/fighter/" + id + "/w192xh192_headshot.png";
   }

@@ -91,7 +91,7 @@ jobs:
         if: steps.due.outputs.due == '1'
         # playwright drives the runner's own Chrome for build/look.py, so no
         # browser is downloaded
-        run: pip install --quiet curl_cffi cryptography playwright pillow pandas numpy pyarrow scikit-learn==1.9.0
+        run: pip install --quiet curl_cffi cryptography playwright pillow pandas numpy pyarrow scikit-learn==1.9.0 "opencv-python-headless<5"
 
       - name: The register, and somewhere to write
         if: steps.due.outputs.due == '1'

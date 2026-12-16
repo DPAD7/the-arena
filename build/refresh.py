@@ -442,7 +442,7 @@ FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "ki
         "dk_sitemap.py", "dk_people.py", "ledger.py", "alt_ptd.py", "mma_year.py", "fill_week.py",
         "dk_promos.py", "cfb_ml.py", "close_prices.py", "keep_prices.py", "fill_fights.py", "dk_kicks.py", "dk_settle.py", "books.py", "boxing.py", "posters.py",
         "alerts.py", "lineups.py", "qbwire.py", "anim_rebuild.py", "guard.py", "qb_search.py",
-        "qb_clips.py", "ask_fold.py", "networks.py", "birthdays.py", "faces.py", "mirror.py",
+        "qb_clips.py", "ask_fold.py", "networks.py", "birthdays.py", "faces.py", "mirror.py", "face_frame.py",
         "records_mma.py", "ufc_records.py", "bfo_odds.py", "h2h_week.py", "nfl_reads.py",
         "cfb_reads.py", "ufc_reads.py", "suggest.py", "log_reads.py", "covered.py")
 # (out of the list, Oct 12, 2026: score_watch.py -- SCORE_WATCH is off on the
