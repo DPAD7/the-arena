@@ -210,10 +210,14 @@
       : ((pr.atd || []).some(function (x) { return (x || [])[0]; })
         ? '<div class="ptdx ptdx--v2 ptdx--balls ptdx--run" data-scale="2" data-kind="ATD">' +
           '<div class="ptdrow">' + pane("ATD", "l", 1) + counts + pane("ATD", "r", 1) + '</div></div>' : "");
+    /* a game with a name of its own -- a bowl, a playoff round -- wears it
+       over the clubs; any league's card reads the same table (Dec 16, 2026) */
+    var gt = typeof GAME_TITLES === "object" && GAME_TITLES[id];
+    var title = gt ? '<div class="gtitle' + (/^CFP/.test(gt) ? ' gtitle--cfp' : '') + '">' + gt + '</div>' : "";
     return '<div class="gcard" data-espn="' + id + '" data-lg="' + lg + '"' + T.attrs(g) +
       ' data-lqb="' + aq + '" data-lqbid="' + aqid + '"' +
       ' data-rqb="' + hq + '" data-rqbid="' + hqid + '"' +
-      T.p4(g) + ' data-kick="' + kick + '">' +
+      T.p4(g) + ' data-kick="' + kick + '">' + title +
       '<div class="ghead"><span class="gteam gteam--flip"><span class="gml">' +
       priceSlot(g[T.ml[0]], g[T.ml[1]]) +
       '</span>' + T.club(g, 0) + '</span><span class="gtime">' + p.time + '</span>' +
@@ -554,12 +558,18 @@
      mirrored yet is a 404, never the web page cached for a month */
   /* the one picture that stands for a man we have none of */
   var UNKNOWN = "faces/mma/unknown.png";
-  function facePic(id) { return "face/mma/" + id + ".png"; }
+  /* a face ESPN has replaced since we kept it, and its new version: the
+     service worker and the browser keep a face for a month under its
+     address, so a changed one is asked for at a new one (build/mirror.py;
+     Pasley, Dec 16, 2026) */
+  var FACEV = {};
+  function faceV(id) { var v = FACEV[String(id)]; return v ? "?v=" + v : ""; }
+  function facePic(id) { return "face/mma/" + id + ".png" + faceV(id); }
   function faceAway(id) {
     return "https://a.espncdn.com/combiner/i?img=/i/headshots/mma/players/full/" +
            id + ".png&w=220&h=220&scale=crop";
   }
-  function scorePic(id) { return "face/mma/s" + id + ".png"; }
+  function scorePic(id) { return "face/mma/s" + id + ".png" + faceV("s" + id); }
   function scoreAway(id) {
     return "https://assets-sports-gcp.thescore.com/mma/fighter/" + id + "/w192xh192_headshot.png";
   }
@@ -1330,7 +1340,7 @@
           pic.classList.add("ffab--un");
         }
       } else if (pic && /^\d+$/.test(String(fid || ""))) {
-        var mine = "faces/mma/" + fid + ".png";
+        var mine = "faces/mma/" + fid + ".png" + faceV(fid);
         if ((pic.getAttribute("src") || "").indexOf(mine) < 0) {
           var was = pic.getAttribute("src") || "";
           pic.dataset.next = [was, pic.dataset.next || ""].filter(Boolean).join("|");

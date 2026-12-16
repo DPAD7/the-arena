@@ -615,6 +615,10 @@
     }
     if (sport === "all" || sport === "college-football") {
       items = items.concat(cfbItems(CFB.filter(function (g) {
+        /* a college week is the rows filed under it: the bowl weeks run
+           into one another and a span cut by kickoff can file a Monday bowl
+           a week late (Dec 16, 2026) */
+        if (byWeek && sport === "college-football") return "W" + g[0] === day;
         return on(g[2]) && (byWeek || sport !== "college-football" || g[0] === cfbWeek);
       })));
     }
@@ -792,6 +796,12 @@
   var CFBSPAN = spansOf(CFB);
   /* whichever league the rail is counting for */
   function spans() { return sport === "college-football" ? CFBSPAN : WEEKSPAN; }
+  /* a college postseason week says what it holds -- BOWLS 1, CFP SEMIS --
+     where a regular week says its number (build/cfb_post.py, Dec 16, 2026) */
+  function weekName(w) {
+    var nm = sport === "college-football" && typeof CFB_WEEKNAMES === "object" && CFB_WEEKNAMES[w];
+    return nm || "WEEK " + w;
+  }
   function weekKeyOf(iso) {
     var t = Date.parse(iso), sp = spans();
     for (var i = 0; i < sp.length; i++) {
@@ -876,7 +886,7 @@
       t.setAttribute("role", "tab");
       t.dataset.day = d[0];
       if (/^W\d+$/.test(d[0])) {
-        t.innerHTML = "<b>WEEK " + d[0].slice(1) + "</b>";
+        t.innerHTML = "<b>" + weekName(+d[0].slice(1)) + "</b>";
       } else if (/^\d{4}-\d{2}$/.test(d[0])) {
         /* the month alone: "SEP 26" was read as the twenty-sixth, not 2026,
            and every card on the board is this year anyway (Jose, Sep 18, 2026) */
@@ -1201,7 +1211,7 @@
       t.type = "button";
       t.setAttribute("role", "tab");
       t.dataset.wk = w;
-      t.textContent = "WEEK " + w;
+      t.textContent = weekName(w);
       t.setAttribute("aria-selected", w === current ? "true" : "false");
       wbar.appendChild(t);
     }
@@ -1251,6 +1261,10 @@
     return pick;
   }
   week = weekOf(SCHED, WEEKS);
+  /* the bowls and the playoff are weeks 16 on (build/cfb_post.py), so the
+     college count is however many weeks the rows hold, never fewer than the
+     regular season's fifteen (Jose, Dec 16, 2026) */
+  CFB.forEach(function (g) { if (+g[0] > CFB_WEEKS) CFB_WEEKS = +g[0]; });
   cfbWeek = weekOf(CFB, CFB_WEEKS);
 
   /* ---- the sport pills ---- */

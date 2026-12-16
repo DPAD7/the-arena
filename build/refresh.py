@@ -438,7 +438,7 @@ def sweeps_due(seen):
 
 # ------------------------------------------------------------ the passes ---
 # The three daily sweeps (and the day's close-out) run every job.
-FULL = ("settle.py", "played_qb.py", "kicks.py", "news.py", "wire.py", "depth.py", "starters.py",
+FULL = ("settle.py", "played_qb.py", "cfb_post.py", "kicks.py", "news.py", "wire.py", "depth.py", "starters.py",
         "dk_sitemap.py", "dk_people.py", "ledger.py", "alt_ptd.py", "mma_year.py", "fill_week.py",
         "dk_promos.py", "cfb_ml.py", "close_prices.py", "keep_prices.py", "fill_fights.py", "dk_kicks.py", "dk_settle.py", "boxing.py", "posters.py",
         "alerts.py", "lineups.py", "qbwire.py", "anim_rebuild.py", "guard.py", "qb_search.py",
@@ -474,6 +474,13 @@ def price_drawn(jobs):
     # wire.py rides with them: who is hurt, by ESPN id, written to
     # site/wire.json so the ledger can put a plaster by his name -- the wire
     # outranks the record (Jose, Sep 21, 2026)
+    # cfb_post.py goes just ahead of kicks.py: the college season was drawn
+    # once, off ESPN's regular season, and the bowls and the playoff are a
+    # season of their own that nothing asked for -- the page stopped at the
+    # conference title games and Army-Navy (Jose, Dec 16, 2026: "where are
+    # the college playoffs and bowl games"). It draws any postseason game the
+    # board does not hold as an ordinary row; kicks.py then names a "TBD" side
+    # as the bracket fills and everything after prices and starts it.
     # kicks.py goes early, because everything after it reads the clock: a
     # college week is drawn before its kickoffs are set, and the networks
     # pick them six to twelve days out. Until they do ESPN files the game
