@@ -135,6 +135,13 @@ def main():
     print("finished games written: %d | skipped: %s" % (sum(1 for _, s in res if s.endswith("KB")),
           [r for r in res if not r[1].endswith("KB")][:6]))
     print("files: %d, total %d KB" % (len(os.listdir(OUT)), sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)) // 1024))
+    # and every finished NBA game's card: its prices and its box score
+    # (build/nba_final.py; Jose, Dec 16, 2026)
+    try:
+        import nba_final
+        nba_final.main()
+    except Exception as e:
+        print("nba_final: %s" % e)
 
 
 if __name__ == "__main__":

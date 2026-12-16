@@ -5067,6 +5067,16 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .gcard--nba .nbarow .gmk svg, .gcard--nba .nbarow .gmk .nbico { width: 19px; height: 19px; flex: none; }
 .gcard--nba .nbarow .gmk--vs svg { width: 22px; height: 18px; }
 .gcard--nba .nbarow .grn { display: block !important; font-size: 7px; letter-spacing: -0.02em; }
+/* the rung rides inside its mark: a white rounded square, dark figures, set
+   on the icon's bottom corner half on the picture with a rim in the card's
+   own ground -- the way the W and the L ride a fighter's face. Every row
+   mark with a rung wears it: the NBA rows and the football 1+/2+ rows alike
+   (Jose, Dec 16, 2026: "put the number inside the icon itself") */
+.gcard--v3:not(.gcard--bout) .gmk:has(> .grn:not([hidden])) { position: relative; overflow: visible; }
+.gcard--v3:not(.gcard--bout) .gmk > .grn:not([hidden]) { position: absolute; right: 1px; bottom: -3px; display: block !important;
+  min-width: 13px; padding: 1.5px 2px 1px; border-radius: 4px; background: #fff; color: #111;
+  font: 800 9px/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: -0.02em; text-align: center;
+  box-shadow: 0 0 0 1.5px #161719; pointer-events: none; }
 .gcard--nba .gside img.glogo { display: none !important; }
 .gcard--nba .nbacar { -webkit-touch-callout: none; }
 /* the player selector: the day selector stood on its end */
@@ -5171,6 +5181,16 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .gcard--nba.gcard--nbalive .gh2h:has(> button.placed.won) .nbn, .gcard--nba.gcard--nbalive .gh2h:has(> .gml button.placed.won) .nbn { box-shadow: inset 0 0 0 2px #17c257; }
 .gcard--nba.gcard--nbalive .gh2h:has(> button.placed.lost) .nbn, .gcard--nba.gcard--nbalive .gh2h:has(> .gml button.placed.lost) .nbn { box-shadow: inset 0 0 0 2px #e2564d; }
 .gcard--nba .gtop .glive { width: 34px; height: auto; }
+/* a final reads like a fight card after the bout: the prices it carried stay
+   on, the ones that paid green; a row with no price shows the man's own
+   number, and the score sits in the title line (Jose, Dec 16, 2026) */
+.gcard--nba.gcard--nbafinal .gstack .gh2h > button.price, .gcard--nba.gcard--nbafinal .gstack .gh2h > .gml { display: flex !important; }
+.gcard--nba.gcard--nbafinal .gstack .gh2h:has(> button.price) > .nbn, .gcard--nba.gcard--nbafinal .gstack .gh2h:has(> .gml button.price) > .nbn { display: none; }
+.gcard--nba.gcard--nbafinal .nbml .gmk img { display: block; }
+.gcard--nba.gcard--nbafinal .nbml .gmk .nbper { display: none; }
+.gcard--nba .nbtitle--final { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+.gcard--nba .nbtitle--final b { font: 800 22px/1 "Barlow Condensed", "Arial Narrow", sans-serif; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.gcard--nba .nbtitle--final span { font: 800 11px/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .08em; color: #8e8e93; }
 .nbico { display: block; }
 .nbico--dd { width: 29px !important; height: 24px !important; object-fit: contain; }
 .nbamore .mktmk .nbico--dd { width: 40px !important; height: 24px !important; }

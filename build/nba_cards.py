@@ -341,6 +341,13 @@ def main():
     if DRY:
         print("dry run -- nothing written")
         return
+    # a game leaving this file keeps its card: nba_final.py writes the prices
+    # it carried to site/final/nbacard-<id>.json, so a past day still draws
+    # them (Jose, Dec 16, 2026: "old NBA finals are blank")
+    import nba_final
+    kept = [g for g, G in old.items() if g not in out and nba_final.archive(g, G)]
+    if kept:
+        print("nba_cards: %d finished games kept in site/final/nbacard-*.json" % len(kept))
     json.dump({"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "games": out}, open(OUT, "w"), separators=(",", ":"))
     json.dump(faces, open(FACES, "w"), indent=0, sort_keys=True)
     print("site/nba_cards.json: %d games" % len(out))
