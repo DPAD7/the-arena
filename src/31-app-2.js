@@ -978,7 +978,7 @@
      the same gesture brings a card back. One listener set for every card,
      whatever the league. */
   var HOLD_MS = 350, HOLD_SLOP = 8, HOLD_GO = 0.4;
-  var HOLD_NOT = ".fturf, .fslots, .pickghost, dialog, .slipbar, .drvg, .cashfab, .cashsheet, " +
+  var HOLD_NOT = ".fturf, .fslots, .pickghost, dialog, .slipbar, .drvg, .cashfab, .cashsheet, .htrack, .gcorner, " +
                  "#qsearch, input, textarea, .cliprow, .gamerow, #clipstory, #clipshow, #pbsheet";
   var BIN_HIDE = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" ' +
     'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
@@ -993,10 +993,17 @@
       return !!card && !!idOf(card) && !isOver(card) &&
              !document.documentElement.classList.contains("pickmode");
     }
+    /* armed, the finger is the hide's alone: the day pager and the NBA
+       carousel read this and stand still (Jose, Dec 16, 2026: a hold-swipe
+       moved the page, the faces and the card all at once) */
+    function own(on) {
+      window.__holdArmed = !!on;
+      document.documentElement.classList.toggle("holdarmed", !!on);
+    }
     function drop() {
       if (!H) return;
       clearTimeout(H.t);
-      if (H.armed) mute = Date.now() + 450;
+      if (H.armed) { mute = Date.now() + 450; own(false); }
       if (H.bin) H.bin.remove();
       H.card.classList.remove("gcard--lift", "gcard--sliding", "gcard--snap");
       H.card.style.transform = ""; H.card.style.zIndex = "";
@@ -1005,7 +1012,15 @@
     function lift() {
       if (!H || !H.card.isConnected) { drop(); return; }
       H.armed = true;
+      own(true);
       mute = Infinity;                          /* no tap fires out of a hold */
+      /* whatever began under the finger on pointerdown -- the carousel's
+         hold for his games, a price's hold to mark it placed -- is told the
+         pointer went away, so nothing else fires or moves out of this hold */
+      try {
+        if (H.tg && H.tg.isConnected)
+          H.tg.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerType: "touch", isPrimary: true }));
+      } catch (e) {}
       H.w = H.card.getBoundingClientRect().width || 1;
       H.card.classList.add("gcard--lift");
       H.card.style.zIndex = "8";
@@ -1033,7 +1048,7 @@
       var card = e.target.closest && e.target.closest(".gcard");
       if (!holdable(card) || e.target.closest(HOLD_NOT)) return;
       var t = e.touches[0];
-      H = { card: card, x0: t.clientX, y0: t.clientY, dx: 0, armed: false, bin: null,
+      H = { card: card, tg: e.target, x0: t.clientX, y0: t.clientY, dx: 0, armed: false, bin: null,
             back: !!(hid[idOf(card)] || card.closest(".hidebox")) };
       H.t = setTimeout(lift, HOLD_MS);
     }, { capture: true, passive: true });
@@ -1045,9 +1060,10 @@
         if (Math.abs(mx) > HOLD_SLOP || Math.abs(my) > HOLD_SLOP) drop();
         return;
       }
-      /* the page already took the finger: let it have it */
-      if (!e.cancelable) { drop(); mute = Date.now() + 450; return; }
-      e.preventDefault(); e.stopPropagation();
+      /* armed: nothing under this listener hears the move -- not the day
+         pager, not a carousel, not the pull-down */
+      if (e.cancelable) e.preventDefault();
+      e.stopImmediatePropagation();
       if (!H.r0) { H.r0 = H.card.getBoundingClientRect(); H.card.classList.add("gcard--sliding"); }
       H.dx = Math.min(0, mx);
       paint();
@@ -1056,7 +1072,8 @@
       if (!H) return;
       if (!H.armed) { drop(); return; }
       if (e.cancelable) e.preventDefault();
-      e.stopPropagation();
+      e.stopImmediatePropagation();
+      own(false);
       mute = Date.now() + 450;
       var h = H, go = e.type === "touchend" && -h.dx >= h.w * HOLD_GO;
       H = null;
@@ -1079,6 +1096,11 @@
     }
     addEventListener("touchend", letGo, { capture: true, passive: false });
     addEventListener("touchcancel", letGo, { capture: true, passive: false });
+    /* pointer events run beside the touch ones (the NBA faces swipe on
+       them): while armed, no pointer move reaches anything either */
+    addEventListener("pointermove", function (e) {
+      if (H && H.armed && e.pointerType !== "mouse") e.stopImmediatePropagation();
+    }, true);
     /* Android's long-press menu, and the tap a hold would otherwise end in */
     addEventListener("contextmenu", function (e) {
       if (H || Date.now() < mute) { if (e.target.closest && e.target.closest(".gcard")) e.preventDefault(); }

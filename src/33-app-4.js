@@ -1037,6 +1037,8 @@
       });
       side.addEventListener("pointermove", function (e) {
         if (x0 == null) return;
+        /* a held card owns the finger: the faces go back where they were */
+        if (window.__holdArmed) { end(); return; }
         var dx = e.clientX - x0, dy = e.clientY - y0;
         if (hold && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) { clearTimeout(hold); hold = null; }
         if (!horiz && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { horiz = true; try { side.setPointerCapture(e.pointerId); } catch (er) {} side.querySelector(".nbacar").classList.add("drag"); }
@@ -1049,6 +1051,7 @@
         var car = side.querySelector(".nbacar");
         if (!car || !horiz) return;
         var dx = car._dx; car._dx = 0; car.classList.remove("drag");
+        if (window.__holdArmed) { nbPlace(card, w); return; }
         if (Math.abs(dx) > car.offsetWidth * 0.2) nbStep(card, w, dx < 0 ? 1 : -1); else nbPlace(card, w);
       };
       side.addEventListener("pointerup", end);
@@ -2104,10 +2107,20 @@
       /* the search sits over the board: while it is open nothing under it is
          swiped (Jose, Sep 28, 2026: its row of quarterbacks swiped the page) */
       if (document.querySelector("#qsearch.open")) ok = false;
+      /* an NBA face swipes its own players: the day stays put under it
+         (Jose, Dec 16, 2026) */
+      var nbs = e.target.closest(".gside");
+      if (nbs && nbs.querySelector(".nbacar") && !e.target.closest(".h2hnm")) ok = false;
       x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); drag = false; dx = 0;
     }, { passive: true });
     document.addEventListener("touchmove", function (e) {
       if (!ok) return;
+      /* a held card owns the finger: the board never moves under it */
+      if (window.__holdArmed) {
+        ok = false;
+        if (drag) { drag = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } dx = 0; TRACK.style.transform = "translateX(0)"; }
+        return;
+      }
       var t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
       if (!drag) {
         /* the first 10 points of travel decide it: more across than down is
