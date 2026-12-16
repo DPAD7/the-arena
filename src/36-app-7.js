@@ -694,9 +694,9 @@
        Caesars     sportsbook.caesars.com/us/<state>/bet/betslip?selectionIds=a,b&stake=n
                    (/us/<state>/bet/* opens the app; the web book fills the same
                    slip from it too, tried with three SF @ LAC legs Dec 16, 2026)
-       Fanatics    takes a whole slip from its own share link, but its ids are
-                   only in the app -- no web book, no public feed -- so the
-                   button opens the app and says so, and never fakes a payout */
+       Fanatics    fanatics.onelink.me/5kut/13o0f2is?deep_link_value={"bets":[{eventId,
+                   marketId,selectionId},...]} -- its ids read off Oddschecker US
+                   by build/books.py, the link Oddschecker's own clickout builds */
   var BOOKS = { czr: {}, fan: {}, state: "md" };
   function booksLoad() {
     try {
@@ -708,10 +708,14 @@
   }
   booksLoad();
   setInterval(booksLoad, 5 * 60 * 1000);
+  /* each book's own mark, from its own site (Dec 16, 2026): Fanatics' stacked
+     Sportsbook logo (ctfassets, the white one inked black to match its app
+     icon), Caesars' onDark wordmark (its web book's brand icons, 288x96, 3x),
+     DraftKings' crown (its web book's header) */
   var BKMARK = {
-    fan: '<svg viewBox="0 0 104 22" width="88" height="19" aria-hidden="true"><path d="M2 3h11l-2 4H7l-1 3h5l-2 4H5l-2 6H0z" fill="#fff"/><text x="17" y="17" fill="#fff" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="18" letter-spacing=".5">FANATICS</text></svg>',
-    czr: '<svg viewBox="0 0 98 22" width="84" height="19" aria-hidden="true"><text x="49" y="17" text-anchor="middle" fill="#1b1407" font-family="Georgia, Times New Roman, serif" font-weight="700" font-size="16" letter-spacing="2.2">CAESARS</text></svg>',
-    dk: '<svg viewBox="0 0 112 22" width="92" height="18" aria-hidden="true"><path d="M3 4h7l-3 7 4 0-8 9 2-7H1z" fill="#000"/><text x="15" y="17" fill="#000" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-style="italic" font-weight="800" font-size="17" letter-spacing=".3">DRAFTKINGS</text></svg>'
+    fan: '<img class="bkm bkm--fan" src="/ico/books/fanatics.svg" alt="Fanatics">',
+    czr: '<img class="bkm bkm--czr" src="/ico/books/caesars.webp" alt="Caesars">',
+    dk: '<img class="bkm bkm--dk" src="/ico/books/draftkings.svg" alt="DraftKings">'
   };
   function bkDec(o) { var n = parseInt(String(o || "").replace("−", "-").replace("+", ""), 10); if (!n) return 0; return n > 0 ? 1 + n / 100 : 1 + 100 / -n; }
   /* "PURDY 2+ PTD · 8:15 PM" -> "PURDY 2+ PTD": the leg, without its clock */
@@ -743,8 +747,17 @@
         BKMARK[key] + '<i>' + line + '</i></a>';
     }
     var h = "";
-    /* Fanatics: the app, no slip and no price -- said, not faked */
-    h += btn("fan", "https://fanatics.onelink.me/5kut", small ? "App only" : "Open app \u00b7 no slip link", false);
+    /* Fanatics: its own ids, read off Oddschecker, in the OneLink
+       Oddschecker's clickout builds -- every leg in one link. A board with no
+       Fanatics ids at all (books.json not read yet) just opens the app. */
+    var fm = miss("fan");
+    var anyFan = Object.keys(BOOKS.fan || {}).length > 0;
+    var fanUrl = "https://fanatics.onelink.me/5kut/13o0f2is?deep_link_value=" + encodeURIComponent(JSON.stringify({
+      promocode: "code", destination: "/acquisition",
+      bets: legs.map(function (b) { var x = (BOOKS.fan[b.id] || [])[0] || []; return { eventId: +x[0], marketId: +x[1], selectionId: +x[2] }; })
+    }));
+    if (!anyFan) h += btn("fan", "https://fanatics.onelink.me/5kut", "Open Fanatics", false);
+    else h += btn("fan", fanUrl, fm.length ? "No " + bkLeg(fm[0]) + (fm.length > 1 ? " +" + (fm.length - 1) : "") : cm2(pay("fan")), !!fm.length);
     var cm = miss("czr");
     var czrUrl = "https://sportsbook.caesars.com/us/" + st + "/bet/betslip?selectionIds=" +
       legs.map(function (b) { return (BOOKS.czr[b.id] || [])[0]; }).join(",") + (bets.length === 1 && stake ? "&stake=" + stake : "");

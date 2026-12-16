@@ -1448,8 +1448,8 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
           var x = S.legs[oid];
           if (x.p !== p) return;
           d *= dec(x.o); n++;
-          var pb0 = priceBtn(oid);
-          bl.push({ id: oid, o: x.o, l: pb0 && window._legLabel ? window._legLabel(pb0) : "" });
+          var pb0 = priceBtn(oidOf(oid));
+          bl.push({ id: oidOf(oid), o: x.o, l: pb0 && window._legLabel ? window._legLabel(pb0) : "" });
           pks += '<div class="pb-pk"><img' + (x.fc ? ' class="pb-fc"' : '') + ' alt="" src="' + q(x.img || "") + '"><em><span class="pb-mk">' + (x.mk || "") + '</span>' + so(x.o) + '</em>' +
             '<button type="button" data-x="' + q(oid) + '" aria-label="Remove">' + XS + '</button></div>';
         });

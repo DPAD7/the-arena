@@ -4580,19 +4580,23 @@
   .bkrow:empty { display: none; }
   .bk { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0;
     height: 56px; padding: 0 4px; border-radius: 12px; text-decoration: none; color: #fff; -webkit-tap-highlight-color: transparent; }
-  .bk svg { display: block; max-width: 100%; height: auto; }
+  .bk .bkm { display: block; max-width: 100%; height: 26px; width: auto; }
+  .bk .bkm--fan { height: 30px; }
+  .bk .bkm--dk { height: 30px; }
   .bk i { font: 700 14px/1 "Barlow Condensed", "Arial Narrow", sans-serif; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .bk--fan { background: #d50a0a; }
-  .bk--fan i { font: 600 11px/1 Barlow, sans-serif; opacity: .9; }
-  .bk--czr { background: linear-gradient(180deg, #d9b871, #b8914a); color: #1b1407; }
-  .bk--dk { background: #53d337; color: #000; }
+  /* each book in its own app icon's colors */
+  .bk--fan { background: #fff; color: #000; }
+  .bk--czr { background: radial-gradient(120% 140% at 50% 20%, #12453c, #072620); color: #d9b871; }
+  .bk--dk { background: #61b50f; color: #fff; }
   .bk--off { background: #2c2c2e; color: #8e8e93; pointer-events: none; }
-  .bk--off svg text, .bk--off svg path { fill: #8e8e93; }
+  .bk--off .bkm { filter: grayscale(1); opacity: .45; }
+  .bk--off.bk--fan .bkm { filter: invert(1) grayscale(1); }
   .bk--off i { font: 600 11px/1 Barlow, sans-serif; }
   .bk--sm { height: 40px; gap: 2px; border-radius: 9px; padding: 0 2px; }
-  .bk--sm svg { width: 100%; height: 12px; }
+  .bk--sm .bkm { height: 16px; }
+  .bk--sm .bkm--fan { height: 19px; }
+  .bk--sm .bkm--dk { height: 19px; }
   .bk--sm i { font-size: 12px; }
-  .bk--sm.bk--fan i { font-size: 10px; }
   .bk--sm.bk--off { height: 46px; }
   .bk--sm.bk--off i { font-size: 9px; line-height: 1.1; white-space: normal; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .nstrack { height: 44px; border: 0; border-radius: 12px; cursor: pointer; color: #111; background: linear-gradient(180deg, #fafafa, #cfcfd4);
