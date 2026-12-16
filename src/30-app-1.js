@@ -1087,6 +1087,69 @@
     face.parentNode.insertBefore(box, face);
     face.remove();
   }
+  /* ---- a playoff side nobody has won yet ----
+     ESPN files a quarterfinal as #1 Georgia v TBD. The TBD is not nobody: it
+     is whoever wins the game feeding it, and that game is on the board. So
+     the side is cut on a diagonal, each of the two clubs who can still get
+     there on its own half -- its colour, its mark, its passer -- with its
+     letters in its own corner (Jose, Dec 16, 2026: "half one team and half
+     the other for the side that's with the ?, like at a diagonal").
+     GAME_FEEDERS names the feeding game, by ESPN id, side by side
+     (build/cfb_post.py); any league's card reads it the same way. A half
+     whose club is itself still open keeps the "?"; both open, the side
+     stays the plain "?". Once the feeding game is final the sweep names the
+     winner and the side is drawn as any other. */
+  var FEEDROWS = { "nfl": function () { return typeof SCHED === "undefined" ? [] : SCHED; },
+                   "college-football": function () { return typeof CFB === "undefined" ? [] : CFB; } };
+  function openClub(ab) { return /^(TB[AD]|N\/?A|-*|\?*)$/i.test(String(ab || "").trim()); }
+  function splitSide(card, which, side) {
+    var feeds = typeof GAME_FEEDERS === "object" && GAME_FEEDERS[card.dataset.espn];
+    var home = (card.dataset.lhome === "1") === (which === "l");
+    var fid = feeds && feeds[home ? "home" : "away"];
+    var lg = card.dataset.lg, rows = FEEDROWS[lg] ? FEEDROWS[lg]() : [];
+    var g = fid && rows.filter(function (r) { return String(r[1]) === String(fid); })[0];
+    if (!g || side.querySelector(".gsplit")) return;
+    var halves = [[g[3], g[5], g[6]], [g[4], g[7], g[8]]];
+    if (halves.every(function (h) { return openClub(h[0]); })) return;
+    var college = lg === "college-football";
+    var box = document.createElement("span");
+    box.className = "gsplit";
+    var tags = [];   /* over the side's foot shade, so outside the halves */
+    halves.forEach(function (h, i) {
+      var ab = String(h[0] || "").trim(), open = openClub(ab);
+      var half = document.createElement("span");
+      half.className = "gsplit__h gsplit__h--" + (i ? "b" : "a") + (open ? " gsplit__h--open" : "");
+      if (!open) {
+        half.style.setProperty("--hue", cardHue(ab, lg));
+        var mk = college ? (CFBID[ab] ? clubPic("ncaa", CFBID[ab]) : "") : clubPic("nfl", ab.toLowerCase());
+        half.style.setProperty("--mark", mk ? "url(" + mk + ")" : "none");
+        if (h[2] && /^\d+$/.test(String(h[2]))) {
+          var im = document.createElement("img");
+          im.className = "gsplit__face"; im.alt = "";
+          im.src = "face/" + (college ? "college-football" : "nfl") + "/" + h[2] + ".png";
+          im.onerror = function () { this.remove(); };
+          half.appendChild(im);
+        }
+      }
+      box.appendChild(half);
+      var tag = document.createElement("span");
+      tag.className = "gsplit__tag gsplit__tag--" + (i ? "b" : "a");
+      var r = college && !open && typeof RANK === "object" ? RANK[ab] : 0;
+      tag.innerHTML = open ? "?" :
+        (h[1] ? '<b>' + last(h[1]) + '</b>' : "") +
+        '<small>' + (r ? '<em class="grank">#' + r + '</em> ' : "") + ab + '</small>';
+      tags.push(tag);
+    });
+    var seam = document.createElement("span");
+    seam.className = "gsplit__seam";
+    seam.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+      '<line x1="0" y1="58" x2="100" y2="42" vector-effect="non-scaling-stroke"/></svg>';
+    box.appendChild(seam);
+    side.querySelectorAll(".gnoface, img.qbface").forEach(function (x) { x.remove(); });
+    side.classList.add("gside--split");
+    side.insertBefore(box, side.firstChild);
+    tags.forEach(function (t) { side.appendChild(t); });
+  }
   /* ---- the bout card, in the same shape as a fixture card ----
      No clubs, so the sides take the corners, red and blue. His number rides
      the outer corner, or NR where the panel ranks him nowhere; his record
@@ -1760,6 +1823,8 @@
       /* only once the chain has given up -- faceChain retries past the cache
          first, and that retry is what usually wins */
       if (face) lettersIfNoFace(face, card, p[0], ab);
+      /* a playoff side still to be won: the two who can get there */
+      if (!ab && openClub(((p[1].querySelector(".gabbr") || {}).textContent) || "")) splitSide(card, p[0], p[1]);
       var trav = document.createElement("i");
       trav.className = "gtrav";
       trav.innerHTML = '<svg viewBox="0 0 1024 1024" aria-hidden="true"><use href="#' +

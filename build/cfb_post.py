@@ -82,6 +82,89 @@ def cfp_round(title):
     return None
 
 
+def bracket_feeders(events):
+    """Which earlier game each still-open playoff side is waiting on.
+
+       ESPN files a quarterfinal as #1 Georgia v TBD and says nothing of where
+       the TBD comes from, but it does carry every side's seed (curatedRank),
+       and a seeded bracket is its own map: in a round of G games the two
+       lines that meet add up to 2G + 1 -- the 1 seed meets the 8/9 game, the
+       winners of the 1 and 4 quarterfinals meet in a semifinal. A line's seed
+       is the best seed that can come down it. So a TBD across from a known
+       side is fed by the earlier game whose line completes the sum, and a
+       game with both sides open takes the last two earlier games once every
+       other game of its round has its own. Nothing is guessed: a bracket whose
+       seeds do not add up, or a side two games could fill, is left as it is
+       and the card keeps its "?" (Jose, Dec 16, 2026: "half one team and
+       half the other ... like at a diagonal"). {gid: {"away"|"home": gid}}"""
+    rounds = {}
+    for e in events:
+        comp = (e.get("competitions") or [{}])[0]
+        head = " ".join(n.get("headline") or "" for n in comp.get("notes") or [])
+        r = cfp_round(title_of(head)) if head.strip() else None
+        if not r:
+            continue
+        sides = {}
+        for c in comp.get("competitors") or []:
+            t = c.get("team") or {}
+            ab = board_club("college-football", t)
+            ab = ab if pagefile.named_club(ab) else None
+            seed = (c.get("curatedRank") or {}).get("current")
+            sides[c.get("homeAway")] = (ab, seed if ab and isinstance(seed, int) and 0 < seed < 99 else None)
+        rounds.setdefault(r, []).append({"id": str(e["id"]), "date": e.get("date") or "", "sides": sides})
+    order = [r for r in ("CFP ROUND 1", "CFP QUARTERS", "CFP SEMIS", "CFP TITLE") if r in rounds]
+    out, line = {}, {}          # line[gid]: the best seed that can come out of that game
+
+    def seed_line(g):
+        best = None
+        for ha in ("away", "home"):
+            ab, sd = g["sides"].get(ha, (None, None))
+            v = sd if ab else line.get(out.get(g["id"], {}).get(ha))
+            if v is None:
+                return None
+            best = v if best is None else min(best, v)
+        return best
+
+    for i, rnd in enumerate(order):
+        games = sorted(rounds[rnd], key=lambda g: g["date"])
+        if i:
+            prev = sorted(rounds[order[i - 1]], key=lambda g: g["date"])
+            want = 2 * len(games) + 1
+            clubs_in = lambda g: {g["sides"].get(h, (None,))[0] for h in ("away", "home")} - {None}
+            # an earlier game whose winner is already filed here is spoken for
+            free = [p for p in prev if not any(clubs_in(p) & clubs_in(g) for g in games)]
+            for g in games:
+                for ha, other in (("away", "home"), ("home", "away")):
+                    ab, _ = g["sides"].get(ha, (None, None))
+                    oab, osd = g["sides"].get(other, (None, None))
+                    if ab or not oab:
+                        continue
+                    # the known side's line: the earlier game it came out of, or its own seed (a bye)
+                    came = [p for p in prev if oab in clubs_in(p)]
+                    ol = line.get(came[0]["id"]) if came else osd
+                    if ol is None:
+                        continue
+                    hit = [p for p in free if line.get(p["id"]) == want - ol]
+                    if len(hit) == 1:
+                        out.setdefault(g["id"], {})[ha] = hit[0]["id"]
+                        free.remove(hit[0])
+            open2 = [g for g in games if not any(g["sides"].get(h, (None,))[0] for h in ("away", "home"))]
+            if len(open2) == 1 and len(free) == 2:
+                a, b = sorted(free, key=lambda p: (line.get(p["id"]) or 99, p["date"]))
+                out[open2[0]["id"]] = {"home": a["id"], "away": b["id"]}
+        for g in games:
+            v = seed_line(g)
+            if v is not None:
+                line[g["id"]] = v
+        if i == 0:
+            # the first round has to be a bracket at all: every game's two seeds
+            # add up to the same number, or none of this is drawn
+            sums = {sum(g["sides"].get(h, (None, 0))[1] or 0 for h in ("away", "home")) for g in games}
+            if len(sums) != 1 or any(line.get(g["id"]) is None for g in games):
+                return {}
+    return out
+
+
 def week_start(iso):
     """The Sunday, Eastern, of the week a kickoff falls in."""
     t = dt.datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(ET).date()
@@ -124,6 +207,7 @@ def main():
     # not two numbers on
     order = sorted({week_start(iso_of(e["date"])) for e in events if e.get("date")})
     wkof = {d: FIRST_WEEK + i for i, d in enumerate(order)}
+    feeders = bracket_feeders(events)
     titles, added = {}, []
     for e in events:
         gid = str(e["id"])
@@ -168,7 +252,13 @@ def main():
     print("weeks: " + ", ".join("W%s %s" % kv for kv in sorted(names.items())))
 
     new = s[:m.start()] + "  var CFB = %s;\n" % json.dumps(rows, separators=(",", ":")) + s[m.end():]
-    for var, val in (("GAME_TITLES", titles), ("CFB_WEEKNAMES", names)):
+    # a side ESPN has since filled is no longer waiting on anyone
+    tbd = {str(g[1]): {"away": not pagefile.named_club(g[3]), "home": not pagefile.named_club(g[4])} for g in rows}
+    feeders = {gid: {ha: f for ha, f in fs.items() if tbd.get(gid, {}).get(ha)} for gid, fs in feeders.items()}
+    feeders = {gid: fs for gid, fs in feeders.items() if fs}
+    for gid, fs in sorted(feeders.items()):
+        print("   waits: %s %s" % (gid, ", ".join("%s <- %s" % kv for kv in sorted(fs.items()))))
+    for var, val in (("GAME_TITLES", titles), ("CFB_WEEKNAMES", names), ("GAME_FEEDERS", feeders)):
         line = "  var %s = %s;\n" % (var, json.dumps(val, separators=(",", ":"), sort_keys=True, ensure_ascii=False))
         hit = re.search(r"  var %s = \{.*?\};\n" % var, new)
         if hit:

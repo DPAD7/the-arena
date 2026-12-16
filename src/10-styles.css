@@ -2164,6 +2164,40 @@
   .gcard.gcard--v3 .h2hnm .grank { font-style: normal; font-size: inherit;
     font-weight: inherit; line-height: inherit; vertical-align: baseline;
     color: #e3b341; }
+  /* a playoff side still to be won, cut on a diagonal between the two clubs
+     who can get there: each half its own colour, mark and passer, its letters
+     in its own corner (Jose, Dec 16, 2026) */
+  .gcard--v3 .gside--split::before { display: none; }
+  .gcard--v3 .gsplit { position: absolute; inset: 0; z-index: 1; }
+  .gcard--v3 .gsplit__h { position: absolute; inset: 0; overflow: hidden;
+    background: var(--hue, #131518); }
+  .gcard--v3 .gsplit__h::before { content: ""; position: absolute; left: 0; right: 0;
+    background: var(--mark, none) no-repeat 50% 50%/auto 92%;
+    opacity: .28; filter: grayscale(1) brightness(1.9) contrast(.85); }
+  .gcard--v3 .gsplit__h--a { clip-path: polygon(0 0, 100% 0, 100% 42%, 0 58%); }
+  .gcard--v3 .gsplit__h--b { clip-path: polygon(0 58%, 100% 42%, 100% 100%, 0 100%); }
+  .gcard--v3 .gsplit__h--a::before { top: 0; height: 58%; }
+  .gcard--v3 .gsplit__h--b::before { top: 42%; bottom: 0; }
+  .gcard--v3 .gsplit__face { position: absolute; left: 0; width: 100%;
+    object-fit: cover; object-position: 50% 6%; }
+  .gcard--v3 .gsplit__h--a .gsplit__face { top: 0; height: 58%; }
+  .gcard--v3 .gsplit__h--b .gsplit__face { top: 50%; height: 50%; }
+  .gcard--v3 .gsplit__seam { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .gcard--v3 .gsplit__seam svg { width: 100%; height: 100%; display: block; }
+  .gcard--v3 .gsplit__seam line { stroke: #0e0f11; stroke-width: 3; }
+  .gcard--v3 .gsplit__tag { position: absolute; z-index: 4; line-height: 1;
+    color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.95); }
+  .gcard--v3 .gsplit__tag b { display: block; font-size: 13px; font-weight: 700; }
+  .gcard--v3 .gsplit__tag small { display: block; margin-top: 2px; font-size: 10px;
+    font-weight: 800; letter-spacing: .04em; color: #c9ccd2; }
+  .gcard--v3 .gsplit__tag .grank { display: inline; position: static; width: auto;
+    margin: 0; padding: 0; font: inherit; font-style: normal; color: #e3b341; }
+  .gcard--v3 .gsplit__tag--a { left: 8px; top: calc(58% - 37px); text-align: left; }
+  .gcard--v3 .gsplit__tag--b { right: 10px; bottom: 7px; text-align: right; }
+  .gcard--v3 .gside--r .gsplit__tag--a { left: auto; right: 8px; text-align: right; }
+  .gcard--v3 .gside--r .gsplit__tag--b { right: auto; left: 10px; text-align: left; }
+  .gcard--v3 .gsplit__tag:not(:has(small)) { font-size: 28px; font-weight: 800;
+    color: rgba(255,255,255,.34); }
   /* no headshot: his initials stand over the school's own colour and mark */
   .gcard.gcard--v3 .gnoface { display: flex; align-items: center;
     justify-content: center; width: 100%; min-height: 140px; flex: 1;
