@@ -1372,7 +1372,11 @@
       LEAGUES.forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
       var star = {}, c = 0;
       order.forEach(function (k) { if (n.star[k] && c < MAXSTAR) { star[k] = 1; c++; } });
-      return { order: order, star: star, at: +n.at || 0 };
+      /* no stars that he did not take off himself is the first visit's set:
+         the phone came up with only the X&O and the trophy (Jose, Dec 16,
+         2026). A save made by his own tap carries v: 2 */
+      if (!c && n.v !== 2) { star = { ufc: 1, cfb: 1, nfl: 1 }; }
+      return { order: order, star: star, at: +n.at || 0, v: n.v === 2 ? 2 : 0 };
     }
     try { var got = clean(JSON.parse(localStorage.getItem(KEY) || "null")); if (got) NAV = got; } catch (e) {}
     function tab(lg) { return sbar.querySelector('.sptab[data-lg="' + lg + '"]'); }
@@ -1392,7 +1396,7 @@
       setTimeout(markNow, 360);
     }
     function save() {
-      NAV.at = Date.now();
+      NAV.at = Date.now(); NAV.v = 2;
       try { localStorage.setItem(KEY, JSON.stringify(NAV)); } catch (e) {}
       try {
         fetch(ARENAQ(), { method: "POST", headers: { "content-type": "application/json" },
@@ -1478,6 +1482,10 @@
         drag.y0 += next.offsetHeight; drag.top0 += next.offsetHeight;
         drag.row.style.transform = "translateY(" + (e.clientY - drag.y0) + "px)";
       }
+      /* the nav follows the list while the row is still held (Jose, Dec 16,
+         2026: "when they are starred they should switch too") */
+      var live = [].map.call(list.children, function (r) { return r.dataset.k; });
+      if (live.join() !== NAV.order.join()) { NAV.order = live; drag.row._moved = true; layout(); }
     });
     function end(e) {
       clearTimeout(holdT);
@@ -1487,7 +1495,9 @@
         row.classList.remove("lift"); list.classList.remove("dragging");
         row.style.transform = "";
         var order = [].map.call(list.children, function (r) { return r.dataset.k; });
-        if (order.join() !== NAV.order.join()) { NAV.order = order; save(); layout(); }
+        var moved = row._moved || order.join() !== NAV.order.join();
+        row._moved = false;
+        if (moved) { NAV.order = order; save(); layout(); }
         down = null;
         if (e) { list._noTap = true; setTimeout(function () { list._noTap = false; }, 50); }
         return;

@@ -2717,8 +2717,8 @@
     var root = document.documentElement;
     var bar = document.createElement("div");
     bar.id = "midtabs"; bar.className = "midtabs"; bar.setAttribute("role", "tablist"); bar.hidden = true;
-    bar.innerHTML = '<button type="button" role="tab" data-mt="day" aria-label="Today">' + dayIcon() + '</button>' +
-      '<button type="button" role="tab" data-mt="bets">My Bets</button>';
+    bar.innerHTML = '<div class="midtabs__row"><button type="button" role="tab" data-mt="day">Today</button>' +
+      '<button type="button" role="tab" data-mt="bets">My Bets</button></div>';
     document.body.appendChild(bar);
     var CHEV = function (d) {
       return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? "M14.5 5.5L8 12l6.5 6.5" : "M9.5 5.5L16 12l-6.5 6.5") +
@@ -2728,7 +2728,7 @@
     head.className = "betday"; head.id = "betday";
     head.innerHTML = '<button type="button" data-bd="-1" aria-label="Earlier day">' + CHEV(-1) + '</button><b></b>' +
       '<button type="button" data-bd="1" aria-label="Later day">' + CHEV(1) + '</button>';
-    legs.parentNode.insertBefore(head, legs);
+    bar.appendChild(head);
     var cur = "day";
     try { cur = sessionStorage.getItem("arena.midtab") === "bets" ? "bets" : "day"; } catch (e) {}
     /* every day a slip was placed on, oldest first, and today last */
@@ -2742,7 +2742,26 @@
       out.push(tk);
       return out;
     }
-    window._betDayDraw = function () {
+    /* TODAY: the day page's own rail, read and stepped through */
+    function dayTabs() { return [].slice.call(document.querySelectorAll("#daybar .dtab")); }
+    function dayDraw() {
+      var T = dayTabs(), on = T.filter(function (t) { return t.getAttribute("aria-selected") === "true"; })[0];
+      var i = T.indexOf(on), k = on ? on.dataset.day : dayKeyOf(new Date().toISOString());
+      head.querySelector("b").textContent = k === dayKeyOf(new Date().toISOString()) ? "Today" : k;
+      head.querySelector('[data-bd="-1"]').disabled = i <= 0;
+      head.querySelector('[data-bd="1"]').disabled = i < 0 || i >= T.length - 1;
+    }
+    function dayStep(d) {
+      var T = dayTabs(), i = T.findIndex(function (t) { return t.getAttribute("aria-selected") === "true"; });
+      var to = T[i + d];
+      if (to) to.click();
+      dayDraw();
+    }
+    var dbar0 = document.getElementById("daybar");
+    if (dbar0) new MutationObserver(function () { if (cur === "day" && sport === "all") dayDraw(); })
+      .observe(dbar0, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-selected"] });
+    window._betDayDraw = function () { if (cur === "bets") betDraw(); };
+    function betDraw() {
       var L = days(), k = BETDAY || betKey(), i = L.indexOf(k);
       var lab = head.querySelector("b");
       if (k === betKey()) lab.textContent = "Today";
@@ -2767,7 +2786,7 @@
     }
     head.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-bd]");
-      if (b && !b.disabled) step(+b.dataset.bd);
+      if (b && !b.disabled) { if (cur === "bets") step(+b.dataset.bd); else dayStep(+b.dataset.bd); }
     });
     /* a swipe across the slips: to the right is the day before, the way the
        day page goes; a row of faces wider than its card keeps its own */
@@ -2789,7 +2808,8 @@
       bar.hidden = !on;
       root.classList.toggle("midon", on);
       root.classList.toggle("betsmode", on && cur === "bets");
-      bar.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.mt === cur ? "true" : "false"); });
+      bar.querySelectorAll("[data-mt]").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.mt === cur ? "true" : "false"); });
+      if (on) { if (cur === "bets") betDraw(); else dayDraw(); }
     }
     function show(k) {
       var was = cur;
