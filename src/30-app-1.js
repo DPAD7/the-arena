@@ -769,6 +769,10 @@
             bank: (typeof BANKMET !== "undefined" && BANKMET && typeof BANK === "object" && BANK) || null};
   }
   var APPLYING = false;
+  /* the store has been read once on this device: until then nothing goes
+     up. A write before the read carried whole fields (no LASTSYNC yet), and
+     a fresh browser's empty ones would have replaced his (Dec 16, 2026) */
+  var PULLED = false;
   function pushState() {
     /* while a read of the store is being laid onto the page, the page is
        half old and half new: a save asked for then waits until the read is
@@ -795,7 +799,8 @@
     });
     journalNow();
     clearTimeout(pushTimer);
-    pushTimer = setTimeout(function () {
+    pushTimer = setTimeout(function go() {
+      if (!PULLED) { pushTimer = setTimeout(go, 1000); return; }
       /* only the marks this device changed go up, laid over what the site
          holds: sending the whole copy let a device left open put back gold
          he had taken off on another (Jose, Sep 28, 2026). Every change of the
@@ -861,6 +866,7 @@
         ["hidden", "placed", "picks", "ring", "stars", "bank"].forEach(function (k) {
           if (j[k] !== undefined && j[k] !== null) LASTSYNC[k] = JSON.stringify(j[k]);
         });
+        PULLED = true;
         /* the first time a device meets the store it hands over what it was
            already holding, so nothing any of them had is lost. After that the
            store is the truth, and an unhide travels the way a hide does */

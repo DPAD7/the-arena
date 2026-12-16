@@ -67,6 +67,18 @@ export async function onRequest({ request, env }) {
     try { held0 = JSON.parse((await store(env).get(SLOT)) || "null"); } catch (e) { held0 = null; }
     held0 = held0 || { hidden: {}, placed: {}, picks: {}, ring: {}, stars: {}, bank: null };
     const obj = (k) => body && body[k] && typeof body[k] === "object" ? body[k] : null;
+    /* a headless browser is a test, never him: it reads, it does not write.
+       Two test runs on Dec 16, 2026 were the suspects when his nav stars went
+       twice; whatever they were, no test may touch his marks */
+    const ua = request.headers.get("user-agent") || "";
+    if (/HeadlessChrome|Playwright|Puppeteer/i.test(ua)) return ok({ at: held0.at || 0, refused: "headless" });
+    /* the nav is written only by his own star or drag (v: 2), and an empty
+       nav only when he took the last star off himself (none: 1) -- a nav from
+       a page's load, a migration or a fallback is refused (Dec 16, 2026) */
+    if (body && "nav" in body) {
+      const n = obj("nav"), stars = n && n.star && typeof n.star === "object" ? Object.keys(n.star).filter((k) => n.star[k]) : [];
+      if (!n || n.v !== 2 || !Array.isArray(n.order) || (!stars.length && n.none !== 1)) delete body.nav;
+    }
     const keep = {
       hidden: obj("hidden") || held0.hidden || {},
       placed: obj("placed") || held0.placed || {},
@@ -79,6 +91,8 @@ export async function onRequest({ request, env }) {
       bank: obj("bank") || held0.bank || null,
       /* the leagues starred into the nav and their order (Dec 16, 2026) */
       nav: obj("nav") || held0.nav || null,
+      /* who wrote the nav, the last ten times: when, and the browser */
+      navlog: obj("nav") ? [{ t: Date.now(), ua: ua.slice(0, 160), n: Object.keys(obj("nav").star || {}).join(",") }].concat(held0.navlog || []).slice(0, 10) : (held0.navlog || []),
       at: Date.now()
     };
     /* a patch: the entries one device changed, laid over the list held */

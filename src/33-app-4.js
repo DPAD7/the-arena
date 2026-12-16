@@ -1472,7 +1472,9 @@
          the phone came up with only the X&O and the trophy (Jose, Dec 16,
          2026). A save made by his own tap carries v: 2 */
       if (!c && n.v !== 2) { star = { ufc: 1, cfb: 1, nfl: 1 }; }
-      return { order: order, star: star, at: +n.at || 0, v: n.v === 2 ? 2 : 0 };
+      var out = { order: order, star: star, at: +n.at || 0, v: n.v === 2 ? 2 : 0 };
+      if (n.none === 1 && !c) out.none = 1;
+      return out;
     }
     try { var got = clean(JSON.parse(localStorage.getItem(KEY) || "null")); if (got) NAV = got; } catch (e) {}
     function tab(lg) { return sbar.querySelector('.sptab[data-lg="' + lg + '"]'); }
@@ -1491,8 +1493,14 @@
       requestAnimationFrame(markNow);
       setTimeout(markNow, 360);
     }
-    function save() {
+    /* the only write: his own star tap or row drag (a trusted event). A
+       load, a migration, a fallback or a render never writes the nav; with
+       no star left it says so (none: 1), or the site refuses it (Dec 16,
+       2026: his stars went twice) */
+    function save(e) {
+      if (!e || !e.isTrusted) return;
       NAV.at = Date.now(); NAV.v = 2;
+      if (starred().length) delete NAV.none; else NAV.none = 1;
       try { localStorage.setItem(KEY, JSON.stringify(NAV)); } catch (e) {}
       try {
         fetch(ARENAQ(), { method: "POST", headers: { "content-type": "application/json" },
@@ -1537,11 +1545,11 @@
       say.textContent = s; say.classList.add("on");
       clearTimeout(sayT); sayT = setTimeout(function () { say.classList.remove("on"); }, 2400);
     }
-    function toggle(k) {
+    function toggle(k, e) {
       if (NAV.star[k]) delete NAV.star[k];
       else if (starred().length >= MAXSTAR) { hint("The nav is full: unstar one first"); return; }
       else NAV.star[k] = 1;
-      save(); draw(); layout();
+      save(e); draw(); layout();
     }
     /* a tap opens the league; held, the row lifts and follows the finger */
     var drag = null, holdT = null, down = null;
@@ -1549,12 +1557,12 @@
       var row = e.target.closest(".lgrow");
       if (!row || e.button > 0) return;
       if (e.target.closest(".lgstar")) return;
-      down = { row: row, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+      down = { row: row, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, real: e.isTrusted };
       clearTimeout(holdT);
       holdT = setTimeout(function () {
         if (!down || down.moved) return;
         var r = row.getBoundingClientRect();
-        drag = { row: row, y0: down.y, top0: r.top, h: r.height };
+        drag = { row: row, y0: down.y, top0: r.top, h: r.height, real: down.real };
         try { row.setPointerCapture(down.id); } catch (e2) {}
         row.classList.add("lift"); list.classList.add("dragging");
         if (navigator.vibrate) navigator.vibrate(10);
@@ -1586,14 +1594,14 @@
     function end(e) {
       clearTimeout(holdT);
       if (drag) {
-        var row = drag.row;
+        var row = drag.row, real = drag.real;
         drag = null;
         row.classList.remove("lift"); list.classList.remove("dragging");
         row.style.transform = "";
         var order = [].map.call(list.children, function (r) { return r.dataset.k; });
         var moved = row._moved || order.join() !== NAV.order.join();
         row._moved = false;
-        if (moved) { NAV.order = order; save(); layout(); }
+        if (moved) { NAV.order = order; save({ isTrusted: real }); layout(); }
         down = null;
         if (e) { list._noTap = true; setTimeout(function () { list._noTap = false; }, 50); }
         return;
@@ -1607,7 +1615,7 @@
       if (list._noTap) return;
       var st = e.target.closest(".lgstar"), row = e.target.closest(".lgrow");
       if (!row) return;
-      if (st) { toggle(row.dataset.k); return; }
+      if (st) { toggle(row.dataset.k, e); return; }
       var t = tab(row.dataset.k);
       if (t) t.click();
     });
@@ -1619,7 +1627,8 @@
     };
     window._navLayout = layout;
     window._navState = function () { return JSON.parse(JSON.stringify(NAV)); };
-    window._navSet = function (n) { var c = clean(n); if (c) { NAV = c; save(); draw(); layout(); } };
+    /* this device only: never a write to the site */
+    window._navSet = function (n) { var c = clean(n); if (c) { NAV = c; try { localStorage.setItem(KEY, JSON.stringify(NAV)); } catch (e) {} draw(); layout(); } };
     layout();
     window._lgSync();
   })();
