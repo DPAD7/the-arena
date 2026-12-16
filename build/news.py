@@ -49,7 +49,7 @@ NOW = dt.datetime.now(dt.timezone.utc)
 
 # a headline that says he will not play; the ones that say he will are read
 # first and win, so "won't miss" and "cleared" never mark a man out
-NOT_OUT = re.compile(r"won'?t miss|not expected to miss|avoids|cleared|return(s|ing)? |set to return|"
+NOT_OUT = re.compile(r"breaks? out|broke out|breakout|won'?t miss|not expected to miss|avoids|cleared|return(s|ing)? |set to return|"
                      r"no long-term|could play|expected to play|will play|practic", re.I)
 # back in the lineup: read before IR, since "activated from IR" names it
 ACTIVE = re.compile(r"\bactivat|\bwill play\b|\bset to play|cleared to play|expected to play|\bto play (thursday|friday|saturday|sunday|monday|tonight)", re.I)
@@ -281,6 +281,38 @@ def played_since(pid, club, since):
     return False
 
 
+PLAYED = None
+
+
+def played_after(pid, since):
+    """Did he take a snap in a game final after `since`? Read off the box
+    score's own players in site/final/, never the raw text: a final's summary
+    lists the injured men too, so his id in it is not him on the field."""
+    global PLAYED
+    if PLAYED is None:
+        PLAYED = {}
+        fdir = os.path.join(D, "site", "final")
+        for f in os.listdir(fdir) if os.path.isdir(fdir) else []:
+            try:
+                j = json.load(open(os.path.join(fdir, f)))
+                when = ((j.get("header") or {}).get("competitions") or [{}])[0].get("date") or ""
+            except (OSError, ValueError, IndexError, AttributeError):
+                continue
+            for t in (j.get("boxscore") or {}).get("players") or []:
+                for st in t.get("statistics") or []:
+                    for a in st.get("athletes") or []:
+                        aid = str((a.get("athlete") or {}).get("id") or "")
+                        if aid and when > PLAYED.get(aid, ""):
+                            PLAYED[aid] = when
+    return PLAYED.get(str(pid), "") > (since or "")
+
+
+def club_played_after(club, since):
+    """Has his club played a game final after `since`?"""
+    played_since("", "", "")          # loads FINALS
+    return any(when > (since or "") and club in clubs for when, clubs, _ in FINALS or [])
+
+
 def fold(n):
     import unicodedata
     n = unicodedata.normalize("NFD", n or "")
@@ -435,6 +467,10 @@ def main():
                 inj = pl.get("injury") or {}
                 st = SCORE_ST.get(str(inj.get("status") or "").upper())
                 if not st:
+                    # theScore no longer lists him: a mark it put down goes
+                    if (held.get(pid) or {}).get("src", "").startswith("theScore"):
+                        del held[pid]
+                        moved.append("%s %s cleared (theScore lists no injury)" % (g[ci], name))
                     break
                 try:
                     when = dt.datetime.strptime(inj.get("updated_at") or "", "%a, %d %b %Y %H:%M:%S %z").astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
@@ -610,6 +646,44 @@ def main():
             del held[pid]
             moved.append("%s %s let go, misread (%s)" % ((club_of.get(pid) or report.get(pid) or ("", ""))[0], name, full))
 
+    # any held mark, whatever it says, lets go once he has played since it
+    # was written: Keelon Russell kept theScore's Nov 21 "Out (Undisclosed)"
+    # through the Iron Bowl he started and onto his bowl card, because only a
+    # game-day designation ever let go (Jose, Dec 16, 2026: "Alabama is hurt
+    # or Russell is hurt?")
+    for pid in list(held):
+        if played_after(pid, held[pid].get("since") or ""):
+            moved.append("%s let go, played since %s" % (pid, (held[pid].get("src") or "")[:60]))
+            del held[pid]
+    # and an NFL man ESPN no longer lists lets go once his club has played
+    # since the mark, or two days on (Sam Darnold held Out two days off
+    # "breaks out with 5 TDs", Dec 14, 2026): the news is held only until ESPN
+    # catches up, and a report that has caught up and dropped him is the
+    # newer word. (College has no ESPN report -- ESPN lists no college man
+    # hurt at all -- so theScore's own roster is the word there, above.)
+    # The league's report leaves out men on IR (Hurts, Watson, Lock), so the
+    # word asked is the man's own ESPN entry, the one wire.py reads.
+    nfl_ids = {str(q["id"]) for room in depth.values() for q in room.get("qbs") or []}
+    for pid in [p for p in held if p in nfl_ids and p not in report]:
+        club = (club_of.get(pid) or ("", ""))[0]
+        # a day or two's grace: the news is read before ESPN's entry is
+        # written, and that head start is the point of reading it
+        since = held[pid].get("since") or ""
+        try:
+            stale = NOW - dt.datetime.fromisoformat(since.replace("Z", "+00:00")) > dt.timedelta(hours=48)
+        except ValueError:
+            stale = True
+        if not club or not (stale or club_played_after(club, since)):
+            continue
+        try:
+            r = rq.get("https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/%d/athletes/%s"
+                       % (NOW.year if NOW.month >= 3 else NOW.year - 1, pid), impersonate="chrome", timeout=20)
+            listed = r.status_code != 200 or bool((r.json() or {}).get("injuries"))
+        except Exception:
+            listed = True          # no answer is not a clean bill of health
+        if not listed:
+            moved.append("%s %s let go, ESPN lists no injury" % (club, (club_of.get(pid) or ("", ""))[1]))
+            del held[pid]
     # a held mark lets go once the date he was due back has passed
     today = NOW.date().isoformat()
     for pid in [p for p, h in held.items() if h.get("returns") and h["returns"] < today]:

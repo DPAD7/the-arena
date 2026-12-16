@@ -1619,10 +1619,10 @@
   /* Questionable is a caution and Out is a fact, and the mark says which
      without being read: the man who does not play goes solid (Jose, Sep 22,
      2026). The letter itself rides in the title, which is ESPN's own. */
-  /* on the club line under a passer's name it is that line's height
-     (Jose, Dec 16, 2026: "#13 ALA" and the mark on one line) */
-  .gcard--v3 .h2hnm .gschool .hurt { width: 12px; height: 12px; margin: 0 0 0 4px;
-    vertical-align: -2px; }
+  /* beside a passer's name on a card it stands the name's cap height, its
+     foot on the name's baseline (Jose, Dec 16, 2026) */
+  .gcard.gcard--v3 .h2hnm > .hurt { width: .7em; height: .7em; margin: 0 0 0 .25em;
+    vertical-align: baseline; }
   .hurt--nogo { opacity: 1; }
   .hurt:not(.hurt--nogo) { opacity: .62; }
   /* ---- the fixture card: the mock's own measurements ---------------------

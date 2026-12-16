@@ -1477,14 +1477,14 @@
       if (had) had.remove();
       /* beside the head-to-head price on its inner side, as on the NFL card --
          at the end it fell under the school and sat mid-card (Jose, Oct 9, 2026) */
-      /* where a club line stands under the name (#13 ALA), the mark rides
-         the end of that line at its own height -- at the end of the name
-         block it fell to a row of its own and lifted the name (Jose, Dec 16,
-         2026). Any card with the line gets it; one without keeps it by the name */
-      var od = nm.querySelector(".h2hodds"), sch = nm.querySelector(".gschool");
-      if (sch) sch.insertAdjacentHTML("beforeend", want);
+      /* right after his name, on the name's own line, every league: at the
+         end of the name block it fell to a row of its own under the school
+         and lifted the name, and on the school line it read as the school
+         hurt (Jose, Dec 16, 2026: "Alabama is hurt or Russell is hurt?") */
+      var tx = nm.querySelector(".h2hnmtx"), od = nm.querySelector(".h2hodds");
+      if (tx) tx.insertAdjacentHTML("afterend", want);
       else if (od) od.insertAdjacentHTML(p[0] === "l" ? "afterend" : "beforebegin", want);
-      else nm.insertAdjacentHTML("beforeend", want);
+      else nm.insertAdjacentHTML("afterbegin", want);
       var mk = nm.querySelector(".hurt");
       if (mk) mk.dataset.said = want;
       /* the mark takes room on the line: the name fits again around it */
