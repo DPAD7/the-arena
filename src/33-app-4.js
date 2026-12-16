@@ -1123,14 +1123,13 @@
     }).join("");
     var wn = nbWhen(card.dataset.kick);
     var next = (w === "l" ? "@ " : "vs ") + (op.ab || "") + ", " + wn.wd.charAt(0) + wn.wd.slice(1).toLowerCase() + " " + wn.hm;
-    NBQL.innerHTML = '<div class="ql-card ql-card--in nbalog"><div class="ql-hd">' + nbThumb(p, 46, "qsface") + "<div><b>" + nbEsc(p.name) + "</b><i>" + nbEsc(me.ab || "") + " · " + nbEsc(p.pos) +
+    NBQL.innerHTML = '<div class="ql-card nbalog"><div class="ql-hd">' + nbThumb(p, 46, "qsface") + "<div><b>" + nbEsc(p.name) + "</b><i>" + nbEsc(me.ab || "") + " · " + nbEsc(p.pos) +
       (p.inj ? " · " + nbEsc(p.inj) : "") + " · next: " + nbEsc(next) + "</i></div></div>" +
       '<div class="ql-sum"><div><b>' + f1(p.pts) + "</b><span>PTS</span></div><div><b>" + f1(p.reb) + "</b><span>REB</span></div><div><b>" + f1(p.ast) +
       "</b><span>AST</span></div><div><b>" + f1(p.tpm) + "</b><span>3PM</span></div><div><b>" + (p.dd || 0) + "</b><span>DD</span></div></div>" +
       (rows ? '<table class="ql-t"><tr><th>Date</th><th>Result</th><th>Opp</th><th>PTS</th><th>REB</th><th>AST</th><th>3PM</th></tr>' + rows + "</table>" : '<div class="ql-none">No games played yet</div>') +
       "</div>";
-    var cd = NBQL.querySelector(".ql-card"), r = card.getBoundingClientRect();
-    cd.style.position = "fixed"; cd.style.left = r.left + "px"; cd.style.width = r.width + "px"; cd.style.top = Math.max(8, r.top) + "px"; cd.style.maxHeight = "none";
+    /* centered, the same sheet the passers and fighters open (cards are universal) */
     NBQL.hidden = false; NBQLAT = Date.now(); document.documentElement.classList.add("qblog-on");
   }
   /* the bar chart: the game's numbers -- the clubs, then the two men on the card */
