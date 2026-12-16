@@ -1653,7 +1653,9 @@
     page.setAttribute("role", "region"); page.setAttribute("aria-label", "Leagues");
     page.innerHTML = '<div class="lgwrap"><div class="lghead"><h2>My Leagues</h2><span class="lgsay" id="lgsay"></span></div>' +
       '<p class="lgsub">Star a league to put it in the nav, three at most. Hold a row and drag it to reorder.</p>' +
-      '<div class="lglist" id="lglist"></div></div>';
+      '<div class="lglist" id="lglist"></div>' +
+      /* Icons8's free license asks for this link wherever their icon is used */
+      '<p class="lgsub lgcredit"><a href="https://icons8.com" target="_blank" rel="noopener">Icons by Icons8</a></p></div>';
     document.body.appendChild(page);
     /* a finger on the page is the page's: the board's day swipe never sees it */
     ["touchstart", "touchmove", "touchend"].forEach(function (k) {

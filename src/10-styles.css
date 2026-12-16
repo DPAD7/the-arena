@@ -672,6 +672,8 @@
     opacity: 0; transition: opacity .2s ease; }
   .lgsay.on { opacity: 1; }
   .lgsub { margin: 6px 4px 16px; color: #8e8e93; font-size: 14px; line-height: 1.35; }
+  .lgcredit { margin: 18px 4px 0; font-size: 12px; text-align: center; }
+  .lgcredit a { color: inherit; text-decoration: none; }
   .lglist { border-radius: 16px; background: #1c1c1e; border: 1px solid rgba(255,255,255,.08); padding: 0 14px; }
   .lgrow { position: relative; display: flex; align-items: center; gap: 14px; height: 66px; background: #1c1c1e;
     border-top: 1px solid rgba(255,255,255,.08); touch-action: none; cursor: pointer;
