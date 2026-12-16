@@ -5065,18 +5065,19 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .gcard--nba .h2hnm .gschool { display: block; margin-top: 3px; }
 .gcard--nba .nbarow .gmk { flex-direction: row; gap: 1px; }
 .gcard--nba .nbarow .gmk svg, .gcard--nba .nbarow .gmk .nbico { width: 19px; height: 19px; flex: none; }
+.gcard.gcard--nba .nbarow .gmk svg.rico { width: 28px !important; height: 28px !important; }
+.gcard.gcard--v3:not(.gcard--bout) .gstack .gvmid .gmk svg.rico { width: 28px !important; height: 27px !important; }
 .gcard--nba .nbarow .gmk--vs svg { width: 22px; height: 18px; }
-.gcard--nba .nbarow .grn { display: block !important; font-size: 7px; letter-spacing: -0.02em; }
-/* the rung rides inside its mark: a white rounded square, dark figures, set
-   on the icon's bottom corner half on the picture with a rim in the card's
-   own ground -- the way the W and the L ride a fighter's face. Every row
-   mark with a rung wears it: the NBA rows and the football 1+/2+ rows alike
-   (Jose, Dec 16, 2026: "put the number inside the icon itself") */
-.gcard--v3:not(.gcard--bout) .gmk:has(> .grn:not([hidden])) { position: relative; overflow: visible; }
-.gcard--v3:not(.gcard--bout) .gmk > .grn:not([hidden]) { position: absolute; right: 1px; bottom: -3px; display: block !important;
-  min-width: 13px; padding: 1.5px 2px 1px; border-radius: 4px; background: #fff; color: #111;
-  font: 800 9px/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: -0.02em; text-align: center;
-  box-shadow: 0 0 0 1.5px #161719; pointer-events: none; }
+/* the rung drawn inside its mark (rungIco): the number alone, green, its
+   black edge knocking out the lines behind it. The old badge's text stays in
+   the markup for whatever reads it but is never painted; where a live count
+   answers the rungs (.grn[hidden]) the number goes with it
+   (Jose, Dec 16, 2026, iconmock/m5.html) */
+.gnum { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 800; font-style: normal; fill: #3fdc6b;
+  stroke: #000; stroke-width: 2.2; paint-order: stroke; stroke-linejoin: round; letter-spacing: -0.04em; }
+.gknock { fill: #000; }
+.gcard--v3:not(.gcard--bout) .gmk:has(> .rico) > .grn { display: none !important; }
+.gcard--v3 .gmk:has(> .grn[hidden]) .gnum { display: none; }
 .gcard--nba .gside img.glogo { display: none !important; }
 .gcard--nba .nbacar { -webkit-touch-callout: none; }
 /* the player selector: the day selector stood on its end */
@@ -5147,6 +5148,7 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .nbamore .mktrow--head span:first-child { justify-content: flex-start; } .nbamore .mktrow--head span:last-child { justify-content: flex-end; }
 .nbamore .nbmface { border-radius: 8px; background: #26272b; border: 1px solid rgba(255,255,255,.18); }
 .nbamore .mktmk svg { width: 20px; height: 20px; color: #fff; }
+.nbamore .mktmk svg.rico { width: 28px; height: 28px; }
 .nbamore .nbms { margin-bottom: 8px; }
 .nbamore .nbms .mktrow--head { color: #fff; padding-top: 10px; }
 .nbamore .nbms .mktrow--head span:first-child, .nbamore .nbms .mktrow--head span:last-child { color: #8e8e93; }

@@ -138,6 +138,40 @@
 
   var BALLSVG = '<svg viewBox="0 0 50 50" aria-hidden="true"><use href="#fb"/></svg>';
   var RUSHSVG = '<svg class="rushmk" viewBox="0 0 52 47" aria-hidden="true"><use href="#rush"/></svg>';
+  /* the rung drawn INSIDE its row's mark: the number alone, no plus, green,
+     centered, with a black edge knocking out the lines behind it. Every row
+     with a rung wears it, NBA and football alike, before, during and after
+     (Jose, Dec 16, 2026: the white corner badge was rejected; his mock is
+     iconmock/m5.html). The fight rows keep their words. */
+  function rungBall(cx, cy, r) {
+    var f = function (v) { return v.toFixed(2); }, a = 0.711 * r, c = 0.356 * r, e = 0.422 * r;
+    return '<g stroke-width="' + (r > 3 ? 1.08 : 0.55) + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>' +
+      '<path d="M' + f(cx - r) + " " + f(cy) + "H" + f(cx + r) + "M" + f(cx) + " " + f(cy - r) + "V" + f(cy + r) +
+      "M" + f(cx - a) + " " + f(cy - a) + "C" + f(cx - c) + " " + f(cy - e) + " " + f(cx - c) + " " + f(cy + e) + " " + f(cx - a) + " " + f(cy + a) +
+      "M" + f(cx + a) + " " + f(cy - a) + "C" + f(cx + c) + " " + f(cy - e) + " " + f(cx + c) + " " + f(cy + e) + " " + f(cx + a) + " " + f(cy + a) + '"/></g>';
+  }
+  function rungIco(k, n) {
+    var t = function (x, y, fs) {
+      return '<text class="gnum" x="' + x + '" y="' + y + '" font-size="' + fs + '" text-anchor="middle">' + n + "</text>";
+    };
+    var o = ' fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+    if (k === "pts") return '<svg class="rico rico--pts" viewBox="-0.375 -0.375 24.75 24.75"' + o + ' stroke-width="1.08">' +
+      '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.2 2.6 3.2 10.2 0 12.8M18.4 5.6c-3.2 2.6-3.2 10.2 0 12.8" opacity=".45"/>' +
+      '<rect class="gknock" x="5.2" y="8" width="13.6" height="8" rx="2" stroke="none"/>' + t(12, 15.1, 8.6) + "</svg>";
+    if (k === "tpm") return '<svg class="rico rico--tpm" viewBox="0.25 2.6 23.5 23.5"' + o + ' stroke-width="1.08">' +
+      '<path d="M1.5 21.5h21"/><path d="M2.5 21.5v-4a9.5 9.5 0 0 1 19 0v4"/>' + rungBall(20.6, 6.4, 2.7) + t(12, 20.4, 9.5) + "</svg>";
+    if (k === "reb") return '<svg class="rico rico--reb" viewBox="0 0 24 24"' + o + ' stroke-width="1.08">' +
+      '<rect x="2" y="1.5" width="20" height="12" rx="1.6"/><path d="M6.5 13.5h11"/><path d="M7.5 13.5l1.6 8h5.8l1.6-8"/>' +
+      '<path d="M10.2 13.5l.6 8M13.8 13.5l-.6 8M8.4 17.5h7.2"/>' + t(12, 11, 8.4) + "</svg>";
+    if (k === "ast") return '<svg class="rico rico--ast" viewBox="0 0 20 20"' + o + ' stroke-width="1.02">' +
+      rungBall(3.8, 14.6, 2.4) + rungBall(16.2, 14.6, 2.4) +
+      '<path d="M5.4 11.2C7.6 4.6 12.4 4.6 14.6 11"/><path d="M11.6 9.6l3 1.6 1.4-3.1"/>' + t(10, 16.6, 5.6) + "</svg>";
+    /* football: the touchdown arms and the runner, the number where it reads */
+    if (k === "rush") return '<svg class="rushmk rico" viewBox="0 0 52 47" aria-hidden="true"><use href="#rush"/>' + t(RUSHNUM[0], RUSHNUM[1], RUSHNUM[2]) + "</svg>";
+    return '<svg class="rico" viewBox="0 0 50 50" aria-hidden="true"><use href="#fb"/>' + t(BALLNUM[0], BALLNUM[1], BALLNUM[2]) + "</svg>";
+  }
+  var BALLNUM = [25, 18.5, 24], RUSHNUM = [44, 21, 24];
+  window.rungIco = rungIco;
   function ballChip(n, slot) {
     return '<span class="ptdbtn ptdbtn--n' + n + '">' +
       '<i class="ntick ntick--n' + n + ' ball">' + BALLSVG + '</i>' +
@@ -1863,7 +1897,7 @@
       for (var i = 1; i <= rungs; i++) {
         /* the rung reads either side of its mark, so the row is even
            (Jose, Sep 21, 2026) */
-        out += '<i class="gmk">' + (runrow ? RUSHSVG : BALLSVG) +
+        out += '<i class="gmk">' + rungIco(runrow ? "rush" : "fb", i) +
                '<em class="grn">' + i + '+</em></i>';
       }
       mid.innerHTML = out;

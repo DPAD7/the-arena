@@ -957,7 +957,7 @@
         return '<span class="gh2h">' + b + n + "</span>";
       };
       stack.insertAdjacentHTML("beforeend", '<div class="gline nbarow" data-k="' + R[0] + '">' + cell("l") +
-        '<i class="gmk">' + NBICO[R[0]] + '<em class="grn">' + R[1] + "+</em></i>" + cell("r") + "</div>");
+        '<i class="gmk">' + window.rungIco(R[0], R[1]) + "</i>" + cell("r") + "</div>");
     });
     if (typeof markSaved === "function") markSaved(card);
     if (st !== "pre") lockOne(card);
@@ -1282,7 +1282,7 @@
       if (!A.length && !B.length) return;
       var ms = '<div class="mkt nbms">' + head(A.length ? nbAvg(L, k).toFixed(1) + " AVG" : "", B.length ? nbAvg(R, k).toFixed(1) + " AVG" : "", NBSTATN[k]);
       for (var i = 0; i < Math.max(A.length, B.length); i++) {
-        ms += row(A[i] != null ? nbBtn(nbDk(L, k, A[i]), nbLast(L) + " " + A[i] + "+ " + NBSTATL[k], A[i] + "+") : GHOST, lab("", NBICO[k]),
+        ms += row(A[i] != null ? nbBtn(nbDk(L, k, A[i]), nbLast(L) + " " + A[i] + "+ " + NBSTATL[k], A[i] + "+") : GHOST, lab("", A[i] != null && B[i] != null && A[i] !== B[i] ? NBICO[k] : window.rungIco(k === "pra" ? "pts" : k, A[i] != null ? A[i] : B[i])),
                   B[i] != null ? nbBtn(nbDk(R, k, B[i]), nbLast(R) + " " + B[i] + "+ " + NBSTATL[k], B[i] + "+") : GHOST);
       }
       panes.push([NBTAB[k], ms + "</div>"]);
