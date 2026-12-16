@@ -3705,6 +3705,9 @@
   .slmk--run { color: #ffffff; }
   .slmk--run svg { width: 22px; height: 22px; display: block; }
   .slmk--m svg { width: 20px; height: 20px; display: block; color: var(--ink); }
+  .slmk--nba img, .slmk--nba svg { width: 20px !important; height: 20px !important; display: block; filter: none !important; opacity: 1 !important; }
+  .slmk--nba .nbico--dd { width: 25px !important; height: 20px !important; object-fit: contain; }
+  .slmk--nba:has(.nbico--dd) { width: 25px; }
   .slipcard {
     border: 1px solid var(--edge); border-radius: 14px; padding: 12px 14px 11px;
     margin: 2px 0 10px; background: rgba(255,255,255,0.03);

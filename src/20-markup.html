@@ -1666,6 +1666,8 @@
     return SLIPPIC;
   }
   function slipPic(who, sport, gid) {
+    /* an NBA head-to-head leg reads "Tatum MOST POINTS H2H": the man is the name before the stat */
+    who = String(who || "").replace(/\s+(MOST\s+)?(POINTS|REBOUNDS|ASSISTS|THREE POINTERS|THREES|3PM|PRA|PTS|REB|AST)$/i, "");
     var pair = /^(.+?)\s+vs?\s+(.+)$/i.exec(String(who || ""));
     if (pair) {
       var both = slipPic(pair[1].trim(), sport, gid) + slipPic(pair[2].trim(), sport, gid);
@@ -1714,6 +1716,7 @@
       return '<b class="slmkn">' + nb[1] + '+</b><i class="slmk slmk--nba">' + NBICO[nk] + "</i>";
     }
     if (what === "DOUBLE-DOUBLE" && typeof NBICO === "object") return '<i class="slmk slmk--nba">' + NBICO.dd + "</i>";
+    if (what === "TRIPLE-DOUBLE" && typeof NBICO === "object" && NBICO.td) return '<i class="slmk slmk--nba">' + NBICO.td + "</i>";
     if (what === "ML") return '<img class="slml" src="ico/moneyline.svg?v=3" alt="Moneyline">';
     if (what === "H2H" || what === "H2H YDS") return '<i class="slmk slmk--vs"><svg viewBox="0 0 26 22" aria-hidden="true"><use href="#vs"/></svg></i>';
     if (SLIPMARK[what]) {
