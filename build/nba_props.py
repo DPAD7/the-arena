@@ -1,0 +1,784 @@
+"""The NBA player-prop read: one model behind every NBA prop on the ticket
+   (Jose, Dec 16, 2026: "a real model behind every NBA prop, backtested the
+   way the NFL one was").
+
+   One method for everything. For each man and game, from what was known
+   before the tip:
+
+     minutes   a linear fit on his season minutes (shrunk toward last
+               season's), his last five, how often he started lately, the
+               minutes of his club's regulars who are out, a back-to-back and
+               how lopsided the two clubs are; the miss around it is drawn
+               from the fit's own misses (empirical quantiles by size)
+     each stat (points, rebounds, assists, threes, blocks) a Poisson count
+               regression with his minutes as the offset, on the log of:
+               his season rate a minute (shrunk toward last season's, then the
+               league's at his position), his last-ten rate, what the
+               opponent has allowed to his position against what those men
+               usually do, the two clubs' pace; and home, back-to-back, his
+               share of the stat that is out of his club's lineup, and
+               whether he started his last game. Each stat's spread around
+               that mean is a negative binomial whose dispersion is fitted on
+               the training seasons.
+
+   A game is then 20,000 draws per man: minutes first, every stat off those
+   minutes. Every price comes off the same draws -- a rung (P of 25+), the
+   combos (P+R, P+A, R+A, PRA), the double- and triple-double, a head to
+   head between two men (the tie is a push at DraftKings, so P(A > B | no
+   tie)) and two men's points together.
+
+   Trained on 2024-25 and 2025-26 (data/nba_box/), tested blind on this
+   season walk-forward: the fit never sees this season's games. The test
+   (calibration, Brier and log loss against two naive baselines, hit rate by
+   band) goes to data/models/nba_props.json with the fit.
+
+   Writes data/nba_props/<gid>.json for every game on the NBA cards still to
+   tip: each man's survival curve per stat ([k0, P(k0+), P(k0+1+), ...],
+   read with p_at()), his
+   double- and triple-double, and every head to head (by DraftKings' selection
+   id, and by "kind|a|b") and points-together line DraftKings posts. A game's file is not written again after the tip, so it
+   is the read the price grader (build/nba_props_grade.py) holds against the
+   closing price.
+
+       python3 build/nba_props.py            score the games still to tip
+       python3 build/nba_props.py --train    refit and retest
+"""
+import datetime as dt
+import json
+import math
+import os
+import re
+import sys
+import zlib
+
+import numpy as np
+
+D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BOX = os.path.join(D, "data", "nba_box")
+MODEL = os.path.join(D, "data", "models", "nba_props.json")
+OUTDIR = os.path.join(D, "data", "nba_props")
+CARDS = os.path.join(D, "site", "nba_cards.json")
+NOW = dt.datetime.now(dt.timezone.utc)
+
+TRAIN = (2025, 2026)
+TEST = 2027
+STATS = ["pts", "reb", "ast", "tpm", "blk"]
+SI = {"pts": 5, "reb": 6, "ast": 7, "tpm": 8, "blk": 13}
+COMBO = {"pr": ["pts", "reb"], "pa": ["pts", "ast"], "ra": ["reb", "ast"], "pra": ["pts", "reb", "ast"]}
+KMAX = {"pts": 70, "reb": 30, "ast": 25, "tpm": 14, "blk": 10, "pr": 80, "pa": 80, "ra": 45, "pra": 95}
+POS = {"G": 0, "F": 1, "C": 2}
+DRAWS = 20000
+K_RATE = 120.0          # minutes of last season's (or the league's) rate a man starts with
+K_L10 = 60.0
+W_MIN = 3.0             # games of last season's minutes his season minutes start with
+SFEAT = ["rate", "l10", "opp", "pace", "home", "b2b", "vac", "start"]
+MFEAT = ["smin", "l5", "start5", "vac_min", "b2b", "gap", "home"]
+
+
+def T(x):
+    return dt.datetime.fromisoformat(str(x).replace("Z", "+00:00"))
+
+
+def box(season):
+    try:
+        B = json.load(open(os.path.join(BOX, "%d.json" % season)))
+    except (OSError, ValueError):
+        return []
+    return sorted(((g, r) for g, r in B.items()), key=lambda x: x[1][0])
+
+
+# --------------------------------------------------------- the walk ---
+class Season:
+    """Everything known before each tip, one season, fed game by game."""
+
+    def __init__(self, prior, lrate, lpace):
+        self.prior = prior          # pid -> {"min": m, "rate": {s: r}}
+        self.lrate = lrate          # pos -> {s: rate a minute}
+        self.lpace = lpace
+        self.P = {}                 # pid -> {"g": [(min, pts, reb, ast, tpm, blk, start)], "team", "pos"}
+        self.T = {}                 # team -> {"poss": [], "mov": [], "last": dt, "played": [set], "tot": [5 sums], "n"}
+        self.DEF = {}               # team -> pos -> [A(5), E(5), g]
+        self.poss_sum = 0.0
+        self.poss_n = 0
+        self.drift = {}             # key -> [actual, model], this season so far (the scorer's walk only)
+
+    def level(self, k):
+        """this season's level against the fit: actual over model, shrunk
+           toward 1 by 400 men's worth of the model's own number"""
+        a, m, n = self.drift.get(k, (0.0, 0.0, 0))
+        if not n:
+            return 1.0
+        c = 400 * m / n
+        return (a + c) / (m + c)
+
+    # a man's numbers before this game
+    def man(self, pid, pos=None):
+        p = self.P.get(pid)
+        g = p["g"] if p else []
+        pos = (p or {}).get("pos") or pos or "F"
+        pr = self.prior.get(pid)
+        lr = self.lrate.get(pos) or self.lrate.get("F")
+        n = len(g)
+        smin_raw = sum(x[0] for x in g)
+        pmin = pr["min"] if pr else (sum(x[0] for x in g[:3]) / min(3, n) if n else 16.0)
+        smin = (smin_raw + W_MIN * pmin) / (n + W_MIN)
+        l5 = g[-5:]
+        l5min = sum(x[0] for x in l5) / len(l5) if l5 else smin
+        start5 = sum(x[6] for x in l5) / len(l5) if l5 else (1.0 if pmin >= 28 else 0.0)
+        last_start = g[-1][6] if g else (1 if pmin >= 28 else 0)
+        rate, l10 = {}, {}
+        l10g = g[-10:]
+        m10 = sum(x[0] for x in l10g)
+        for i, s in enumerate(STATS):
+            base = pr["rate"][s] if pr else lr[s]
+            r = (sum(x[1 + i] for x in g) + K_RATE * base) / (smin_raw + K_RATE)
+            rate[s] = max(r, 1e-4)
+            l10[s] = max((sum(x[1 + i] for x in l10g) + K_L10 * rate[s]) / (m10 + K_L10), 1e-4)
+        avg = {s: (sum(x[1 + i] for x in g) / n if n else rate[s] * smin) for i, s in enumerate(STATS)}
+        return {"n": n, "pos": pos, "smin": smin, "l5": l5min, "start5": start5, "start": last_start,
+                "rate": rate, "l10": l10, "avg": avg, "g": g}
+
+    def team(self, t):
+        return self.T.setdefault(t, {"poss": [], "mov": [], "last": None, "played": [], "tot": [0.0] * 5, "n": 0})
+
+    def pace(self, t):
+        x = self.team(t)["poss"]
+        lp = self.poss_sum / self.poss_n if self.poss_n > 50 else self.lpace
+        return (sum(x) + 5 * lp) / (len(x) + 5), lp
+
+    def mov(self, t):
+        x = self.team(t)["mov"]
+        return sum(x) / (len(x) + 5)
+
+    def opp(self, t, pos):
+        d = self.DEF.get(t, {}).get(pos)
+        if not d or not d[2]:
+            return {s: 1.0 for s in STATS}
+        out = {}
+        for i, s in enumerate(STATS):
+            e = d[1][i] / d[2]
+            out[s] = (d[0][i] + 6 * e) / (d[1][i] + 6 * e) if e > 0 else 1.0
+        return out
+
+    def regulars(self, t):
+        """the men who have been in this club's rotation: 3 of its last 5, 15+ minutes"""
+        tm = self.team(t)
+        last5 = tm["played"][-5:]
+        if not last5:
+            return {}
+        cnt = {}
+        for s in last5:
+            for pid in s:
+                cnt[pid] = cnt.get(pid, 0) + 1
+        out = {}
+        for pid, c in cnt.items():
+            p = self.P.get(pid)
+            if c >= min(3, len(last5)) and p and p.get("team") == t:
+                m = self.man(pid)
+                if m["smin"] >= 15:
+                    out[pid] = m
+        return out
+
+    def context(self, t, o, home, day, out_ids):
+        """the club-level numbers for one side of a game"""
+        tm = self.team(t)
+        rest = (day - tm["last"]).total_seconds() / 3600.0 if tm["last"] else 99
+        pt, lp = self.pace(t)
+        po, _ = self.pace(o)
+        regs = self.regulars(t)
+        gone = [regs[p] for p in out_ids if p in regs]
+        n = max(tm["n"], 1)
+        vac = {}
+        for s in STATS:
+            tot = tm["tot"][STATS.index(s)] / n if tm["n"] else None
+            vac[s] = min(0.6, sum(m["avg"][s] for m in gone) / tot) if tot else 0.0
+        return {"b2b": 1.0 if rest < 30 else 0.0, "pace": (pt + po) / (2 * lp), "gap": abs(self.mov(t) - self.mov(o)),
+                "home": 1.0 if home else 0.0, "vac": vac, "vac_min": min(96.0, sum(m["smin"] for m in gone)), "opp_t": o}
+
+    def features(self, m, cx):
+        op = self.opp(cx["opp_t"], m["pos"])
+        xs = {}
+        for s in STATS:
+            xs[s] = [math.log(m["rate"][s]), math.log(m["l10"][s] / m["rate"][s]), math.log(op[s]), math.log(cx["pace"]),
+                     cx["home"], cx["b2b"], cx["vac"][s], float(m["start"])]
+        xm = [m["smin"], m["l5"], m["start5"], cx["vac_min"], cx["b2b"], cx["gap"], cx["home"]]
+        return xs, xm
+
+    def feed(self, rec):
+        """the game's result goes in after it is read"""
+        when, A, H, sa, sh, played = T(rec[0]), rec[1], rec[2], rec[3], rec[4], rec[5]
+        club = {"away": A, "home": H}
+        poss = {"away": 0.0, "home": 0.0}
+        tot = {"away": [0.0] * 5, "home": [0.0] * 5}
+        ids = {"away": set(), "home": set()}
+        # the defence's allowance, against what each man usually does
+        for r in played:
+            side, pos = r[1], r[2] or "F"
+            other = club["home" if side == "away" else "away"]
+            m = self.man(r[0], pos)
+            d = self.DEF.setdefault(other, {}).setdefault(pos, [[0.0] * 5, [0.0] * 5, 0])
+            for i, s in enumerate(STATS):
+                d[0][i] += r[SI[s]]
+                d[1][i] += m["rate"][s] * r[4]
+            poss[side] += r[9] - r[12] + r[11] + 0.44 * r[10]
+            for i, s in enumerate(STATS):
+                tot[side][i] += r[SI[s]]
+            ids[side].add(r[0])
+        # one game for each position the defence saw
+        seen = {}
+        for r in played:
+            seen.setdefault(club["home" if r[1] == "away" else "away"], set()).add(r[2] or "F")
+        for t, ps in seen.items():
+            for pos in ps:
+                self.DEF[t][pos][2] += 1
+        for r in played:
+            p = self.P.setdefault(r[0], {"g": [], "team": None, "pos": r[2] or "F"})
+            p["g"].append((r[4], r[5], r[6], r[7], r[8], r[13] if len(r) > 13 else 0, r[3]))
+            p["team"] = club[r[1]]
+            if r[2]:
+                p["pos"] = r[2]
+        for side, t in club.items():
+            tm = self.team(t)
+            tm["poss"].append(poss[side])
+            tm["mov"].append((sa - sh) if side == "away" else (sh - sa))
+            tm["last"] = when
+            tm["played"].append(ids[side])
+            tm["tot"] = [a + b for a, b in zip(tm["tot"], tot[side])]
+            tm["n"] += 1
+            self.poss_sum += poss[side]
+            self.poss_n += 1
+
+    def final(self):
+        """this season's end: next season's priors"""
+        pr, lr = {}, {}
+        agg = {}
+        for pid, p in self.P.items():
+            g = p["g"]
+            mins = sum(x[0] for x in g)
+            a = agg.setdefault(p["pos"], [0.0] * 6)
+            a[0] += mins
+            for i in range(5):
+                a[1 + i] += sum(x[1 + i] for x in g)
+        for pos, a in agg.items():
+            lr[pos] = {s: a[1 + i] / max(a[0], 1) for i, s in enumerate(STATS)}
+        for pid, p in self.P.items():
+            g = p["g"]
+            mins = sum(x[0] for x in g)
+            if not g:
+                continue
+            base = lr.get(p["pos"]) or lr.get("F")
+            pr[pid] = {"min": mins / len(g), "rate": {s: (sum(x[1 + i] for x in g) + K_RATE * base[s]) / (mins + K_RATE) for i, s in enumerate(STATS)}}
+        lp = self.poss_sum / max(self.poss_n, 1)
+        return pr, lr, lp
+
+
+def league_start(season):
+    """the first season's priors: that season's own league rates (positions only)"""
+    agg = {}
+    poss = []
+    for _, r in box(season):
+        for x in r[5]:
+            a = agg.setdefault(x[2] or "F", [0.0] * 6)
+            a[0] += x[4]
+            for i, s in enumerate(STATS):
+                a[1 + i] += x[SI[s]] if len(x) > SI[s] else 0
+    return {pos: {s: a[1 + i] / max(a[0], 1) for i, s in enumerate(STATS)} for pos, a in agg.items()}, 99.0
+
+
+def walk(season, prior, lrate, lpace, visit=None, M=None):
+    """walk one season; visit(gid, rec, S, rows) sees every man who played with
+       his pre-tip features before the game is fed in. With the fit (M), the
+       season's level against it is kept as it goes: minutes and each stat,
+       actual over the model's mean, read before each game"""
+    S = Season(prior, lrate, lpace)
+    for gid, rec in box(season):
+        day = T(rec[0])
+        A, H = rec[1], rec[2]
+        if visit or M:
+            out = {"away": [x[0] for x in rec[6] if x[1] == "away"] + [], "home": [x[0] for x in rec[6] if x[1] == "home"]}
+            # a regular who is not in the box at all did not play either
+            for side, t in (("away", A), ("home", H)):
+                inbox = {x[0] for x in rec[5] if x[1] == side}
+                out[side] = [p for p in S.regulars(t) if p not in inbox]
+            cx = {"away": S.context(A, H, False, day, out["away"]), "home": S.context(H, A, True, day, out["home"])}
+            rows = []
+            for r in rec[5]:
+                m = S.man(r[0], r[2])
+                xs, xm = S.features(m, cx[r[1]])
+                rows.append((r, m, xs, xm))
+            if visit:
+                visit(gid, rec, S, rows)
+            if M:
+                for r, m, xs, xm in rows:
+                    if m["n"] < 3:
+                        continue
+                    mp = max(2.0, mins_pred(M, xm))
+                    d = S.drift.setdefault("min", [0.0, 0.0, 0])
+                    d[0] += r[4]; d[1] += mp; d[2] += 1
+                    for s in STATS:
+                        d = S.drift.setdefault(s, [0.0, 0.0, 0])
+                        d[0] += r[SI[s]]; d[1] += mean_rate(M, s, xs[s]) * r[4]; d[2] += 1
+        S.feed(rec)
+    return S
+
+
+# ------------------------------------------------------------ fitting ---
+def poisson_fit(X, y, off, l2=1.0, iters=30):
+    X = np.column_stack([np.ones(len(X)), X])
+    w = np.zeros(X.shape[1])
+    w[0] = math.log(max(y.sum(), 1) / np.exp(off).sum())
+    R = l2 * np.diag(np.r_[0, np.ones(X.shape[1] - 1)])
+    for _ in range(iters):
+        mu = np.exp(np.clip(X @ w + off, -20, 8))
+        g = X.T @ (mu - y) + R @ w
+        Hs = (X * mu[:, None]).T @ X + R
+        step = np.linalg.solve(Hs, g)
+        w -= step
+        if np.abs(step).max() < 1e-7:
+            break
+    mu = np.exp(X @ w + off)
+    # negative binomial spread: Var = mu + a mu^2, by moments
+    a = float(max(0.0, (((y - mu) ** 2 - mu).sum()) / (mu ** 2).sum()))
+    return [float(v) for v in w], a
+
+
+def ols(X, y, l2=1.0):
+    X = np.column_stack([np.ones(len(X)), X])
+    R = l2 * np.diag(np.r_[0, np.ones(X.shape[1] - 1)])
+    w = np.linalg.solve(X.T @ X + R, X.T @ y)
+    return [float(v) for v in w]
+
+
+MBUCK = [0, 12, 20, 26, 31, 35, 99]
+SHARED = ("pts", "reb", "ast")
+
+
+def mbucket(m):
+    for i in range(len(MBUCK) - 1):
+        if MBUCK[i] <= m < MBUCK[i + 1]:
+            return i
+    return len(MBUCK) - 2
+
+
+def collect(seasons):
+    rows = []
+    prior, lrate, lpace = {}, None, 99.0
+    for yr in seasons:
+        if lrate is None:
+            lrate, lpace = league_start(yr)
+
+        def visit(gid, rec, S, rs, yr=yr):
+            for r, m, xs, xm in rs:
+                if m["n"] < 1 and r[0] not in S.prior:
+                    continue
+                rows.append((yr, gid, r, m, xs, xm))
+        S = walk(yr, prior, lrate, lpace, visit)
+        prior, lrate, lpace = S.final()
+    return rows, (prior, lrate, lpace)
+
+
+def fit_all(rows):
+    M = {"stats": {}, "sfeat": SFEAT, "mfeat": MFEAT}
+    mins = np.array([r[2][4] for r in rows], float)
+    XM = np.array([r[5] for r in rows], float)
+    wm = ols(XM, mins)
+    pred = np.column_stack([np.ones(len(XM)), XM]) @ np.array(wm)
+    res = mins - pred
+    qs = np.linspace(0.0025, 0.9975, 200)
+    buck = {}
+    for i in range(len(MBUCK) - 1):
+        sel = (pred >= MBUCK[i]) & (pred < MBUCK[i + 1])
+        r = res[sel] if sel.sum() >= 200 else res
+        buck[str(i)] = [round(float(v), 2) for v in np.quantile(r, qs)]
+    M["minutes"] = {"w": wm, "res": buck, "sd": float(res.std())}
+    off = np.log(np.maximum(mins, 1.0))
+    for s in STATS:
+        X = np.array([r[4][s] for r in rows], float)
+        y = np.array([r[2][SI[s]] for r in rows], float)
+        w, a = poisson_fit(X, y, off)
+        M["stats"][s] = {"w": w, "alpha": a}
+    # the night's shared factor: the covariance of the relative misses of
+    # points, rebounds and assists, given the minutes
+    rel = {}
+    for s in SHARED:
+        X = np.column_stack([np.ones(len(rows)), np.array([r[4][s] for r in rows], float)])
+        mu = np.exp(X @ np.array(M["stats"][s]["w"])) * mins
+        y = np.array([r[2][SI[s]] for r in rows], float)
+        rel[s] = (y - mu) / mu
+    cv = [float((rel[a] * rel[b] * 1.0).mean()) for a, b in (("pts", "reb"), ("pts", "ast"), ("reb", "ast"))]
+    M["shared"] = max(0.0, min(min(M["stats"][s]["alpha"] for s in SHARED) * 0.9, sum(cv) / 3))
+    M["shared_cov"] = cv
+    return M
+
+
+# --------------------------------------------------------- the draws ---
+def rng_for(*keys):
+    return np.random.default_rng(zlib.crc32(("|".join(map(str, keys))).encode()))
+
+
+def mins_pred(M, xm):
+    w = M["minutes"]["w"]
+    return w[0] + sum(a * b for a, b in zip(w[1:], xm))
+
+
+def mean_rate(M, s, x):
+    w = M["stats"][s]["w"]
+    return math.exp(w[0] + sum(a * b for a, b in zip(w[1:], x)))
+
+
+def draw(M, xs, xm, rng, n=DRAWS, lv=None):
+    """n games for one man: minutes, then each stat off them; points,
+       rebounds and assists share one night's factor (a big night is big
+       across the board), so the combos and the double-double carry it"""
+    lv = lv or (lambda k: 1.0)
+    mp = max(2.0, mins_pred(M, xm)) * lv("min")
+    q = np.array(M["minutes"]["res"][str(mbucket(mp))])
+    u = rng.integers(0, len(q), n)
+    mins = np.clip(mp + q[u] + rng.normal(0, 0.8, n), 1.0, 53.0)
+    out = {"min": mins}
+    v = M.get("shared", 0.0)
+    gf = rng.gamma(1.0 / v, v, n) if v > 1e-6 else 1.0
+    for s in STATS:
+        st = M["stats"][s]
+        mu = mean_rate(M, s, xs[s]) * lv(s) * mins
+        a = st["alpha"]
+        if s in SHARED and v > 1e-6:
+            mu = mu * gf
+            a = max(1e-6, a - v)
+        if a > 1e-6:
+            lam = rng.gamma(1.0 / a, a * mu)
+        else:
+            lam = mu
+        out[s] = rng.poisson(lam)
+    for k, parts in COMBO.items():
+        out[k] = sum(out[p] for p in parts)
+    c10 = (out["pts"] >= 10).astype(int) + (out["reb"] >= 10) + (out["ast"] >= 10)
+    out["dd"] = c10 >= 2
+    out["td"] = c10 >= 3
+    out["mp"] = mp
+    return out
+
+
+def sf(x, kmax):
+    """P(X >= k), k = 0..kmax"""
+    c = np.bincount(np.minimum(x, kmax + 1), minlength=kmax + 2)
+    tail = np.cumsum(c[::-1])[::-1] / len(x)
+    return tail[:kmax + 1]
+
+
+def trim(c):
+    """a survival curve kept short: [k0, P(k0+), P(k0+1+), ...] from the last
+       rung that is all but sure to the first that is all but out"""
+    c = [round(float(v), 3) for v in c]
+    lo = max([k for k, v in enumerate(c) if v >= 0.999] or [0])
+    hi = min([k for k, v in enumerate(c) if v <= 0.001] or [len(c) - 1])
+    return [lo] + c[lo:hi + 1]
+
+
+def p_at(curve, k):
+    """P(k or more) off a trimmed curve"""
+    k0, vals = curve[0], curve[1:]
+    if k <= k0:
+        return vals[0] if k == k0 else 1.0
+    i = k - k0
+    return vals[i] if i < len(vals) else 0.0
+
+
+def h2h(a, b):
+    w, t = float((a > b).mean()), float((a == b).mean())
+    return w / (1 - t) if t < 1 else 0.5
+
+
+# ------------------------------------------------------------ the test ---
+RUNGS = {"pts": [10, 15, 20, 25, 30, 35], "reb": [4, 6, 8, 10, 12], "ast": [2, 4, 6, 8, 10], "tpm": [1, 2, 3, 4, 5],
+         "pr": [15, 20, 25, 30, 35, 40], "pa": [15, 20, 25, 30, 35, 40], "ra": [8, 10, 15, 20], "pra": [20, 25, 30, 35, 40, 45]}
+H2HK = ["pts", "reb", "ast", "tpm", "blk"]
+
+
+def metrics(ps, ys):
+    ps = np.clip(np.array(ps, float), 1e-4, 1 - 1e-4)
+    ys = np.array(ys, float)
+    if not len(ps):
+        return {"n": 0}
+    return {"n": int(len(ps)), "brier": round(float(((ps - ys) ** 2).mean()), 4),
+            "logloss": round(float(-(ys * np.log(ps) + (1 - ys) * np.log(1 - ps)).mean()), 4)}
+
+
+def calib(ps, ys):
+    out = []
+    ps, ys = np.array(ps, float), np.array(ys, float)
+    for lo in range(0, 100, 10):
+        sel = (ps * 100 >= lo) & (ps * 100 < lo + 10 + (1 if lo == 90 else 0))
+        if sel.sum():
+            out.append({"bin": "%d-%d" % (lo, lo + 10), "n": int(sel.sum()), "pred": round(100 * float(ps[sel].mean()), 1),
+                        "actual": round(100 * float(ys[sel].mean()), 1)})
+    return out
+
+
+BANDS = [(50, 55), (55, 60), (60, 65), (65, 70), (70, 75), (75, 80), (80, 90), (90, 101)]
+
+
+def bands(ps, ys):
+    """the side the model favors, by how sure it is: won how often"""
+    out = []
+    ps, ys = np.array(ps, float), np.array(ys, float)
+    conf = np.maximum(ps, 1 - ps) * 100
+    right = np.where(ps >= 0.5, ys, 1 - ys)
+    for lo, hi in BANDS:
+        sel = (conf >= lo) & (conf < hi)
+        if sel.sum():
+            out.append({"band": "%d-%d" % (lo, min(hi, 100)), "n": int(sel.sum()), "pred": round(float(conf[sel].mean()), 1),
+                        "won": round(100 * float(right[sel].mean()), 1)})
+    return out
+
+
+def nb_sf(mu, a, k):
+    """P(X >= k) for a negative binomial with mean mu, Var mu + a mu^2"""
+    from math import lgamma, exp, log
+    if mu <= 0:
+        return 0.0 if k > 0 else 1.0
+    if a < 1e-6:
+        p, s = exp(-mu), 0.0
+        for i in range(k):
+            s += p
+            p *= mu / (i + 1)
+        return max(0.0, 1 - s)
+    r = 1.0 / a
+    q = r / (r + mu)
+    s = 0.0
+    for i in range(k):
+        s += exp(lgamma(i + r) - lgamma(r) - lgamma(i + 1) + r * log(q) + i * log(1 - q))
+    return max(0.0, 1 - s)
+
+
+def train():
+    rows, (prior, lrate, lpace) = collect(TRAIN)
+    print("training rows: %d" % len(rows))
+    M = fit_all(rows)
+    # the test season, walked forward with the fit frozen
+    R = {}          # market -> [model p], [hit p baseline], [avg baseline], [y]
+    near = {}
+
+    def add(mk, p, b1, b2, y):
+        r = R.setdefault(mk, [[], [], [], []])
+        r[0].append(p); r[1].append(b1); r[2].append(b2); r[3].append(y)
+        if 0.15 <= p <= 0.85:
+            r = near.setdefault(mk, [[], [], [], []])
+            r[0].append(p); r[1].append(b1); r[2].append(b2); r[3].append(y)
+
+    def visit(gid, rec, S, rs):
+        drawn = {}
+        for r, m, xs, xm in rs:
+            # the men a book prices: 3+ games in and 18+ minutes a night
+            if m["n"] < 3 or m["smin"] < 18:
+                continue
+            d = draw(M, xs, xm, rng_for(gid, r[0]), n=4000, lv=S.level)
+            drawn[r[0]] = (r, m, d)
+            got = {s: r[SI[s]] for s in STATS}
+            for k, parts in COMBO.items():
+                got[k] = sum(got[p] for p in parts)
+            g = m["g"]
+            for mk, rungs in RUNGS.items():
+                parts = COMBO.get(mk, [mk])
+                hist = [sum(x[1 + STATS.index(p)] for p in parts) for x in g]
+                avg = sum(hist) / len(hist)
+                a_nb = sum(M["stats"][p]["alpha"] for p in parts) / len(parts)
+                for k in rungs:
+                    p = float((d[mk] >= k).mean())
+                    hit = (sum(1 for v in hist if v >= k) + 0.5) / (len(hist) + 1)
+                    add(mk, p, hit, nb_sf(avg, a_nb, k), 1 if got[mk] >= k else 0)
+            c10 = sum(1 for s in ("pts", "reb", "ast") if got[s] >= 10)
+            for mk, need in (("dd", 2), ("td", 3)):
+                hist = [1 if sum(1 for i in (0, 1, 2) if x[1 + i] >= 10) >= need else 0 for x in g]
+                p = float(d[mk].mean())
+                add(mk, p, (sum(hist) + 0.5) / (len(hist) + 1), (sum(hist) + 0.5) / (len(hist) + 1), 1 if c10 >= need else 0)
+        # head to head and points together: each club's two best scorers, across
+        top = {}
+        for pid, (r, m, d) in drawn.items():
+            top.setdefault(r[1], []).append((m["avg"]["pts"], pid))
+        A = [p for _, p in sorted(top.get("away", []), reverse=True)[:2]]
+        H = [p for _, p in sorted(top.get("home", []), reverse=True)[:2]]
+        for a in A:
+            for b in H:
+                ra, ma, da = drawn[a]
+                rb, mb, db = drawn[b]
+                for s in H2HK:
+                    ya, yb = ra[SI[s]], rb[SI[s]]
+                    if ya == yb:
+                        continue               # a push
+                    p = h2h(da[s], db[s])
+                    ha = [x[1 + STATS.index(s)] for x in ma["g"]]
+                    hb = [x[1 + STATS.index(s)] for x in mb["g"]]
+                    # naive: season averages, each a negative binomial
+                    al = M["stats"][s]["alpha"]
+                    b2 = naive_h2h(sum(ha) / len(ha), sum(hb) / len(hb), al)
+                    add("h2h_" + s, p, b2, b2, 1 if ya > yb else 0)
+                tot = da["pts"] + db["pts"]
+                avg = ma["avg"]["pts"] + mb["avg"]["pts"]
+                got = ra[5] + rb[5]
+                for off in (-6, -2, 2, 6):
+                    k = int(2 * round((avg + off) / 2))
+                    p = float((tot >= k).mean())
+                    b2 = naive_sum(ma["avg"]["pts"], mb["avg"]["pts"], M["stats"]["pts"]["alpha"], k)
+                    add("together", p, b2, b2, 1 if got >= k else 0)
+
+    walk(TEST, prior, lrate, lpace, visit, M)
+    test = {}
+    for mk, (p, b1, b2, y) in R.items():
+        nr = near.get(mk) or [[], [], [], []]
+        test[mk] = {"model": metrics(p, y), "base_hitrate": metrics(b1, y), "base_avg": metrics(b2, y),
+                    "near": {"model": metrics(nr[0], nr[3]), "base_hitrate": metrics(nr[1], nr[3]), "base_avg": metrics(nr[2], nr[3])},
+                    "calibration": calib(p, y), "bands": bands(p, y)}
+    out = {"trained": "2024-25 + 2025-26 regular seasons, %d man-games" % len(rows),
+           "tested": "2026-27 to %s, blind, walk-forward, fit frozen; men 3+ games in and 18+ minutes a night" % NOW.strftime("%Y-%m-%d"),
+           "model": M, "test": test, "at": NOW.strftime("%Y-%m-%dT%H:%MZ")}
+    os.makedirs(os.path.dirname(MODEL), exist_ok=True)
+    json.dump(out, open(MODEL, "w"), indent=1)
+    report(out)
+
+
+def naive_h2h(ma, mb, a, n=4000):
+    rng = np.random.default_rng(7)
+    def nb(mu):
+        lam = rng.gamma(1.0 / a, a * max(mu, 1e-3), n) if a > 1e-6 else np.full(n, mu)
+        return rng.poisson(lam)
+    return h2h(nb(ma), nb(mb))
+
+
+def naive_sum(ma, mb, a, k, n=4000):
+    rng = np.random.default_rng(11)
+    def nb(mu):
+        return rng.poisson(rng.gamma(1.0 / a, a * max(mu, 1e-3), n))
+    return float((nb(ma) + nb(mb) >= k).mean())
+
+
+def report(out):
+    t = out["test"]
+    print("%-10s %7s %8s %8s %8s   %8s %8s %8s" % ("market", "n", "model", "hitrate", "avgNB", "near n", "model", "avgNB"))
+    for mk in sorted(t):
+        x = t[mk]
+        print("%-10s %7d %8.4f %8.4f %8.4f   %8d %8.4f %8.4f   (log loss)" % (mk, x["model"]["n"], x["model"]["logloss"], x["base_hitrate"]["logloss"],
+              x["base_avg"]["logloss"], x["near"]["model"].get("n", 0), x["near"]["model"].get("logloss", 0), x["near"]["base_avg"].get("logloss", 0)))
+    for mk in sorted(t):
+        print(mk, " ".join("%s:%s/%s(%d)" % (c["bin"], c["pred"], c["actual"], c["n"]) for c in t[mk]["calibration"]))
+
+
+# ------------------------------------------------------------ scoring ---
+H2HT = [("Points + Rebounds + Assists", "pra"), ("Three Pointers", "tpm"), ("Points", "pts"), ("Rebounds", "reb"),
+        ("Assists", "ast"), ("Blocks", "blk")]
+
+
+def h2h_kind(t):
+    if re.search(r"spread", t or "", re.I):
+        return None
+    for name, k in H2HT:
+        if ("Most %s H2H" % name) in (t or ""):
+            return k
+    return None
+
+
+def injuries():
+    """ESPN's injury report: the men listed out or doubtful, by ESPN id"""
+    from curl_cffi import requests as rq
+    try:
+        j = rq.get("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries", impersonate="chrome", timeout=30).json()
+    except Exception:
+        return set()
+    out = set()
+    for t in j.get("injuries", []):
+        for i in t.get("injuries", []):
+            if (i.get("status") or "").lower() in ("out", "doubtful"):
+                for l in ((i.get("athlete") or {}).get("links") or []):
+                    m = re.search(r"/id/(\d+)", l.get("href") or "")
+                    if m:
+                        out.add(m.group(1))
+                        break
+    return out
+
+
+def score():
+    J = json.load(open(MODEL))
+    M = J["model"]
+    prior, lrate, lpace = {}, None, 99.0
+    for yr in TRAIN:
+        if lrate is None:
+            lrate, lpace = league_start(yr)
+        S = walk(yr, prior, lrate, lpace)
+        prior, lrate, lpace = S.final()
+    S = walk(TEST, prior, lrate, lpace, None, M)
+    G = (json.load(open(CARDS)).get("games") or {})
+    out_ids = injuries()
+    os.makedirs(OUTDIR, exist_ok=True)
+    n = 0
+    for gid, g in G.items():
+        kick = T(g.get("when") or "2000-01-01T00:00Z")
+        if kick <= NOW:
+            continue                   # read frozen at the tip
+        A, H = (g.get("away") or {}).get("ab"), (g.get("home") or {}).get("ab")
+        if not A or not H:
+            continue
+        cx = {"away": S.context(A, H, False, kick, [p for p in S.regulars(A) if p in out_ids]),
+              "home": S.context(H, A, True, kick, [p for p in S.regulars(H) if p in out_ids])}
+        men, drawn = {}, {}
+        side_of = {}
+        for side in ("away", "home"):
+            for p in (g.get("players") or {}).get(side, []):
+                side_of[str(p["id"])] = side
+        for h in g.get("h2h") or []:
+            side_of.setdefault(str(h["pid"]), None)
+        for c in g.get("combo") or []:
+            side_of.setdefault(str(c["a"]), None)
+            side_of.setdefault(str(c["b"]), None)
+        for pid, side in side_of.items():
+            p = S.P.get(pid)
+            if not p:
+                continue                       # never played: no read
+            if side is None:
+                side = "away" if p.get("team") == A else "home" if p.get("team") == H else None
+            if side is None:
+                continue
+            m = S.man(pid)
+            xs, xm = S.features(m, cx[side])
+            d = draw(M, xs, xm, rng_for(gid, pid), lv=S.level)
+            drawn[pid] = d
+            men[pid] = {"side": side, "min": round(float(d["mp"]), 1), "gp": m["n"],
+                        "mean": {k: round(float(d[k].mean()), 2) for k in list(STATS) + list(COMBO)},
+                        "sf": {k: trim(sf(d[k], KMAX[k])) for k in list(STATS) + list(COMBO)},
+                        "dd": round(float(d["dd"].mean()), 4), "td": round(float(d["td"].mean()), 4)}
+        hh = {}
+        for h in g.get("h2h") or []:
+            hh.setdefault(h["m"], []).append(h)
+        h2 = {}
+        for mid, pair in hh.items():
+            if len(pair) != 2:
+                continue
+            k = h2h_kind(pair[0].get("type"))
+            a, b = str(pair[0]["pid"]), str(pair[1]["pid"])
+            if not k or a not in drawn or b not in drawn:
+                continue
+            pa = h2h(drawn[a][k], drawn[b][k])
+            h2[pair[0]["sel"]] = round(pa, 4)
+            h2[pair[1]["sel"]] = round(1 - pa, 4)
+            h2["%s|%s|%s" % (k, a, b)] = round(pa, 4)       # the grader's key
+            h2["%s|%s|%s" % (k, b, a)] = round(1 - pa, 4)
+        both = {}
+        for c in g.get("combo") or []:
+            a, b = str(c["a"]), str(c["b"])
+            if c.get("k") != "pts" or a not in drawn or b not in drawn:
+                continue
+            tot = drawn[a]["pts"] + drawn[b]["pts"]
+            both["%s|%s" % (a, b)] = {v: round(float((tot >= int(v)).mean()), 4) for v in (c.get("ln") or {})}
+        if "--dry" in sys.argv:
+            n += 1
+            continue
+        json.dump({"gid": gid, "kick": g.get("when"), "at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "out": sorted(p for p in out_ids if p in men or S.P.get(p, {}).get("team") in (A, H)),
+                   "men": men, "h2h": h2, "both": both}, open(os.path.join(OUTDIR, "%s.json" % gid), "w"), separators=(",", ":"), sort_keys=True)
+        n += 1
+    print("nba props: %d games read" % n)
+
+
+if __name__ == "__main__":
+    if "--train" in sys.argv:
+        train()
+    else:
+        score()
