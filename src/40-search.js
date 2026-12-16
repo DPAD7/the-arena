@@ -1200,6 +1200,9 @@ html.pickmode #board .gcard button.price.pbpick { background: #fff !important; c
   box-shadow: 0 0 0 2px #000, 0 0 0 4px #fff; position: relative; }
 html.pickmode #board .gcard button.price.pbpick::after { content: attr(data-pbp); position: absolute; top: -7px; right: -7px; width: 15px; height: 15px;
   border-radius: 5px; background: #000; color: #fff; border: 1.5px solid #fff; font: 800 10px/13px "Barlow Condensed", sans-serif; text-align: center; }
+/* the side a swap took out, flashed once */
+html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out; }
+@keyframes pbswap { 0%, 40% { box-shadow: 0 0 0 2px #000, 0 0 0 4px #ff453a; background: #3a1210; } 100% { box-shadow: none; } }
 .pbghost { position: fixed; z-index: 9100; pointer-events: none; background: #fff !important; color: #000 !important; border-radius: 10px;
   display: grid; place-items: center; font: 800 18px "Barlow Condensed", sans-serif; box-shadow: 0 10px 24px rgba(0,0,0,.7); transform: rotate(-4deg); }
 .pb-hint { flex: 1; margin-left: 10px; color: #8e8e93; font: 600 12px Barlow, sans-serif; }
@@ -1295,7 +1298,10 @@ html.pickmode #board .gcard button.price.pbpick::after { content: attr(data-pbp)
       var face = side && side.querySelector(bout ? "img.ffab" : "img.qbface"), logo = side && side.querySelector(bout ? "img.ffab" : "img.glogo");
       var ml = /^0ML/.test(b.dataset.oid) || !!b.closest(".gml");
       var im = ml ? (logo || face) : (face || logo);
-      return { g: idOf(c), o: b.dataset.odds || b.textContent.trim(), mk: mkOf(b), ml: ml, bout: bout,
+      /* the two sides of one game's moneyline, or of one VS, cannot ride
+         one parlay together: both carry the same key */
+      var g = idOf(c), x = b.closest(".gml") ? g + "|ml" : b.closest(".h2hodds") ? g + "|vs" : "";
+      return { g: g, x: x, o: b.dataset.odds || b.textContent.trim(), mk: mkOf(b), ml: ml, bout: bout,
                img: im ? im.getAttribute("src") : "", fc: !!(im && im !== logo) || bout };
     }
     function priceBtn(oid) {
@@ -1337,6 +1343,19 @@ html.pickmode #board .gcard button.price.pbpick::after { content: attr(data-pbp)
     }
     function put(b, p) {
       var oid = b.dataset.oid, L = legOf(b);
+      /* the other side of the same game in this parlay gives way to it
+         (no book takes both moneylines, or both sides of a VS), and its
+         price on the card flashes so the swap is seen */
+      if (L.x) Object.keys(S.legs).forEach(function (k) {
+        var o = S.legs[k];
+        if (k === oid || o.p !== p) return;
+        var ox = o.x, ob = priceBtn(k);
+        if (!ox && ob) ox = legOf(ob).x;
+        if (ox !== L.x) return;
+        delete S.legs[k];
+        if (ob) { ob.classList.remove("pbswap"); void ob.offsetWidth; ob.classList.add("pbswap");
+          setTimeout(function () { ob.classList.remove("pbswap"); }, 900); }
+      });
       L.p = p; S.legs[oid] = L; save(); paint(); draw();
     }
     function toggle(b) {
