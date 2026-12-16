@@ -54,7 +54,7 @@ def box_of(gid):
     f = load(os.path.join(D, "site", "final", "%s.json" % gid), None)
     if not f:
         return None, None
-    men = {}
+    men, side_of = {}, {}
     for team in (f.get("boxscore") or {}).get("players") or []:
         for cat in team.get("statistics") or []:
             if cat.get("name") not in ("passing", "rushing"):
@@ -64,6 +64,7 @@ def box_of(gid):
                 aid = str((a.get("athlete") or {}).get("id") or "")
                 st = dict(zip(lab, a.get("stats") or []))
                 m = men.setdefault(aid, [0, 0, 0, 0])
+                side_of[aid] = str((team.get("team") or {}).get("abbreviation") or "")
                 try:
                     if cat["name"] == "passing":
                         m[0] = int(st.get("YDS") or 0)
@@ -76,6 +77,10 @@ def box_of(gid):
     score = {}
     for c in (((f.get("header") or {}).get("competitions") or [{}])[0].get("competitors") or []):
         score[str((c.get("team") or {}).get("abbreviation") or "")] = c.get("score")
+    # ESPN renames a club's code mid-season (Jacksonville State went JVST to
+    # JXST in Sep 2026), so the score is also kept under the code each passer
+    # played for in this very game, and under "~" for the other side
+    score["@"] = side_of
     return men, score
 
 
@@ -148,6 +153,11 @@ def main():
                     if not line or (not line[3] and not line[2]):
                         continue          # on the row but never played
                     mine, theirs = score.get(me), score.get(them)
+                    if mine in (None, "") or theirs in (None, ""):
+                        tag = (score.get("@") or {}).get(pid)
+                        other = [v for k, v in score.items() if k not in ("@", tag)]
+                        if tag in score and len(other) == 1:
+                            mine, theirs = score[tag], other[0]
                     res = ""
                     if mine not in (None, "") and theirs not in (None, ""):
                         a_, b_ = int(mine), int(theirs)
