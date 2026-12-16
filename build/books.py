@@ -49,6 +49,14 @@
    (person_name or cfb_people.json) or not at all. A fighter is one of the
    bout's two men by whoname.same(). Anything untied is printed by name.
 
+   THE NBA (Dec 16, 2026): Caesars' NBA events, tied to the card by id (the
+   Oddschecker row carrying DraftKings' event and Caesars' together), else by
+   the two clubs at that hour; the moneyline and each man's ladders (points,
+   rebounds, assists, threes, PRA, P+R, P+A, R+A, double, triple) to the
+   cards' DraftKings ids, the man tied within his club as nba_cards.py ties
+   him. Fanatics through Oddschecker's NBA grids as above. Every NBA price
+   either book posts is handed to nba_prices.py, which keeps it before tip.
+
    Usage:  python3 build/books.py          (writes site/books.json)
            python3 build/books.py --dry
 """
@@ -468,6 +476,8 @@ def nba_caesars(cz, cards, people, oc_rows, czr, czrev, held, untied):
                         rows.append([key, kind + (" " + str(ln) if ln is not None else ""), sn, am])
                 continue
             yes = CZ_NBA_YES.get(mn)
+            if not yes and not mn.startswith(("Top Scorer", "Most ")):
+                continue        # the game's own lines (spread, total, dunks ...): not a player's price
             for x in sels:
                 sn = bare(x["name"])
                 side = x.get("type") if x.get("type") in ("away", "home") else None
@@ -679,6 +689,14 @@ def main():
         print("BOOKS passer not one of the card's two: " + u)
     print("Caesars: %d legs mapped across %d games and bouts" % (len(czr), len(czrev)))
     print("Fanatics: %d legs mapped" % len(fan))
+    # every NBA player price at the three books, kept before tip for the
+    # backtests (build/nba_prices.py: data/nba_prices/<game>.json)
+    if cards and not DRY:
+        try:
+            import nba_prices
+            nba_prices.keep(cards, NBA_RAW, people, NbaGame, NOW)
+        except Exception as e:
+            print("BOOKS: NBA prices not kept: %r" % e)
     if (games or fights or cards) and not czr and not fan:
         print("BOOKS: nothing mapped at either book -- the old file is kept")
         return
