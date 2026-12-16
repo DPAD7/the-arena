@@ -1184,38 +1184,45 @@
 #pbbtn { position: absolute; z-index: 60; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 6px);
   width: 46px; height: 40px; display: grid; place-items: center; background: #1c1c1e; border: 2px solid #e3b341; border-radius: 12px; padding: 0; cursor: pointer; }
 #pbbtn[hidden] { display: none; }
-#pbsheet { position: fixed; inset: 0; z-index: 9000; background: #000; color: #fff; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 24px); font: 600 13px Barlow, "Helvetica Neue", Arial, sans-serif; }
+#pbbtn.on { background: #e3b341; }
+#pbbtn.on svg rect { stroke: #1c1c1e; }
+#pbbtn.on svg rect[fill] { fill: #1c1c1e; }
+/* the trays, docked over the nav like a bet slip */
+#pbsheet { position: fixed; left: 8px; right: 8px; z-index: 41; bottom: calc(100px + env(safe-area-inset-bottom));
+  max-width: 560px; margin: 0 auto; padding: 8px; border-radius: 16px; color: #fff;
+  background: rgba(20, 20, 22, 0.94); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,.14); box-shadow: 0 -10px 30px rgba(0,0,0,.6);
+  font: 600 13px Barlow, "Helvetica Neue", Arial, sans-serif; }
+html.pickmode body { padding-bottom: calc(340px + env(safe-area-inset-bottom)); }
+/* a picked price: a white chip, never the gold placed edge */
+html.pickmode #board .gcard button.price[data-oid] { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html.pickmode #board .gcard button.price.pbpick { background: #fff !important; color: #000 !important; border-color: #fff !important;
+  box-shadow: 0 0 0 2px #000, 0 0 0 4px #fff; position: relative; }
+html.pickmode #board .gcard button.price.pbpick::after { content: attr(data-pbp); position: absolute; top: -7px; right: -7px; width: 15px; height: 15px;
+  border-radius: 5px; background: #000; color: #fff; border: 1.5px solid #fff; font: 800 10px/13px "Barlow Condensed", sans-serif; text-align: center; }
+.pbghost { position: fixed; z-index: 9100; pointer-events: none; background: #fff !important; color: #000 !important; border-radius: 10px;
+  display: grid; place-items: center; font: 800 18px "Barlow Condensed", sans-serif; box-shadow: 0 10px 24px rgba(0,0,0,.7); transform: rotate(-4deg); }
+.pb-hint { flex: 1; margin-left: 10px; color: #8e8e93; font: 600 12px Barlow, sans-serif; }
+.pb-none { grid-column: 1 / -1; color: #5a5a5f; font: 600 12px Barlow, sans-serif; padding: 14px 0; text-align: center; }
+.pb-col { cursor: pointer; }
+.pb-col.act { border-color: #fff; }
+.pb-tot { display: flex; justify-content: space-between; align-items: baseline; margin-top: 7px; padding-top: 6px; border-top: 1px solid #2c2c2e; }
+.pb-tot b { font: 800 18px "Barlow Condensed", sans-serif; }
+.pb-tot i { font: 800 16px "Barlow Condensed", sans-serif; font-style: normal; color: #17c257; }
+#pbsheet .pb-pks { max-height: 150px; overflow-y: auto; }
+#pbsheet .pb-col { min-height: 0; }
+#pbsheet .pb-top { margin-bottom: 8px; }
+#pbsheet .pb-top b { font-size: 15px; }
 #pbsheet[hidden] { display: none; }
 .pb-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .pb-top b { font: 800 19px Barlow, sans-serif; letter-spacing: .02em; }
 .pb-x { width: 36px; height: 36px; border-radius: 10px; background: #1c1c1e; border: 1px solid #2c2c2e; display: grid; place-items: center; padding: 0; cursor: pointer; }
-.pb-games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-.pb-g { background: #141416; border: 1px solid #2c2c2e; border-radius: 8px; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
-.pb-sd { padding: 5px 2px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 2px solid transparent; border-radius: 7px; }
-.pb-sd + .pb-sd { border-left: 1px solid #2c2c2e; }
-.pb-sd img { width: 28px; height: 28px; object-fit: contain; pointer-events: none; }
-.pb-sd img.pb-fc { width: 32px; height: 32px; border-radius: 6px; background: #2c2c2e; }
-.pb-sd em { font: 800 13px "Barlow Condensed", sans-serif; font-style: normal; }
-.pb-sd.on { border-color: #e3b341; background: #211d12; }
-.pb-g.drag { opacity: .3; }
-.pb-g { display: block; padding: 4px 4px 5px; }
-.pb-gh { display: flex; justify-content: space-between; padding: 0 2px 4px; }
-.pb-gh img { width: 28px; height: 28px; object-fit: contain; pointer-events: none; }
-.pb-gh img.pb-fc { width: 30px; height: 30px; border-radius: 6px; background: #2c2c2e; object-fit: cover; }
-.pb-r { display: grid; grid-template-columns: 1fr 22px 1fr; align-items: center; gap: 3px; margin-top: 3px; }
-.pb-c { height: 24px; border-radius: 6px; border: 1.5px solid #3a3a3f; display: grid; place-items: center; font: 800 13px "Barlow Condensed", sans-serif; color: #fff; cursor: pointer; }
-.pb-c.on { border-color: #e3b341; background: #211d12; color: #e3b341; }
-.pb-c.in { opacity: .3; cursor: default; }
-.pb-c--none { border-style: dashed; color: #5a5a5f; cursor: default; }
 .pb-mk { display: inline-flex; align-items: center; justify-content: center; gap: 1px; color: #fff; line-height: 1; pointer-events: none;
   --fb-skin: #fff; --fb-edge: #0c1a12; --fb-seam: #0c1a12; }
 .pb-mk svg { width: 14px; height: 13px; }
 .pb-mk img { width: 18px; height: auto; display: block; }
 .pb-mk em { font: 700 8px "Barlow Condensed", sans-serif; font-style: normal; color: #8e8e93; }
 .pb-pk em { display: flex; align-items: center; gap: 3px; }
-.pb-ghost { position: fixed; z-index: 9100; pointer-events: none; transform: rotate(-4deg); box-shadow: 0 12px 26px rgba(0,0,0,.85); border: 2px solid #e3b341; }
-.pb-hr { border: 0; border-top: 1px solid #2c2c2e; margin: 12px 0; }
 .pb-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
 .pb-col { border-radius: 12px; padding: 8px; background: #141416; border: 1.5px solid #2c2c2e; min-height: 110px; }
 .pb-col.over { border-color: #e3b341; }
@@ -1228,11 +1235,6 @@
 .pb-pk img.pb-fc { width: 32px; height: 32px; border-radius: 6px; background: #2c2c2e; }
 .pb-pk em { font: 800 13px "Barlow Condensed", sans-serif; font-style: normal; }
 .pb-pk button { position: absolute; top: 0; right: 0; width: 22px; height: 22px; background: none; border: 0; padding: 0; display: grid; place-items: center; cursor: pointer; }
-.pb-bot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; border-top: 1px solid #2c2c2e; padding-top: 10px; }
-.pb-bot div { background: #141416; border-radius: 10px; padding: 8px; text-align: center; }
-.pb-bot b { display: block; font: 800 22px "Barlow Condensed", sans-serif; }
-.pb-bot small { display: block; font: 700 10px Barlow, sans-serif; color: #8e8e93; letter-spacing: .06em; text-transform: uppercase; }
-.pb-bot i { display: block; font: 800 16px "Barlow Condensed", sans-serif; font-style: normal; color: #17c257; }
 </style><!-- pb -->
 <script id="pbjs">
   (function () {
@@ -1240,46 +1242,35 @@
     var XS = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="#8e8e93" stroke-width="1.8" stroke-linecap="round"/></svg>';
     var XB = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
     var KEY = "arena.parlays";
-    /* picks: id -> {p: 1|2, s: "l"|"r"}; stakes per parlay */
-    var S = { picks: {}, amt: [50, 50] };
-    try { var got = JSON.parse(localStorage.getItem(KEY) || "null"); if (got && got.picks) S = got; } catch (e) {}
+    /* legs by selection id, the open tray, the stake per parlay */
+    var S = { legs: {}, act: 1, amt: [50, 50] };
+    try { var got = JSON.parse(localStorage.getItem(KEY) || "null"); if (got && (got.legs || got.picks)) S = got; } catch (e) {}
+    if (!S.amt) S.amt = [50, 50];
     function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-    var chosen = {};          /* id -> "l"|"r", the double-tapped side not yet dropped */
 
     var btn = document.createElement("button");
     btn.id = "pbbtn"; btn.type = "button"; btn.setAttribute("aria-label", "Parlays"); btn.innerHTML = ICON; btn.hidden = true;
     var sheet = document.createElement("div");
-    sheet.id = "pbsheet"; sheet.hidden = true; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "Parlays");
+    sheet.id = "pbsheet"; sheet.hidden = true; sheet.setAttribute("role", "region"); sheet.setAttribute("aria-label", "Parlays");
     document.body.appendChild(btn); document.body.appendChild(sheet);
-    /* the button sits in the < TODAY > header, left of the next arrow */
+    /* the button sits in the < TODAY > header, snug to the right of the day */
     (function seat() {
-      var r = document.querySelector("#betday .bdr");
-      if (r) r.insertBefore(btn, r.firstChild); else setTimeout(seat, 200);
+      var r = document.querySelector("#betday .bdc");
+      if (r) r.appendChild(btn); else setTimeout(seat, 200);
     })();
-    /* the board swipes days and pulls down to search off touches on the whole
-       page; a finger in the builder is the builder's (Jose, Nov 12, 2026: "why
-       is it swiping") */
     ["touchstart", "touchmove", "touchend"].forEach(function (k) {
       sheet.addEventListener(k, function (e) { e.stopPropagation(); }, { passive: true });
     });
 
     function onDay() {
       var t = document.querySelector("#sportbar .sptab[aria-selected='true']");
-      /* the middle button's TODAY tab only: not MY BETS, not a league page
-         (Jose, Dec 16, 2026) */
+      /* the middle button's TODAY tab only: not MY BETS, not a league page */
       if (document.documentElement.classList.contains("betsmode")) return false;
       return !!t && t.dataset.sp === "all";
     }
-    function dayName() {
-      var t = document.querySelector("#daybar .dtab[aria-selected='true']");
-      return t ? (t.dataset.day || t.textContent).toUpperCase() : "";
-    }
-    function idOf(c) { return c.dataset.espn || c.dataset.bout || c.dataset.fight || ""; }
-    /* the day's cards as the day page shows them: not in the hidden box, not
-       started, not over. Every priced cell on a card is its own leg, both men,
-       every market -- ML, 1+, 2+, the rush and the VS -- each with the card's
-       own mark (Jose, Dec 16, 2026: "all the things here should be
-       selectable"); a dashed cell has no price and is not one */
+    function idOf(c) { return c ? c.dataset.espn || c.dataset.bout || c.dataset.fight || "" : ""; }
+    /* the market's own mark off the card: the middle column's icon for the
+       row the price sits on */
     function mkOf(b) {
       var pb = b.closest(".ptdbtn");
       if (pb) {
@@ -1294,174 +1285,173 @@
       var g = row && row.querySelector(".gmk");
       return g ? g.innerHTML : "";
     }
-    function cards() {
-      var out = [], seen = {};
-      document.querySelectorAll("#board .gcard").forEach(function (c) {
-        var id = idOf(c);
-        if (!id || seen[id] || c.closest(".hidebox")) return;
-        if (c.classList.contains("gdone") || c.classList.contains("done") || c.classList.contains("locked")) return;
-        var bout = c.classList.contains("gcard--bout");
-        var pic = function (s) {
-          var side = c.querySelector(".gside--" + s);
-          var face = side && side.querySelector(bout ? "img.ffab" : "img.qbface"), logo = side && side.querySelector(bout ? "img.ffab" : "img.glogo");
-          return { face: face ? face.getAttribute("src") : "", logo: logo ? logo.getAttribute("src") : "" };
-        };
-        var L = pic("l"), R = pic("r");
-        if (!L.logo && !L.face) return;
-        var cr = c.getBoundingClientRect(), mid = cr.left + cr.width / 2;
-        var rows = [], byRow = new Map(), legs = [];
-        c.querySelectorAll(".gstack button.price[data-oid]").forEach(function (b) {
-          if (b.closest("[hidden]")) return;
-          var o = b.dataset.odds || b.textContent.trim();
-          if (!o || o === "-") return;
-          var r0 = b.getBoundingClientRect(), s = r0.left + r0.width / 2 < mid ? "l" : "r";
-          var rowEl = b.closest(".ptdbtn") ? b.closest(".ptdbtn").className.replace(/.*ptdbtn--(n\d).*/, "$1") + ":" + (b.closest(".ptdx") ? b.closest(".ptdx").dataset.kind : "") : (b.closest(".gline") || b.parentNode);
-          var key = typeof rowEl === "string" ? rowEl : rowEl;
-          var ml = /^0ML/.test(b.dataset.oid) || !!b.closest(".gml");
-          var leg = { oid: b.dataset.oid, o: o, s: s, mk: mkOf(b), ml: ml, g: id, bout: bout,
-                      img: (ml ? (s === "l" ? L.logo : R.logo) : (s === "l" ? L.face : R.face)) || (s === "l" ? L.logo : R.logo) };
-          if (!byRow.has(key)) { byRow.set(key, { mk: leg.mk, l: null, r: null }); rows.push(byRow.get(key)); }
-          var rw = byRow.get(key);
-          if (!rw[s]) rw[s] = leg;
-          if (!rw.mk) rw.mk = leg.mk;
-          legs.push(leg);
-        });
-        if (!legs.length) return;
-        seen[id] = 1;
-        out.push({ id: id, bout: bout, l: L, r: R, rows: rows, legs: legs });
-      });
-      return out;
+    /* one price on a card, as a leg: its face (the club for a moneyline),
+       its market's mark and its price */
+    function legOf(b) {
+      var c = b.closest(".gcard"), bout = !!(c && c.classList.contains("gcard--bout"));
+      var cr = c.getBoundingClientRect(), r0 = b.getBoundingClientRect();
+      var s = r0.left + r0.width / 2 < cr.left + cr.width / 2 ? "l" : "r";
+      var side = c.querySelector(".gside--" + s);
+      var face = side && side.querySelector(bout ? "img.ffab" : "img.qbface"), logo = side && side.querySelector(bout ? "img.ffab" : "img.glogo");
+      var ml = /^0ML/.test(b.dataset.oid) || !!b.closest(".gml");
+      var im = ml ? (logo || face) : (face || logo);
+      return { g: idOf(c), o: b.dataset.odds || b.textContent.trim(), mk: mkOf(b), ml: ml, bout: bout,
+               img: im ? im.getAttribute("src") : "", fc: !!(im && im !== logo) || bout };
+    }
+    function priceBtn(oid) {
+      var hit = null;
+      document.querySelectorAll("#board .gcard button.price[data-oid]").forEach(function (b) { if (!hit && b.dataset.oid === oid && !b.closest("[hidden]")) hit = b; });
+      return hit;
     }
     function dec(o) { var n = parseInt(String(o).replace("−", "-").replace("+", ""), 10); if (!n) return 1; return n > 0 ? 1 + n / 100 : 1 + 100 / -n; }
     function amer(d) { if (d <= 1) return "—"; var t = d >= 2 ? "+" + Math.round((d - 1) * 100) : "−" + Math.round(100 / (d - 1)); return window.shortOdds ? window.shortOdds(t) : t; }
     function money(n) { return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-    function img(x, face) { return x ? '<img' + (face ? ' class="pb-fc"' : '') + ' alt="" src="' + x + '">' : ""; }
     function so(o) { return window.shortOdds ? window.shortOdds(o) : o; }
-    /* the legs in the parlays, by DraftKings' selection id */
-    S.legs = S.legs || {};
+    function q(x) { return String(x).replace(/&/g, "&amp;").replace(/"/g, "&quot;"); }
+    /* the legs, by DraftKings' selection id: {p: 1|2, g, o, mk, img, fc, ml},
+       kept here so a leg drawn off another day still shows; the open tray */
+    S.legs = S.legs || {}; S.act = S.act === 2 ? 2 : 1;
+    delete S.picks;          /* the per-game picks of the first builder */
 
-    var CUR = [], LASTH = "";
+    /* ---- pick mode: the day's own cards, every price its own leg ----
+       The gold button turns it on and off; a tap on a price picks it into
+       the open tray (a white chip, so it never reads as his gold placed
+       edge), a tap again lets it go; a price held and dragged onto a tray
+       goes into that one. The trays sit over the nav like a bet slip
+       (Jose, Dec 16, 2026: "it would be individual for each one") */
+    var root = document.documentElement;
+    function picking() { return root.classList.contains("pickmode"); }
+    function setMode(on) {
+      root.classList.toggle("pickmode", !!on);
+      btn.classList.toggle("on", !!on); btn.setAttribute("aria-pressed", on ? "true" : "false");
+      sheet.hidden = !on;
+      if (on && window._buildRest) try { window._buildRest(); } catch (e) {}
+      paint(); draw();
+    }
+    function paint() {
+      document.querySelectorAll("#board .gcard button.price[data-oid]").forEach(function (b) {
+        var k = S.legs[b.dataset.oid];
+        b.classList.toggle("pbpick", !!k);
+        if (k) b.dataset.pbp = k.p; else delete b.dataset.pbp;
+      });
+    }
+    function put(b, p) {
+      var oid = b.dataset.oid, L = legOf(b);
+      L.p = p; S.legs[oid] = L; save(); paint(); draw();
+    }
+    function toggle(b) {
+      var oid = b.dataset.oid;
+      if (S.legs[oid]) { delete S.legs[oid]; save(); paint(); draw(); }
+      else put(b, S.act);
+    }
+    /* a tap on a price in pick mode is the builder's alone */
+    document.addEventListener("click", function (e) {
+      if (!picking()) return;
+      var b = e.target.closest && e.target.closest("#board .gcard button.price[data-oid]");
+      if (!b) return;
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      if (pdrag && pdrag.moved) return;
+      var o = b.dataset.odds || b.textContent.trim();
+      if (!o || o === "-") return;
+      toggle(b);
+    }, true);
+    /* held and dragged onto a tray */
+    var pdrag = null;
+    document.addEventListener("pointerdown", function (e) {
+      if (!picking()) return;
+      var b = e.target.closest && e.target.closest("#board .gcard button.price[data-oid]");
+      if (!b) { pdrag = null; return; }
+      pdrag = { b: b, x: e.clientX, y: e.clientY, moved: false, ghost: null, t: Date.now() };
+    }, true);
+    window.addEventListener("pointermove", function (e) {
+      if (!pdrag) return;
+      if (!pdrag.ghost) {
+        if (Math.abs(e.clientX - pdrag.x) + Math.abs(e.clientY - pdrag.y) < 10) return;
+        pdrag.moved = true;
+        var r = pdrag.b.getBoundingClientRect();
+        var gh = pdrag.b.cloneNode(true); gh.className = "price pbghost";
+        gh.style.width = r.width + "px"; gh.style.height = r.height + "px";
+        document.body.appendChild(gh); pdrag.ghost = gh;
+      }
+      pdrag.ghost.style.left = (e.clientX - 28) + "px"; pdrag.ghost.style.top = (e.clientY - 22) + "px";
+      sheet.querySelectorAll(".pb-col").forEach(function (c) {
+        var r = c.getBoundingClientRect();
+        c.classList.toggle("over", e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom);
+      });
+    });
+    /* a finger on a price in pick mode drags rather than scrolls */
+    document.addEventListener("touchmove", function (e) { if (pdrag && pdrag.ghost && e.cancelable) e.preventDefault(); }, { passive: false });
+    function endP() {
+      if (!pdrag) return;
+      var d = pdrag;
+      setTimeout(function () { if (pdrag === d) pdrag = null; }, 0);
+      if (!d.ghost) return;
+      d.ghost.remove();
+      var col = sheet.querySelector(".pb-col.over");
+      sheet.querySelectorAll(".pb-col.over").forEach(function (c) { c.classList.remove("over"); });
+      if (col) put(d.b, +col.dataset.p);
+    }
+    window.addEventListener("pointerup", endP);
+    window.addEventListener("pointercancel", function () { if (pdrag && pdrag.ghost) pdrag.ghost.remove(); pdrag = null; });
+
+    /* ---- the trays: Parlay 1 and Parlay 2, docked over the nav ---- */
+    var LASTH = "";
     function draw() {
       if (sheet.hidden) { LASTH = ""; return; }
-      CUR = cards();
-      var leg = {};
-      CUR.forEach(function (g) { g.legs.forEach(function (x) { leg[x.oid] = x; }); });
-      /* a game kept from before any cell could be picked was its moneyline */
-      Object.keys(S.picks || {}).forEach(function (id) {
-        var g = CUR.filter(function (x) { return x.id === id; })[0], k = S.picks[id];
-        if (!g) return;
-        var m = g.legs.filter(function (x) { return x.ml && x.s === k.s; })[0];
-        if (m) S.legs[m.oid] = { p: k.p, g: id };
-        delete S.picks[id]; save();
+      /* a leg whose card is on the board takes its price as it is now */
+      Object.keys(S.legs).forEach(function (oid) {
+        var b = priceBtn(oid);
+        if (b) { var L = legOf(b); L.p = S.legs[oid].p; S.legs[oid] = L; }
       });
-      var h = '<div class="pb-top"><b>' + dayName() + '</b><button class="pb-x" type="button" aria-label="Close">' + XB + '</button></div>';
-      if (CUR.length) h += '<div class="pb-games">' + CUR.map(function (g) {
-        var cell = function (x) {
-          if (!x) return '<span class="pb-c pb-c--none">-</span>';
-          var cls = S.legs[x.oid] ? " in" : chosen[x.oid] ? " on" : "";
-          return '<span class="pb-c' + cls + '" data-oid="' + x.oid.replace(/"/g, "&quot;") + '">' + so(x.o) + '</span>';
-        };
-        return '<div class="pb-g" data-id="' + g.id + '"><div class="pb-gh">' + img(g.l.face || g.l.logo, !!g.l.face) + img(g.r.face || g.r.logo, !!g.r.face) + '</div>' +
-          g.rows.map(function (r) { return '<div class="pb-r">' + cell(r.l) + '<span class="pb-mk">' + r.mk + '</span>' + cell(r.r) + '</div>'; }).join("") + '</div>';
-      }).join("") + '</div><hr class="pb-hr">';
       var tot = [];
+      var h = '<div class="pb-top"><b>Parlays</b><span class="pb-hint">Tap a price to pick it</span><button class="pb-x" type="button" aria-label="Done">' + XB + '</button></div>';
       h += '<div class="pb-cols">' + [1, 2].map(function (p) {
         var d = 1, n = 0, pks = "";
         Object.keys(S.legs).forEach(function (oid) {
-          var k = S.legs[oid], x = leg[oid];
-          if (k.p !== p || !x) return;
+          var x = S.legs[oid];
+          if (x.p !== p) return;
           d *= dec(x.o); n++;
-          /* the tile says what the leg is: the face (the club for a
-             moneyline), the market's own mark, and the price */
-          pks += '<div class="pb-pk">' + img(x.img, !x.ml || x.bout) + '<em><span class="pb-mk">' + x.mk + '</span>' + so(x.o) + '</em>' +
-            '<button type="button" data-x="' + oid.replace(/"/g, "&quot;") + '" aria-label="Remove">' + XS + '</button></div>';
+          pks += '<div class="pb-pk"><img' + (x.fc ? ' class="pb-fc"' : '') + ' alt="" src="' + q(x.img || "") + '"><em><span class="pb-mk">' + (x.mk || "") + '</span>' + so(x.o) + '</em>' +
+            '<button type="button" data-x="' + q(oid) + '" aria-label="Remove">' + XS + '</button></div>';
         });
         tot.push(n ? { o: amer(d), pay: (S.amt[p - 1] || 0) * d } : null);
-        return '<div class="pb-col" data-p="' + p + '"><div class="pb-ch"><b>Parlay ' + p + '</b><input class="pb-amt" data-p="' + p + '" inputmode="decimal" value="$' + (S.amt[p - 1] || 0) + '"></div><div class="pb-pks">' + pks + '</div></div>';
+        var t = tot[tot.length - 1];
+        return '<div class="pb-col' + (S.act === p ? " act" : "") + '" data-p="' + p + '"><div class="pb-ch"><b>Parlay ' + p + '</b>' +
+          '<input class="pb-amt" data-p="' + p + '" inputmode="decimal" value="$' + (S.amt[p - 1] || 0) + '"></div>' +
+          '<div class="pb-pks">' + (pks || '<span class="pb-none">' + (S.act === p ? "Picks land here" : "Tap to fill this one") + '</span>') + '</div>' +
+          '<div class="pb-tot"><b>' + (t ? t.o : "—") + '</b>' + (t ? '<i>' + money(t.pay) + '</i>' : '') + '</div></div>';
       }).join("") + '</div>';
-      h += '<div class="pb-bot">' + tot.map(function (t) {
-        return '<div><b>' + (t ? t.o : "—") + '</b>' + (t ? '<i>' + money(t.pay) + '</i>' : '') + '</div>';
-      }).join("") + '</div>';
-      /* the board ticks all day; the pictures are only drawn again when
-         something on this sheet actually changed, or they come down half-drawn */
       if (h === LASTH) return;
       LASTH = h; sheet.innerHTML = h;
     }
     window._pbState = function () { return JSON.parse(JSON.stringify(S)); };
 
-    function sync() { btn.hidden = !onDay() || !sheet.hidden; }
-    btn.addEventListener("click", function () { if (window._buildRest) try { window._buildRest(); } catch (e) {} sheet.hidden = false; document.documentElement.style.overflow = "hidden"; sync(); draw(); });
+    function sync() {
+      btn.hidden = !onDay();
+      if (!onDay() && picking()) setMode(false);
+    }
+    btn.addEventListener("click", function () { setMode(!picking()); });
     sheet.addEventListener("click", function (e) {
-      if (e.target.closest(".pb-x")) { sheet.hidden = true; document.documentElement.style.overflow = ""; sync(); return; }
+      if (e.target.closest(".pb-x")) { setMode(false); return; }
       var x = e.target.closest("[data-x]");
-      if (x) { delete S.legs[x.dataset.x]; save(); draw(); }
+      if (x) { delete S.legs[x.dataset.x]; save(); paint(); draw(); return; }
+      if (e.target.closest(".pb-amt")) return;
+      var col = e.target.closest(".pb-col");
+      if (col && S.act !== +col.dataset.p) { S.act = +col.dataset.p; save(); draw(); }
     });
     sheet.addEventListener("change", function (e) {
       var a = e.target.closest(".pb-amt"); if (!a) return;
       var v = parseFloat(a.value.replace(/[^0-9.]/g, "")); S.amt[+a.dataset.p - 1] = isFinite(v) ? v : 0; save(); draw();
     });
 
-    /* tap a price: it goes gold (tapped again it lets go; a double tap keeps
-       it). Then drag the game into a parlay: every gold price on it goes in,
-       each its own leg -- or, with none gold, the price it was picked up by */
-    var lastTap = { oid: "", t: 0 }, drag = null;
-    sheet.addEventListener("pointerdown", function (e) {
-      var g = e.target.closest(".pb-g"); if (!g) return;
-      var c = e.target.closest(".pb-c[data-oid]"), oid = c && !c.classList.contains("in") ? c.dataset.oid : "";
-      drag = { id: g.dataset.id, oid: oid, x: e.clientX, y: e.clientY, el: g, ghost: null, tap: true };
-    });
-    sheet.addEventListener("pointerup", function (e) {
-      if (!drag || drag.ghost || !drag.oid) return;
-      var now = Date.now(), oid = drag.oid;
-      if (lastTap.oid === oid && now - lastTap.t < 350) chosen[oid] = 1;      /* a double tap: on */
-      else if (chosen[oid]) delete chosen[oid]; else chosen[oid] = 1;
-      lastTap = { oid: oid, t: now };
-      draw();
-    });
-    window.addEventListener("pointermove", function (e) {
-      if (!drag) return;
-      if (!drag.ghost) {
-        if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 10) return;
-        var r = drag.el.getBoundingClientRect();
-        drag.ghost = drag.el.cloneNode(true); drag.ghost.classList.add("pb-ghost");
-        drag.ghost.style.width = r.width + "px"; drag.dx = drag.x - r.left; drag.dy = drag.y - r.top;
-        document.body.appendChild(drag.ghost); drag.el.classList.add("drag");
-      }
-      drag.ghost.style.left = (e.clientX - drag.dx) + "px"; drag.ghost.style.top = (e.clientY - drag.dy) + "px";
-      sheet.querySelectorAll(".pb-col").forEach(function (c) {
-        var r = c.getBoundingClientRect();
-        c.classList.toggle("over", e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom);
-      });
-      e.preventDefault();
-    }, { passive: false });
-    function endDrag() {
-      if (!drag) return;
-      var d = drag; drag = null;
-      if (!d.ghost) return;
-      var col = sheet.querySelector(".pb-col.over");
-      d.ghost.remove(); d.el.classList.remove("drag");
-      sheet.querySelectorAll(".pb-col.over").forEach(function (c) { c.classList.remove("over"); });
-      if (!col) return;
-      var g = CUR.filter(function (x) { return x.id === d.id; })[0];
-      if (!g) return;
-      var gold = g.legs.filter(function (x) { return chosen[x.oid] && !S.legs[x.oid]; }).map(function (x) { return x.oid; });
-      if (!gold.length && d.oid) gold = [d.oid];
-      gold.forEach(function (oid) { S.legs[oid] = { p: +col.dataset.p, g: d.id }; delete chosen[oid]; });
-      save(); draw();
-    }
-    window.addEventListener("pointerup", endDrag);
-    window.addEventListener("pointercancel", endDrag);
-
-    /* the tab and the hidden box: the board redraws #board when either moves,
-       so the builder follows it at once */
+    /* the board redraws #board as the day moves; the picks go back on */
     var mt = null;
     new MutationObserver(function (recs) {
-      /* its own redraws are not news */
-      if (recs.every(function (r) { return sheet.contains(r.target) || r.target === btn || (r.target.classList && r.target.classList.contains("pb-ghost")) || r.target === document.body && [].every.call(r.addedNodes, function (n) { return n.classList && n.classList.contains("pb-ghost"); }) && [].every.call(r.removedNodes, function (n) { return n.classList && n.classList.contains("pb-ghost"); }); })) return;
-      clearTimeout(mt); mt = setTimeout(function () { sync(); if (!drag) draw(); }, 120);
+      if (recs.every(function (r) { return sheet.contains(r.target) || r.target === btn || (r.target.classList && (r.target.classList.contains("pbghost") || r.target.classList.contains("price"))); })) return;
+      clearTimeout(mt); mt = setTimeout(function () { sync(); paint(); draw(); }, 120);
     })
       .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected", "class"] });
     document.addEventListener("click", function () { setTimeout(sync, 0); }, true);
-    setTimeout(sync, 800);
+    setTimeout(function () { sync(); paint(); }, 800);
   })();
 </script>

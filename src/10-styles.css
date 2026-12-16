@@ -730,6 +730,9 @@
   header .betday[hidden] { display: none; }
   .betday .bdl { display: flex; justify-content: flex-start; }
   .betday .bdr { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+  /* the label and the parlay button, one group centered between the arrows
+     (Jose, Dec 16, 2026: "right next to the TODAY word") */
+  .betday .bdc { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
   /* the parlay builder's button rides the header now, the arrows' height */
   .betday #pbbtn { position: static; transform: none; width: 44px; height: 36px; border-radius: 10px; border-width: 1.5px; }
   .betday #pbbtn svg { width: 18px; height: 18px; }

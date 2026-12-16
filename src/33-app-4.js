@@ -1101,7 +1101,7 @@
     head.className = "betday";
     /* three seats, the label centered between them; the right one also
        holds the parlay builder's gold button on TODAY (Jose, Dec 16, 2026) */
-    head.innerHTML = '<span class="bdl"><button type="button" data-bd="-1" aria-label="' + lessLabel + '">' + chev(-1) + '</button></span><b></b>' +
+    head.innerHTML = '<span class="bdl"><button type="button" data-bd="-1" aria-label="' + lessLabel + '">' + chev(-1) + '</button></span><span class="bdc"><b></b></span>' +
       '<span class="bdr"><button type="button" data-bd="1" aria-label="' + moreLabel + '">' + chev(1) + '</button></span>';
     return head;
   }
@@ -1170,7 +1170,7 @@
   /* the clips rows slide on their own, and a swipe down on a story leaves it
      (Jose, Sep 29, 2026: the row took him to the next week, and the swipe
      down out of a clip opened the search) */
-  var OWNDRAG = window.OWNDRAG = ".fturf, .fslots, .pickghost, dialog, .slipbar, .htrack, .gcorner, .drvg, .cashfab, .cashsheet, #qsearch, input, textarea, .cliprow, .gamerow, #clipstory, #clipshow";
+  var OWNDRAG = window.OWNDRAG = ".fturf, .fslots, .pickghost, dialog, .slipbar, .htrack, .gcorner, .drvg, .cashfab, .cashsheet, #qsearch, input, textarea, .cliprow, .gamerow, #clipstory, #clipshow, html.pickmode .gcard button.price, #pbsheet";
   (function () {
     var x0 = 0, y0 = 0, t0 = 0, ok = false, drag = false, dx = 0, sides = {}, primed = "", raf = 0;
     function width() { return TRACK.getBoundingClientRect().width; }
