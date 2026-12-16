@@ -2909,6 +2909,12 @@
       var hd = document.querySelector(".sheet > header");
       if (on && hd && head.parentNode !== hd) hd.appendChild(head);
       head.hidden = !on;
+      /* the yellow parlay button rides beside the day, every time the page
+         is drawn, whoever seated it first (Jose, Dec 16, 2026, 5:14 PM: his
+         phone showed the day and the arrows without it) */
+      var pb = document.getElementById("pbbtn"), bdc = head.querySelector(".bdc");
+      if (pb && bdc && pb.parentNode !== bdc) bdc.appendChild(pb);
+      if (pb && on) pb.hidden = false;
       root.classList.toggle("midon", false);
       root.classList.toggle("betsmode", on && cur === "bets");
       bar.querySelectorAll("[data-mt]").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.mt === cur ? "true" : "false"); });

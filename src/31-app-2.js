@@ -525,11 +525,15 @@
      clubs and the two passers with every price and the case for each
      (Jose, Sep 30, 2026: "when I click that it opens this for the specific
      game and has the odds there") */
-  /* a pregame thing, and the NFL's alone for now: none on a college card,
-     and gone from a card once its game kicks off (Jose, Sep 30, 2026: "it
-     should disappear once a game's live and final ... only be on NFL") */
+  /* every football card wears it, college as well as the NFL, before the
+     game and again once it is over, when the prices that paid go green; it
+     steps aside while the game is on (CSS). The page behind it is the same
+     on every sport (Jose, Dec 16, 2026: "one design on NFL, CFB, NBA and
+     UFC ... college gets its ticket back"). A card that started before the
+     board wrote its ticket has no calls to show, so rankTickets takes the
+     ticket off it once ticket.json is read. */
   function ticketDue(card) {
-    return card.dataset.lg === "nfl" && !!card.dataset.kick && Date.now() < Date.parse(card.dataset.kick);
+    return (card.dataset.lg === "nfl" || card.dataset.lg === "college-football") && !!card.dataset.kick;
   }
   function seatTicket(card) {
     if (!card || card.dataset.bout || !ticketDue(card)) return;
@@ -546,9 +550,6 @@
     });
     var t = top.querySelector(".gtrend");
     if (t) top.insertBefore(b, t); else top.appendChild(b);
-    /* gone at its own kickoff, not by a check every minute (Jose, Oct 12,
-       2026: "we know when the game starts") */
-    setTimeout(function () { b.remove(); }, Math.max(0, Date.parse(card.dataset.kick) - Date.now()));
   }
   window.seatTicket = seatTicket;
   /* the box pick's ticket on a fight card: the card's ranked pick (1 is the
@@ -562,11 +563,8 @@
     BOXALL = (j && j.all) || {};
     document.querySelectorAll(".gcard[data-bout]").forEach(seatPick);
   }).catch(function () {});
-  /* The pick ticket (Jose, Dec 12, 2026, mock B): the ticket with the rank in
-     its window, and beside it the man we pick to win and how the fight ends,
-     each with its chance. Men's bouts only: a women's bout gets no ticket. */
-  var PK_FIN = { "KO/TKO": "KO/TKO", "submission": "SUB", "decision": "DEC" };
-  var PK_KEY = { "KO/TKO": "ko", "submission": "sub", "decision": "dec" };
+  /* The fight's ticket: men's bouts only, a women's bout gets none. (Mock B
+     of Dec 12 wrote the pick beside it; the pick moved inside, Dec 16.) */
   var PK_TARGET = '<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="#000" stroke-width="1.6"><circle cx="6" cy="6" r="4.4"/><circle cx="6" cy="6" r="1.4" fill="#000" stroke="none"/></svg>';
   function pkEsc(t) {
     return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
@@ -578,24 +576,26 @@
     if (BOXALL[id] && BOXALL[id].women) return false;
     return true;
   }
+  /* a fight's ticket is the same ticket as a game's: the rank in its
+     window and nothing on the card's face -- the calls live inside it (Jose,
+     Dec 16, 2026, 5:10 PM: the pick's name and chances came off the pill).
+     A tap opens the shared ticket page (gamePage). Before the bout and once
+     it is decided; not while it is on (CSS). */
   function seatPick(card) {
     var p = card && card.dataset.bout && BOXPICKS[card.dataset.bout];
-    if (!p || card.classList.contains("done") || card.dataset.settledBout === "1") return;
-    if (!pkMen(card, p)) return;
+    var tk = card && card.dataset.bout && window.TICKET && window.TICKET[card.dataset.bout];
+    if (!p && !tk) return;
+    if (p && !pkMen(card, p)) return;
     var top = card.querySelector(".gtop");
     if (!top || top.querySelector(".gpick")) return;
-    var t = p.ticket, b = document.createElement("button");
-    b.className = "gtix gpick gpick--b";
+    var rank = (p && p.rank) || (tk && tk.rank) || "";
+    var b = document.createElement("button");
+    b.className = "gtix gpick";
     b.type = "button";
-    b.setAttribute("aria-label", "Pick " + p.rank + ": " + t.ml.sel + " " + t.ml.p + "%, " + t.finish.sel + " " + t.finish.p + "%");
-    b.innerHTML = '<svg viewBox="0 0 24 40" width="15" height="25" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round">' +
-      '<path d="M2 2H4A2 2 0 0 0 8 2H10A2 2 0 0 0 14 2H16A2 2 0 0 0 20 2H22V38H20A2 2 0 0 0 16 38H14A2 2 0 0 0 10 38H8A2 2 0 0 0 4 38H2Z"/>' +
-      '<path d="M4.5 10H19.5" stroke-dasharray="2.2 1.6"/><rect x="6" y="14" width="12" height="18" rx="1"/>' +
-      '<text x="12" y="28" text-anchor="middle" fill="#fff" stroke="none" font-family="Barlow Condensed, Barlow, sans-serif" font-weight="800" font-size="' +
-      (String(p.rank).length > 1 ? 10 : 14) + '">' + p.rank + "</text></svg>" +
-      '<span class="tkt"><b><span class="nm">' + pkEsc(lastName(t.ml.sel)) + "</span></b>" +
-      "<i><em>" + t.ml.p + '%</em><span class="dv"></span><span class="fl">' + pkEsc({ "KO/TKO": "KO", "submission": "SUB", "decision": "DEC" }[t.finish.sel] || t.finish.sel) + "</span>" + t.finish.p + "%</i></span>";
-    b.addEventListener("click", function (e) { e.stopPropagation(); pickSheet(p, card); });
+    b.setAttribute("aria-label", "The fight" + (rank ? ", rank " + rank : ""));
+    b.dataset.rank = rank;
+    b.innerHTML = rank && window.rankTicket ? window.rankTicket(rank) : '<img src="ico/ticket.svg" alt="">';
+    b.addEventListener("click", function (e) { e.stopPropagation(); if (typeof gamePage === "function") gamePage(card); });
     var tr = top.querySelector(".gtrend");
     if (tr) top.insertBefore(b, tr); else top.appendChild(b);
   }
@@ -613,50 +613,11 @@
     var slot = ((FPROPS[id] || {})[key] || [])[i];
     return slot && slot[0] ? priceSlot(slot[0], slot[1]) : GHOST;
   }
-  function pickSheet(p, card) {
-    var s = document.getElementById("picksheet");
-    if (!s) {
-      s = document.createElement("div"); s.id = "picksheet"; s.hidden = true;
-      s.addEventListener("click", function () { s.classList.remove("on"); setTimeout(function () { s.hidden = true; }, 250); });
-      document.body.appendChild(s);
-    }
-    var id = card.dataset.bout, t = p.ticket, sides = p.sides || [];
-    var li = function (x) { return "<li>" + pkEsc(x) + "</li>"; };
-    var mi = sides.indexOf(t.ml.sel);
-    var row = function (k, v, price, x) {
-      return '<div class="pkpick"><div><div class="k">' + k + '</div><div class="v">' + pkEsc(v) + "</div></div>" + price +
-        '<div class="hit"><span class="num">' + x.p + "%</span><small>" + (x.won != null ? "HIT " + x.won + "%" : "") + "</small></div></div>";
-    };
-    var sub = function (lab, list, cls) {
-      return list && list.length ? '<div class="pksub">' + lab + '</div><ul class="pkwhy' + (cls ? " " + cls : "") + '">' + list.map(li).join("") + "</ul>" : "";
-    };
-    s.innerHTML = '<div class="chsbox" role="dialog" aria-label="Fight read"><button type="button" class="chsx" aria-label="Close">' +
-      '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-      '<div class="pktop"><span class="pkrank">Pick #' + p.rank + "</span>" +
-      (p.sure != null ? '<span class="pksure">' + Math.round(p.sure) + "% sure</span>" : "") + "</div>" +
-      '<h3 class="pkname">' + pkEsc(p.head || p.pick) + "</h3>" +
-      row("MONEYLINE", lastName(t.ml.sel), mi >= 0 ? pkPrice(id, "ml", mi) : "", t.ml) +
-      row("FINISH", PK_FIN[t.finish.sel] === "KO/TKO" ? "KO/TKO" : String(t.finish.sel).toUpperCase(),
-        mi >= 0 && PK_KEY[t.finish.sel] ? pkPrice(id, PK_KEY[t.finish.sel], mi) : "", t.finish) +
-      sub("WHY", p.why) + sub("AGAINST", p.against, "pkagainst") + sub("FIGHT WEEK", p.week) +
-      (p.style ? '<div class="pksub">STYLES</div>' +
-        ((p.styles || []).length === 2 ? '<div class="pkstyles"><span>' + pkEsc(p.styles[0]) + "</span><b>VS</b><span>" + pkEsc(p.styles[1]) + "</span></div>" : "") +
-        '<p class="pkstyle">' + pkEsc(p.style) + "</p>" : "") +
-      '<button type="button" class="pkmore">See more<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>';
-    s.querySelectorAll(".pkpick button.price").forEach(function (x) { x.addEventListener("click", function (e) { e.stopPropagation(); }); });
-    s.querySelector(".pkmore").addEventListener("click", function (e) {
-      e.stopPropagation();
-      s.classList.remove("on"); s.hidden = true;
-      seeMore(p, card);
-    });
-    s.hidden = false;
-    requestAnimationFrame(function () { s.classList.add("on"); });
-  }
-  window.pickSheet = pickSheet;
   /* See more: the fight's own odds sheet, every pane in one scroll, the
      card's four lines on top as THE FIGHT, our answer under every market and
      each market we expect marked with a green corner tab and a target on a
      tinted row. Never gold: gold is a placed price. */
+  window.seeMore = function (p, card) { seeMore(p, card); };
   function seeMore(p, card) {
     var btn = card.querySelector(".gmorebtn");
     if (!btn) return;

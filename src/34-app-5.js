@@ -805,6 +805,26 @@
     if (top.childNodes.length) svg.parentNode.insertBefore(top, svg);
     if (bot.childNodes.length) svg.parentNode.appendChild(bot);
   }
+  /* the win-probability chart filled from one ESPN summary: the curve and
+     its last number once the game has plays, ESPN's own pregame projection
+     before (the number the sheet asks for). Every sport with a chart calls
+     this -- the football cards and the NBA green arrow (Dec 16, 2026).
+     Hands back the curve's last number, or null before there is a curve. */
+  function wpShow(host, d, lhome) {
+    var series = d.winprobability, reads = host.querySelectorAll(".wpbig");
+    var put = function (left) {
+      if (reads.length !== 2) return;
+      reads[0].textContent = left.toFixed(1) + "%";
+      reads[1].textContent = (100 - left).toFixed(1) + "%";
+    };
+    if (!series || series.length < 2) {
+      var hp = parseFloat((((d.predictor || {}).homeTeam) || {}).gameProjection);
+      if (!isNaN(hp)) put(lhome ? hp : 100 - hp);
+    }
+    var pct = paintChart(host, series, lhome);
+    if (pct !== null && pct !== undefined) put(pct);
+    return pct;
+  }
   function paintChart(card, series, lhome) {
     var svg = card.querySelector(".wpx > svg");
     if (!svg || !series || series.length < 2) return null;
@@ -1104,29 +1124,8 @@
         /* the field, under the score -- after the series, because on a live
            game the strip IS the graph and the graph is drawn from it */
         drawDrive(card, d, lside, rside, live);
-        /* Before a ball is thrown there is no curve, only ESPN's own
-           projection. It is still the number the sheet is asking for. */
-        if (!series || series.length < 2) {
-          var pr = d.predictor || {};
-          var hp = parseFloat((pr.homeTeam || {}).gameProjection);
-          if (!isNaN(hp)) {
-            var left = lhome ? hp : 100 - hp;
-            var reads0 = card.querySelectorAll(".wpbig");
-            if (reads0.length === 2) {
-              reads0[0].textContent = left.toFixed(1) + "%";
-              reads0[1].textContent = (100 - left).toFixed(1) + "%";
-            }
-          }
-        }
-        var pct = paintChart(card, series, lhome);
+        var pct = wpShow(card, d, lhome);
         if (pct !== null && pct !== undefined) card._last = pct;
-        if (pct !== null && pct !== undefined) {
-          var reads = card.querySelectorAll(".wpbig");
-          if (reads.length === 2) {
-            reads[0].textContent = pct.toFixed(1) + "%";
-            reads[1].textContent = (100 - pct).toFixed(1) + "%";
-          }
-        }
 
         var recCount = {}, firstOver = false;
         (((d.drives || {}).previous) || []).forEach(function (dr) {

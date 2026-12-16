@@ -1,13 +1,24 @@
-"""Every read the board calls a TAKE, written down and graded, both leagues.
+"""Every call the board makes, written down with its price and graded, every sport.
 
-   One row per read in data/reads_log.csv: the moneyline, the passing-yards head
-   to head, 1+ and 2+ passing TDs, college and NFL. A read is written in the last
-   two hours before its kickoff, rewritten while it can still change, frozen at
-   kickoff, and graded from ESPN's box score once the game is final. Nothing a
-   person has to remember to run (Jose, Oct 12, 2026: "all need to be wired so
-   it automatically runs").
+   One row a call in data/reads_log.csv. Since Dec 16, 2026 the rows come from
+   site/ticket.json (build/ticket.py): every price on every ticket that got a
+   call -- TAKE, LEAN or PASS, NFL, college, NBA and UFC, each market -- at
+   the price it carried when the game started, graded from the ticket's own
+   result once it is over. A price with no model (NO READ) is not a call and
+   is not written.
 
-   Usage:  python3 log_reads.py [--dry]
+     sport   NFL | CFB | NBA | UFC
+     market  ML | H2H | 1+ PTD | 2+ PTD          (the market alone)
+     tier    TAKE | LEAN | PASS                  (the call)
+     rule    the old rows' tested rule (ML 75%+, 1+ PTD 80/85 ...); before
+             Dec 16 only TAKEs were written and the market column held the
+             rule, so those rows are moved over as market + tier TAKE + rule
+     price   the American odds the call was made at
+
+   The rows written before the ticket are graded the old way, off ESPN's box
+   score. --record prints the record by sport, market and tier.
+
+   Usage:  python3 log_reads.py [--dry] [--record]
 """
 import csv
 import datetime as dt
@@ -20,13 +31,21 @@ from curl_cffi import requests as rq
 
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(D, "build"))
-import pagefile
 
 LOG = os.path.join(D, "data", "reads_log.csv")
-FIELDS = ["date", "kick", "sport", "market", "game", "pick", "model", "book", "result", "gid", "kick_utc", "qid"]
+FIELDS = ["date", "kick", "sport", "market", "tier", "rule", "game", "pick", "model", "book", "price", "result", "gid", "kick_utc", "qid"]
 NOW = dt.datetime.now(dt.timezone.utc)
 DRY = "--dry" in sys.argv
-ET = dt.timezone(dt.timedelta(hours=-4))
+
+
+def ET_of(t):
+    """US Eastern for the date and the clock: daylight time from the second
+       Sunday of March to the first Sunday of November (a fixed -4 wrote
+       December's games an hour late)."""
+    y = t.year
+    mar = dt.datetime(y, 3, 8 + (6 - dt.date(y, 3, 8).weekday()) % 7, 7, tzinfo=dt.timezone.utc)
+    nov = dt.datetime(y, 11, 1 + (6 - dt.date(y, 11, 1).weekday()) % 7, 6, tzinfo=dt.timezone.utc)
+    return t.astimezone(dt.timezone(dt.timedelta(hours=-4 if mar <= t < nov else -5)))
 
 
 def T(x):
@@ -51,55 +70,6 @@ def implied(o):
 def fam(n):
     n = re.sub(r"\b(jr|sr|ii|iii|iv)\b\.?", "", (n or "").lower())
     return re.sub(r"[^a-z ]", "", n).split()[-1] if n.split() else ""
-
-
-def reads(page):
-    """(sport, market, gid, kick, game, pick, model, book, qid) for every TAKE on the board now."""
-    P = json.load(open(os.path.join(D, "site", "prices.json"))).get("PROPS", {})
-    sched = json.loads(re.search(r"  var SCHED = (\[\[.*?\]\]);", page, re.S).group(1))
-    cfb = json.loads(re.search(r"\bCFB\s*=\s*(\[.*?\]);\n", page, re.S).group(1))
-    out = []
-    ml = {(r["away"], r["home"]): r for r in load("ml_reads.json").get("reads", [])}
-    h2h = load("h2h_reads.json").get("reads", [])
-    td = load("td_reads.json").get("reads", {})
-    for r in sched:
-        gid, kick, away, home = str(r[1]), r[2], r[3], r[4]
-        game = "%s at %s" % (away, home)
-        m = ml.get((away, home))
-        if m and m.get("call") == "take":
-            out.append(("NFL", "ML 75%+", gid, kick, game, m["pick"], m.get("model"), m.get("book"), ""))
-        for h in h2h:
-            if {fam(q) for q in h.get("qbs", [])} == {fam(r[5]), fam(r[7])} and h.get("complete") and h.get("pick") and h.get("lead", 0) >= 4:
-                qid = r[6] if fam(h["pick"]) == fam(r[5]) else r[8]
-                out.append(("NFL", "H2H lead 4+", gid, kick, game, h["pick"], h["lead"], "", qid))
-        for i, (nm, qid) in enumerate(((r[5], r[6]), (r[7], r[8]))):
-            q = td.get(str(qid)) or {}
-            lad = ((P.get(gid) or {}).get("ptd") or [[], []])[i] or []
-            b1 = implied(lad[0][0]) if len(lad) > 0 and lad[0] else None
-            if q.get("p1") is not None and b1 is not None and q["p1"] >= 0.80 and b1 >= 0.85:
-                out.append(("NFL", "1+ PTD 80/85", gid, kick, game, nm, round(100 * q["p1"], 1), round(100 * b1, 1), qid))
-            b2 = implied(lad[1][0]) if len(lad) > 1 and lad[1] else None
-            if (q.get("two") or {}).get("take") and b2 is not None:
-                out.append(("NFL", "2+ PTD rule", gid, kick, game, nm, "", round(100 * b2, 1), qid))
-    C = load("cfb_reads.json").get("reads", {})
-    for r in cfb:
-        gid, kick, away, home = str(r[1]), r[2], r[3], r[4]
-        c = C.get(gid)
-        if not c:
-            continue
-        game = "%s at %s" % (away, home)
-        m = c.get("ml") or {}
-        if m.get("call") == "take":
-            out.append(("CFB", "ML 75%+", gid, kick, game, m["pick"], round(100 * m["p"], 1), "", ""))
-        h = c.get("h2h") or {}
-        if h.get("call") == "take":
-            out.append(("CFB", "H2H 83%+", gid, kick, game, h["pick"], round(100 * h["p"], 1), "", str(h.get("pick_id") or "")))
-        for qid, q in (c.get("ptd") or {}).items():
-            if q.get("take1"):
-                out.append(("CFB", "1+ PTD 90%+", gid, kick, game, q["name"], round(100 * q["p1"], 1), "", qid))
-            if q.get("take2"):
-                out.append(("CFB", "2+ PTD 70%+", gid, kick, game, q["name"], round(100 * q["p2"], 1), "", qid))
-    return out
 
 
 def box(sport, gid):
@@ -143,33 +113,88 @@ def grade(row, res):
     return "W" if me[1] >= need else "L"
 
 
+MK = {"ML": "ML", "H2H": "H2H", "PTD1": "1+ PTD", "PTD2": "2+ PTD", "RTD1": "1+ RTD", "KO": "KO", "SUB": "SUB", "DEC": "DEC"}
+SP = {"nfl": "NFL", "cfb": "CFB", "nba": "NBA", "ufc": "UFC"}
+
+
+def migrate(r):
+    """an old row: its market held the rule, and every one was a TAKE"""
+    if r.get("tier"):
+        return r
+    mk = r.get("market") or ""
+    m = re.match(r"^(ML|H2H|1\+ PTD|2\+ PTD)\s*(.*)$", mk)
+    if m:
+        r["market"], r["rule"] = m.group(1), m.group(2)
+    r["tier"] = "TAKE"
+    return r
+
+
+def ticket_rows():
+    """every call on a ticket whose game has started, with its price"""
+    try:
+        TK = json.load(open(os.path.join(D, "site", "ticket.json")))
+    except (OSError, ValueError):
+        return []
+    out = []
+    for gid, e in TK.items():
+        k = T(e["kick"])
+        if k > NOW:
+            continue                       # frozen at the start, written then
+        et = ET_of(k)
+        game = "%s at %s" % (e.get("away"), e.get("home")) if e["sp"] != "ufc" else " vs ".join(e.get("sides") or [])
+        for m, side, who, odds, _oid, call, p, res in e["rows"]:
+            if call not in ("take", "lean", "pass") or not odds:
+                continue
+            out.append({"date": et.strftime("%Y-%m-%d"), "kick": et.strftime("%-I:%M %p"), "sport": SP[e["sp"]], "market": MK.get(m, m),
+                        "tier": call.upper(), "rule": "", "game": game, "pick": who, "model": "" if p is None else p, "book": "",
+                        "price": odds, "result": res or "", "gid": gid, "kick_utc": e["kick"],
+                        "qid": (e.get("qid") or {}).get(side, "") if m != "ML" else ""})
+            b = implied(odds)
+            out[-1]["book"] = round(100 * b, 1) if b else ""
+    return out
+
+
+def record(rows):
+    agg = {}
+    for r in rows:
+        if r.get("result") not in ("W", "L"):
+            continue
+        k = (r["sport"], r["market"], r.get("tier") or "TAKE")
+        a = agg.setdefault(k, [0, 0, 0.0, 0])
+        a[0 if r["result"] == "W" else 1] += 1
+        o = r.get("price")
+        if o:
+            n = int(str(o).replace("\u2212", "-").replace("+", ""))
+            a[2] += (100.0 / -n if n < 0 else n / 100.0) if r["result"] == "W" else -1.0
+            a[3] += 1
+    for k in sorted(agg):
+        w, l, u, n = agg[k]
+        print("%-4s %-7s %-5s %4d-%-4d %5.1f%%%s" % (k[0], k[1], k[2], w, l, 100.0 * w / (w + l),
+              ("   %+.1f units on %d priced" % (u, n)) if n else ""))
+
+
 def main():
     rows = []
     if os.path.exists(LOG):
-        rows = list(csv.DictReader(open(LOG)))
-    key = lambda r: (r.get("gid") or r["game"], r["market"], r["pick"])
+        rows = [migrate(r) for r in csv.DictReader(open(LOG))]
+    if "--record" in sys.argv:
+        record(rows)
+        return
+    key = lambda r: (r.get("gid") or r["game"], r["market"], r.get("tier", ""), r["pick"])
     have = {key(r): r for r in rows}
-    page = pagefile.read()
-    added = 0
-    for sport, mk, gid, kick, game, pick, model, book, qid in reads(page):
-        k = T(kick)
-        if not (NOW < k <= NOW + dt.timedelta(hours=2)):
-            continue                      # written in the last two hours, frozen at kickoff
-        et = k.astimezone(ET)
-        r = {"date": et.strftime("%Y-%m-%d"), "kick": et.strftime("%-I:%M %p"), "sport": sport, "market": mk, "game": game,
-             "pick": pick, "model": model, "book": book, "result": "", "gid": gid, "kick_utc": kick, "qid": qid}
+    added = upd = 0
+    for r in ticket_rows():
         if key(r) not in have:
             rows.append(r)
             have[key(r)] = r
             added += 1
-        else:
-            have[key(r)].update({x: r[x] for x in ("model", "book")})
-    # a read that was dropped before kickoff (the line moved it out) is not a read
-    rows = [r for r in rows if r.get("result") or not r.get("kick_utc") or T(r["kick_utc"]) <= NOW
-            or any(key(r) == (g, m, p) for _s, m, g, _k, _g, p, *_ in reads(page))]
+        elif r["result"] and not have[key(r)].get("result"):
+            have[key(r)]["result"] = r["result"]
+            upd += 1
+    # the rows from before the ticket: graded off the box score
     graded, cache = 0, {}
     for r in rows:
-        if r.get("result") or not r.get("gid") or T(r["kick_utc"]) > NOW - dt.timedelta(hours=3):
+        if r.get("result") or r.get("rule") == "" or not r.get("gid") or not r.get("kick_utc") or T(r["kick_utc"]) > NOW - dt.timedelta(hours=3):
             continue
         g = (r["sport"], r["gid"])
         if g not in cache:
@@ -177,7 +202,7 @@ def main():
         if cache[g]:
             r["result"] = grade(r, cache[g])
             graded += 1 if r["result"] else 0
-    print("reads log: %d new, %d graded, %d rows" % (added, graded, len(rows)))
+    print("reads log: %d new calls, %d results from the ticket, %d old reads graded, %d rows" % (added, upd, graded, len(rows)))
     if not DRY:
         w = csv.DictWriter(open(LOG, "w", newline=""), fieldnames=FIELDS, extrasaction="ignore")
         w.writeheader()

@@ -856,6 +856,11 @@
   };
   /* the card's own rows, in Jose's order */
   var NBROWS = [["pts", 20, "PTS"], ["tpm", 2, "3PM"], ["reb", 10, "REB"], ["ast", 10, "AST"]];
+  /* the card's face mirrors the football card's 1+ / 2+ passing rows: the
+     moneyline, 20+ points, then 1+ and 2+ threes, each with its numbered
+     mark; rebounds and assists live inside the ticket (Jose, Dec 16, 2026,
+     5:13 PM) */
+  var NBFACE = [["pts", 20, "PTS"], ["tpm", 1, "3PM"], ["tpm", 2, "3PM"]];
   var NBSTATS = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round">' +
     '<rect x="5" y="18" width="5.2" height="9" rx="1.2"/><rect x="13.4" y="12" width="5.2" height="15" rx="1.2"/><rect x="21.8" y="5" width="5.2" height="22" rx="1.2"/></svg>';
   function nbWhen(kick) {
@@ -963,7 +968,7 @@
     stack._key = key;
     [].slice.call(stack.querySelectorAll(".nbarow")).forEach(function (x) { x.remove(); });
     var pl = { l: nbMan(card, "l"), r: nbMan(card, "r") };
-    NBROWS.forEach(function (R) {
+    NBFACE.forEach(function (R) {
       var cell = function (w) {
         var p = pl[w];
         var b = p ? nbBtn(nbDk(p, R[0], R[1]), nbLast(p) + " " + R[1] + "+ " + R[2]) : GHOST;
@@ -971,7 +976,7 @@
         var n = live ? '<b class="nbn' + (got != null && got >= R[1] ? " nbn--hit" : "") + '">' + (got == null ? (p ? "0" : "") : got) + "</b>" : "";
         return '<span class="gh2h">' + b + n + "</span>";
       };
-      stack.insertAdjacentHTML("beforeend", '<div class="gline nbarow" data-k="' + R[0] + '">' + cell("l") +
+      stack.insertAdjacentHTML("beforeend", '<div class="gline nbarow" data-k="' + R[0] + '" data-n="' + R[1] + '">' + cell("l") +
         '<i class="gmk">' + window.rungIco(R[0], R[1]) + "</i>" + cell("r") + "</div>");
     });
     if (typeof markSaved === "function") markSaved(card);
@@ -991,7 +996,8 @@
       b.classList.toggle("lost", !hit && b.classList.contains("placed"));
     };
     card.querySelectorAll(".gstack .nbarow").forEach(function (row) {
-      var R = NBROWS.filter(function (x) { return x[0] === row.dataset.k; })[0];
+      var R = NBFACE.filter(function (x) { return x[0] === row.dataset.k && String(x[1]) === row.dataset.n; })[0];
+      if (!R) return;
       row.querySelectorAll(".gh2h").forEach(function (c, i) {
         var p = pl[i ? "r" : "l"], got = p && box[p.id] ? box[p.id][R[0]] : null;
         if (got != null) mark(c.querySelector("button.price"), got >= R[1]);
@@ -1295,9 +1301,12 @@
   }
   function nbIcons(k) { return (NBPART[k] || [k]).map(function (x) { return NBICO[x]; }).join(""); }
   var NBVS = '<svg viewBox="0 0 26 22" aria-hidden="true" style="width:22px;height:18px;color:#fff"><use href="#vs"></use></svg>';
-  function nbMore(card) {
+  /* the market tabs, built once for the ticket (gamePage), which holds
+     every NBA price now; the green arrow is the win probability (Jose,
+     Dec 16, 2026, 3:33 PM) */
+  function nbPanes(card) {
     var L = nbMan(card, "l"), R = nbMan(card, "r"), G = nbG(card.dataset.nba) || {};
-    if (!L && !R) return;
+    if (!L && !R) return [];
     var over = nbState(card) === "post";
     var ln = function (p) { return p ? nbEsc(nbLast(p).toUpperCase()) : ""; };
     var head = function (a, b, mid) { return '<div class="mktrow mktrow--head"><span>' + a + "</span><span>" + (mid || "") + "</span><span>" + b + "</span></div>"; };
@@ -1388,30 +1397,58 @@
       panes.push(["COMBOS", '<div class="mkt nbms">' + faces + ["pr", "pa", "ra", "pra"].map(function (k) { return res(k, nbIcons(k), NBSTATL[k]); }).join("") +
         yn("dd") + yn("td") + '<div class="mktrow mktrow--one">' + lab("POINTS TOGETHER", NBICO.pts + NBICO.pts) + num(tog) + "</div></div>"]);
     }
-    nbSheet(card, "nbamore", ln(L) + " v " + ln(R), !panes.length ? '<div class="fsnone">Nothing posted yet</div>' : tabSheet(panes));
+    return panes;
   }
-  /* the ticket: the game page -- both clubs' moneylines and every man the
-     book prices, each with the card's four lines */
-  function nbGame(card) {
+  window.nbPanes = nbPanes;
+  /* the green arrow: ESPN's win probability, drawn by the chart the football
+     sheets use (chartFor, then wpShow -- the curve once the ball is up,
+     ESPN's pregame projection before), read again every thirty seconds
+     while the game is on and the sheet is open (Jose, Dec 16, 2026, 4:35 PM) */
+  function nbMore(card) {
     var G = nbG(card.dataset.nba) || {}, A = G.away || {}, H = G.home || {};
-    var mls = card.querySelectorAll(".nbml .gml button.price");
-    var mlb = function (i, ab) {
-      var b = mls[i];
-      return b ? '<button class="price" type="button" data-oid="' + b.dataset.oid + '" data-odds="' + b.dataset.odds + '" data-leg="' + nbEsc(ab) + ' ML">' + b.textContent + "</button>" : GHOST;
+    var id = card.dataset.nba;
+    var a = A.ab || "", h = H.ab || "";
+    nbSheet(card, "nbawp", nbEsc(a) + " v " + nbEsc(h), chartFor(nbEsc(a), nbEsc(h), "nba"));
+    var dl = card._nbSheets.nbawp;
+    var look = function () {
+      if (!dl.open && dl._wpAt) return;
+      dl._wpAt = Date.now();
+      gameFeed(id, "nba").then(function (d) {
+        if (!d) return;
+        wpShow(dl, d, false);
+        var st = (((((d.header || {}).competitions) || [{}])[0] || {}).status || {}).type || {};
+        if (st.state === "in") { clearTimeout(dl._wpT); dl._wpT = setTimeout(look, 30000); }
+      }).catch(function () {});
     };
+    dl._wpAt = 0;
+    look();
+  }
+  /* the ticket: the shared game page (gamePage), the same one every sport opens */
+  function nbGame(card) { gamePage(card); }
+  /* every man the book prices on either club, each with the card's four
+     lines: the ticket's lower half */
+  function nbMenRows(card) {
+    var G = nbG(card.dataset.nba) || {}, A = G.away || {}, H = G.home || {};
     var men = function (s, T) {
       return ((G.players || {})[s] || []).map(function (p) {
         return '<div class="mktrow nbgrow"><span class="nbgman">' + nbThumb(p, 30, "nbmface") + "<b>" + nbEsc(nbLast(p).toUpperCase()) + "</b><small>" + nbEsc(T.ab) + " · " + nbEsc(p.pos) + "</small></span>" +
           '<span class="nbgcells">' + NBROWS.map(function (R) {
-            return '<span class="nbgc">' + nbBtn(nbDk(p, R[0], R[1]), nbLast(p) + " " + R[1] + "+ " + R[2], R[1] + "+ " + R[2]) + "</span>";
+            var got = nbGot(card, p, R[0]), h = nbBtn(nbDk(p, R[0], R[1]), nbLast(p) + " " + R[1] + "+ " + R[2], R[1] + "+ " + R[2]);
+            if (nbState(card) === "post" && got != null && got >= R[1]) h = h.replace(/class="price/, 'class="price paid won');
+            return '<span class="nbgc">' + h + "</span>";
           }).join("") + "</span></div>";
       }).join("");
     };
-    nbSheet(card, "nbagame", nbEsc(A.ab || "") + " @ " + nbEsc(H.ab || ""),
-      '<div class="xphd">MONEYLINE</div><div class="mkt">' + '<div class="mktrow">' + mlb(0, A.ab) + '<span class="mktlab">' + nbEsc(A.ab) + " · " + nbEsc(H.ab) + "</span>" + mlb(1, H.ab) + "</div></div>" +
-      '<div class="xphd">' + nbEsc(String(A.full || A.ab).toUpperCase()) + "</div>" + (men("away", A) || '<div class="fsnone">Nothing posted yet</div>') +
-      '<div class="xphd">' + nbEsc(String(H.full || H.ab).toUpperCase()) + "</div>" + (men("home", H) || '<div class="fsnone">Nothing posted yet</div>'));
+    var a = men("away", A), h = men("home", H);
+    return (a ? '<div class="xphd">' + nbEsc(String(A.full || A.ab).toUpperCase()) + "</div>" + a : "") +
+      (h ? '<div class="xphd">' + nbEsc(String(H.full || H.ab).toUpperCase()) + "</div>" + h : "");
   }
+  window.nbMenRows = nbMenRows;
+  window.nbMlBtn = function (card, i, ab) {
+    var b = card.querySelectorAll(".nbml .gml button.price")[i];
+    return b ? '<button class="price" type="button" data-oid="' + (b.dataset.oid || "") + '" data-odds="' + (b.dataset.odds || "") + '" data-leg="' + nbEsc(ab) + ' ML">' + b.textContent + "</button>" : GHOST;
+  };
+  window.nbClubs = function (card) { var G = nbG(card.dataset.nba) || {}; return [G.away || {}, G.home || {}]; };
   /* live and final: each man's points, threes, rebounds and assists off
      ESPN's box score, read with the scoreboard while it is on and once
      after it is over */

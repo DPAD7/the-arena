@@ -2906,43 +2906,10 @@
   #cliphowsheet .chsx { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; display: grid; place-items: center;
     padding: 0; border: 1.5px solid #3a3a3f; border-radius: 10px; background: none; color: #c7c7cc; cursor: pointer; }
   #cliphowsheet.on .chsbox { transform: none; }
-  /* the box pick's ticket and its sheet (Oct 7, 2026) */
+  /* the fight's ticket, the rank in its window (Oct 7, 2026; the pick sheet
+     became the shared ticket page, Dec 16) */
   .gpick { position: relative; }
   .gpick svg { display: block; }
-  #picksheet { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px;
-    background: rgba(0,0,0,.55); opacity: 0; transition: opacity .25s ease; }
-  #picksheet.on { opacity: 1; }
-  #picksheet[hidden] { display: none; }
-  #picksheet .chsbox { position: relative; width: 100%; max-width: 400px; background: #161618; border-radius: 22px; color: #fff;
-    padding: 18px 18px 16px; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 20px 50px rgba(0,0,0,.7); box-sizing: border-box;
-    transform: scale(.94); transition: transform .25s ease; font-family: Barlow, "Helvetica Neue", Arial, sans-serif; }
-  #picksheet.on .chsbox { transform: none; }
-  #picksheet .chsx { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; display: grid; place-items: center;
-    padding: 0; border: 1.5px solid #3a3a3f; border-radius: 10px; background: none; color: #c7c7cc; cursor: pointer; }
-  #picksheet .pkrank { font-weight: 800; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #17c257; }
-  #picksheet .pkname { margin: 4px 40px 6px 0; font: 800 24px/1.1 "Barlow Condensed", Barlow, sans-serif; }
-  #picksheet .pkline { color: #aeaeb2; font-size: 14px; margin-bottom: 10px; }
-  #picksheet .pkwhy { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-  #picksheet .pkwhy li { padding: 8px 10px; border-radius: 10px; background: #1f1f22; font-size: 15px; }
-  #picksheet .pkagainst { margin-top: 10px; }
-  #picksheet .pkagainst li { color: #8e8e93; }
-  /* the pick ticket, mock B (Jose, Dec 12, 2026): the ticket, then the pick and the finish beside it */
-  .gtix.gpick--b { width: auto; height: 26px; gap: 4px; }
-  .gpick--b .tkt { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; white-space: nowrap; }
-  .gpick--b .tkt b { font: 800 10.5px/1 "Barlow Condensed", sans-serif; color: #fff; letter-spacing: .03em; }
-  .gpick--b .tkt i { display: flex; align-items: center; font: 800 8px/1 "Barlow Condensed", sans-serif; font-style: normal; color: #17c257; letter-spacing: 0; margin-top: 2px; }
-  .gpick--b .tkt i .dv { width: 1px; height: 8px; background: #636366; margin: 0 2.5px; flex: none; }
-  .gpick--b .tkt i .fl { margin-right: 2px; }
-  .gpick--b .tkt em { font-style: normal; color: #aeaeb2; }
-  .gpick--b .tkt i em { color: #fff; }
-  .gcard.gcard--v3.gcard--bout .gtop:has(.gpick--b) { gap: 3px; padding-left: 4px; padding-right: 4px; }
-  .gpick--b > svg { width: 11px; height: 18px; flex: none; }
-  .gtix.gpick--b { gap: 3px; }
-  .gcard.gcard--v3.gcard--bout .gtop:has(.gpick--b) { max-width: 100%; box-sizing: border-box; }
-  .gtix.gpick--b { flex: 0 1 auto; min-width: 0; }
-  .gpick--b .tkt { min-width: 0; overflow: hidden; }
-  .gpick--b .tkt b { display: flex; gap: 3px; max-width: 100%; }
-  .gpick--b .tkt .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .gpick--b .tkt b em { flex: none; }
   #picksheet .chsbox { max-height: calc(100vh - 32px); overflow-y: auto; }
   #picksheet .pktop { display: flex; align-items: center; gap: 8px; margin-right: 40px; }
@@ -4395,7 +4362,9 @@
   /* ---- the game page, off the ticket (Jose, Sep 30, 2026) ---- */
   /* a fight pick's ticket is pregame only: never on a bout that has started
      or been decided, whichever path marked it (Jose, Oct 13, 2026) */
-  .gcard.live .gpick, .gcard.done .gpick, .gcard[data-settled-bout="1"] .gpick { display: none !important; }
+  /* the ticket steps aside while the game or bout is on, and comes back
+     once it is over, when the prices that paid go green (Dec 16, 2026) */
+  .gcard.live .gpick, .gcard[data-espn].locked:not(.done) .gtix { display: none !important; }
   .gtix { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 26px; padding: 0; border: 0;
     background: none; cursor: pointer; flex: none; }
   .gtix img { width: 15px; height: auto; display: block; }
@@ -4477,7 +4446,7 @@
   .gpwhy { margin-top: 10px; }
   .gptdhd { font: 800 13px Barlow, sans-serif; letter-spacing: .1em; color: #8e8e93; margin-bottom: 8px; }
   .gptdhd .r, .gptcols .r { color: #76CE4F; }
-  .gptrow { display: grid; grid-template-columns: 58px repeat(5, 1fr); gap: 5px; align-items: start; margin-bottom: 12px; }
+  .gptrow { display: grid; grid-template-columns: 58px repeat(3, 1fr); gap: 6px; align-items: start; margin-bottom: 12px; }
   .gptcols { margin-bottom: 4px; }
   .gptcols b { text-align: center; font: 800 14px Barlow, sans-serif; color: #8e8e93; }
   .gptfc { display: grid; justify-items: center; gap: 3px; }
@@ -4495,6 +4464,22 @@
   .gptw--lean { background: #e3b341; color: #000; } .gptw--coin { background: #2c2c2e; color: #aeaeb2; font-size: 10px; }
   .gptw--pass { background: #2c2c2e; color: #8e8e93; } .gptw--long { background: #2c2c2e; color: #76CE4F; font-size: 10px; cursor: pointer; }
   .gptc.gold button.price { outline: 3px solid #e3b341; outline-offset: 2px; }
+  /* no model behind the price: said, not left blank (Dec 16, 2026) */
+  .gptw--none { background: none; border: 1px dashed #3a3a3f; color: #636366; font-size: 10px; line-height: 16px; }
+  /* over: a price that paid wears the cards' own green */
+  .gp button.price.won, .gp button.price.paid { border-color: var(--green); color: var(--green); }
+  /* a call under each moneyline price and each H2H price */
+  .gpml i.gptw, .gpp i.gptw { width: 100%; font: 800 11px/18px Barlow, sans-serif; letter-spacing: .06em; }
+  .gp i.gptw--take, .gp i.gptw--lean { color: #000; } .gp i.gptw--pass { color: #8e8e93; } .gp i.gptw--none { color: #636366; line-height: 16px; font-size: 10px; }
+  /* NBA's and UFC's market rows: the price and its call stacked in the cell */
+  .gp .mktrow .gptc { align-self: start; }
+  .gp .mktrow .gptc button.price { padding: 8px 0; font-size: 19px; }
+  .gp .mktrow .gptc .ghost { height: auto; }
+  .gp .mtabs { margin-top: 4px; }
+  .gp .gpchd { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .gp .gpchd span { font-weight: 700; }
+  .gp .gpmore { display: block; margin: 12px 0 0; padding: 9px 14px; border-radius: 10px; border: 1.5px solid #3a3a3f; background: none; color: #fff;
+    font: 800 13px/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
   .gpwhyhd { font: 700 12px Barlow, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8e8e93; margin-bottom: 2px; }
   .gprow small.gold { color: #e3b341; }
   .gpnames { display: flex; justify-content: center; gap: 88px; margin: 6px 0 0; font: 800 13px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .12em; color: #9a9aa0; }

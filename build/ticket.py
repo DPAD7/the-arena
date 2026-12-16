@@ -1,0 +1,373 @@
+"""The ticket: every price on a card with its call, one file for every sport
+   (Jose, Dec 16, 2026: "every price, and EVERY one gets a call").
+
+   One entry a game or bout in site/ticket.json, read by the page's ticket
+   (gamePage) and by the log (build/log_reads.py), so what he sees is what is
+   graded:
+
+     sp     nfl | cfb | nba | ufc
+     kick   the start, UTC
+     rank   the moneyline read's rank within its own sport (NFL by the week,
+            college by the week, NBA by the day, UFC by the card)
+     rows   [market, side, who, odds, oid, call, model %, result]
+              market  ML | H2H | PTD1 | PTD2 | RTD1 (football)
+                      ML | KO | SUB | DEC (UFC)      ML (NBA)
+              side    away | home (football, NBA); 0 | 1 (UFC, the card's order)
+              call    take | lean | pass | none (no model: NO READ on the page)
+              result  W | L | P | "" (not over), DNP for a man who did not play
+
+   The calls come only from the board's existing models, never a new rule on
+   the page:
+
+     ML    the model's side always: TAKE where the model's own tested TAKE
+           fires, LEAN otherwise; the other side PASS. No read at all: none.
+             NFL  data/ml_reads.json via suggest.json (TAKE 75%+, blind 76-90%)
+             CFB  data/cfb_reads.json via suggest.json (TAKE 75%+)
+             UFC  site/boxpicks.json (TAKE at 75%+, the box model's top tier)
+             NBA  data/nba_reads.json (no TAKE: the blind test did not beat
+                  the closing price, data/models/nba_ml.json)
+     H2H   NFL: the tested read (lead 4+ with every line) on its man, TAKE at
+           the read's take, else LEAN; no read PASS. CFB: TAKE at 83.2%+,
+           LEAN 60%+, else PASS, on the model's man; the other man PASS.
+     PTD1  NFL: TAKE model 80+ with the book 85%+ (about 90% blind), LEAN 75+
+           or 70+ with the book 80%+, else PASS. CFB: TAKE at the model's 90%
+           with a line, LEAN 75+, else PASS.
+     PTD2  TAKE where the tested 2+ rule fires (NFL rules, CFB 70%+), else PASS.
+     RTD1, KO, SUB, DEC   no model: none.
+
+   A game keeps the entry it had at kickoff (prices and calls frozen), and is
+   graded once it is final: football and NBA off ESPN's box score (the
+   settled file first), UFC off site/final/mma-<event>.json. Entries are kept
+   ten days after the start.
+
+       python3 build/ticket.py [--dry]
+"""
+import datetime as dt
+import glob
+import json
+import os
+import re
+import sys
+
+D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(D, "build"))
+import pagefile
+
+OUT = os.path.join(D, "site", "ticket.json")
+NOW = dt.datetime.now(dt.timezone.utc)
+DRY = "--dry" in sys.argv
+KEEP_DAYS = 10
+AHEAD_DAYS = 9
+
+
+def T(x):
+    return dt.datetime.fromisoformat(str(x).replace("Z", "+00:00"))
+
+
+def load(*p):
+    try:
+        return json.load(open(os.path.join(D, *p)))
+    except (OSError, ValueError):
+        return {}
+
+
+def implied(o):
+    try:
+        n = int(str(o).replace("−", "-").replace("+", ""))
+    except (TypeError, ValueError):
+        return None
+    if n == 0:
+        return None
+    return -n / (-n + 100.0) if n < 0 else 100.0 / (n + 100)
+
+
+def odds(slot):
+    if not slot or not slot[0]:
+        return None, ""
+    return str(slot[0]).replace("−", "-"), (slot[1] if len(slot) > 1 else "") or ""
+
+
+def rows_of(page, name):
+    m = re.search(r"\b%s\s*=\s*(\[\[.*?\]\]);" % name, page, re.S)
+    return json.loads(m.group(1)) if m else []
+
+
+def row(m, s, who, slot, call, p=None):
+    o, oid = odds(slot)
+    return [m, s, who, o, oid, call, p, ""]
+
+
+# ------------------------------------------------------------- football ---
+def football(page, P, S):
+    out = {}
+    C = load("data", "cfb_reads.json").get("reads", {})
+    for lg, name in (("nfl", "SCHED"), ("cfb", "CFB")):
+        mlidx = [9, 10, 11, 12] if lg == "nfl" else [10, 11, 12, 13]
+        for g in rows_of(page, name):
+            gid, kick = str(g[1]), g[2]
+            if not kick or g[3] == "TBD":
+                continue
+            k = T(kick)
+            if not (NOW - dt.timedelta(days=KEEP_DAYS) < k <= NOW + dt.timedelta(days=AHEAD_DAYS)):
+                continue
+            sg = S.get(gid) or {}
+            pml = (P.get("SCHED" if lg == "nfl" else "CFB") or {}).get(gid) or [g[mlidx[0]], g[mlidx[1]], g[mlidx[2]], g[mlidx[3]]]
+            pr = (P.get("PROPS") or {}).get(gid) or {}
+            qb = {"away": (g[5], str(g[6])), "home": (g[7], str(g[8]))}
+            rows = []
+            # ML
+            mr = sg.get("mlread") or {}
+            side = mr.get("side") or (sg.get("lean") or {}).get("ml")
+            if lg == "cfb" and not side:
+                c = (C.get(gid) or {}).get("ml") or {}
+                side = "away" if c.get("pick") == g[3] else "home" if c.get("pick") == g[4] else None
+            model = mr.get("model")
+            for i, w in enumerate(("away", "home")):
+                call = "none" if not side else ("take" if (w == side and mr.get("call") == "take") else "lean" if w == side else "pass")
+                p = None if model is None or not side else (model if w == side else 100 - model)
+                rows.append(row("ML", w, g[3 + i], [pml[2 * i], pml[2 * i + 1]], call, p))
+            # H2H
+            hh = pr.get("h2h") or [None, None]
+            if lg == "nfl":
+                rd = sg.get("h2hread") or {}
+                hs = rd.get("side")
+                hc = ((sg.get("call") or {}).get("h2h") or {})
+                for i, w in enumerate(("away", "home")):
+                    call = "none" if not sg else "pass" if w != hs else ("take" if hc.get(w) == "take" else "lean")
+                    rows.append(row("H2H", w, qb[w][0], hh[i] if i < len(hh) else None, call, rd.get("lead") if w == hs else None))
+            else:
+                c = (C.get(gid) or {}).get("h2h") or {}
+                pid, p = str(c.get("pick_id") or ""), c.get("p")
+                for i, w in enumerate(("away", "home")):
+                    mine = pid and pid == qb[w][1]
+                    call = "none" if not c else "pass" if not mine or p is None else ("take" if c.get("call") == "take" else "lean" if p >= 0.60 else "pass")
+                    rows.append(row("H2H", w, qb[w][0], hh[i] if i < len(hh) else None, call, round(100 * p, 1) if mine and p is not None else None))
+            # TDs
+            td = sg.get("tdread") or {}
+            for i, w in enumerate(("away", "home")):
+                rd = td.get(w) or {}
+                lad = ((pr.get("ptd") or [[], []])[i] or []) if len(pr.get("ptd") or []) > i else []
+                run = ((pr.get("atd") or [[], []])[i] or []) if len(pr.get("atd") or []) > i else []
+                s1 = lad[0] if len(lad) > 0 else None
+                s2 = lad[1] if len(lad) > 1 else None
+                b1 = implied((s1 or [None])[0])
+                p1 = rd.get("p1")
+                if not sg:
+                    c1 = "none"
+                elif p1 is None:
+                    c1 = "pass"
+                elif lg == "nfl":
+                    c1 = "take" if (p1 >= 0.80 and (b1 or 0) >= 0.85) else "lean" if (p1 >= 0.75 or (p1 >= 0.70 and (b1 or 0) >= 0.80)) else "pass"
+                else:
+                    c1 = "take" if rd.get("take1") else "lean" if p1 >= 0.75 else "pass"
+                c2 = "take" if (rd.get("two") or {}).get("take") else "pass" if sg else "none"
+                rows.append(row("PTD1", w, qb[w][0], s1, c1, round(100 * p1, 1) if p1 is not None else None))
+                rows.append(row("PTD2", w, qb[w][0], s2, c2, None))
+                rows.append(row("RTD1", w, qb[w][0], run[0] if run else None, "none", None))
+            out[gid] = {"sp": lg, "kick": kick, "away": g[3], "home": g[4], "qid": {w: qb[w][1] for w in qb},
+                        "mlp": (model if side else None), "rows": rows}
+    return out
+
+
+# ------------------------------------------------------------------ NBA ---
+def nba_note():
+    """the blind test, said plainly under every NBA moneyline read"""
+    t = (load("data", "models", "nba_ml.json").get("test") or {})
+    a = t.get("all") or {}
+    if not a.get("n"):
+        return ""
+    beat = t.get("logloss_model", 1) < t.get("logloss_book", 0)
+    return ("Blind test this season: the model's side won %d of %d (%.1f%%); the closing price said %.1f%%. %s" %
+            (a["w"], a["n"], a["pct"], a["book_said"],
+             "It reads games better than the close." if beat else "It does not beat the closing price yet, so it never says TAKE."))
+
+
+def nba(P):
+    out = {}
+    R = load("data", "nba_reads.json")
+    note = nba_note()
+    N = load("site", "nba.json")
+    for day in sorted((N.get("days") or {})):
+        for r in N["days"][day]:
+            gid, kick = str(r[0]), r[1]
+            k = T(kick)
+            if not (NOW - dt.timedelta(days=KEEP_DAYS) < k <= NOW + dt.timedelta(days=AHEAD_DAYS)):
+                continue
+            a, h = r[5], r[6]
+            rd = R.get(gid) or {}
+            side = rd.get("side")
+            rows = []
+            for i, (w, t) in enumerate((("away", a), ("home", h))):
+                call = "none" if not side else ("take" if w == side and rd.get("call") == "take" else "lean" if w == side else "pass")
+                p = None if not side else (rd["p"] if w == side else round(100 - rd["p"], 1))
+                rows.append(row("ML", w, t[0], [t[4], t[5]], call, p))
+            out[gid] = {"sp": "nba", "kick": kick, "away": a[0], "home": h[0], "mlp": rd.get("p"), "rows": rows,
+                        "why": rd.get("why") or [], "note": note if side else ""}
+    return out
+
+
+# ------------------------------------------------------------------ UFC ---
+def ufc(page, P):
+    out = {}
+    B = load("site", "boxpicks.json")
+    picks = B.get("picks") or {}
+    fights = {str(f[1]): f for f in rows_of(page, "FIGHTS")}
+    FP = P.get("FPROPS") or {}
+    for bid, p in picks.items():
+        f = fights.get(str(bid))
+        t = p.get("ticket") or {}
+        sides = p.get("sides") or []
+        if not f or len(sides) != 2 or not t.get("ml"):
+            continue
+        kick = f[2]
+        ml = (P.get("FIGHTS") or {}).get(str(bid)) or [f[8], f[9], f[10], f[11]]
+        pk = sides.index(t["ml"]["sel"]) if t["ml"]["sel"] in sides else -1
+        pp = t["ml"].get("p")
+        rows = []
+        for i in (0, 1):
+            call = "none" if pk < 0 else ("take" if i == pk and (pp or 0) >= 75 else "lean" if i == pk else "pass")
+            rows.append(row("ML", i, sides[i], [ml[2 * i], ml[2 * i + 1]], call, (pp if i == pk else 100 - pp) if pp is not None and pk >= 0 else None))
+        for mk, key in (("KO", "ko"), ("SUB", "sub"), ("DEC", "dec")):
+            for i in (0, 1):
+                rows.append(row(mk, i, sides[i], ((FP.get(str(bid)) or {}).get(key) or [None, None])[i], "none", None))
+        out[str(bid)] = {"sp": "ufc", "kick": kick, "event": str(f[0]), "sides": sides, "rank": p.get("rank"), "mlp": pp, "rows": rows}
+    return out
+
+
+# ------------------------------------------------------------- grading ---
+def espn(sport, gid):
+    from curl_cffi import requests as rq
+    path = {"nfl": "football/nfl", "cfb": "football/college-football", "nba": "basketball/nba"}[sport]
+    for f in (os.path.join(D, "site", "final", "%s.json" % gid), os.path.join(D, "site", "final", "nba-%s.json" % gid)):
+        try:
+            j = json.load(open(f))
+            st = ((((j.get("header") or {}).get("competitions") or [{}])[0].get("status") or {}).get("type") or {})
+            if st.get("completed") and (sport == "nba" or (j.get("boxscore") or {}).get("players")):
+                return j
+        except (OSError, ValueError):
+            pass
+    try:
+        return rq.get("https://site.api.espn.com/apis/site/v2/sports/%s/summary?event=%s" % (path, gid), impersonate="chrome", timeout=20).json()
+    except Exception:
+        return None
+
+
+def grade_team(e, j):
+    comp = ((j.get("header") or {}).get("competitions") or [{}])[0]
+    if not (((comp.get("status") or {}).get("type") or {}).get("completed")):
+        return False
+    sc = {c.get("homeAway"): int(c.get("score") or 0) for c in comp.get("competitors", [])}
+    qb = {}
+    for t in (j.get("boxscore") or {}).get("players", []):
+        for st in t.get("statistics", []):
+            lab = st.get("labels") or []
+            for a in st.get("athletes", []):
+                v = dict(zip(lab, a.get("stats") or []))
+                q = qb.setdefault(str(a["athlete"]["id"]), {"yd": 0, "ptd": 0, "rtd": 0})
+                if st.get("name") == "passing":
+                    q["yd"] = int(v.get("YDS", 0) or 0)
+                    q["ptd"] = int(v.get("TD", 0) or 0)
+                if st.get("name") == "rushing":
+                    q["rtd"] = int(v.get("TD", 0) or 0)
+    for r in e["rows"]:
+        m, w = r[0], r[1]
+        if m == "ML":
+            r[7] = "W" if sc.get(w, 0) > sc.get("home" if w == "away" else "away", 0) else "P" if sc.get("away") == sc.get("home") else "L"
+            continue
+        me = qb.get(e.get("qid", {}).get(w, ""))
+        if not me:
+            r[7] = "DNP"
+            continue
+        if m == "H2H":
+            o = qb.get(e["qid"]["home" if w == "away" else "away"])
+            r[7] = "" if not o else "W" if me["yd"] > o["yd"] else "P" if me["yd"] == o["yd"] else "L"
+        elif m in ("PTD1", "PTD2"):
+            r[7] = "W" if me["ptd"] >= (1 if m == "PTD1" else 2) else "L"
+        elif m == "RTD1":
+            r[7] = "W" if me["rtd"] >= 1 else "L"
+    return True
+
+
+def grade_ufc(e, bouts):
+    c = bouts.get(e.get("_id"))
+    if not c or not (((c.get("status") or {}).get("type") or {}).get("completed")):
+        return False
+    names = [((x.get("athlete") or {}).get("displayName") or "") for x in c.get("competitors", [])]
+    win = [n for n, x in zip(names, c.get("competitors", [])) if x.get("winner")]
+    how = ((c.get("how") or {}).get("type") or "").lower()
+    meth = "KO" if ("ko" in how or "knockout" in how) else "SUB" if "sub" in how else "DEC" if "decision" in how else ""
+    fold = lambda s: re.sub(r"[^a-z]", "", (s or "").lower())
+    w = win[0] if win else None
+    for r in e["rows"]:
+        mine = w is not None and fold(r[2]) == fold(w)
+        if r[0] == "ML":
+            r[7] = "W" if mine else "L" if w else "P"
+        else:
+            r[7] = "W" if mine and r[0] == meth else "L"
+    return True
+
+
+def main():
+    page = pagefile.read()
+    P = load("site", "prices.json")
+    S = load("site", "suggest.json")
+    old = load("site", "ticket.json")
+    fresh = {}
+    fresh.update(football(page, P, S))
+    fresh.update(nba(P))
+    fresh.update(ufc(page, P))
+    out = {}
+    for gid in set(old) | set(fresh):
+        o, f = old.get(gid), fresh.get(gid)
+        # frozen at the start; a game first seen after its start has no call
+        # made before it, so it gets no ticket entry at all
+        e = o if (o and T(o["kick"]) <= NOW) else (f if (f and T(f["kick"]) > NOW) else None)
+        if not e or T(e["kick"]) < NOW - dt.timedelta(days=KEEP_DAYS):
+            continue
+        out[gid] = e
+    # ranks within each sport: NFL keeps its read's rank; the rest by the model %
+    groups = {}
+    for gid, e in out.items():
+        if e["sp"] == "nfl":
+            r = ((S.get(gid) or {}).get("mlread") or {}).get("rank")
+            if r and T(e["kick"]) > NOW:
+                e["rank"] = r
+            continue
+        if e["sp"] == "ufc":
+            continue
+        k = T(e["kick"])
+        key = (e["sp"], k.strftime("%G-%V") if e["sp"] == "cfb" else (k - dt.timedelta(hours=10)).strftime("%Y-%m-%d"))
+        groups.setdefault(key, []).append(gid)
+    for key, ids in groups.items():
+        ids = [i for i in ids if out[i].get("mlp") is not None]
+        for n, i in enumerate(sorted(ids, key=lambda i: -out[i]["mlp"]), 1):
+            if T(out[i]["kick"]) > NOW or "rank" not in out[i]:
+                out[i]["rank"] = n
+    # grading
+    bouts = {}
+    if any(e["sp"] == "ufc" for e in out.values()):
+        for f in glob.glob(os.path.join(D, "site", "final", "mma-*.json")):
+            for ev in load(f).get("events", []):
+                for c in ev.get("competitions", []):
+                    bouts[str(c.get("id"))] = c
+    graded = 0
+    for gid, e in out.items():
+        if e.get("done") or T(e["kick"]) > NOW - dt.timedelta(hours=2 if e["sp"] != "ufc" else 0):
+            continue
+        if e["sp"] == "ufc":
+            e["_id"] = gid
+            ok = grade_ufc(e, bouts)
+            e.pop("_id", None)
+        else:
+            j = espn(e["sp"], gid)
+            ok = bool(j) and grade_team(e, j)
+        if ok:
+            e["done"] = 1
+            graded += 1
+    print("ticket: %d games (%s), %d graded now" % (len(out), ", ".join("%s %d" % (s, sum(1 for e in out.values() if e["sp"] == s)) for s in ("nfl", "cfb", "nba", "ufc")), graded))
+    if not DRY:
+        json.dump(out, open(OUT, "w"), separators=(",", ":"), sort_keys=True)
+
+
+if __name__ == "__main__":
+    main()
