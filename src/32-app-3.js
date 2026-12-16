@@ -1071,13 +1071,23 @@
     clipOrder.top = top.length;
     return top.concat(rest);
   }
-  function renderClips(rank) {
+  /* every QB Room drawn -- the page's and the one in the pull-down sheet --
+     repaints when a star moves anywhere */
+  var CLIPDRAWS = [];
+  window.clipsDraw = function () {
+    CLIPDRAWS = CLIPDRAWS.filter(function (d) { return d.page.isConnected; });
+    if (QBCLIPS) CLIPDRAWS.forEach(function (d) { d.draw(); });
+  };
+  function renderClips(rank, host) {
     if (rank) CLIPRANK = rank.map(String).slice(0, 12);
-    document.documentElement.classList.add("clipsview");
-    window.scrollTo(0, 0);
+    /* in the sheet, the schedule under it is left exactly where it was */
+    if (!host) {
+      document.documentElement.classList.add("clipsview");
+      window.scrollTo(0, 0);
+    }
     var page = document.createElement("div");
     page.className = "clipspage";
-    BOARD.appendChild(page);
+    (host || BOARD).appendChild(page);
     var draw = function () {
       var seen = clipSeen(), st = window.STARS || {};
       var all = clipOrder(), n = clipOrder.top;
@@ -1100,7 +1110,7 @@
     else fetch("qbclips.json", { cache: "no-cache" }).then(function (r) { return r.json(); })
       .then(function (j) { QBCLIPS = j || {}; draw(); }).catch(function () { page.innerHTML = ""; });
     /* a star set in the search, or on another device, repaints the row */
-    window.clipsDraw = function () { if (page.isConnected && QBCLIPS) draw(); };
+    CLIPDRAWS.push({ page: page, draw: draw });
     page.addEventListener("click", function (e) {
       var s0 = e.target.closest("[data-star]");
       if (s0) {
@@ -1111,13 +1121,42 @@
         try { localStorage.setItem("arena.stars", JSON.stringify(st)); } catch (e2) {}
         if (typeof pushState === "function") pushState();
         if (window.qsRow) window.qsRow();
-        draw();
+        window.clipsDraw();
         return;
       }
       var t = e.target.closest(".cliptile");
       if (t) clipStories(clipOrder(), clipOrder().indexOf(t.dataset.qb), draw);
     });
   }
+  /* the QB Room for the pull-down sheet on the schedules: its ranked order,
+     a face's clips, and the whole room drawn into the sheet (Jose, Dec 16,
+     2026) */
+  window.qbRoom = {
+    ready: function (cb) {
+      var go = function () {
+        if (QBCLIPS) { cb(); return; }
+        fetch("qbclips.json", { cache: "no-cache" }).then(function (r) { return r.json(); })
+          .then(function (j) { QBCLIPS = j || {}; cb(); }).catch(function () { cb(); });
+      };
+      loadLedger(function () {
+        try {
+          CLIPRANK = seasonRows().filter(function (r) { return !r.bench && !hurtAt(r.id); })
+            .map(function (r) { return String(r.id); }).slice(0, 12);
+        } catch (e) {}
+        go();
+      });
+    },
+    /* the ranked men who have clips, 1 to N, the clips page's numbers */
+    ranked: function () { return QBCLIPS ? clipOrder().slice(0, clipOrder.top) : []; },
+    play: function (id, after) {
+      if (!QBCLIPS) return false;
+      var o = clipOrder(), i = o.indexOf(String(id));
+      if (i < 0) return false;
+      clipStories(o, i, function () { window.clipsDraw(); if (after) after(); });
+      return true;
+    },
+    draw: function (host) { host.innerHTML = ""; renderClips(null, host); }
+  };
   /* a week on Stacked: the games as tiles across the top, a tap plays that
      game's touchdowns in the order they happened, both passers mixed; a
      swipe sideways is the next or last game (Jose, Sep 29, 2026) */
@@ -1532,8 +1571,36 @@
       go();
     };
   }
-  function renderMoney() {
+  /* the middle button is a plain blank screen: the QB Room lives in the NFL
+     page's pull-down now (Jose, Dec 16, 2026: "I don't want anything on the
+     middle button except a blank screen; the new feature is in the NFL
+     page"). The pages below stay, parked, behind window.HOTFIELD. */
+  function midBlank() {
+    if (window.HOTFIELD) return false;
     clearBoard();
+    if (BOARD === MAINBOARD) wbar.hidden = true;
+    return true;
+  }
+  function renderMoney() {
+    if (midBlank()) return;
+    clearBoard();
+    var rows = seasonRows();
+    var rec = clubRec();
+    var ofClub = clubRecOf;
+    /* the field is parked: the season opens on the clips, in this order
+       (Jose, Oct 6, 2026). Its code stays below, untouched, for when it comes
+       back -- set window.HOTFIELD = true to see it. */
+    if (formWeek === "clips" || (formWeek === "season" && !window.HOTFIELD)) {
+      document.documentElement.classList.remove("hotlock");
+      renderClips(rows.filter(function (r) { return !r.bench && !hurtAt(r.id); }).map(function (r) { return r.id; }));
+      return;
+    }
+    renderField(rows, rec, ofClub);
+  }
+  /* the QB Room's order, the season's passers ranked on touchdowns, read
+     the same way for the clips page and for the pull-down sheet (Jose,
+     Dec 16, 2026: the sheet's row is the QB Room's, numbers and all) */
+  function seasonRows() {
     /* CLIPS ranks on the season's totals, so the rows are read as the season */
     var fw0 = formWeek;
     if (formWeek === "clips") formWeek = "season";
@@ -1607,14 +1674,10 @@
       if (hb !== ha) return hb - ha;
       return a.name < b.name ? -1 : 1;
     });
-    /* the field is parked: the season opens on the clips, in this order
-       (Jose, Oct 6, 2026). Its code stays below, untouched, for when it comes
-       back -- set window.HOTFIELD = true to see it. */
-    if (formWeek === "clips" || (formWeek === "season" && !window.HOTFIELD)) {
-      document.documentElement.classList.remove("hotlock");
-      renderClips(rows.filter(function (r) { return !r.bench && !hurtAt(r.id); }).map(function (r) { return r.id; }));
-      return;
-    }
+    return rows;
+  }
+  /* HOT's field, parked since Oct 6, 2026 */
+  function renderField(rows, rec, ofClub) {
     var box = document.createElement("div");
     box.className = "form money";
     if (!rows.length) {

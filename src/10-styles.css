@@ -435,7 +435,30 @@
   #qsearch .qstot b { display: block; font: 800 24px "Barlow Condensed", sans-serif; }
   #qsearch .qsnote { margin-top: 12px; background: rgba(227,179,65,.1); border: 1px solid rgba(227,179,65,.35); border-radius: 10px;
     padding: 9px 11px; font-size: 13px; color: #f1d99a; line-height: 1.35; }
-  #qsearch .qsgrab { width: 40px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.3); margin: 12px auto 2px; cursor: pointer; }
+  #qsearch .qsgrab { width: 40px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.3); margin: 12px auto 2px; cursor: pointer;
+    position: relative; touch-action: none; }
+  /* a finger-sized target around the grabber, for the pull */
+  #qsearch .qsgrab::after { content: ""; position: absolute; inset: -14px -40px; }
+  /* the QB Room's number on a face in the sheet's row, the clips page's badge */
+  #qsearch .qst-rank { position: absolute; left: -5px; top: -5px; min-width: 24px; height: 24px; padding: 0 5px; box-sizing: border-box;
+    border-radius: 8px; background: #fff; color: #000; display: grid; place-items: center;
+    font: 800 13px Barlow, "Helvetica Neue", Arial, sans-serif; border: 2px solid #0b0b0c; }
+  /* pulled on down from the grabber: the sheet is the whole QB Room, down
+     to the nav, scrolling in itself (Jose, Dec 16, 2026) */
+  #qsearch.qs--room { bottom: 0; max-height: none; border-radius: 0; border-bottom: 0; background: #000;
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(118px + env(safe-area-inset-bottom)); }
+  #qsearch.qs--room #qsrow { display: none; }
+  #qsearch #qsroom:empty { display: none; }
+  #qsearch #qsroom .clipspage { margin: 0 -14px; }
+  #qsearch #qsroom .cliphead { margin-top: 14px; }
+  #qsearch #qsroom .qbwire.qwbox { height: auto !important; overflow: visible; padding-bottom: 6px; }
+  #qsearch #qsroom .qbwire.qwbox > .cliphead { position: static; margin: 0; }
+  /* its grabber rides just above the nav: a push up puts the room away */
+  #qsearch.qs--room .qsgrab { position: fixed; left: 50%; margin: 0 0 0 -20px;
+    bottom: calc(100px + env(safe-area-inset-bottom)); z-index: 3; background: rgba(255,255,255,.55);
+    box-shadow: 0 0 0 6px rgba(0,0,0,.55); }
+  html.qsroomon .tabbar { z-index: 92; }
   #qspull { position: fixed; left: 50%; top: calc(8px + env(safe-area-inset-top)); z-index: 89; transform: translate(-50%, -80px);
     font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .14em; color: #c9ccd2; background: rgba(28,28,30,.9);
     border-radius: 10px; padding: 7px 12px; pointer-events: none; opacity: 0; }

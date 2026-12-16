@@ -3,6 +3,7 @@
     return rec[String((r && r.club) || "")] || [0, 0];
   }
   function renderForm() {
+    if (midBlank()) return;
     if (formWeek === "clips") { renderMoney(); return; }
     /* a week on Stacked is its games' clips now (Jose, Sep 29, 2026: "since
        it's essentially the same, make it clips for that week"); the week

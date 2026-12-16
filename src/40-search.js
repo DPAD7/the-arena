@@ -81,7 +81,13 @@
       var nx = fromBoard.next || {}, st = window.STARS || {};
       var men = Object.keys(nx).map(function (club) { return { club: club, id: nx[club].id, n: nx[club].n }; })
         .filter(function (m) { return m.id; });
+      /* the QB Room's order first: its ranked men, 1 to N, the way the clips
+         page numbers them; then the rest, starred first, then by club
+         (Jose, Dec 16, 2026) */
+      var ranked = window.qbRoom ? window.qbRoom.ranked() : [];
       men.sort(function (a, b) {
+        var ra = ranked.indexOf(String(a.id)), rb = ranked.indexOf(String(b.id));
+        if (ra >= 0 || rb >= 0) return (ra < 0 ? 99 : ra) - (rb < 0 ? 99 : rb);
         var sa = st[a.id] || 0, sb = st[b.id] || 0;
         if (sa || sb) return sb - sa;
         return a.club < b.club ? -1 : a.club > b.club ? 1 : 0;
@@ -89,8 +95,10 @@
       row.innerHTML = men.map(function (m) {
         var tint = (typeof HUE === "object" && HUE[m.club]) || "#333";
         var last = typeof famName === "function" ? famName(m.n) : String(m.n).split(" ").pop();
+        var rk = ranked.indexOf(String(m.id));
         return '<button type="button" class="qst' + (picked.indexOf(m.id) >= 0 ? " on" : "") + '" data-id="' + esc(m.id) + '">' +
           '<span class="qst-pic" style="--tint:' + tint + '">' + face(m.id, "nfl") +
+          (rk >= 0 ? '<span class="qst-rank">' + (rk + 1) + "</span>" : "") +
           '<span class="qst-star' + (st[m.id] ? " on" : "") + '" role="button" aria-label="Star ' + esc(m.n) + '">' + STAR + "</span></span>" +
           "<b>" + esc(last) + "</b></button>";
       }).join("");
@@ -113,6 +121,9 @@
         if (window.clipsDraw) window.clipsDraw();
         return;
       }
+      /* a face plays his clips, the way it does in the QB Room (Jose, Dec 16,
+         2026); a man with none goes into the search, as before */
+      if (window.qbRoom && window.qbRoom.play(id)) return;
       /* in the search, the way picking his name there would: a second man
          makes it a parlay, a man already in comes out */
       var at = picked.indexOf(id);
@@ -191,17 +202,64 @@
       if (CFBMODE && !SCHOOLS) fetch("cfb_schools.json").then(function (r) { return r.json(); })
         .then(function (j) { SCHOOLS = j || {}; cfbRow(); }).catch(function () { SCHOOLS = {}; });
       box.classList.add("open"); load().then(ended).then(function () { try { fromBoard(); } catch (e) {} draw(); });
+      /* the row takes the QB Room's ranks once its order is read */
+      if (!CFBMODE && window.qbRoom) window.qbRoom.ready(function () { if (box.classList.contains("open")) qsRow(); });
       setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
     }
-    function close() { box.classList.remove("open"); try { inp.blur(); } catch (e) {} }
+    /* pulled on down from the grabber, the sheet is the whole QB Room: its
+       row, the clips behind every face, and the QB Wire, scrolling inside the
+       sheet; the schedule under it is never moved (Jose, Dec 16, 2026) */
+    var room = document.getElementById("qsroom");
+    function expand() {
+      if (!room || CFBMODE || box.classList.contains("qs--room") || !window.qbRoom) return;
+      box.classList.add("qs--room");
+      document.documentElement.classList.add("qsroomon");
+      try { inp.blur(); } catch (e) {}
+      window.qbRoom.ready(function () { if (box.classList.contains("qs--room")) window.qbRoom.draw(room); });
+    }
+    function close() {
+      box.classList.remove("open", "qs--room");
+      document.documentElement.classList.remove("qsroomon");
+      if (room) room.innerHTML = "";
+      box.scrollTop = 0;
+      try { inp.blur(); } catch (e) {}
+    }
     window.openSearch = open;
-    document.getElementById("qsgrab").addEventListener("click", close);
+    /* the grabber: a tap or a push up closes the sheet, a pull down opens the room */
+    (function () {
+      var g = document.getElementById("qsgrab"), gy = null;
+      g.addEventListener("pointerdown", function (e) { gy = e.clientY; try { g.setPointerCapture(e.pointerId); } catch (e2) {} });
+      g.addEventListener("pointerup", function (e) {
+        if (gy === null) return;
+        var dy = e.clientY - gy; gy = null;
+        if (dy > 30) expand(); else close();
+      });
+      g.addEventListener("pointercancel", function () { gy = null; });
+    })();
+    /* a swipe up on the sheet puts it away, once there is nothing further
+       down to scroll to; a pull down on the short sheet opens the room */
+    var sy = null, sx = 0;
+    box.addEventListener("touchstart", function (e) {
+      sy = e.target.closest("#qsgrab") ? null : e.touches[0].clientY; sx = e.touches[0].clientX;
+    }, { passive: true });
+    box.addEventListener("touchend", function (e) {
+      if (sy === null) return;
+      var t = e.changedTouches[0] || {}, dy = t.clientY - sy, dx = Math.abs(t.clientX - sx);
+      sy = null;
+      if (Math.abs(dy) < dx * 1.5) return;
+      if (dy < -60 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2) close();
+      else if (dy > 80 && box.scrollTop <= 0 && box.scrollHeight <= box.clientHeight + 2) expand();
+    }, { passive: true });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") close();
       if (e.key === "/" && !box.classList.contains("open") && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) { e.preventDefault(); open(); }
     });
+    /* a tap off the sheet -- the nav, the board -- puts it away; the clips
+       it plays and their help sheet are its own */
     document.addEventListener("pointerdown", function (e) {
-      if (box.classList.contains("open") && !box.contains(e.target)) close();
+      if (!box.classList.contains("open") || box.contains(e.target)) return;
+      if (e.target.closest && e.target.closest("#clipstory, #clipshow, #cliphowsheet")) return;
+      close();
     });
     /* pull down at the very top of the page; HOT and the sheets keep their own gestures */
     var y0 = null;
