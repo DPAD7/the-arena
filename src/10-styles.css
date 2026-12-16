@@ -5100,35 +5100,29 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .gcard--nba .nbasel-nm small { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: #6c6e75; margin-top: 2px; display: block; text-align: left; }
 .gcard--nba .nbasel-row.on .nbasel-nm b { color: #fff; } .gcard--nba .nbasel-row.on .nbasel-nm small { color: #b4b6bc; }
 .gcard--nba .nbasel-row.on .nbasel-face { border-color: rgba(255,255,255,.6); }
-/* the game's stats sheet */
-.nbasheet { position: fixed; inset: 0; z-index: 9000; font-family: Barlow,"Helvetica Neue",Arial,sans-serif; color: #fff; }
-.nbasheet.out { opacity: 0; transition: opacity .2s; }
-.nbasheet-bg { position: absolute; inset: 0; background: rgba(0,0,0,.6); }
-.nbasheet-card { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 8px 16px 14px; border-radius: 22px; background: #141416; border: 1px solid rgba(255,255,255,.12);
-  box-shadow: 0 -10px 40px rgba(0,0,0,.6); animation: nbashin .22s cubic-bezier(.2,.8,.2,1); }
-@keyframes nbashin { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-.nbasheet .grab { width: 38px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.25); margin: 0 auto 10px; }
-.nbasheet .sh-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.nbasheet .sh-head img { width: 40px; height: 40px; object-fit: contain; }
-.nbasheet .sh-head div { text-align: center; font-family: "Barlow Condensed","Arial Narrow",sans-serif; }
-.nbasheet .sh-head b { display: block; font-size: 20px; font-weight: 800; letter-spacing: .04em; }
-.nbasheet .sh-head small { font-size: 12px; font-weight: 700; color: #8e8e93; letter-spacing: .06em; }
-.nbasheet .sh-sec { margin: 14px 0 4px; font: 800 11px/1 "Barlow Condensed","Arial Narrow",sans-serif; letter-spacing: .14em; color: #8e8e93; text-align: center; }
-.nbasheet .sr { display: grid; grid-template-columns: 1fr 112px 1fr; align-items: center; min-height: 30px; border-bottom: 1px dashed rgba(255,255,255,.08); }
-.nbasheet .sr:last-of-type { border-bottom: 0; }
-.nbasheet .sv { font: 800 19px/1 "Barlow Condensed","Arial Narrow",sans-serif; font-variant-numeric: tabular-nums; }
-.nbasheet .sr > :first-child { text-align: left; } .nbasheet .sr > :last-child { text-align: right; justify-self: end; }
-.nbasheet .sl { text-align: center; font: 800 11px/1 "Barlow Condensed","Arial Narrow",sans-serif; letter-spacing: .1em; color: #8e8e93; }
-.nbasheet .nbl5 { display: inline-flex; gap: 3px; } .nbasheet .nbl5 i { font: 800 11px/18px "Barlow Condensed",sans-serif; font-style: normal; width: 18px; height: 18px; text-align: center; border-radius: 5px; }
-.nbasheet .nbl5 i.w { background: rgba(23,194,87,.18); color: #17c257; border: 1px solid rgba(23,194,87,.5); }
-.nbasheet .nbl5 i.l { background: rgba(226,86,77,.16); color: #e2564d; border: 1px solid rgba(226,86,77,.5); }
-.nbasheet .sr--o { min-height: 16px; border-bottom: 1px dashed rgba(255,255,255,.08); }
-.nbasheet .nbl5o { display: inline-flex; gap: 3px; } .nbasheet .nbl5o em { width: 18px; font: 700 7.5px/1 "Barlow Condensed",sans-serif; font-style: normal; color: #8e8e93; text-align: center; letter-spacing: -.02em; }
-.nbasheet .sr--p { border-bottom: 0; min-height: 38px; }
-.nbasheet .sp { display: inline-flex; align-items: center; gap: 7px; font: 800 15px/1 "Barlow Condensed","Arial Narrow",sans-serif; letter-spacing: .03em; }
-.nbasheet .sf { width: 32px; height: 32px; border-radius: 8px; overflow: hidden; background: #2c2d31; border: 1px solid rgba(255,255,255,.2); }
-.nbasheet .sf img.__unused { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; transform: scale(1.4); transform-origin: 50% 12%; display: block; }
-.nbasheet .sh-src { margin-top: 12px; text-align: center; font-size: 10.5px; color: #6c6e75; letter-spacing: .02em; }
+/* the game's stats sheet: the panel is dialog.sheet, the frosted one every sheet shares */
+.nbstats { padding: 6px 16px 14px; font-family: Barlow,"Helvetica Neue",Arial,sans-serif; color: #fff; }
+.nbstats .sh-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.nbstats .sh-head img { width: 40px; height: 40px; object-fit: contain; }
+.nbstats .sh-head div { text-align: center; font-family: "Barlow Condensed","Arial Narrow",sans-serif; }
+.nbstats .sh-head b { display: block; font-size: 20px; font-weight: 800; letter-spacing: .04em; }
+.nbstats .sh-head small { font-size: 12px; font-weight: 700; color: #8e8e93; letter-spacing: .06em; }
+.nbstats .sh-sec { margin: 14px 0 4px; font: 800 11px/1 "Barlow Condensed","Arial Narrow",sans-serif; letter-spacing: .14em; color: #8e8e93; text-align: center; }
+.nbstats .sr { display: grid; grid-template-columns: 1fr 112px 1fr; align-items: center; min-height: 30px; border-bottom: 1px dashed rgba(255,255,255,.08); }
+.nbstats .sr:last-of-type { border-bottom: 0; }
+.nbstats .sv { font: 800 19px/1 "Barlow Condensed","Arial Narrow",sans-serif; font-variant-numeric: tabular-nums; }
+.nbstats .sr > :first-child { text-align: left; } .nbstats .sr > :last-child { text-align: right; justify-self: end; }
+.nbstats .sl { text-align: center; font: 800 11px/1 "Barlow Condensed","Arial Narrow",sans-serif; letter-spacing: .1em; color: #8e8e93; }
+.nbstats .nbl5 { display: inline-flex; gap: 3px; } .nbstats .nbl5 i { font: 800 11px/18px "Barlow Condensed",sans-serif; font-style: normal; width: 18px; height: 18px; text-align: center; border-radius: 5px; }
+.nbstats .nbl5 i.w { background: rgba(23,194,87,.18); color: #17c257; border: 1px solid rgba(23,194,87,.5); }
+.nbstats .nbl5 i.l { background: rgba(226,86,77,.16); color: #e2564d; border: 1px solid rgba(226,86,77,.5); }
+.nbstats .sr--o { min-height: 16px; border-bottom: 1px dashed rgba(255,255,255,.08); }
+.nbstats .nbl5o { display: inline-flex; gap: 3px; } .nbstats .nbl5o em { width: 18px; font: 700 7.5px/1 "Barlow Condensed",sans-serif; font-style: normal; color: #8e8e93; text-align: center; letter-spacing: -.02em; }
+.nbstats .sr--p { border-bottom: 0; min-height: 38px; }
+.nbstats .sp { display: inline-flex; align-items: center; gap: 7px; font: 800 15px/1 "Barlow Condensed","Arial Narrow",sans-serif; letter-spacing: .03em; }
+.nbstats .sf { width: 32px; height: 32px; border-radius: 8px; overflow: hidden; background: #2c2d31; border: 1px solid rgba(255,255,255,.2); }
+.nbstats .sf img.__unused { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; transform: scale(1.4); transform-origin: 50% 12%; display: block; }
+.nbstats .sh-src { margin-top: 12px; text-align: center; font-size: 10.5px; color: #6c6e75; letter-spacing: .02em; }
 .gcard--nba .ghead.selopen-l .grec--l, .gcard--nba .ghead.selopen-r .grec--r { visibility: hidden; }
 .gcard--nba .h2hnm { z-index: 5; pointer-events: auto; cursor: pointer; touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .gcard--nba .nbasl img { -webkit-user-drag: none; pointer-events: none; }

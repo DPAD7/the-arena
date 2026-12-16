@@ -1197,18 +1197,16 @@
   function nbStats(card) {
     var G = nbG(card.dataset.nba);
     if (!G) return;
-    var old = document.querySelector(".nbasheet");
-    if (old) old.remove();
     var A = G.away || {}, H = G.home || {}, pl = { l: nbMan(card, "l"), r: nbMan(card, "r") }, wn = nbWhen(card.dataset.kick);
     var logo = function (t) { var im = card.querySelector(".gside--" + (t === A ? "l" : "r") + " img.glogo"); return im ? im.getAttribute("src") : ""; };
     var l5 = function (a) { return '<span class="nbl5">' + (a || []).map(function (g) { return '<i class="' + (g.r === "W" ? "w" : "l") + '">' + g.r + "</i>"; }).join("") + "</span>"; };
     var opp = function (a) { return '<span class="nbl5o">' + (a || []).map(function (g) { return "<em>" + (g.ha === "away" ? "@" : "") + nbEsc(g.o) + "</em>"; }).join("") + "</span>"; };
     var row = function (lbl, a, b) { return '<div class="sr"><span class="sv">' + a + '</span><span class="sl">' + lbl + '</span><span class="sv">' + b + "</span></div>"; };
     var f1 = function (p, k) { return p ? (+p[k] || 0).toFixed(1) : "–"; };
-    var sh = document.createElement("div");
-    sh.className = "nbasheet";
-    sh.innerHTML = '<div class="nbasheet-bg"></div><div class="nbasheet-card" role="dialog" aria-label="Game stats"><div class="grab"></div>' +
-      '<div class="sh-head"><img src="' + logo(A) + '" alt=""><div><b>' + nbEsc(String(A.name || A.ab).toUpperCase()) + " @ " + nbEsc(String(H.name || H.ab).toUpperCase()) + "</b><small>" + wn.wd + " " + wn.md + " · " + wn.hm + '</small></div><img src="' + logo(H) + '" alt=""></div>' +
+    /* the same frosted sheet every other one on the board opens (nbSheet) */
+    var title = nbEsc(String(A.name || A.ab).toUpperCase()) + " @ " + nbEsc(String(H.name || H.ab).toUpperCase());
+    var body = '<div class="nbstats">' +
+      '<div class="sh-head"><img src="' + logo(A) + '" alt=""><div><small>' + wn.wd + " " + wn.md + " · " + wn.hm + '</small></div><img src="' + logo(H) + '" alt=""></div>' +
       '<div class="sh-sec">TEAMS</div>' + row("RECORD", A.rec || "–", H.rec || "–") +
       row(nbEsc(A.ab) + " ROAD · " + nbEsc(H.ab) + " HOME", A.road || "–", H.home || "–") +
       '<div class="sr sr--nbl5">' + l5(A.l5) + '<span class="sl">LAST 5</span>' + l5(H.l5) + "</div>" +
@@ -1220,8 +1218,7 @@
         row("3PM", f1(pl.l, "tpm"), f1(pl.r, "tpm")) +
         row("DOUBLE-DOUBLES", pl.l ? pl.l.dd + " of " + pl.l.gp : "–", pl.r ? pl.r.dd + " of " + pl.r.gp : "–") : "") +
       "</div>";
-    document.body.appendChild(sh);
-    sh.querySelector(".nbasheet-bg").addEventListener("click", function () { sh.classList.add("out"); setTimeout(function () { sh.remove(); }, 200); });
+    nbSheet(card, "nbstatsheet", title, body);
   }
   /* a sheet hung on the card, so a price in it is the card's own leg */
   function nbSheet(card, cls, title, body) {
