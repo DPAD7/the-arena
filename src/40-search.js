@@ -1198,8 +1198,15 @@ html.pickmode body { padding-bottom: calc(340px + env(safe-area-inset-bottom)); 
 html.pickmode #board .gcard button.price[data-oid] { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 html.pickmode #board .gcard button.price.pbpick { background: #fff !important; color: #000 !important; border-color: #fff !important;
   box-shadow: 0 0 0 2px #000, 0 0 0 4px #fff; position: relative; }
-html.pickmode #board .gcard button.price.pbpick::after { content: attr(data-pbp); position: absolute; top: -7px; right: -7px; width: 15px; height: 15px;
-  border-radius: 5px; background: #000; color: #fff; border: 1.5px solid #fff; font: 800 10px/13px "Barlow Condensed", sans-serif; text-align: center; }
+/* its parlay's number on the corner; a price in both wears 1 and 2 side by side */
+html.pickmode #board .gcard button.price.pbpick::before, html.pickmode #board .gcard button.price.pbpick::after {
+  position: absolute !important; top: -7px !important; right: -7px !important; left: auto !important; bottom: auto !important;
+  width: 15px !important; height: 15px !important; border-radius: 5px !important; background: #000 !important; color: #fff !important;
+  border: 1.5px solid #fff !important; font: 800 10px/13px "Barlow Condensed", sans-serif; text-align: center; box-sizing: border-box; z-index: 2; }
+html.pickmode #board .gcard button.price.pbpick[data-pbp="1"]::after { content: "1"; }
+html.pickmode #board .gcard button.price.pbpick[data-pbp="2"]::after { content: "2"; }
+html.pickmode #board .gcard button.price.pbpick[data-pbp="12"]::after { content: "2"; }
+html.pickmode #board .gcard button.price.pbpick[data-pbp="12"]::before { content: "1"; right: 10px !important; }
 /* the side a swap took out, flashed once */
 html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out; }
 @keyframes pbswap { 0%, 40% { box-shadow: 0 0 0 2px #000, 0 0 0 4px #ff453a; background: #3a1210; } 100% { box-shadow: none; } }
@@ -1317,6 +1324,14 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
     /* the legs, by DraftKings' selection id: {p: 1|2, g, o, mk, img, fc, ml},
        kept here so a leg drawn off another day still shows; the open tray */
     S.legs = S.legs || {}; S.act = S.act === 2 ? 2 : 1;
+    /* a leg is keyed "<parlay>|<selection id>", so one price can ride both
+       parlays (Jose, Dec 16, 2026: Davenport rush 1+ in both); the first
+       keys were the bare selection id */
+    Object.keys(S.legs).forEach(function (k) {
+      if (/^[12]\|/.test(k)) return;
+      var L = S.legs[k]; delete S.legs[k]; S.legs[(L.p === 2 ? 2 : 1) + "|" + k] = L;
+    });
+    function oidOf(k) { return k.slice(k.indexOf("|") + 1); }
     delete S.picks;          /* the per-game picks of the first builder */
 
     /* ---- pick mode: the day's own cards, every price its own leg ----
@@ -1336,9 +1351,9 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
     }
     function paint() {
       document.querySelectorAll("#board .gcard button.price[data-oid]").forEach(function (b) {
-        var k = S.legs[b.dataset.oid];
-        b.classList.toggle("pbpick", !!k);
-        if (k) b.dataset.pbp = k.p; else delete b.dataset.pbp;
+        var o = b.dataset.oid, in1 = !!S.legs["1|" + o], in2 = !!S.legs["2|" + o];
+        b.classList.toggle("pbpick", in1 || in2);
+        if (in1 || in2) b.dataset.pbp = (in1 ? "1" : "") + (in2 ? "2" : ""); else delete b.dataset.pbp;
       });
     }
     function put(b, p) {
@@ -1348,19 +1363,21 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
          price on the card flashes so the swap is seen */
       if (L.x) Object.keys(S.legs).forEach(function (k) {
         var o = S.legs[k];
-        if (k === oid || o.p !== p) return;
-        var ox = o.x, ob = priceBtn(k);
+        if (oidOf(k) === oid || o.p !== p) return;
+        var ox = o.x, ob = priceBtn(oidOf(k));
         if (!ox && ob) ox = legOf(ob).x;
         if (ox !== L.x) return;
         delete S.legs[k];
         if (ob) { ob.classList.remove("pbswap"); void ob.offsetWidth; ob.classList.add("pbswap");
           setTimeout(function () { ob.classList.remove("pbswap"); }, 900); }
       });
-      L.p = p; S.legs[oid] = L; save(); paint(); draw();
+      L.p = p; S.legs[p + "|" + oid] = L; save(); paint(); draw();
     }
     function toggle(b) {
-      var oid = b.dataset.oid;
-      if (S.legs[oid]) { delete S.legs[oid]; save(); paint(); draw(); }
+      /* the open parlay only: it lets go of a price it holds and takes one
+         it does not, whatever the other parlay holds */
+      var k = S.act + "|" + b.dataset.oid;
+      if (S.legs[k]) { delete S.legs[k]; save(); paint(); draw(); }
       else put(b, S.act);
     }
     /* a tap on a price in pick mode is the builder's alone */
@@ -1418,9 +1435,9 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
     function draw() {
       if (sheet.hidden) { LASTH = ""; return; }
       /* a leg whose card is on the board takes its price as it is now */
-      Object.keys(S.legs).forEach(function (oid) {
-        var b = priceBtn(oid);
-        if (b) { var L = legOf(b); L.p = S.legs[oid].p; S.legs[oid] = L; }
+      Object.keys(S.legs).forEach(function (k) {
+        var b = priceBtn(oidOf(k));
+        if (b) { var L = legOf(b); L.p = S.legs[k].p; S.legs[k] = L; }
       });
       var tot = [];
       var h = '<div class="pb-top"><b>Parlays</b><span class="pb-hint">Tap a price to pick it</span><button class="pb-x" type="button" aria-label="Done">' + XB + '</button></div>';
