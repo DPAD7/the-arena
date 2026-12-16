@@ -795,7 +795,7 @@
     reb: '<img class="nbico" src="ico/nba/rebounds.svg?v=4" alt="">',
     ast: '<img class="nbico" src="ico/nba/assist.svg?v=4" alt="">',
     pra: '<img class="nbico" src="ico/nba/points.svg?v=4" alt="">',
-    dd: '<svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M1.8 4.2v11.6h2.6c3.2 0 4.9-2.4 4.9-5.8s-1.7-5.8-4.9-5.8z"/><path d="M10.9 4.2v11.6h2.6c3.2 0 4.9-2.4 4.9-5.8s-1.7-5.8-4.9-5.8z"/></g></svg>'
+    dd: '<img class="nbico nbico--dd" src="ico/nba/dd.svg?v=1" alt="">'
   };
   /* the card's own rows, in Jose's order */
   var NBROWS = [["pts", 20, "PTS"], ["tpm", 2, "3PM"], ["reb", 10, "REB"], ["ast", 10, "AST"]];

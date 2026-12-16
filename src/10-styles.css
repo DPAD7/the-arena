@@ -5145,6 +5145,8 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .gcard--nba.gcard--nbalive .gh2h:has(> button.placed.lost) .nbn, .gcard--nba.gcard--nbalive .gh2h:has(> .gml button.placed.lost) .nbn { box-shadow: inset 0 0 0 2px #e2564d; }
 .gcard--nba .gtop .glive { width: 34px; height: auto; }
 .nbico { display: block; }
+.nbico--dd { width: 36px !important; height: 22px !important; object-fit: contain; }
+.nbamore .mktmk .nbico--dd { width: 40px !important; height: 24px !important; }
 .nbamore .mktmk .nbico, .nbagame .nbico { width: 20px; height: 20px; }
 .nbagame .nbgrow { grid-template-columns: 1fr !important; display: block !important; padding: 6px 0; }
 .nbagame .nbgman { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font: 800 15px/1 "Barlow Condensed", sans-serif; letter-spacing: .03em; }
