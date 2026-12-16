@@ -1199,6 +1199,21 @@
 .pb-sd em { font: 800 13px "Barlow Condensed", sans-serif; font-style: normal; }
 .pb-sd.on { border-color: #e3b341; background: #211d12; }
 .pb-g.drag { opacity: .3; }
+.pb-g { display: block; padding: 4px 4px 5px; }
+.pb-gh { display: flex; justify-content: space-between; padding: 0 2px 4px; }
+.pb-gh img { width: 28px; height: 28px; object-fit: contain; pointer-events: none; }
+.pb-gh img.pb-fc { width: 30px; height: 30px; border-radius: 6px; background: #2c2c2e; object-fit: cover; }
+.pb-r { display: grid; grid-template-columns: 1fr 22px 1fr; align-items: center; gap: 3px; margin-top: 3px; }
+.pb-c { height: 24px; border-radius: 6px; border: 1.5px solid #3a3a3f; display: grid; place-items: center; font: 800 13px "Barlow Condensed", sans-serif; color: #fff; cursor: pointer; }
+.pb-c.on { border-color: #e3b341; background: #211d12; color: #e3b341; }
+.pb-c.in { opacity: .3; cursor: default; }
+.pb-c--none { border-style: dashed; color: #5a5a5f; cursor: default; }
+.pb-mk { display: inline-flex; align-items: center; justify-content: center; gap: 1px; color: #fff; line-height: 1; pointer-events: none;
+  --fb-skin: #fff; --fb-edge: #0c1a12; --fb-seam: #0c1a12; }
+.pb-mk svg { width: 14px; height: 13px; }
+.pb-mk img { width: 18px; height: auto; display: block; }
+.pb-mk em { font: 700 8px "Barlow Condensed", sans-serif; font-style: normal; color: #8e8e93; }
+.pb-pk em { display: flex; align-items: center; gap: 3px; }
 .pb-ghost { position: fixed; z-index: 9100; pointer-events: none; transform: rotate(-4deg); box-shadow: 0 12px 26px rgba(0,0,0,.85); border: 2px solid #e3b341; }
 .pb-hr { border: 0; border-top: 1px solid #2c2c2e; margin: 12px 0; }
 .pb-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
@@ -1236,6 +1251,11 @@
     var sheet = document.createElement("div");
     sheet.id = "pbsheet"; sheet.hidden = true; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "Parlays");
     document.body.appendChild(btn); document.body.appendChild(sheet);
+    /* the button sits in the < TODAY > header, left of the next arrow */
+    (function seat() {
+      var r = document.querySelector("#betday .bdr");
+      if (r) r.insertBefore(btn, r.firstChild); else setTimeout(seat, 200);
+    })();
     /* the board swipes days and pulls down to search off touches on the whole
        page; a finger in the builder is the builder's (Jose, Nov 12, 2026: "why
        is it swiping") */
@@ -1256,49 +1276,105 @@
     }
     function idOf(c) { return c.dataset.espn || c.dataset.bout || c.dataset.fight || ""; }
     /* the day's cards as the day page shows them: not in the hidden box, not
-       started, not over, and with a moneyline on both sides */
+       started, not over. Every priced cell on a card is its own leg, both men,
+       every market -- ML, 1+, 2+, the rush and the VS -- each with the card's
+       own mark (Jose, Dec 16, 2026: "all the things here should be
+       selectable"); a dashed cell has no price and is not one */
+    function mkOf(b) {
+      var pb = b.closest(".ptdbtn");
+      if (pb) {
+        var n = +((/ptdbtn--n(\d)/.exec(pb.className) || [])[1] || 1);
+        var mid = pb.closest(".ptdrow") && pb.closest(".ptdrow").querySelector(".gvmid");
+        var mk = mid && mid.children[n - 1];
+        if (mk) return mk.innerHTML;
+        var ln = pb.querySelector(".ptdline");
+        return ln ? "<em>" + ln.textContent + "</em>" : "";
+      }
+      var row = b.closest(".gline") || b.parentNode.parentNode;
+      var g = row && row.querySelector(".gmk");
+      return g ? g.innerHTML : "";
+    }
     function cards() {
       var out = [], seen = {};
       document.querySelectorAll("#board .gcard").forEach(function (c) {
         var id = idOf(c);
         if (!id || seen[id] || c.closest(".hidebox")) return;
         if (c.classList.contains("gdone") || c.classList.contains("done") || c.classList.contains("locked")) return;
-        var ml = c.querySelectorAll(".gstack .gline:first-child .gml button.price");
-        if (ml.length < 2) return;
         var bout = c.classList.contains("gcard--bout");
-        var li = c.querySelector(".gside--l " + (bout ? "img.ffab" : "img.glogo")), ri = c.querySelector(".gside--r " + (bout ? "img.ffab" : "img.glogo"));
-        if (!li || !ri) return;
+        var pic = function (s) {
+          var side = c.querySelector(".gside--" + s);
+          var face = side && side.querySelector(bout ? "img.ffab" : "img.qbface"), logo = side && side.querySelector(bout ? "img.ffab" : "img.glogo");
+          return { face: face ? face.getAttribute("src") : "", logo: logo ? logo.getAttribute("src") : "" };
+        };
+        var L = pic("l"), R = pic("r");
+        if (!L.logo && !L.face) return;
+        var cr = c.getBoundingClientRect(), mid = cr.left + cr.width / 2;
+        var rows = [], byRow = new Map(), legs = [];
+        c.querySelectorAll(".gstack button.price[data-oid]").forEach(function (b) {
+          if (b.closest("[hidden]")) return;
+          var o = b.dataset.odds || b.textContent.trim();
+          if (!o || o === "-") return;
+          var r0 = b.getBoundingClientRect(), s = r0.left + r0.width / 2 < mid ? "l" : "r";
+          var rowEl = b.closest(".ptdbtn") ? b.closest(".ptdbtn").className.replace(/.*ptdbtn--(n\d).*/, "$1") + ":" + (b.closest(".ptdx") ? b.closest(".ptdx").dataset.kind : "") : (b.closest(".gline") || b.parentNode);
+          var key = typeof rowEl === "string" ? rowEl : rowEl;
+          var ml = /^0ML/.test(b.dataset.oid) || !!b.closest(".gml");
+          var leg = { oid: b.dataset.oid, o: o, s: s, mk: mkOf(b), ml: ml, g: id, bout: bout,
+                      img: (ml ? (s === "l" ? L.logo : R.logo) : (s === "l" ? L.face : R.face)) || (s === "l" ? L.logo : R.logo) };
+          if (!byRow.has(key)) { byRow.set(key, { mk: leg.mk, l: null, r: null }); rows.push(byRow.get(key)); }
+          var rw = byRow.get(key);
+          if (!rw[s]) rw[s] = leg;
+          if (!rw.mk) rw.mk = leg.mk;
+          legs.push(leg);
+        });
+        if (!legs.length) return;
         seen[id] = 1;
-        out.push({ id: id, bout: bout, l: { img: li.getAttribute("src"), o: ml[0].dataset.odds || ml[0].textContent.trim() },
-                   r: { img: ri.getAttribute("src"), o: ml[1].dataset.odds || ml[1].textContent.trim() } });
+        out.push({ id: id, bout: bout, l: L, r: R, rows: rows, legs: legs });
       });
       return out;
     }
     function dec(o) { var n = parseInt(String(o).replace("−", "-").replace("+", ""), 10); if (!n) return 1; return n > 0 ? 1 + n / 100 : 1 + 100 / -n; }
     function amer(d) { if (d <= 1) return "—"; var t = d >= 2 ? "+" + Math.round((d - 1) * 100) : "−" + Math.round(100 / (d - 1)); return window.shortOdds ? window.shortOdds(t) : t; }
     function money(n) { return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-    function img(x, bout) { return '<img' + (bout ? ' class="pb-fc"' : '') + ' alt="" src="' + x + '">'; }
+    function img(x, face) { return x ? '<img' + (face ? ' class="pb-fc"' : '') + ' alt="" src="' + x + '">' : ""; }
+    function so(o) { return window.shortOdds ? window.shortOdds(o) : o; }
+    /* the legs in the parlays, by DraftKings' selection id */
+    S.legs = S.legs || {};
 
     var CUR = [], LASTH = "";
     function draw() {
       if (sheet.hidden) { LASTH = ""; return; }
       CUR = cards();
-      var by = {}; CUR.forEach(function (g) { by[g.id] = g; });
-      var top = CUR.filter(function (g) { return !S.picks[g.id]; });
+      var leg = {};
+      CUR.forEach(function (g) { g.legs.forEach(function (x) { leg[x.oid] = x; }); });
+      /* a game kept from before any cell could be picked was its moneyline */
+      Object.keys(S.picks || {}).forEach(function (id) {
+        var g = CUR.filter(function (x) { return x.id === id; })[0], k = S.picks[id];
+        if (!g) return;
+        var m = g.legs.filter(function (x) { return x.ml && x.s === k.s; })[0];
+        if (m) S.legs[m.oid] = { p: k.p, g: id };
+        delete S.picks[id]; save();
+      });
       var h = '<div class="pb-top"><b>' + dayName() + '</b><button class="pb-x" type="button" aria-label="Close">' + XB + '</button></div>';
-      if (top.length) h += '<div class="pb-games">' + top.map(function (g) {
-        return '<div class="pb-g" data-id="' + g.id + '">' + ["l", "r"].map(function (s) {
-          return '<div class="pb-sd' + (chosen[g.id] === s ? " on" : "") + '" data-s="' + s + '">' + img(g[s].img, g.bout) + '<em>' + g[s].o + '</em></div>';
-        }).join("") + '</div>';
+      if (CUR.length) h += '<div class="pb-games">' + CUR.map(function (g) {
+        var cell = function (x) {
+          if (!x) return '<span class="pb-c pb-c--none">-</span>';
+          var cls = S.legs[x.oid] ? " in" : chosen[x.oid] ? " on" : "";
+          return '<span class="pb-c' + cls + '" data-oid="' + x.oid.replace(/"/g, "&quot;") + '">' + so(x.o) + '</span>';
+        };
+        return '<div class="pb-g" data-id="' + g.id + '"><div class="pb-gh">' + img(g.l.face || g.l.logo, !!g.l.face) + img(g.r.face || g.r.logo, !!g.r.face) + '</div>' +
+          g.rows.map(function (r) { return '<div class="pb-r">' + cell(r.l) + '<span class="pb-mk">' + r.mk + '</span>' + cell(r.r) + '</div>'; }).join("") + '</div>';
       }).join("") + '</div><hr class="pb-hr">';
       var tot = [];
       h += '<div class="pb-cols">' + [1, 2].map(function (p) {
         var d = 1, n = 0, pks = "";
-        Object.keys(S.picks).forEach(function (id) {
-          var k = S.picks[id], g = by[id];
-          if (k.p !== p || !g) return;
-          var side = g[k.s]; d *= dec(side.o); n++;
-          pks += '<div class="pb-pk">' + img(side.img, g.bout) + '<em>' + side.o + '</em><button type="button" data-x="' + id + '" aria-label="Remove">' + XS + '</button></div>';
+        Object.keys(S.legs).forEach(function (oid) {
+          var k = S.legs[oid], x = leg[oid];
+          if (k.p !== p || !x) return;
+          d *= dec(x.o); n++;
+          /* the tile says what the leg is: the face (the club for a
+             moneyline), the market's own mark, and the price */
+          pks += '<div class="pb-pk">' + img(x.img, !x.ml || x.bout) + '<em><span class="pb-mk">' + x.mk + '</span>' + so(x.o) + '</em>' +
+            '<button type="button" data-x="' + oid.replace(/"/g, "&quot;") + '" aria-label="Remove">' + XS + '</button></div>';
         });
         tot.push(n ? { o: amer(d), pay: (S.amt[p - 1] || 0) * d } : null);
         return '<div class="pb-col" data-p="' + p + '"><div class="pb-ch"><b>Parlay ' + p + '</b><input class="pb-amt" data-p="' + p + '" inputmode="decimal" value="$' + (S.amt[p - 1] || 0) + '"></div><div class="pb-pks">' + pks + '</div></div>';
@@ -1311,28 +1387,36 @@
       if (h === LASTH) return;
       LASTH = h; sheet.innerHTML = h;
     }
+    window._pbState = function () { return JSON.parse(JSON.stringify(S)); };
 
     function sync() { btn.hidden = !onDay() || !sheet.hidden; }
     btn.addEventListener("click", function () { if (window._buildRest) try { window._buildRest(); } catch (e) {} sheet.hidden = false; document.documentElement.style.overflow = "hidden"; sync(); draw(); });
     sheet.addEventListener("click", function (e) {
       if (e.target.closest(".pb-x")) { sheet.hidden = true; document.documentElement.style.overflow = ""; sync(); return; }
       var x = e.target.closest("[data-x]");
-      if (x) { delete S.picks[x.dataset.x]; save(); draw(); }
+      if (x) { delete S.legs[x.dataset.x]; save(); draw(); }
     });
     sheet.addEventListener("change", function (e) {
       var a = e.target.closest(".pb-amt"); if (!a) return;
       var v = parseFloat(a.value.replace(/[^0-9.]/g, "")); S.amt[+a.dataset.p - 1] = isFinite(v) ? v : 0; save(); draw();
     });
 
-    /* double tap a side: it goes gold. Then drag the whole game into a parlay. */
-    var lastTap = { id: "", s: "", t: 0 }, drag = null;
+    /* tap a price: it goes gold (tapped again it lets go; a double tap keeps
+       it). Then drag the game into a parlay: every gold price on it goes in,
+       each its own leg -- or, with none gold, the price it was picked up by */
+    var lastTap = { oid: "", t: 0 }, drag = null;
     sheet.addEventListener("pointerdown", function (e) {
       var g = e.target.closest(".pb-g"); if (!g) return;
-      var sd = e.target.closest(".pb-sd"), id = g.dataset.id, s = sd ? sd.dataset.s : "";
-      var now = Date.now();
-      if (s && lastTap.id === id && lastTap.s === s && now - lastTap.t < 350) { chosen[id] = s; lastTap.t = 0; draw(); return; }
-      lastTap = { id: id, s: s, t: now };
-      drag = { id: id, s: s, x: e.clientX, y: e.clientY, el: g, ghost: null };
+      var c = e.target.closest(".pb-c[data-oid]"), oid = c && !c.classList.contains("in") ? c.dataset.oid : "";
+      drag = { id: g.dataset.id, oid: oid, x: e.clientX, y: e.clientY, el: g, ghost: null, tap: true };
+    });
+    sheet.addEventListener("pointerup", function (e) {
+      if (!drag || drag.ghost || !drag.oid) return;
+      var now = Date.now(), oid = drag.oid;
+      if (lastTap.oid === oid && now - lastTap.t < 350) chosen[oid] = 1;      /* a double tap: on */
+      else if (chosen[oid]) delete chosen[oid]; else chosen[oid] = 1;
+      lastTap = { oid: oid, t: now };
+      draw();
     });
     window.addEventListener("pointermove", function (e) {
       if (!drag) return;
@@ -1358,9 +1442,12 @@
       d.ghost.remove(); d.el.classList.remove("drag");
       sheet.querySelectorAll(".pb-col.over").forEach(function (c) { c.classList.remove("over"); });
       if (!col) return;
-      /* the side he double tapped; if he didn't, the side he picked it up by */
-      var s = chosen[d.id] || d.s || "l";
-      S.picks[d.id] = { p: +col.dataset.p, s: s }; delete chosen[d.id]; save(); draw();
+      var g = CUR.filter(function (x) { return x.id === d.id; })[0];
+      if (!g) return;
+      var gold = g.legs.filter(function (x) { return chosen[x.oid] && !S.legs[x.oid]; }).map(function (x) { return x.oid; });
+      if (!gold.length && d.oid) gold = [d.oid];
+      gold.forEach(function (oid) { S.legs[oid] = { p: +col.dataset.p, g: d.id }; delete chosen[oid]; });
+      save(); draw();
     }
     window.addEventListener("pointerup", endDrag);
     window.addEventListener("pointercancel", endDrag);

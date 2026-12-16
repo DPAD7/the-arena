@@ -1099,8 +1099,10 @@
     };
     var head = document.createElement("div");
     head.className = "betday";
-    head.innerHTML = '<button type="button" data-bd="-1" aria-label="' + lessLabel + '">' + chev(-1) + '</button><b></b>' +
-      '<button type="button" data-bd="1" aria-label="' + moreLabel + '">' + chev(1) + '</button>';
+    /* three seats, the label centered between them; the right one also
+       holds the parlay builder's gold button on TODAY (Jose, Dec 16, 2026) */
+    head.innerHTML = '<span class="bdl"><button type="button" data-bd="-1" aria-label="' + lessLabel + '">' + chev(-1) + '</button></span><b></b>' +
+      '<span class="bdr"><button type="button" data-bd="1" aria-label="' + moreLabel + '">' + chev(1) + '</button></span>';
     return head;
   }
   function cardLabel(c) {
