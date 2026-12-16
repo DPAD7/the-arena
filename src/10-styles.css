@@ -723,6 +723,11 @@
   html.betsmode .cashsheet > .cashhead, html.betsmode .cashsheet > #cashlegs { width: 100%; max-width: 560px; margin-left: auto; margin-right: auto; }
   .midtabs .betday { height: 52px; display: flex; align-items: center; justify-content: space-between;
     width: 100%; max-width: 560px; margin: 0 auto; padding: 0 12px; box-sizing: border-box; }
+  /* the same header at the top of a league page: < WEEK 16 >, < BOWLS >,
+     < UFC 335 > (Jose, Dec 16, 2026) */
+  header .betday { flex: 0 0 100%; height: 44px; display: flex; align-items: center; justify-content: space-between;
+    max-width: 560px; margin: 0 auto; padding: 0 10px; box-sizing: border-box; }
+  header .betday[hidden] { display: none; }
   /* an earlier day's settled slips wear how they ended */
   html.betsmode .cashsheet .slipcard.sl2col.slipcard--lost { border-color: rgba(255, 91, 91, .55); }
   html.betsmode .cashsheet .slipcard.sl2col.slipcard--won { border-color: rgba(23, 194, 87, .6); }

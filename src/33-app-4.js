@@ -618,7 +618,7 @@
         /* a college week is the rows filed under it: the bowl weeks run
            into one another and a span cut by kickoff can file a Monday bowl
            a week late (Dec 16, 2026) */
-        if (byWeek && sport === "college-football") return "W" + g[0] === day;
+        if (byWeek && sport === "college-football") return "W" + cfbGrp(g) === day;
         return on(g[2]) && (byWeek || sport !== "college-football" || g[0] === cfbWeek);
       })));
     }
@@ -630,6 +630,7 @@
       items = items.concat(fightItems(FIGHTS.filter(function (f) { return on(f[2]); })));
     }
     build(items, sport === "all");
+    if (BOARD === MAINBOARD) weekHead();
     if (sport === "mma" && BOARD === MAINBOARD) {
       posterRow();
       /* one card under its poster: it opens by itself */
@@ -641,6 +642,12 @@
   var UFCEV = null, POSTERS = null, PCAR = null;
   /* the month the rail is on, its cards only (Jose, Sep 25, 2026: "sorting
      by the month") */
+  function allCards() {
+    var has = {};
+    fightRows().forEach(function (f) { has[f[0]] = 1; });
+    return FIGHTCARDS.filter(function (c) { return has[c[1]]; })
+      .sort(function (a, b) { return Date.parse(a[2]) - Date.parse(b[2]); });
+  }
   function ufcCards() {
     var has = {}, mo = /^\d{4}-\d{2}$/.test(day) ? day : "";
     fightRows().forEach(function (f) { has[f[0]] = 1; });
@@ -656,7 +663,9 @@
     var soon = Date.now() - 12 * 3600e3;
     var pool = mo ? cs.filter(function (c) { return monthKeyOf(c[2]) === mo; }) : cs;
     if (!pool.length) pool = cs;
-    var pick = pool.filter(function (c) { return Date.parse(c[2]) >= soon; })[0] || (mo ? pool[0] : pool[pool.length - 1]);
+    /* nothing left to come in the month: the card just gone, not the
+       month's first (Jose, Dec 16, 2026: it opens on the current card) */
+    var pick = pool.filter(function (c) { return Date.parse(c[2]) >= soon; })[0] || pool[pool.length - 1];
     UFCEV = pick ? pick[1] : null;
     return UFCEV;
   }
@@ -793,13 +802,30 @@
     });
   }
   var WEEKSPAN = spansOf(SCHED);
-  var CFBSPAN = spansOf(CFB);
+  /* the college postseason is read as Jose reads it, not by ESPN's calendar
+     weeks: every bowl is one group, BOWLS, and the playoff is its rounds --
+     CFP FIRST ROUND, QUARTERFINALS, SEMIFINALS, TITLE -- each game filed by
+     the title cfb_post.py gave it (a quarterfinal played in the Rose Bowl is
+     the playoff, not a bowl). The rows keep their own week numbers for the
+     scripts; this is the page's view of them (Jose, Dec 16, 2026). */
+  var CFBGRPNAME = { 14: "CONF CHAMPS", 16: "BOWLS", 17: "CFP FIRST ROUND", 18: "QUARTERFINALS", 19: "SEMIFINALS", 20: "TITLE" };
+  function cfbGrp(g) {
+    if (+g[0] < 16) return +g[0];
+    var t = (typeof GAME_TITLES === "object" && GAME_TITLES[String(g[1])]) || "";
+    if (/FIRST ROUND/.test(t)) return 17;
+    if (/QUARTERFINAL/.test(t)) return 18;
+    if (/SEMIFINAL/.test(t)) return 19;
+    if (/NATIONAL CHAMPIONSHIP/.test(t)) return 20;
+    return 16;
+  }
+  var CFBV = CFB.map(function (g) { return [cfbGrp(g), g[1], g[2]]; });
+  var CFBSPAN = spansOf(CFBV);
   /* whichever league the rail is counting for */
   function spans() { return sport === "college-football" ? CFBSPAN : WEEKSPAN; }
   /* a college postseason week says what it holds -- BOWLS 1, CFP SEMIS --
      where a regular week says its number (build/cfb_post.py, Dec 16, 2026) */
   function weekName(w) {
-    var nm = sport === "college-football" && typeof CFB_WEEKNAMES === "object" && CFB_WEEKNAMES[w];
+    var nm = sport === "college-football" && CFBGRPNAME[w];
     return nm || "WEEK " + w;
   }
   function weekKeyOf(iso) {
@@ -1022,8 +1048,8 @@
      and the next page") */
   var TRACK = document.getElementById("track");
   var PANES = { "-1": document.getElementById("paneprev"), "1": document.getElementById("panenext") };
-  function stateNow() { return { day: day, week: week, cfbWeek: cfbWeek, mmaMonth: mmaMonth, formWeek: formWeek }; }
-  function applyState(st) { day = st.day; week = st.week; cfbWeek = st.cfbWeek; mmaMonth = st.mmaMonth; formWeek = st.formWeek; }
+  function stateNow() { return { day: day, week: week, cfbWeek: cfbWeek, mmaMonth: mmaMonth, formWeek: formWeek, ev: UFCEV }; }
+  function applyState(st) { day = st.day; week = st.week; cfbWeek = st.cfbWeek; mmaMonth = st.mmaMonth; formWeek = st.formWeek; UFCEV = st.ev; }
   function neighborState(dir) {
     if (sport === "form") {
       /* the form page swipes along its own rail: season, then the weeks */
@@ -1031,6 +1057,15 @@
       var k = lws.indexOf(formWeek) + dir;
       if (k < 0 || k >= lws.length) return null;
       var sf = stateNow(); sf.formWeek = lws[k]; return sf;
+    }
+    /* the fights step a card at a time, not a month: one evening is one
+       step of the header and one swipe (Jose, Dec 16, 2026) */
+    if (sport === "mma") {
+      var cs = allCards(), ci = -1, cur = ufcCard();
+      cs.forEach(function (c, k) { if (c[1] === cur) ci = k; });
+      var nc = ci < 0 ? null : cs[ci + dir];
+      if (!nc) return null;
+      var sm = stateNow(); sm.ev = nc[1]; sm.day = sm.mmaMonth = monthKeyOf(nc[2]); return sm;
     }
     var list = daysNow(), i = -1;
     list.forEach(function (d, k) { if (d[0] === day) i = k; });
@@ -1050,6 +1085,56 @@
     if (!fresh.length) return null;
     st.day = (dir > 0 ? fresh[0] : fresh[fresh.length - 1])[0];
     return st;
+  }
+  /* ---- the < ... > header: one component for every page that steps ----
+     Two rounded arrows and the name between them, the way MY BETS and TODAY
+     read; the league pages use it for the week (WEEK 16, BOWLS, CFP FIRST
+     ROUND) and the fights for the card (UFC 335, or the date when the name
+     is long). The arrows step the same way the swipe does, and the hold on
+     the nav icon still picks any week (Jose, Dec 16, 2026). */
+  function stepHead(lessLabel, moreLabel) {
+    var chev = function (d) {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? "M14.5 5.5L8 12l6.5 6.5" : "M9.5 5.5L16 12l-6.5 6.5") +
+        '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    };
+    var head = document.createElement("div");
+    head.className = "betday";
+    head.innerHTML = '<button type="button" data-bd="-1" aria-label="' + lessLabel + '">' + chev(-1) + '</button><b></b>' +
+      '<button type="button" data-bd="1" aria-label="' + moreLabel + '">' + chev(1) + '</button>';
+    return head;
+  }
+  function cardLabel(c) {
+    var nm = String(c[3] || "").split(":")[0].trim();
+    if (nm && nm.length <= 10) return nm.toUpperCase();
+    var p = etParts(c[2]);
+    return p.day.toUpperCase() + " " + p.date;
+  }
+  var WKHEAD = null;
+  function weekHead() {
+    var on = sport === "nfl" || sport === "college-football" || sport === "mma";
+    if (!WKHEAD) {
+      if (!on) return;
+      WKHEAD = stepHead("Earlier", "Later");
+      WKHEAD.id = "wkhead";
+      WKHEAD.addEventListener("click", function (e) {
+        var b = e.target.closest("button[data-bd]");
+        if (!b || b.disabled) return;
+        var st = neighborState(+b.dataset.bd);
+        if (st) commit(st);
+      });
+      var hd = document.querySelector(".sheet > header");
+      if (hd) hd.appendChild(WKHEAD); else return;
+    }
+    WKHEAD.hidden = !on;
+    if (!on) return;
+    var lab = "";
+    if (sport === "mma") {
+      var id = ufcCard(), c = allCards().filter(function (x) { return x[1] === id; })[0];
+      lab = c ? cardLabel(c) : "";
+    } else if (/^W\d+$/.test(day)) lab = weekName(+day.slice(1));
+    WKHEAD.querySelector("b").textContent = lab;
+    WKHEAD.querySelector('[data-bd="-1"]').disabled = !neighborState(-1);
+    WKHEAD.querySelector('[data-bd="1"]').disabled = !neighborState(1);
   }
   function clearPane(pane) {
     pane.querySelectorAll(".gcard").forEach(function (c) { if (c.dataset.pooled) POOL.appendChild(c); });
@@ -1264,8 +1349,17 @@
   /* the bowls and the playoff are weeks 16 on (build/cfb_post.py), so the
      college count is however many weeks the rows hold, never fewer than the
      regular season's fifteen (Jose, Dec 16, 2026) */
-  CFB.forEach(function (g) { if (+g[0] > CFB_WEEKS) CFB_WEEKS = +g[0]; });
-  cfbWeek = weekOf(CFB, CFB_WEEKS);
+  CFBV.forEach(function (g) { if (+g[0] > CFB_WEEKS) CFB_WEEKS = +g[0]; });
+  /* in the postseason the groups run over one another -- the bowls go on
+     past the first round -- so the group on now is the next game's */
+  function cfbNow() {
+    var w = weekOf(CFBV, CFB_WEEKS);
+    if (w < 16) return w;
+    var now = Date.now(), next = CFBV.slice().sort(function (a, b) { return Date.parse(a[2]) - Date.parse(b[2]); })
+      .filter(function (g) { return Date.parse(g[2]) + 4 * 3600000 > now; })[0];
+    return next ? next[0] : w;
+  }
+  cfbWeek = cfbNow();
 
   /* ---- the sport pills ---- */
   var sbar = document.getElementById("sportbar");
@@ -2259,7 +2353,7 @@
        whatever day he was last looking at: reading Sunday's cards and then
        tapping NFL was landing him back in week one (Jose, Sep 21, 2026) */
     if (want === "week") {
-      day = "W" + (sport === "nfl" ? weekOf(SCHED, WEEKS) : weekOf(CFB, CFB_WEEKS));
+      day = "W" + (sport === "nfl" ? weekOf(SCHED, WEEKS) : cfbNow());
     }
     /* the fights open on the month of the next card -- or the one on now --
        never on the month of the week he was reading elsewhere: week 8 of the
@@ -2284,7 +2378,7 @@
     if (weekly) {
       /* open on the week holding the day already chosen, if it holds one */
       if (sport === "nfl") week = weekOf(SCHED, WEEKS);
-      else cfbWeek = weekOf(CFB, CFB_WEEKS);
+      else cfbWeek = cfbNow();
       weekTabs(sport === "nfl" ? WEEKS : CFB_WEEKS,
                sport === "nfl" ? week : cfbWeek);
     }

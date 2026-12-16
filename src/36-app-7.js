@@ -2720,14 +2720,9 @@
     bar.innerHTML = '<div class="midtabs__row"><button type="button" role="tab" data-mt="day">Today</button>' +
       '<button type="button" role="tab" data-mt="bets">My Bets</button></div>';
     document.body.appendChild(bar);
-    var CHEV = function (d) {
-      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? "M14.5 5.5L8 12l6.5 6.5" : "M9.5 5.5L16 12l-6.5 6.5") +
-        '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    };
-    var head = document.createElement("div");
-    head.className = "betday"; head.id = "betday";
-    head.innerHTML = '<button type="button" data-bd="-1" aria-label="Earlier day">' + CHEV(-1) + '</button><b></b>' +
-      '<button type="button" data-bd="1" aria-label="Later day">' + CHEV(1) + '</button>';
+    /* the one < ... > header, shared with the league pages (stepHead) */
+    var head = stepHead("Earlier day", "Later day");
+    head.id = "betday";
     bar.appendChild(head);
     var cur = "day";
     try { cur = sessionStorage.getItem("arena.midtab") === "bets" ? "bets" : "day"; } catch (e) {}
