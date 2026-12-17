@@ -89,13 +89,24 @@ import numpy as np
 
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOX = os.path.join(D, "data", "nba_box")
-MODEL = os.path.join(D, "data", "models", "nba_props.json")
+MODEL = os.environ.get("NBA_PROPS_MODEL") or os.path.join(D, "data", "models", "nba_props.json")
 OUTDIR = os.path.join(D, "data", "nba_props")
 CARDS = os.path.join(D, "site", "nba_cards.json")
 NOW = dt.datetime.now(dt.timezone.utc)
 
-TRAIN = (2025, 2026)
+TRAIN = (2020, 2021, 2022, 2023, 2024, 2025, 2026)
+CHECK = 2026            # the season the older seasons' fit reads blind: the maps are learned here
 TEST = 2027
+# the minutes fit's level (Dec 17, 2026): "anchor" fits his miss against his
+# own season minutes, with the last five and last two as gaps from it -- a
+# blend of the recent window and the season whose weights are learned, but
+# with no pull of a 36-minute man toward the league's middle. "free" is the
+# old plain fit (season, last five and last two each on their own), which
+# took Jokic's 36.1 a night down to 32.3 off two short games
+MIN_MODE = os.environ.get("NBA_MIN_MODE", "anchor")
+# with the anchor, a man of STAR+ season minutes may carry his own level and
+# his own weight on the recent dip (0: one weight for everyone)
+STAR = float(os.environ.get("NBA_MIN_STAR", "0"))
 STATS = ["pts", "reb", "ast", "tpm", "blk"]
 SI = {"pts": 5, "reb": 6, "ast": 7, "tpm": 8, "blk": 13}
 COMBO = {"pr": ["pts", "reb"], "pa": ["pts", "ast"], "ra": ["reb", "ast"], "pra": ["pts", "reb", "ast"]}
@@ -110,6 +121,44 @@ SFEAT = ["rate", "l10", "opp", "pace", "home", "b2b", "vac", "start",
 MFEAT = ["smin", "l5", "start5", "vac_min", "b2b", "gap", "home",
          "l2", "back", "back_gap", "c_out_c", "opp_out", "rest2"]
 K_L3 = 30.0
+# game-day news (Dec 17, 2026): his status on the league's injury report
+# (data/nba_inj_hist/ for the past, data/nba_news.json for tonight) and the
+# injury's group, first games back by what kept him out (the box score's DNP
+# reason), the miles his club has come since its last game, a road
+# back-to-back, and whether he starts tonight (the confirmed lineup; past
+# games, the box score's starter). Appended to both fits; NBA_NEWS=0 leaves
+# them out (the test without them)
+NEWS = os.environ.get("NBA_NEWS", "0") == "1"
+GRP = ["soft", "ankle", "knee", "back", "illness", "rest"]
+NFEAT = ["q", "doubt", "prob"] + ["g_" + g for g in GRP] + ["bk_" + g for g in GRP[:5]] + ["travel", "b2b_road", "start_now"]
+if NEWS:
+    SFEAT = SFEAT + NFEAT
+    MFEAT = MFEAT + NFEAT
+# each club's floor, for the miles between games
+SITE = {"ATL": (33.76, -84.40), "BKN": (40.68, -73.98), "BOS": (42.37, -71.06), "CHA": (35.23, -80.84), "CHI": (41.88, -87.67),
+        "CLE": (41.50, -81.69), "DAL": (32.79, -96.81), "DEN": (39.75, -105.01), "DET": (42.34, -83.06), "GS": (37.77, -122.39),
+        "HOU": (29.75, -95.36), "IND": (39.76, -86.16), "LAC": (33.94, -118.34), "LAL": (34.04, -118.27), "MEM": (35.14, -90.05),
+        "MIA": (25.78, -80.19), "MIL": (43.05, -87.92), "MIN": (44.98, -93.28), "NO": (29.95, -90.08), "NY": (40.75, -73.99),
+        "OKC": (35.46, -97.52), "ORL": (28.54, -81.38), "PHI": (39.90, -75.17), "PHX": (33.45, -112.07), "POR": (45.53, -122.67),
+        "SA": (29.43, -98.44), "SAC": (38.58, -121.50), "TOR": (43.64, -79.38), "UTAH": (40.77, -111.90), "WSH": (38.90, -77.02)}
+
+
+def miles(a, b):
+    if a not in SITE or b not in SITE or a == b:
+        return 0.0
+    (la1, lo1), (la2, lo2) = SITE[a], SITE[b]
+    p1, p2 = math.radians(la1), math.radians(la2)
+    h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lo2 - lo1) / 2) ** 2
+    return 3959 * 2 * math.asin(math.sqrt(min(1.0, h)))
+
+
+def news_of(st, reason, start=None):
+    """a man's game-day news as the fits read it: {"st", "grp", "start"}"""
+    import nba_inj
+    t = (st or "").lower()
+    st = "out" if t.startswith("out") else "doubtful" if t.startswith("doubt") else "questionable" if t.startswith("quest") \
+        else "probable" if t.startswith("prob") or t.startswith("avail") else None
+    return {"st": st, "grp": nba_inj.group(reason) if st else None, "start": start}
 
 
 def T(x):
@@ -138,6 +187,7 @@ class Season:
         self.poss_sum = 0.0
         self.poss_n = 0
         self.drift = {}             # key -> [actual, model], this season so far (the scorer's walk only)
+        self.why = {}               # pid -> the box score's reason the last time he did not play
 
     def level(self, k):
         """this season's level against the fit: actual over model, shrunk
@@ -190,11 +240,15 @@ class Season:
             if miss >= 3 and since <= 5 and i >= 0:
                 back = 1.0 / (since + 1)
                 gap = back * min(miss, 20) / 10.0
+        bgrp = None
+        if back and NEWS:
+            import nba_inj
+            bgrp = nba_inj.group(self.why.get(pid) or "")
         return {"n": n, "pos": pos, "smin": smin, "l5": l5min, "start5": start5, "start": last_start,
-                "rate": rate, "l10": l10, "avg": avg, "g": g, "l3": l3, "l2": l2, "back": back, "back_gap": gap}
+                "rate": rate, "l10": l10, "avg": avg, "g": g, "l3": l3, "l2": l2, "back": back, "back_gap": gap, "bgrp": bgrp}
 
     def team(self, t):
-        return self.T.setdefault(t, {"poss": [], "mov": [], "last": None, "played": [], "tot": [0.0] * 5, "n": 0})
+        return self.T.setdefault(t, {"poss": [], "mov": [], "last": None, "played": [], "tot": [0.0] * 5, "n": 0, "site": None})
 
     def pace(self, t):
         x = self.team(t)["poss"]
@@ -237,6 +291,7 @@ class Season:
     def context(self, t, o, home, day, out_ids):
         """the club-level numbers for one side of a game"""
         tm = self.team(t)
+        floor = t if home else o
         rest = (day - tm["last"]).total_seconds() / 3600.0 if tm["last"] else 99
         pt, lp = self.pace(t)
         po, _ = self.pace(o)
@@ -251,7 +306,8 @@ class Season:
         cgone = sum(m["smin"] for m in gone if m["pos"] == "C")
         return {"b2b": 1.0 if rest < 30 else 0.0, "pace": (pt + po) / (2 * lp), "gap": abs(self.mov(t) - self.mov(o)),
                 "home": 1.0 if home else 0.0, "vac": vac, "vac_min": min(96.0, sum(m["smin"] for m in gone)), "opp_t": o,
-                "c_out": cgone / ctot if ctot else 0.0, "rest2": 1.0 if 60 <= rest < 99 else 0.0}
+                "c_out": cgone / ctot if ctot else 0.0, "rest2": 1.0 if 60 <= rest < 99 else 0.0,
+                "travel": miles(tm.get("site"), floor) / 1000.0 if rest < 99 else 0.0}
 
     @staticmethod
     def cross(cx):
@@ -261,7 +317,20 @@ class Season:
             cx[a]["opp_c_out"] = cx[b]["c_out"]
         return cx
 
-    def features(self, m, cx):
+    @staticmethod
+    def news_x(m, cx, nw):
+        """the game-day news inputs (NFEAT)"""
+        nw = nw or {}
+        st, grp = nw.get("st"), nw.get("grp")
+        listed = st in ("questionable", "doubtful", "probable")
+        x = [1.0 if st == "questionable" else 0.0, 1.0 if st == "doubtful" else 0.0, 1.0 if st == "probable" else 0.0]
+        x += [1.0 if listed and grp == g else 0.0 for g in GRP]
+        x += [m["back"] if m.get("bgrp") == g else 0.0 for g in GRP[:5]]
+        x += [cx.get("travel", 0.0), cx["b2b"] * (1.0 - cx["home"]),
+              float(nw["start"]) if nw.get("start") is not None else m["start5"]]
+        return x
+
+    def features(self, m, cx, nw=None):
         op = self.opp(cx["opp_t"], m["pos"])
         xs = {}
         for s in STATS:
@@ -272,6 +341,10 @@ class Season:
                      cx["opp_c_out"], m["back"], cx["rest2"]]
         xm = [m["smin"], m["l5"], m["start5"], cx["vac_min"], cx["b2b"], cx["gap"], cx["home"],
               m["l2"], m["back"], m["back_gap"], cx["c_out"] * (1.0 if m["pos"] == "C" else 0.0), cx["opp_out"], cx["rest2"]]
+        if NEWS:
+            nx = self.news_x(m, cx, nw)
+            xs = {s: v + nx for s, v in xs.items()}
+            xm = xm + nx
         return xs, xm
 
     def feed(self, rec):
@@ -307,8 +380,12 @@ class Season:
             p["team"] = club[r[1]]
             if r[2]:
                 p["pos"] = r[2]
+        for x in rec[6] if len(rec) > 6 else []:
+            if len(x) > 3 and x[3]:
+                self.why[x[0]] = x[3]
         for side, t in club.items():
             tm = self.team(t)
+            tm["site"] = H
             tm["poss"].append(poss[side])
             tm["mov"].append((sa - sh) if side == "away" else (sh - sa))
             tm["last"] = when
@@ -361,6 +438,10 @@ def walk(season, prior, lrate, lpace, visit=None, M=None):
        season's level against it is kept as it goes: minutes and each stat,
        actual over the model's mean, read before each game"""
     S = Season(prior, lrate, lpace)
+    INJ = {}
+    if NEWS and (visit or M):
+        import nba_inj
+        INJ = nba_inj.load_hist(season)
     for gid, rec in box(season):
         day = T(rec[0])
         A, H = rec[1], rec[2]
@@ -372,9 +453,11 @@ def walk(season, prior, lrate, lpace, visit=None, M=None):
                 out[side] = [p for p in S.regulars(t) if p not in inbox]
             cx = Season.cross({"away": S.context(A, H, False, day, out["away"]), "home": S.context(H, A, True, day, out["home"])})
             rows = []
+            gi = INJ.get(gid) or {}
             for r in rec[5]:
                 m = S.man(r[0], r[2])
-                xs, xm = S.features(m, cx[r[1]])
+                li = gi.get(r[0]) or [None, ""]
+                xs, xm = S.features(m, cx[r[1]], news_of(li[0], li[1], r[3]))
                 rows.append((r, m, xs, xm))
             if visit:
                 visit(gid, rec, S, rows)
@@ -448,12 +531,16 @@ def mbucket(m):
     return len(MBUCK) - 2
 
 
-def collect(seasons):
+def collect(seasons, starts=None):
+    """every man-game of the seasons with its pre-tip features; starts, if
+       given, keeps each season's priors as it began"""
     rows = []
     prior, lrate, lpace = {}, None, 99.0
     for yr in seasons:
         if lrate is None:
             lrate, lpace = league_start(yr)
+        if starts is not None:
+            starts[yr] = (prior, lrate, lpace)
 
         def visit(gid, rec, S, rs, yr=yr):
             for r, m, xs, xm in rs:
@@ -469,8 +556,10 @@ def fit_all(rows):
     M = {"stats": {}, "sfeat": SFEAT, "mfeat": MFEAT}
     mins = np.array([r[2][4] for r in rows], float)
     XM = np.array([r[5] for r in rows], float)
-    wm = ols(XM, mins)
-    pred = np.column_stack([np.ones(len(XM)), XM]) @ np.array(wm)
+    anchor = MIN_MODE == "anchor"
+    XA, base = mx_arr(XM, anchor)
+    wm = ols(XA, mins - base)
+    pred = base + np.column_stack([np.ones(len(XA)), XA]) @ np.array(wm)
     res = mins - pred
     qs = np.linspace(0.0025, 0.9975, 200)
     buck = {}
@@ -478,7 +567,7 @@ def fit_all(rows):
         sel = (pred >= MBUCK[i]) & (pred < MBUCK[i + 1])
         r = res[sel] if sel.sum() >= 200 else res
         buck[str(i)] = [round(float(v), 2) for v in np.quantile(r, qs)]
-    M["minutes"] = {"w": wm, "res": buck, "sd": float(res.std())}
+    M["minutes"] = {"w": wm, "res": buck, "sd": float(res.std()), "anchor": anchor, "star": STAR if anchor else 0}
     off = np.log(np.maximum(mins, 1.0))
     for s in STATS:
         X = np.array([r[4][s] for r in rows], float)
@@ -523,8 +612,30 @@ def rng_for(*keys):
     return np.random.default_rng(zlib.crc32(("|".join(map(str, keys))).encode()))
 
 
+def mx_arr(XM, anchor):
+    """the minutes fit's inputs: with the anchor, his season minutes are the
+       base and the last five and last two go in as gaps from them"""
+    if not anchor:
+        return XM, np.zeros(len(XM))
+    X = XM[:, 1:].copy()
+    X[:, 0] = XM[:, 1] - XM[:, 0]           # last five, from the season
+    X[:, 6] = XM[:, 7] - XM[:, 0]           # last two, from the season
+    if STAR:
+        st = (XM[:, 0] >= STAR).astype(float)
+        X = np.column_stack([X, st, st * X[:, 0], st * X[:, 6]])
+    return X, XM[:, 0]
+
+
 def mins_pred(M, xm):
     w = M["minutes"]["w"]
+    if M["minutes"].get("anchor"):
+        x = list(xm[1:])
+        x[0] = xm[1] - xm[0]
+        x[6] = xm[7] - xm[0]
+        if M["minutes"].get("star"):
+            st = 1.0 if xm[0] >= M["minutes"]["star"] else 0.0
+            x += [st, st * x[0], st * x[6]]
+        return xm[0] + w[0] + sum(a * b for a, b in zip(w[1:], x))
     return w[0] + sum(a * b for a, b in zip(w[1:], xm))
 
 
@@ -878,15 +989,16 @@ def nb_sf(mu, a, k):
 
 
 def train():
-    rows, (prior, lrate, lpace) = collect(TRAIN)
+    starts = {}
+    rows, (prior, lrate, lpace) = collect(TRAIN, starts)
     print("training rows: %d" % len(rows))
     M = fit_all(rows)
-    # the last map, learned where the fit never looked: 2024-25's fit, its
-    # blind reads of 2025-26
-    rows5, (p5, l5, lp5) = collect((TRAIN[0],))
-    M5 = fit_all(rows5)
-    M["recal"] = fit_recal(recal_rows(TRAIN[1], M5, p5, l5, lp5))
-    M["recal_from"] = "2025-26 read blind by a fit on 2024-25 alone"
+    # the last map, learned where the fit never looked: the older seasons'
+    # fit (2019-20 to 2024-25), its blind reads of 2025-26
+    M5 = fit_all([r for r in rows if r[0] < CHECK])
+    p5, l5, lp5 = starts[CHECK]
+    M["recal"] = fit_recal(recal_rows(CHECK, M5, p5, l5, lp5))
+    M["recal_from"] = "2025-26 read blind by a fit on 2019-20 to 2024-25"
     print("recal:", M["recal"])
     raw, main = {}, {}
     # the test season, walked forward with the fit frozen
@@ -894,6 +1006,7 @@ def train():
     near = {}
 
     IS = InSeason(M)
+    mrec = []               # (season minutes, projected, played): the minutes test
 
     def add(mk, p, b1, b2, y, h=None):
         raw.setdefault(mk, [[], []])
@@ -914,6 +1027,7 @@ def train():
             if m["n"] < 3 or m["smin"] < 15:
                 continue
             d = draw(M, xs, xm, rng_for(gid, r[0]), n=4000, lv=S.level)
+            mrec.append((m["smin"], float(d["mp"]), r[4]))
             new += main_rows(m, d, got_of(r))       # into the in-season map once the game is over
             # the men a book prices: 3+ games in and 18+ minutes a night
             if m["smin"] < 18:
@@ -984,7 +1098,16 @@ def train():
     for k, (p, y) in main.items():
         test[k] = {"model": metrics(p, y), "calibration": calib(p, y), "bands": bands(p, y), "main": True}
     test["dd"]["main"] = True
-    out = {"trained": "2024-25 + 2025-26 regular seasons, %d man-games" % len(rows),
+    # the minutes, by the size of his season: the projection's bias and miss
+    mt = {}
+    for lo, hi in ((15, 24), (24, 30), (30, 34), (34, 48)):
+        x = [(p, a) for s_, p, a in mrec if lo <= s_ < hi]
+        if x:
+            mt["%d-%d" % (lo, hi)] = {"n": len(x), "bias": round(sum(p - a for p, a in x) / len(x), 2),
+                                     "mae": round(sum(abs(p - a) for p, a in x) / len(x), 2)}
+    test["minutes"] = mt
+    print("minutes:", mt)
+    out = {"trained": "2019-20 (to the stoppage, no bubble) to 2025-26 regular seasons, %d man-games; minutes %s" % (len(rows), MIN_MODE),
            "tested": "2026-27 to %s, blind, walk-forward, fit frozen; men 3+ games in and 18+ minutes a night; chances through the map learned on 2025-26 (calibration_raw: before it)" % NOW.strftime("%Y-%m-%d"),
            "model": M, "test": test, "at": NOW.strftime("%Y-%m-%dT%H:%MZ")}
     os.makedirs(os.path.dirname(MODEL), exist_ok=True)
@@ -1017,7 +1140,7 @@ def report(out):
         print("%-10s %7d %8.4f %8.4f %8.4f   %8d %8.4f %8.4f   (log loss)" % (mk, x["model"]["n"], x["model"]["logloss"], x["base_hitrate"]["logloss"],
               x["base_avg"]["logloss"], x["near"]["model"].get("n", 0), x["near"]["model"].get("logloss", 0), x["near"]["base_avg"].get("logloss", 0)))
     for mk in sorted(t):
-        print(mk, " ".join("%s:%s/%s(%d)" % (c["bin"], c["pred"], c["actual"], c["n"]) for c in t[mk]["calibration"]))
+        print(mk, " ".join("%s:%s/%s(%d)" % (c["bin"], c["pred"], c["actual"], c["n"]) for c in t[mk].get("calibration") or []))
 
 
 # ------------------------------------------------------------ scoring ---
@@ -1058,15 +1181,24 @@ def injuries():
     return out
 
 
+def news_now():
+    """data/nba_news.json, if it was read in the last six hours"""
+    try:
+        J = json.load(open(os.path.join(D, "data", "nba_news.json")))
+    except (OSError, ValueError):
+        return None
+    if NOW - T(J.get("at") or "2000-01-01T00:00Z") > dt.timedelta(hours=6):
+        return None
+    return J
+
+
 def score():
     J = json.load(open(MODEL))
     M = J["model"]
-    prior, lrate, lpace = {}, None, 99.0
-    for yr in TRAIN:
-        if lrate is None:
-            lrate, lpace = league_start(yr)
-        S = walk(yr, prior, lrate, lpace)
-        prior, lrate, lpace = S.final()
+    # this season's priors are last season's own games (final() reads
+    # nothing earlier), so only the last training season is walked
+    lrate, lpace = league_start(TRAIN[-1])
+    prior, lrate, lpace = walk(TRAIN[-1], {}, lrate, lpace).final()
     # this season's main-market reads of its finished games, for the
     # in-season map (cached by game: the fit is frozen, so they never change)
     try:
@@ -1093,8 +1225,16 @@ def score():
         json.dump(C, open(SEASON, "w"), separators=(",", ":"))
     IS.at("9999")
     G = (json.load(open(CARDS)).get("games") or {})
-    inj = injuries()
+    # tonight's news: build/nba_news.py's merge (the league's report first),
+    # else ESPN's injury list alone
+    NW = news_now()
+    if NW:
+        inj = {p: (v["st"], v.get("why") or "") for p, v in (NW.get("men") or {}).items()}
+    else:
+        inj = injuries()
     out_ids = {p for p, (st, _) in inj.items() if st.lower() in ("out", "doubtful")}
+    lineup = (NW or {}).get("start") or {}
+    lineup_clubs = {S.P.get(p, {}).get("team") for p in lineup}
     os.makedirs(OUTDIR, exist_ok=True)
     n = 0
     for gid, g in G.items():
@@ -1126,10 +1266,14 @@ def score():
             if side is None:
                 continue
             m = S.man(pid)
-            xs, xm = S.features(m, cx[side])
+            st, why = inj.get(pid) or (None, "")
+            # a club whose starting five NBA.com has posted: in it or not
+            stn = 1 if pid in lineup else (0 if p.get("team") in lineup_clubs else None)
+            nw = news_of(st, why, stn)
+            xs, xm = S.features(m, cx[side], nw)
             d = draw(M, xs, xm, rng_for(gid, pid), lv=S.level)
             drawn[pid] = d
-            men[pid] = {"side": side, "min": round(float(d["mp"]), 1), "gp": m["n"],
+            men[pid] = {"side": side, "min": round(float(d["mp"]), 1), "gp": m["n"], "news": [nw["st"], nw["grp"], stn],
                         "mean": {k: round(float(d[k].mean()), 2) for k in list(STATS) + list(COMBO)},
                         "sf": {k: trim(recal_arr(M, k, sf(d[k], KMAX[k]), own_curve(m, k, sf(d[k], KMAX[k])))) for k in list(STATS) + list(COMBO)},
                         "dd": round(IS.recal("dd", float(d["dd"].mean()), own_dd(m, float(d["dd"].mean()))), 4), "td": round(float(d["td"].mean()), 4),

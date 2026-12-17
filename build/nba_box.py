@@ -15,12 +15,24 @@
    tpa (three-point attempts) and the reason are kept since Dec 17, 2026;
    --redo reads this season's games again to fill them in.
 
-   season is the year it ends (2025, 2026, 2027). A game is read once; a run
+   season is the year it ends (2020 ... 2027). A game is read once; a run
    only reads the games finished since the last one.
 
+   Dec 17, 2026: the record goes back to 2019-20 (--past). The older
+   seasons' game ids come off ESPN's scoreboard, regular season only, and go
+   into data/nba_hist.json beside 2024-25 and 2025-26. The 2020 bubble is
+   left out: 2019-20 ends at the stoppage (Mar 11, 2020). The eight seeding
+   games each of 22 clubs played in Orlando that summer were on a neutral
+   floor after a four-month break, with the playoff seeds mostly set, so
+   home, rest, back-to-back and back-from-injury all read wrong there, and
+   their minutes were managed for the playoffs. 2020-21 (72 games, few or no
+   fans) is kept whole.
+
        python3 build/nba_box.py            this season's new finals
-       python3 build/nba_box.py --all      the two past seasons as well
-       python3 build/nba_box.py --redo     this season again, for tpa and reasons
+       python3 build/nba_box.py --all      every past season as well
+       python3 build/nba_box.py --past     fetch the 2019-20 to 2023-24 ids, then --all
+       python3 build/nba_box.py --redo     re-read for tpa and reasons (this season;
+                                           with --all, every season)
 """
 import json
 import os
@@ -31,6 +43,16 @@ D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(D, "data", "nba_box")
 SUM = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=%s"
 CUR = 2027
+HIST = os.path.join(D, "data", "nba_hist.json")
+# the thirty clubs: ESPN files the All-Star weekend's games (Rising Stars,
+# the All-Star Game, the new tournament) as regular season, and they were in
+# 2024-25 and 2025-26's records until Dec 17, 2026
+CLUBS = {"ATL", "BKN", "BOS", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GS", "HOU", "IND", "LAC", "LAL", "MEM", "MIA",
+         "MIL", "MIN", "NO", "NY", "OKC", "ORL", "PHI", "PHX", "POR", "SA", "SAC", "TOR", "UTAH", "WSH"}
+# the older seasons' regular-season dates (2019-20 stops at the stoppage:
+# the Orlando bubble is left out, see above)
+OLD = {2020: ("2019-10-22", "2020-03-11"), 2021: ("2020-12-22", "2021-05-16"), 2022: ("2021-10-19", "2022-04-10"),
+       2023: ("2022-10-18", "2023-04-09"), 2024: ("2023-10-24", "2024-04-14")}
 
 
 def path(season):
@@ -101,7 +123,7 @@ def read(gid):
 
 def fill(season, ids):
     have = load(season)
-    redo = "--redo" in sys.argv and season == CUR
+    redo = "--redo" in sys.argv and (season == CUR or "--all" in sys.argv)
     need = [g for g in ids if g not in have or (redo and len(have[g][5][0]) < 15)]
     if not need:
         return have, 0
@@ -109,7 +131,7 @@ def fill(season, ids):
         got = list(ex.map(read, need))
     n = 0
     for g, r in zip(need, got):
-        if r:
+        if r and r[1] in CLUBS and r[2] in CLUBS:
             have[g] = r
             n += 1
     if "--dry" not in sys.argv:
@@ -123,10 +145,31 @@ def current_ids():
     return [str(r[0]) for k in sorted(N["days"]) for r in N["days"][k] if r[3] == "post"]
 
 
+def past_ids():
+    """the 2019-20 to 2023-24 game ids off ESPN's scoreboard, into nba_hist.json"""
+    import datetime as dt
+    from nba_reads import fetch_day
+    H = json.load(open(HIST))
+    for yr, (a, b) in OLD.items():
+        d0, d1 = dt.date.fromisoformat(a), dt.date.fromisoformat(b)
+        days = [d0 + dt.timedelta(days=i) for i in range((d1 - d0).days + 1)]
+        with ThreadPoolExecutor(8) as ex:
+            rows = [r for part in ex.map(fetch_day, days) for r in part]
+        rows = [r for r in rows if r[1][:10] <= b and r[2] in CLUBS and r[3] in CLUBS]
+        H[str(yr)] = sorted({r[0]: r for r in rows}.values(), key=lambda r: r[1])
+        print("nba hist %d: %d games" % (yr, len(H[str(yr)])))
+    if "--dry" not in sys.argv:
+        json.dump(H, open(HIST, "w"), separators=(",", ":"))
+    return H
+
+
 def main():
+    if "--past" in sys.argv:
+        past_ids()
+        sys.argv.append("--all")
     if "--all" in sys.argv:
-        H = json.load(open(os.path.join(D, "data", "nba_hist.json")))
-        for yr in ("2025", "2026"):
+        H = json.load(open(HIST))
+        for yr in sorted(H):
             have, n = fill(int(yr), [g[0] for g in H[yr]])
             print("nba box %s: %d games (%d read now)" % (yr, len(have), n))
     have, n = fill(CUR, current_ids())

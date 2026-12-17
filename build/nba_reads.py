@@ -141,12 +141,16 @@ def fetch_day(day):
 
 
 def build_hist():
-    H = {}
+    from nba_box import CLUBS
+    try:
+        H = json.load(open(HIST))          # the older seasons (nba_box.py --past) stay
+    except (OSError, ValueError):
+        H = {}
     for yr, (a, b) in PAST.items():
         d0, d1 = dt.date.fromisoformat(a), dt.date.fromisoformat(b)
         days = [d0 + dt.timedelta(days=i) for i in range((d1 - d0).days + 1)]
         with ThreadPoolExecutor(8) as ex:
-            rows = [r for part in ex.map(fetch_day, days) for r in part]
+            rows = [r for part in ex.map(fetch_day, days) for r in part if r[2] in CLUBS and r[3] in CLUBS]
         H[str(yr)] = sorted({r[0]: r for r in rows}.values(), key=lambda r: r[1])
         print("season %d: %d games" % (yr, len(H[str(yr)])))
     json.dump(H, open(HIST, "w"), separators=(",", ":"))
@@ -313,9 +317,18 @@ BANDS = [(50, 55), (55, 60), (60, 65), (65, 70), (70, 75), (75, 80), (80, 90), (
 
 def train():
     H = build_hist() if "--refetch" in sys.argv or not os.path.exists(HIST) else json.load(open(HIST))
-    g25, g26 = H["2025"], H["2026"]
+    # the seasons it learns from, each with the one before it as its prior.
+    # Tried Dec 17, 2026 with every season back to 2019-20 (NBA_ML_FROM=2020):
+    # log loss 0.6294 against 0.6305, but this season's picks won 63.4%
+    # against 64.6% and the 80-90 band 78.0% against 78.6%, so it stays on
+    # the last two
+    first = int(os.environ.get("NBA_ML_FROM", "2025"))
+    yrs = sorted(int(k) for k in H if int(k) >= first)
+    g26 = H[str(yrs[-1])]
     X, y, yr_ = [], [], []
-    for games, prior, yr in ((g25, {}, 2025), (g26, final_mov(g25), 2026)):
+    for i, yr in enumerate(yrs):
+        games = H[str(yr)]
+        prior = final_mov(H[str(yrs[i - 1])]) if i else {}
         for g, x, row in walk(games, prior, lineups(yr)[0]):
             if row["home"]["n"] < 3 or row["away"]["n"] < 3:
                 continue               # nothing of this season known yet
@@ -323,8 +336,8 @@ def train():
             y.append(1 if g[5] > g[4] else 0)
             yr_.append(yr)
     M = fit(X, y)
-    # the map's start: 2024-25's fit, its blind reads of 2025-26
-    M5 = fit([x for x, t in zip(X, yr_) if t == 2025], [v for v, t in zip(y, yr_) if t == 2025])
+    # the map's start: the older seasons' fit, its blind reads of 2025-26
+    M5 = fit([x for x, t in zip(X, yr_) if t < 2026], [v for v, t in zip(y, yr_) if t < 2026])
     M["platt"] = platt([logit(prob(M5, x)) for x, t in zip(X, yr_) if t == 2026], [v for v, t in zip(y, yr_) if t == 2026])
     IS = InSeason(M["platt"])
     # in-sample, for the record
@@ -379,7 +392,7 @@ def train():
     # the book's own favorite, for comparison
     fav = [{"won": (r["home_won"] == (r["book_home"] >= 0.5))} for r in priced]
     out = {
-        "trained": "2024-25 + 2025-26 regular seasons, %d games (in-sample %.1f%%)" % (len(y), 100 * ins),
+        "trained": "%d-%02d to 2025-26 regular seasons, %d games (in-sample %.1f%%)" % (yrs[0] - 1, yrs[0] % 100, len(y), 100 * ins),
         "model": M,
         "test": {
             "games": len(test), "priced": len(priced),
@@ -422,8 +435,11 @@ def score():
         old = {}
     past, st = lineups(2027)
     sys.path.insert(0, os.path.join(D, "build"))
-    from nba_props import injuries
-    inj = injuries()
+    # tonight's news: build/nba_news.py's merge (the league's report wins),
+    # else ESPN's injury list alone
+    from nba_props import injuries, news_now
+    NW = news_now()
+    inj = {p: (v["st"], v.get("why") or "") for p, v in (NW.get("men") or {}).items()} if NW else injuries()
     gone = {p for p, (s_, _) in inj.items() if s_.lower() in ("out", "doubtful")}
     up = lambda gid, side, t: share_out(st.get("men", {}), st.get("club", {}), t, lambda p: p in gone) if st else 0.0
     IS = InSeason(M["model"].get("platt"))
