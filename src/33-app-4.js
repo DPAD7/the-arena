@@ -971,11 +971,30 @@
     var stack = card.querySelector(".gstack");
     if (!stack) return;
     var key = [st, (nbMan(card, "l") || {}).id, (nbMan(card, "r") || {}).id, JSON.stringify(box), card._nbG ? 1 : 0].join("|");
-    if (stack._key === key) { nbSettle(card, pl0(card)); return; }
+    if (stack._key === key) { nbSettle(card, pl0(card)); nbChips(card); return; }
     stack._key = key;
     [].slice.call(stack.querySelectorAll(".nbarow")).forEach(function (x) { x.remove(); });
     var pl = { l: nbMan(card, "l"), r: nbMan(card, "r") };
-    NBFACE.forEach(function (R) {
+    /* once it tips the face turns into the box score: points, threes,
+       rebounds, assists, each man's own count in the football card's chip
+       (numChip, through nbChips); the prices he could have placed ride
+       hidden under the count so a placed one still edges it (Jose, Dec 16,
+       2026, 8:44 PM) */
+    if (live) {
+      NBROWS.forEach(function (R) {
+        var rungs = NBFACE.filter(function (x) { return x[0] === R[0]; }).map(function (x) { return x[1]; });
+        if (rungs.indexOf(R[1]) < 0) rungs.push(R[1]);
+        var cell = function (w) {
+          var p = pl[w];
+          var b = p ? rungs.map(function (n) {
+            return nbBtn(nbDk(p, R[0], n), nbLast(p) + " " + n + "+ " + R[2]).replace("<button ", '<button data-nbr="' + n + '" ');
+          }).filter(function (h) { return h !== GHOST; }).join("") : "";
+          return '<span class="gh2h">' + b + "</span>";
+        };
+        stack.insertAdjacentHTML("beforeend", '<div class="gline nbarow nbarow--box" data-k="' + R[0] + '" data-n="' + R[1] + '">' + cell("l") +
+          '<i class="gmk">' + window.rungIco(R[0], R[1]) + "</i>" + cell("r") + "</div>");
+      });
+    } else NBFACE.forEach(function (R) {
       var cell = function (w) {
         var p = pl[w];
         var b = p ? nbBtn(nbDk(p, R[0], R[1]), nbLast(p) + " " + R[1] + "+ " + R[2]) : GHOST;
@@ -989,8 +1008,33 @@
     if (typeof markSaved === "function") markSaved(card);
     if (st !== "pre") lockOne(card);
     nbSettle(card, pl);
+    nbChips(card);
   }
   function pl0(card) { return { l: nbMan(card, "l"), r: nbMan(card, "r") }; }
+  /* live and final: the score row and the four counts, each in the chip the
+     football card wears (stateV3 draws the score and the clock between it;
+     numChip each count): white for the man in front, the gold edge on a
+     count whose price he marked, green the moment it clears his rung, red
+     once it is over without it */
+  function nbChips(card) {
+    if (nbState(card) === "pre") return;
+    if (window.stateV3) window.stateV3(card);
+    var box = nbBox(card), over = nbState(card) === "post", pl = pl0(card);
+    card.querySelectorAll(".gstack .nbarow--box").forEach(function (row) {
+      var k = row.dataset.k, ends = row.querySelectorAll(":scope > .gh2h");
+      var v = ["l", "r"].map(function (w) { var p = pl[w]; return p ? (box[p.id] ? +box[p.id][k] || 0 : 0) : null; });
+      ends.forEach(function (c, i) {
+        c.querySelectorAll(".pnum").forEach(function (n) { n.remove(); });
+        if (v[i] == null) return;
+        var placed = false, at = 0, oid = "";
+        c.querySelectorAll("button.price[data-nbr]").forEach(function (b) {
+          if (legMine(b)) { placed = true; at = Math.max(at, +b.dataset.nbr); oid = oid || b.dataset.oid || ""; }
+        });
+        var won = placed ? (v[i] >= at ? true : over ? false : null) : null;
+        c.appendChild(numChip(v[i], v[i] > v[1 - i], placed, won, oid));
+      });
+    });
+  }
   /* a final reads like a fight card after the bout: every price it carried
      stays, and each one that paid turns green (.price.paid, the fight
      card's own); one he placed that missed keeps its red edge */
@@ -1002,7 +1046,13 @@
       b.classList.toggle("paid", hit); b.classList.toggle("won", hit);
       b.classList.toggle("lost", !hit && b.classList.contains("placed"));
     };
-    card.querySelectorAll(".gstack .nbarow").forEach(function (row) {
+    card.querySelectorAll(".gstack .nbarow--box").forEach(function (row) {
+      row.querySelectorAll(".gh2h").forEach(function (c, i) {
+        var p = pl[i ? "r" : "l"], got = p && box[p.id] ? box[p.id][row.dataset.k] : null;
+        if (got != null) c.querySelectorAll("button.price[data-nbr]").forEach(function (b) { mark(b, got >= +b.dataset.nbr); });
+      });
+    });
+    card.querySelectorAll(".gstack .nbarow:not(.nbarow--box)").forEach(function (row) {
       var R = NBFACE.filter(function (x) { return x[0] === row.dataset.k && String(x[1]) === row.dataset.n; })[0];
       if (!R) return;
       row.querySelectorAll(".gh2h").forEach(function (c, i) {
@@ -1499,6 +1549,11 @@
     if (sc.length === 2) { sc[0].textContent = r.away.score != null ? r.away.score : ""; sc[1].textContent = r.home.score != null ? r.home.score : ""; }
     if (per) per.textContent = r.state === "post" ? "FINAL" : r.state === "in" ? String(r.detail || "").replace(/ - /, " ").replace(/^Halftime$/i, "HALF").toUpperCase() : "";
     card._nbSc = r.state === "post" ? [+r.away.score, +r.home.score] : null;
+    /* what the football card's score row reads (stateV3) */
+    if (r.away.score != null) card.dataset.ls = r.away.score;
+    if (r.home.score != null) card.dataset.rs = r.home.score;
+    card.dataset.clk = r.state === "in" ? String(r.detail || "") : (r.state === "post" ? "FINAL" : "");
+    if (r.state === "post") { card.classList.add("done"); card.dataset.settled = "1"; }
     if (r.state === "post") nbFinLoad(card, String(r.id));
     var top = card.querySelector(".gtop"), lv = top && top.querySelector(".glive");
     if (top && r.state === "in" && !lv) top.insertAdjacentHTML("afterbegin", '<img class="glive" src="ico/live-white.svg" alt="Live" width="34" height="34">');
@@ -1506,12 +1561,9 @@
     if (top) { var wt = card.querySelector(".gwatch"); if (wt && wt.parentNode !== top) top.insertBefore(wt, top.firstChild); }
     if (r.state !== "pre") {
       var tl = card.querySelector(".nbtitle");
-      /* a final keeps its prices in the rows, so the score moves up into
-         the title line */
-      if (tl && r.state === "post") {
-        tl.hidden = false; tl.classList.add("nbtitle--final");
-        tl.innerHTML = "<b>" + nbEsc(r.away.score) + "</b><span>FINAL</span><b>" + nbEsc(r.home.score) + "</b>";
-      } else if (tl) tl.hidden = true;
+      /* live and final, the score and the clock between it stand in the
+         moneyline's row, the football card's own score row (stateV3) */
+      if (tl) tl.hidden = true;
       if (NBBOX[r.id] && NBBOX[r.id].box) card._nbBox = NBBOX[r.id].box;
       nbBoxRead(card, r);
     }

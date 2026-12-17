@@ -5089,13 +5089,28 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .gcard--nba.gcard--nbalive .gh2h:has(> button.placed.won) .nbn, .gcard--nba.gcard--nbalive .gh2h:has(> .gml button.placed.won) .nbn { box-shadow: inset 0 0 0 2px #17c257; }
 .gcard--nba.gcard--nbalive .gh2h:has(> button.placed.lost) .nbn, .gcard--nba.gcard--nbalive .gh2h:has(> .gml button.placed.lost) .nbn { box-shadow: inset 0 0 0 2px #e2564d; }
 .gcard--nba .gtop .glive { width: 34px; height: auto; }
-/* a final reads like a fight card after the bout: the prices it carried stay
-   on, the ones that paid green; a row with no price shows the man's own
-   number, and the score sits in the title line (Jose, Dec 16, 2026) */
-.gcard--nba.gcard--nbafinal .gstack .gh2h > button.price, .gcard--nba.gcard--nbafinal .gstack .gh2h > .gml { display: flex !important; }
-.gcard--nba.gcard--nbafinal .gstack .gh2h:has(> button.price) > .nbn, .gcard--nba.gcard--nbafinal .gstack .gh2h:has(> .gml button.price) > .nbn { display: none; }
-.gcard--nba.gcard--nbafinal .nbml .gmk img { display: block; }
-.gcard--nba.gcard--nbafinal .nbml .gmk .nbper { display: none; }
+/* live and final alike: the moneyline's row is the football card's score
+   row (stateV3: the score in its chips, the clock between them), and the four
+   box-score rows (points, threes, rebounds, assists) stand where the three
+   price rows stood, each count in the football card's chip (numChip); the
+   prices ride hidden under it for their edges (Jose, Dec 16, 2026) */
+.gcard--nba.gcard--nbalive .nbn { display: none !important; }
+.gcard--nba.gcard--nbalive .gstack .nbarow--box .gh2h > button.price { display: none !important; }
+.gcard--nba.gcard--nbalive .gstack .nbml .gmk { display: flex; align-items: center; justify-content: center; }
+/* the score line plus the four rows stand exactly as tall as the pregame
+   moneyline and its three rows, so the card never jumps at the tip */
+.gcard--nba.gcard--nbalive .gstack .nbarow--box .gmk svg.rico { width: 24px !important; height: 24px !important; }
+.gcard.gcard--nba.gcard--nbalive .gstack .nbarow--box .gmk { min-height: 0 !important; height: 25px !important; }
+.gcard.gcard--nba.gcard--nbalive .gstack .nbarow--box .gmk svg.rico { width: 22px !important; height: 22px !important; }
+.gcard.gcard--v3.gcard--nba.gcard--on .gstack > .gline.nbml { height: 38px !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+.gcard.gcard--v3.gcard--nba.gcard--on .gstack > .gline.nbarow--box { height: 28px !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+.gcard.gcard--v3.gcard--nba.gcard--on .gstack > .gline.nbml .pnum { height: 36px !important; font-size: 38px !important; }
+.gcard.gcard--v3.gcard--nba.gcard--on .gstack .nbarow--box .pnum {
+  font: 800 23px/1 "Barlow Condensed", "Arial Narrow", sans-serif !important; height: 25px !important;
+  padding: 2px 7px 0 !important; border-radius: 8px !important; color: #8e8e93 !important; font-variant-numeric: tabular-nums; }
+.gcard.gcard--v3.gcard--nba.gcard--on .gstack .nbarow--box .pnum.on,
+.gcard.gcard--v3.gcard--nba.gcard--on .gstack .nbarow--box .pnum.won,
+.gcard.gcard--v3.gcard--nba.gcard--on .gstack .nbarow--box .pnum.lost { color: #fff !important; }
 .gcard--nba .nbtitle--final { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
 .gcard--nba .nbtitle--final b { font: 800 22px/1 "Barlow Condensed", "Arial Narrow", sans-serif; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .gcard--nba .nbtitle--final span { font: 800 11px/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .08em; color: #8e8e93; }
