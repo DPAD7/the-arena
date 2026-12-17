@@ -1463,20 +1463,149 @@
   window.nbPanes = nbPanes;
   /* the green arrow: ESPN's win probability, drawn by the chart the football
      sheets use (chartFor, then wpShow -- the curve once the ball is up,
-     ESPN's pregame projection before), read again every thirty seconds
-     while the game is on and the sheet is open (Jose, Dec 16, 2026, 4:35 PM) */
+     ESPN's pregame projection before -- and wireRead for the finger), read
+     again every thirty seconds while the game is on and the sheet is open
+     (Jose, Dec 16, 2026, 4:35 PM). The curve is placed by the game clock, so
+     a game at the half fills half the chart; the two men on the card ride it
+     (nbMarks) and whatever he placed on the card sits on top (nbHits), the
+     football sheet's own chip (Jose, Dec 16, 2026, 8:46 PM; nba-mock-v11) */
+  /* a play's place in the game, in seconds from the tip: four quarters of
+     twelve minutes, then five-minute overtimes. ESPN writes the clock "4:05"
+     and, under a minute, "45.3" */
+  function nbSec(p) {
+    var per = +((p.period || {}).number) || 1, cl = String((p.clock || {}).displayValue || "");
+    var m = /^(\d+):(\d\d)/.exec(cl), left = m ? +m[1] * 60 + +m[2] : (parseFloat(cl) || 0);
+    var len = per <= 4 ? 720 : 300;
+    return (per <= 4 ? (per - 1) * 720 : 2880 + (per - 5) * 300) + Math.max(0, len - left);
+  }
+  /* each stat's lane, from the line outward */
+  var NBLANE = ["pts", "tpm", "reb", "ast"], NBTIER = 20, NBGAP = 16;
+  /* the two men's plays on the chart: the left man's above the line, the
+     right man's mirrored below it, each stat in its own lane (points nearest
+     the line, then threes, rebounds, assists). Plays seconds apart stack
+     like an exponent, each one a step up and to the right, never a count
+     (Jose, Dec 16, 2026, 8:47 PM). Free throws are left to the curve. */
+  function nbMarks(dl, d, at, total, men, cols) {
+    var svg = dl.querySelector(".wpx > svg"), W = (svg && svg.getBoundingClientRect().width) || 300;
+    var top = dl.querySelector(".nbmarks.wpmarks--top"), bot = dl.querySelector(".nbmarks.wpmarks--bot");
+    if (!svg || !top || !bot) return;
+    var ev = [];
+    (d.plays || []).forEach(function (p) {
+      var s = at[p.id], ty = (p.type || {}).text || "";
+      var who = (p.participants || []).map(function (x) { return String((x.athlete || {}).id || ""); });
+      if (s == null || !who[0]) return;
+      if (p.scoringPlay && !/free throw/i.test(ty)) {
+        ev.push({ a: who[0], k: +p.scoreValue === 3 ? "tpm" : "pts", s: s, p: p });
+        if (who[1] && /assist/i.test(p.text || "")) ev.push({ a: who[1], k: "ast", s: s, p: p });
+      } else if (/rebound/i.test(ty)) ev.push({ a: who[0], k: "reb", s: s, p: p });
+    });
+    [[men.l, top, cols[0], true], [men.r, bot, cols[1], false]].forEach(function (S) {
+      var host = S[1];
+      host.innerHTML = "";
+      host.style.height = (NBLANE.length * NBTIER) + "px";
+      if (!S[0]) return;
+      var groups = [];
+      NBLANE.forEach(function (k, t) {
+        var last = null;
+        ev.filter(function (e) { return e.a === String(S[0].id) && e.k === k; })
+          .sort(function (x, y) { return x.s - y.s; })
+          .forEach(function (e) {
+            var px = e.s / total * W;
+            if (last && px - last.px < NBGAP) last.e.push(e);
+            else groups.push(last = { t: t, k: k, px: px, x: e.s / total * 300, e: [e] });
+          });
+      });
+      groups.forEach(function (g) {
+        var m = document.createElement("i"), row = S[3] ? NBLANE.length - 1 - g.t : g.t;
+        m.className = "nbmk nbmk--" + g.k;
+        m.style.left = (g.x / 3) + "%";
+        m.style.top = (row * NBTIER + 3) + "px";
+        m.style.color = S[2];
+        var ex = "";
+        for (var j = 1; j < g.e.length; j++) ex += '<b class="nbx" style="left:' + (j * 7) + "px;top:" + (-j * 6) + 'px"><i class="nbg nbg--' + g.k + '"></i></b>';
+        m.innerHTML = '<i class="nbg nbg--' + g.k + '"></i>' + ex + '<u style="height:' + (g.t * NBTIER + 3) + 'px"></u>';
+        m.title = g.e.map(function (e) { return "Q" + ((e.p.period || {}).number || "") + " " + ((e.p.clock || {}).displayValue || "") + " " + (e.p.text || ""); }).join("\n");
+        host.appendChild(m);
+      });
+    });
+  }
+  /* what he placed on the card, on top of the chart: the football sheet's
+     chip (.hits, numChip), gold while it is on, green the moment it lands,
+     red once it is over without it */
+  function nbHits(card, dl) {
+    var hb = dl.querySelector(".nbhits");
+    if (!hb) return;
+    var over = nbState(card) === "post", bx = nbBox(card), pl = pl0(card), legs = [], seen = {};
+    var abs = [].map.call(card.querySelectorAll(".gside .gabbr"), function (x) { return x.textContent; });
+    card.querySelectorAll(".gstack button.price").forEach(function (b) {
+      if (!legMine(b) || seen[b.dataset.oid || b.textContent]) return;
+      seen[b.dataset.oid || b.textContent] = 1;
+      var gh = b.closest(".gh2h"), row = b.closest(".nbarow"), won = null;
+      var i = gh ? [].indexOf.call(gh.parentNode.querySelectorAll(":scope > .gh2h"), gh) : 0;
+      if (row) {
+        var p = pl[i ? "r" : "l"], n = +(b.dataset.nbr || row.dataset.n);
+        var got = p && bx[p.id] ? +bx[p.id][row.dataset.k] || 0 : null;
+        won = got != null && got >= n ? true : over ? false : null;
+      } else if (b.closest(".nbml") && over && card._nbSc) {
+        won = i ? card._nbSc[1] > card._nbSc[0] : card._nbSc[0] > card._nbSc[1];
+      }
+      legs.push([b.textContent.trim(), b.dataset.leg || ((abs[i] || "") + " ML"), won, b.dataset.oid || ""]);
+    });
+    if (!legs.length) { hb.hidden = true; hb.innerHTML = ""; return; }
+    hb.innerHTML = '<div class="hitrow">' + legs.map(function (l) {
+      return '<div class="hitleg">' + numChip(l[0], true, true, l[2], l[3]).outerHTML + '<span class="mkt">' + nbEsc(String(l[1]).toUpperCase()) + "</span></div>";
+    }).join("") + "</div>";
+    hb.hidden = false;
+  }
   function nbMore(card) {
     var G = nbG(card.dataset.nba) || {}, A = G.away || {}, H = G.home || {};
     var id = card.dataset.nba;
     var a = A.ab || "", h = H.ab || "";
-    nbSheet(card, "nbawp", nbEsc(a) + " v " + nbEsc(h), chartFor(nbEsc(a), nbEsc(h), "nba"));
-    var dl = card._nbSheets.nbawp;
+    nbSheet(card, "nbawp", nbEsc(a) + " v " + nbEsc(h),
+      '<div class="hits nbhits" hidden></div><div class="nbwho"></div>' + chartFor(nbEsc(a), nbEsc(h), "nba"));
+    var dl = card._nbSheets.nbawp, wpx = dl.querySelector(".wpx");
+    wpx.insertAdjacentHTML("afterbegin", '<div class="wpmarks wpmarks--top nbmarks"></div>');
+    wpx.insertAdjacentHTML("beforeend", '<div class="wpmarks wpmarks--bot nbmarks"></div>');
+    wpx.insertAdjacentHTML("afterend", '<div class="wpqs">' + [1, 2, 3, 4].map(function (q) { return '<span style="left:' + (q * 25 - 12.5) + '%">Q' + q + "</span>"; }).join("") + "</div>");
+    var cols = [].map.call(dl.querySelectorAll(".wpteam"), function (x) { return x.style.color; });
+    dl.style.setProperty("--lc", cols[0] || "#8e8e93"); dl.style.setProperty("--rc", cols[1] || "#8e8e93");
+    var men = pl0(card), who = function (p, c, r) {
+      if (!p) return "<span></span>";
+      var nm = '<b style="color:' + c + '">' + nbEsc(nbLast(p).toUpperCase()) + "</b>", f = nbThumb(p, 24, "nbwf");
+      return "<span>" + (r ? nm + f : f + nm) + "</span>";
+    };
+    dl.querySelector(".nbwho").innerHTML = who(men.l, cols[0], false) + who(men.r, cols[1], true);
+    nbHits(card, dl);
     var look = function () {
       if (!dl.open && dl._wpAt) return;
       dl._wpAt = Date.now();
       gameFeed(id, "nba").then(function (d) {
         if (!d) return;
-        wpShow(dl, d, false);
+        var at = {}, per = 4, prev = 0;
+        (d.plays || []).forEach(function (p) { at[p.id] = nbSec(p); per = Math.max(per, +((p.period || {}).number) || 0); });
+        var total = 2880 + (per - 4) * 300;
+        var xAt = function (p) { var s = at[p.playId]; if (s != null) prev = s; return prev / total * 300; };
+        /* the quarter lines where the quarters end, overtime or not */
+        [].forEach.call(dl.querySelectorAll(".wpx line.wpq"), function (ln, k) { var x = ((k + 1) * 720 / total * 300).toFixed(1); ln.setAttribute("x1", x); ln.setAttribute("x2", x); });
+        [].forEach.call(dl.querySelectorAll(".wpqs span"), function (sp, k) { sp.style.left = ((k * 720 + 360) / total * 100) + "%"; });
+        var pct = wpShow(dl, d, false, xAt);
+        if (pct != null) dl._last = pct;
+        var byId = {};
+        (d.plays || []).forEach(function (p) { byId[p.id] = p; });
+        prev = 0;
+        dl._wp = (d.winprobability || []).map(function (w) {
+          var p = byId[w.playId] || {}, l = (1 - w.homeWinPercentage) * 100;
+          return { x: xAt(w), y: 110 - l * 1.1, l: l, q: (p.period || {}).number, c: (p.clock || {}).displayValue || "",
+                   d: p.awayScore != null ? a + " " + p.awayScore + "–" + p.homeScore + " " + h : "", t: (p.text || "").slice(0, 120) };
+        });
+        if (dl._wp.length > 1) {
+          wireRead(dl);
+          var pp = dl.querySelector(".wpplay");
+          if (pp && pp.parentNode.lastElementChild !== pp) pp.parentNode.appendChild(pp);
+        }
+        men = pl0(card);
+        nbMarks(dl, d, at, total, men, cols);
+        nbHits(card, dl);
         var st = (((((d.header || {}).competitions) || [{}])[0] || {}).status || {}).type || {};
         if (st.state === "in") { clearTimeout(dl._wpT); dl._wpT = setTimeout(look, 30000); }
       }).catch(function () {});

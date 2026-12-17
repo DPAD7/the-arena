@@ -810,7 +810,11 @@
      before (the number the sheet asks for). Every sport with a chart calls
      this -- the football cards and the NBA green arrow (Dec 16, 2026).
      Hands back the curve's last number, or null before there is a curve. */
-  function wpShow(host, d, lhome) {
+  /* xAt: where a point stands across the chart, 0 to 300. Football leaves it
+     out and the points are spread evenly; the NBA hands one that places each
+     by the game clock, so a game at the half fills half the chart and the
+     men's marks stand over the very play (Dec 16, 2026) */
+  function wpShow(host, d, lhome, xAt) {
     var series = d.winprobability, reads = host.querySelectorAll(".wpbig");
     var put = function (left) {
       if (reads.length !== 2) return;
@@ -821,16 +825,19 @@
       var hp = parseFloat((((d.predictor || {}).homeTeam) || {}).gameProjection);
       if (!isNaN(hp)) put(lhome ? hp : 100 - hp);
     }
-    var pct = paintChart(host, series, lhome);
+    var pct = paintChart(host, series, lhome, xAt);
     if (pct !== null && pct !== undefined) put(pct);
     return pct;
   }
-  function paintChart(card, series, lhome) {
+  function paintChart(card, series, lhome, xAt) {
     var svg = card.querySelector(".wpx > svg");
     if (!svg || !series || series.length < 2) return null;
+    var lastX = 300;
     var pts = series.map(function (p, i) {
       var left = lhome ? p.homeWinPercentage : 1 - p.homeWinPercentage;
-      return (i * 300 / (series.length - 1)).toFixed(1) + "," + (110 - left * 110).toFixed(1);
+      var x = xAt ? xAt(p, i) : i * 300 / (series.length - 1);
+      lastX = x;
+      return x.toFixed(1) + "," + (110 - left * 110).toFixed(1);
     });
     var line = pts.join(" ");
     svg.querySelectorAll("polyline").forEach(function (pl) {
@@ -838,7 +845,7 @@
       pl.removeAttribute("stroke-dasharray");
     });
     svg.querySelectorAll("polygon").forEach(function (pg) {
-      pg.setAttribute("points", line + " 300,55 0,55");
+      pg.setAttribute("points", line + " " + lastX.toFixed(1) + ",55 0,55");
     });
     var last = series[series.length - 1];
     return (lhome ? last.homeWinPercentage : 1 - last.homeWinPercentage) * 100;
