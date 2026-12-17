@@ -258,7 +258,7 @@ def bp_rows(season, M, prior, lrate, lpace):
                 if mk == "dd":
                     if implied(oo) is None:
                         continue
-                    p = float(d["dd"].mean())
+                    p = NP.recal(M, "dd", float(d["dd"].mean()))
                     rows.append((mk, "over", p, oo, g["dd"], implied(oo)))
                     continue
                 if line is None or implied(oo) is None or implied(uo) is None:
@@ -268,6 +268,7 @@ def bp_rows(season, M, prior, lrate, lpace):
                 if float(line).is_integer() and g[mk] == line:
                     continue                    # a push: void
                 po = float((v > line).mean()) / (1 - push) if push < 1 else 0.5
+                po = NP.recal(M, mk, po)          # the market's map (the 2025-26 check's fit has none)
                 io, iu = implied(oo), implied(uo)
                 qo = io / (io + iu)
                 won = int(g[mk] > line)

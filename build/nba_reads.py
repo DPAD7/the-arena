@@ -9,6 +9,12 @@
      win    win % this season, shrunk the same way toward last season's
      l10    average margin over his last ten games
      rest   days since the club's last game, capped at 3 (a back-to-back is 1)
+     out    the club's strength with tonight's lineup (Dec 17, 2026): the share
+            of its production (each regular's season points, rebounds and
+            assists a game) that is not playing -- off the box scores
+            (data/nba_box/) for past games, ESPN's injury report (Out or
+            Doubtful) for games still to come; less the share it was
+            missing on average while it earned its margin so far
 
    Trained on 2024-25 and 2025-26 only (ESPN's scoreboard, kept in
    data/nba_hist.json); tested blind on this season's finished games, read
@@ -16,10 +22,13 @@
    site/final/nba-<id>.json. The test is written to data/models/nba_ml.json
    with the coefficients, and the page's call is set by it:
 
-     the moneyline always names a side, the model's.
-     TAKE  only at a model band whose blind record beat the closing price
-           (more wins than the price said, on 30+ games); otherwise
-     LEAN  the model's side; the other side's price is a PASS.
+     the moneyline always names a side, the model's, and its word is the
+     blind hit rate of the model's band, the NFL's rule (Jose, Dec 17, 2026:
+     "not trying to beat DraftKings"):
+     TAKE  a band that won 90%+ blind (30+ games)
+     LEAN  a band that won 80%+
+     PASS  otherwise; the other side's price is always a PASS. The record
+           against the closing price is kept and gates nothing.
 
    Every other NBA price (points, rebounds, assists, threes, combos, H2H)
    stays NO READ: no prop or H2H prices were kept for past games, so nothing
@@ -48,7 +57,61 @@ FINAL = os.path.join(D, "site", "final")
 SB = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=%s"
 PAST = {2025: ("2024-10-22", "2025-04-13"), 2026: ("2025-10-21", "2026-04-12")}
 PRIOR_W = 8.0
-FEATS = ["mov", "win", "l10", "rest"]
+FEATS = ["mov", "win", "l10", "rest", "out"]
+BOX = os.path.join(D, "data", "nba_box")
+
+
+def lineups(season):
+    """{gid: {"away": share out, "home": share out}} walked through the
+       season's box scores, and the clubs' state after the last one (for the
+       games still to come): a regular is 3 of his club's last 5 games at 15+
+       minutes; his worth is his points, rebounds and assists a game so far"""
+    try:
+        B = json.load(open(os.path.join(BOX, "%d.json" % season)))
+    except (OSError, ValueError):
+        return {}, {}
+    men, club = {}, {}
+    out = {}
+    for gid, rec in sorted(B.items(), key=lambda x: x[1][0]):
+        A, Hm = rec[1], rec[2]
+        sh = {}
+        for side, t in (("away", A), ("home", Hm)):
+            inn = {r[0] for r in rec[5] if r[1] == side}
+            sh[side] = share_out(men, club, t, lambda p: p not in inn)
+        out[gid] = sh
+        for side, t in (("away", A), ("home", Hm)):
+            c = club.setdefault(t, {"last5": [], "pra": 0.0, "n": 0})
+            ids = set()
+            tot = 0.0
+            for r in rec[5]:
+                if r[1] != side:
+                    continue
+                m = men.setdefault(r[0], {"team": t, "g": []})
+                m["team"] = t
+                m["g"].append((r[4], r[5] + r[6] + r[7]))
+                tot += r[5] + r[6] + r[7]
+                if r[4] >= 15:
+                    ids.add(r[0])
+            c["last5"] = (c["last5"] + [ids])[-5:]
+            c["pra"] += tot
+            c["n"] += 1
+    return out, {"men": men, "club": club}
+
+
+def share_out(men, club, t, gone):
+    c = club.get(t)
+    if not c or not c["n"]:
+        return 0.0
+    cnt = {}
+    for s in c["last5"]:
+        for p in s:
+            cnt[p] = cnt.get(p, 0) + 1
+    lost = 0.0
+    for p, k in cnt.items():
+        m = men.get(p)
+        if k >= min(3, len(c["last5"])) and m and m["team"] == t and gone(p):
+            lost += sum(x[1] for x in m["g"]) / len(m["g"])
+    return min(0.6, lost / (c["pra"] / c["n"]))
 NOW = dt.datetime.now(dt.timezone.utc)
 
 
@@ -110,9 +173,10 @@ def final_mov(games):
     return {t: (sum(v) / len(v), sum(1 for x in v if x > 0) / len(v)) for t, v in m.items()}
 
 
-def walk(games, prior):
-    """Each game with both sides' pre-tip numbers; results feed in after."""
-    log, last = {}, {}
+def walk(games, prior, outs=None, upcoming=None):
+    """Each game with both sides' pre-tip numbers; results feed in after.
+       outs: {gid: {side: share out}}; a game not in it asks upcoming(gid, side, club)"""
+    log, last, gone = {}, {}, {}
     out = []
     for g in games:
         gid, when, A, Hm, sa, sh = g
@@ -126,13 +190,23 @@ def walk(games, prior):
             win = (sum(1 for x in L if x > 0) + PRIOR_W * pw) / (n + PRIOR_W)
             l10 = sum(L[-10:]) / len(L[-10:]) if L else pm
             rest = min(3.0, (day - last[t]).total_seconds() / 86400.0) if t in last else 3.0
-            row[side] = {"mov": mov, "win": win, "l10": l10, "rest": rest, "n": n}
+            o = ((outs or {}).get(gid) or {}).get(side)
+            if o is None and upcoming:
+                o = upcoming(gid, side, t)
+            o = o or 0.0
+            G = gone.get(t, [])
+            # tonight's missing strength against what it usually missed while
+            # it earned its margin (shrunk toward a league-typical 0.10)
+            usual = (sum(G) + 5 * 0.10) / (len(G) + 5)
+            row[side] = {"mov": mov, "win": win, "l10": l10, "rest": rest, "n": n, "out": o - usual, "out_raw": o}
         x = [row["home"][f] - row["away"][f] for f in FEATS]
         out.append((g, x, row))
         if sa is not None and sh is not None:
             log.setdefault(A, []).append(sa - sh)
             log.setdefault(Hm, []).append(sh - sa)
             last[A] = last[Hm] = day
+            gone.setdefault(A, []).append(row["away"]["out_raw"])
+            gone.setdefault(Hm, []).append(row["home"]["out_raw"])
     return out
 
 
@@ -182,15 +256,15 @@ def closing(gid):
     return (a, h) if a and h and implied(a) and implied(h) else None
 
 
-BANDS = [(50, 55), (55, 60), (60, 65), (65, 70), (70, 75), (75, 101)]
+BANDS = [(50, 55), (55, 60), (60, 65), (65, 70), (70, 75), (75, 80), (80, 90), (90, 101)]
 
 
 def train():
     H = build_hist() if "--refetch" in sys.argv or not os.path.exists(HIST) else json.load(open(HIST))
     g25, g26 = H["2025"], H["2026"]
     X, y = [], []
-    for games, prior in ((g25, {}), (g26, final_mov(g25))):
-        for g, x, row in walk(games, prior):
+    for games, prior, yr in ((g25, {}, 2025), (g26, final_mov(g25), 2026)):
+        for g, x, row in walk(games, prior, lineups(yr)[0]):
             if row["home"]["n"] < 3 or row["away"]["n"] < 3:
                 continue               # nothing of this season known yet
             X.append(x)
@@ -201,7 +275,7 @@ def train():
     # blind: this season, walk-forward, against the closing price
     cur = this_season()
     test = []
-    for g, x, row in walk(cur, final_mov(g26)):
+    for g, x, row in walk(cur, final_mov(g26), lineups(2027)[0]):
         if g[4] is None:
             continue
         cl = closing(g[0])
@@ -259,14 +333,11 @@ def train():
         },
         "at": NOW.strftime("%Y-%m-%dT%H:%MZ"),
     }
-    # a TAKE band only where the blind record beat the price: more wins than
-    # the closing price said and money made, on 30 games or more
-    # -- and only when the model as a whole reads games better than the
-    # closing price does (log loss); a band that beat the price by luck
-    # inside a model that does not is not a TAKE
-    beats = out["test"]["logloss_model"] < out["test"]["logloss_book"]
-    out["beats_close"] = beats
-    out["take_bands"] = [k for k, s in bands.items() if beats and s.get("n", 0) >= 30 and s["pct"] > s["book_said"] and s["units"] > 0]
+    # the words by blind hit rate, the NFL's rule: a band that won 90%+ on
+    # 30+ games may TAKE, 80%+ LEAN; the close is kept and gates nothing
+    out["beats_close"] = out["test"]["logloss_model"] < out["test"]["logloss_book"]
+    out["take_bands"] = [k for k, s in bands.items() if s.get("n", 0) >= 30 and s["pct"] >= 90]
+    out["lean_bands"] = [k for k, s in bands.items() if s.get("n", 0) >= 30 and s["pct"] >= 80]
     os.makedirs(os.path.dirname(MODEL), exist_ok=True)
     json.dump(out, open(MODEL, "w"), indent=1)
     print(json.dumps(out["test"], indent=1))
@@ -289,7 +360,13 @@ def score():
         old = json.load(open(OUT))
     except (OSError, ValueError):
         old = {}
-    for g, x, row in walk(cur, final_mov(H["2026"])):
+    past, st = lineups(2027)
+    sys.path.insert(0, os.path.join(D, "build"))
+    from nba_props import injuries
+    inj = injuries()
+    gone = {p for p, (s_, _) in inj.items() if s_.lower() in ("out", "doubtful")}
+    up = lambda gid, side, t: share_out(st.get("men", {}), st.get("club", {}), t, lambda p: p in gone) if st else 0.0
+    for g, x, row in walk(cur, final_mov(H["2026"]), past, up):
         if g[4] is not None:
             continue
         kick = T(g[1])
@@ -304,7 +381,7 @@ def score():
         pm = p if side == "home" else 1 - p
         bd = band_of(pm)
         reads[g[0]] = {"side": side, "p": round(100 * pm, 1), "band": bd,
-                       "call": "take" if bd in M.get("take_bands", []) else "lean",
+                       "call": "take" if bd in M.get("take_bands", []) else "lean" if bd in M.get("lean_bands", []) else "pass",
                        "why": ["Scoring margin: %s %+.1f, %s %+.1f" % (g[2], row["away"]["mov"], g[3], row["home"]["mov"]),
                                "Last 10, margin: %s %+.1f, %s %+.1f" % (g[2], row["away"]["l10"], g[3], row["home"]["l10"]),
                                "Win %%: %s %.0f%%, %s %.0f%%" % (g[2], 100 * row["away"]["win"], g[3], 100 * row["home"]["win"]),

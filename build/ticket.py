@@ -241,16 +241,33 @@ def football(page, P, S):
 
 
 # ------------------------------------------------------------------ NBA ---
+def nba_ml_bands():
+    """the moneyline read's blind bands (data/models/nba_ml.json): a band
+       that won 90%+ may TAKE, 80%+ LEAN, on 30+ games; the close gates nothing"""
+    b = ((load("data", "models", "nba_ml.json").get("test") or {}).get("bands") or {})
+    out = {}
+    for k, v in b.items():
+        lo, hi = (int(x) for x in k.split("-"))
+        word = "take" if v.get("n", 0) >= 30 and v["pct"] >= 90 else "lean" if v.get("n", 0) >= 30 and v["pct"] >= 80 else "pass"
+        out[(lo, hi)] = (word, v)
+    return out
+
+
+def nba_ml_call(p):
+    for (lo, hi), (w, _) in nba_ml_bands().items():
+        if lo <= p < hi + (1 if hi == 100 else 0):
+            return w
+    return "pass"
+
+
 def nba_note():
     """the blind test, said plainly under every NBA moneyline read"""
-    t = (load("data", "models", "nba_ml.json").get("test") or {})
-    a = t.get("all") or {}
-    if not a.get("n"):
+    B = nba_ml_bands()
+    if not B:
         return ""
-    beat = t.get("logloss_model", 1) < t.get("logloss_book", 0)
-    return ("Blind test this season: the model's side won %d of %d (%.1f%%); the closing price said %.1f%%. %s" %
-            (a["w"], a["n"], a["pct"], a["book_said"],
-             "It reads games better than the close." if beat else "It does not beat the closing price yet, so it never says TAKE."))
+    (lo, hi), (w, v) = max(B.items(), key=lambda x: x[0][0])
+    return ("Blind this season: our side at %d%%+ won %d of %d (%.1f%%). TAKE needs a band that wins 90%%, LEAN 80%%." %
+            (lo, v["w"], v["n"], v["pct"]))
 
 
 # the prop read (build/nba_props.py): our chance against the price
@@ -262,63 +279,46 @@ NBK = {"pts": "PTS", "reb": "REB", "ast": "AST", "tpm": "3PM", "pr": "PTS+REB", 
 H2HN = {"pts": "PTS", "reb": "REB", "ast": "AST", "tpm": "3PM", "blk": "BLK", "pra": "PRA"}
 
 
-# the prop words (Dec 16, 2026). LEAN by the model's own chance, the way
-# football's are (Jose, 7:03 PM: the edge-vs-price rule left the NBA a wall of
-# PASS): 80%+ in a market whose band held blind (data/models/nba_props.json
-# "calibration": 80-90 won 80%+, or 90-100 won 90%+, on 30+ props). TAKE is
-# not the calibration: a read can be right 90% of the time and still lose to
-# the price. TAKE only where the read beat DraftKings' closing price blind
-# this season and its bets made money there (nba_props_grade.py, "bp"."take":
-# a market, side and edge band, 150+ bets; the board's X+ rungs and the
-# double-double are the over side). Where nothing passed, no TAKE at all. A
-# TAKE at -1000 or past is still a TAKE; the page tags it HEAVY.
-WORD_LEAN = 0.80
+# the prop words, by the model's own chance the way football's are (Jose,
+# Dec 16, 2026, 7:03 PM, and again Dec 17, 7:11 AM: "I'm not trying to beat
+# DraftKings"): a call answers one question, will it hit. TAKE at 90%+, LEAN
+# at 80-90%, each only in a market whose band held blind (data/models/
+# nba_props.json "calibration", the chances through the map learned on
+# 2025-26: the 90-100 band won 90%+, the 80-90 band 80%+, on 30+ props). A
+# 90%+ read where only the 80s held is a LEAN. The grade against DraftKings'
+# close (nba_props_grade.py) stays in the data and gates nothing. A TAKE at
+# -1000 or past is still a TAKE; the page tags it HEAVY.
+WORD_TAKE, WORD_LEAN = 0.90, 0.80
 BAND_MIN_N = 30
 
 
 def prop_bands():
     """per market: the blind hit rate and sample of its 90+ and 80-90 bands,
-       and whether LEAN is allowed there"""
+       and whether each word is allowed there"""
     out = {}
     for mk, v in (load("data", "models", "nba_props.json").get("test") or {}).items():
         c = {b["bin"]: b for b in v.get("calibration") or []}
         t, l = c.get("90-100") or {}, c.get("80-90") or {}
-        held90 = (t.get("n") or 0) >= BAND_MIN_N and (t.get("actual") or 0) >= 90
-        held80 = (l.get("n") or 0) >= BAND_MIN_N and (l.get("actual") or 0) >= 80
-        out[mk] = {"lean": held80 or held90, "t": [t.get("n") or 0, t.get("actual")], "l": [l.get("n") or 0, l.get("actual")]}
+        out[mk] = {"take": (t.get("n") or 0) >= BAND_MIN_N and (t.get("actual") or 0) >= 90,
+                   "lean": (l.get("n") or 0) >= BAND_MIN_N and (l.get("actual") or 0) >= 80,
+                   "t": [t.get("n") or 0, t.get("actual") or 0], "l": [l.get("n") or 0, l.get("actual") or 0], "main": bool(v.get("main"))}
     return out
 
 
-def prop_takes(Q):
-    """the cells that beat the close: {market: [(lo, hi), ...]}, over side only
-       (the board posts X+ rungs and the double-double yes)"""
-    out = {}
-    for t in ((Q or {}).get("bp") or {}).get("take") or []:
-        if t.get("side") == "over":
-            out.setdefault(t["mk"], []).append((t["lo"], t["hi"]))
-    return out
+PB = None
 
 
-PB = PT = None
-
-
-def prop_note(Q):
-    """one line under the NBA tabs: where TAKE is allowed and its record against DraftKings' close"""
-    bp = (Q or {}).get("bp") or {}
-    if not bp.get("markets"):
-        return "No NBA prop TAKE: no closing prices graded yet. LEAN at 80%+ where the blind band held."
-    NM = dict(NBK, dd="DD", blk="BLK")
-    tk = [t for t in bp.get("take") or [] if t.get("side") == "over"]
-    un = [t for t in bp.get("take") or [] if t.get("side") == "under"]
-    if not tk:
-        won = [NM.get(k, k.upper()) for k, m in bp["markets"].items() if m.get("logloss_model", 1) < m.get("logloss_close", 0)]
-        return ("No NBA prop TAKE: our read %s on log loss this season (%s lines, blind)%s. LEAN at 80%%+ where the blind band held." %
-                ("lost to DK's close in every market" if not won else "beat DK's close only in %s, and its bets there did not pay" % ", ".join(won),
-                 format(bp.get("lines", 0), ","),
-                 ("; only %s paid, and the board posts no unders" % " and ".join(
-                     "%s under, %s over the price (%d bets, %+.1fu)" % (NM.get(t["mk"], t["mk"].upper()), t["band"].replace("-", "–"), t["n"], t["units"]) for t in un)) if un else ""))
-    return "TAKE only where we beat DK's close this season: %s. LEAN at 80%%+ where the blind band held." % "; ".join(
-        "%s over, %s over the price: %d bets, %+.1fu v DK close" % (NM.get(t["mk"], t["mk"].upper()), t["band"].replace("-", "\u2013"), t["n"], t["units"]) for t in tk)
+def prop_note(Q=None):
+    """one short line under the NBA tabs: TAKE's and LEAN's blind hit rates"""
+    B = {k: v for k, v in prop_bands().items() if not v.get("main") or k == "dd"}
+    tn = sum(b["t"][0] for b in B.values() if b["take"])
+    tw = sum(b["t"][0] * b["t"][1] / 100.0 for b in B.values() if b["take"])
+    ln = sum(b["l"][0] for b in B.values() if b["lean"])
+    lw = sum(b["l"][0] * b["l"][1] / 100.0 for b in B.values() if b["lean"])
+    if not tn and not ln:
+        return ""
+    return "Blind this season: TAKE hit %.1f%% (%s props), LEAN hit %.1f%% (%s)." % (
+        100.0 * tw / max(tn, 1), format(tn, ","), 100.0 * lw / max(ln, 1), format(ln, ","))
 
 
 def prop_lean(p, b):
@@ -327,16 +327,18 @@ def prop_lean(p, b):
     return p is not None and b is not None and p >= PROP_MIN and PROP_LEAN <= p - b <= PROP_MAX
 
 
-def prop_call(p, o, mk, Q):
-    global PB, PT
+def prop_call(p, o, mk, Q=None, k=None):
+    """a main market's rung (20+ PTS, 1+ and 2+ 3PM, 10+ REB, 10+ AST, DD)
+       goes by its own blind bands; every other price by its market's"""
+    global PB
     if PB is None:
-        PB, PT = prop_bands(), prop_takes(Q)
-    b = implied(o)
-    if p is None or b is None:
+        PB = prop_bands()
+    if p is None or implied(o) is None:
         return "none"
-    if p >= PROP_MIN and any(lo <= p - b < hi for lo, hi in PT.get(mk) or ()):
+    b = PB.get("%s%s" % (mk, k)) if k is not None and ("%s%s" % (mk, k)) in PB else (PB.get(mk) or {})
+    if p >= WORD_TAKE and b.get("take"):
         return "take"
-    if p >= WORD_LEAN and (PB.get(mk) or {}).get("lean"):
+    if p >= WORD_LEAN and b.get("lean"):
         return "lean"
     return "pass"
 
@@ -357,8 +359,9 @@ def nba_props(gid, G, Q):
             dk = pl.get("dk") or {}
             for k in ("pts", "reb", "ast", "tpm", "pr", "pa", "ra", "pra"):
                 for v, slot in sorted((dk.get(k) or {}).items(), key=lambda x: int(x[0])):
-                    p = NP.p_at(me["sf"][k], int(v)) if me else None
-                    rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, prop_call(p, (slot or [None])[0], k, Q),
+                    mn = (me or {}).get("main") or {}
+                    p = mn.get("%s%s" % (k, v), NP.p_at(me["sf"][k], int(v))) if me else None
+                    rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, prop_call(p, (slot or [None])[0], k, Q, int(v)),
                                     None if p is None else round(100 * p, 1)) + [pid])
             for k in ("dd", "td"):
                 slot = dk.get(k)
@@ -399,7 +402,7 @@ def nba(P):
     note = nba_note()
     C = (load("site", "nba_cards.json").get("games") or {})
     Q = load("data", "models", "nba_props_prices.json")
-    pnote = prop_note(Q)
+    pnote = prop_note()
     N = load("site", "nba.json")
     for day in sorted((N.get("days") or {})):
         for r in N["days"][day]:
@@ -412,7 +415,7 @@ def nba(P):
             side = rd.get("side")
             rows = []
             for i, (w, t) in enumerate((("away", a), ("home", h))):
-                call = "none" if not side else ("take" if w == side and rd.get("call") == "take" else "lean" if w == side else "pass")
+                call = "none" if not side else (nba_ml_call(rd["p"]) if w == side else "pass")
                 p = None if not side else (rd["p"] if w == side else round(100 - rd["p"], 1))
                 rows.append(row("ML", w, t[0], [t[4], t[5]], call, p))
             if gid in C:

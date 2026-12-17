@@ -8,8 +8,12 @@
      minutes   a linear fit on his season minutes (shrunk toward last
                season's), his last five, how often he started lately, the
                minutes of his club's regulars who are out, a back-to-back and
-               how lopsided the two clubs are; the miss around it is drawn
-               from the fit's own misses (empirical quantiles by size)
+               how lopsided the two clubs are; his last two games, back from
+               injury (3+ of his club's games missed, 5 or fewer back: the
+               minutes cap, by how long he was gone), a center whose club's
+               other centers sit, the other club's minutes out, and two days
+               of rest; the miss around it is drawn from the fit's own misses
+               (empirical quantiles by size)
      each stat (points, rebounds, assists, threes, blocks) a Poisson count
                regression with his minutes as the offset, on the log of:
                his season rate a minute (shrunk toward last season's, then the
@@ -17,9 +21,25 @@
                opponent has allowed to his position against what those men
                usually do, the two clubs' pace; and home, back-to-back, his
                share of the stat that is out of his club's lineup, and
-               whether he started his last game. Each stat's spread around
-               that mean is a negative binomial whose dispersion is fitted on
-               the training seasons.
+               whether he started his last game; and (Dec 17, 2026) his
+               last three against his last ten, the other club's minutes out,
+               his own club's centers out (for a center, and for the rest:
+               the paint against the threes), the other club's centers out,
+               back from injury and two days of rest. Each stat's spread
+               around that mean is a negative binomial whose dispersion
+               falls with the size of the night (log alpha on log mean,
+               fitted on the training seasons: a star's night is steadier
+               than one alpha said).
+
+   The chances are then put through one last map per market (Dec 17, 2026):
+   a logistic curve on the log-odds (a + b x + c x^2) fitted on a season the
+   fit never saw -- the 2024-25 fit's blind reads of 2025-26 -- so a 90% read
+   wins 90% of the time. The main markets' rungs (20+ PTS, 1+ and 2+ 3PM,
+   10+ REB, 10+ AST) each have their own map, learned the same way, and are
+   written apart in each man's "main". The draws were too right-skewed at the middle: their
+   median sat under their mean, so P(over) at DraftKings' main line read about
+   0.45 where the over won 0.49; their means ran 1-2% and their minutes half a
+   minute under the men DraftKings prices.
 
    A game is then 20,000 draws per man: minutes first, every stat off those
    minutes. Every price comes off the same draws -- a rung (P of 25+), the
@@ -71,8 +91,11 @@ DRAWS = 20000
 K_RATE = 120.0          # minutes of last season's (or the league's) rate a man starts with
 K_L10 = 60.0
 W_MIN = 3.0             # games of last season's minutes his season minutes start with
-SFEAT = ["rate", "l10", "opp", "pace", "home", "b2b", "vac", "start"]
-MFEAT = ["smin", "l5", "start5", "vac_min", "b2b", "gap", "home"]
+SFEAT = ["rate", "l10", "opp", "pace", "home", "b2b", "vac", "start",
+         "l3", "opp_out", "c_out_c", "c_out_other", "opp_c_out", "back", "rest2"]
+MFEAT = ["smin", "l5", "start5", "vac_min", "b2b", "gap", "home",
+         "l2", "back", "back_gap", "c_out_c", "opp_out", "rest2"]
+K_L3 = 30.0
 
 
 def T(x):
@@ -135,8 +158,26 @@ class Season:
             rate[s] = max(r, 1e-4)
             l10[s] = max((sum(x[1 + i] for x in l10g) + K_L10 * rate[s]) / (m10 + K_L10), 1e-4)
         avg = {s: (sum(x[1 + i] for x in g) / n if n else rate[s] * smin) for i, s in enumerate(STATS)}
+        l3g = g[-3:]
+        m3 = sum(x[0] for x in l3g)
+        l3 = {s: max((sum(x[1 + i] for x in l3g) + K_L3 * rate[s]) / (m3 + K_L3), 1e-4) for i, s in enumerate(STATS)}
+        l2 = sum(x[0] for x in g[-2:]) / len(g[-2:]) if g else smin
+        # back from injury: his club's games he sat, in a row, just before
+        # the run he is on now (3+ missed, 5 or fewer back)
+        back, gap = 0.0, 0.0
+        tm = self.T.get((p or {}).get("team"))
+        if tm and n:
+            pl = tm["played"]
+            i, since, miss = len(pl) - 1, 0, 0
+            while i >= 0 and pid in pl[i]:
+                since += 1; i -= 1
+            while i >= 0 and pid not in pl[i]:
+                miss += 1; i -= 1
+            if miss >= 3 and since <= 5 and i >= 0:
+                back = 1.0 / (since + 1)
+                gap = back * min(miss, 20) / 10.0
         return {"n": n, "pos": pos, "smin": smin, "l5": l5min, "start5": start5, "start": last_start,
-                "rate": rate, "l10": l10, "avg": avg, "g": g}
+                "rate": rate, "l10": l10, "avg": avg, "g": g, "l3": l3, "l2": l2, "back": back, "back_gap": gap}
 
     def team(self, t):
         return self.T.setdefault(t, {"poss": [], "mov": [], "last": None, "played": [], "tot": [0.0] * 5, "n": 0})
@@ -192,16 +233,31 @@ class Season:
         for s in STATS:
             tot = tm["tot"][STATS.index(s)] / n if tm["n"] else None
             vac[s] = min(0.6, sum(m["avg"][s] for m in gone) / tot) if tot else 0.0
+        ctot = sum(m["smin"] for m in regs.values() if m["pos"] == "C")
+        cgone = sum(m["smin"] for m in gone if m["pos"] == "C")
         return {"b2b": 1.0 if rest < 30 else 0.0, "pace": (pt + po) / (2 * lp), "gap": abs(self.mov(t) - self.mov(o)),
-                "home": 1.0 if home else 0.0, "vac": vac, "vac_min": min(96.0, sum(m["smin"] for m in gone)), "opp_t": o}
+                "home": 1.0 if home else 0.0, "vac": vac, "vac_min": min(96.0, sum(m["smin"] for m in gone)), "opp_t": o,
+                "c_out": cgone / ctot if ctot else 0.0, "rest2": 1.0 if 60 <= rest < 99 else 0.0}
+
+    @staticmethod
+    def cross(cx):
+        """each side learns what the other is missing: its minutes out, its centers"""
+        for a, b in (("away", "home"), ("home", "away")):
+            cx[a]["opp_out"] = cx[b]["vac_min"] / 96.0
+            cx[a]["opp_c_out"] = cx[b]["c_out"]
+        return cx
 
     def features(self, m, cx):
         op = self.opp(cx["opp_t"], m["pos"])
         xs = {}
         for s in STATS:
+            isc = 1.0 if m["pos"] == "C" else 0.0
             xs[s] = [math.log(m["rate"][s]), math.log(m["l10"][s] / m["rate"][s]), math.log(op[s]), math.log(cx["pace"]),
-                     cx["home"], cx["b2b"], cx["vac"][s], float(m["start"])]
-        xm = [m["smin"], m["l5"], m["start5"], cx["vac_min"], cx["b2b"], cx["gap"], cx["home"]]
+                     cx["home"], cx["b2b"], cx["vac"][s], float(m["start"]),
+                     math.log(m["l3"][s] / m["l10"][s]), cx["opp_out"], cx["c_out"] * isc, cx["c_out"] * (1 - isc),
+                     cx["opp_c_out"], m["back"], cx["rest2"]]
+        xm = [m["smin"], m["l5"], m["start5"], cx["vac_min"], cx["b2b"], cx["gap"], cx["home"],
+              m["l2"], m["back"], m["back_gap"], cx["c_out"] * (1.0 if m["pos"] == "C" else 0.0), cx["opp_out"], cx["rest2"]]
         return xs, xm
 
     def feed(self, rec):
@@ -300,7 +356,7 @@ def walk(season, prior, lrate, lpace, visit=None, M=None):
             for side, t in (("away", A), ("home", H)):
                 inbox = {x[0] for x in rec[5] if x[1] == side}
                 out[side] = [p for p in S.regulars(t) if p not in inbox]
-            cx = {"away": S.context(A, H, False, day, out["away"]), "home": S.context(H, A, True, day, out["home"])}
+            cx = Season.cross({"away": S.context(A, H, False, day, out["away"]), "home": S.context(H, A, True, day, out["home"])})
             rows = []
             for r in rec[5]:
                 m = S.man(r[0], r[2])
@@ -396,7 +452,26 @@ def fit_all(rows):
         X = np.array([r[4][s] for r in rows], float)
         y = np.array([r[2][SI[s]] for r in rows], float)
         w, a = poisson_fit(X, y, off)
-        M["stats"][s] = {"w": w, "alpha": a}
+        # the spread by the size of the night: one alpha for every man made a
+        # star's too wide (a 25-point man's misses ran 8.3 against the
+        # draws' 10) and a bench man's too narrow. Moments within tenths of
+        # the projected count (minutes known), then log alpha on log mean
+        Xc = np.column_stack([np.ones(len(X)), X])
+        mu = np.exp(Xc @ np.array(w) + off)
+        edges = np.quantile(mu, np.linspace(0, 1, 11))
+        lm, la, wt = [], [], []
+        for i in range(10):
+            sel = (mu >= edges[i]) & (mu <= edges[i + 1])
+            if sel.sum() < 200 or mu[sel].mean() < 0.3:
+                continue
+            ai = (((y[sel] - mu[sel]) ** 2 - mu[sel]).sum()) / (mu[sel] ** 2).sum()
+            if ai > 1e-3:
+                lm.append(math.log(mu[sel].mean())); la.append(math.log(ai)); wt.append(sel.sum())
+        ak = None
+        if len(lm) >= 4:
+            c1, c0 = np.polyfit(lm, la, 1, w=np.sqrt(wt))
+            ak = [float(c0), float(c1)]
+        M["stats"][s] = {"w": w, "alpha": a, "alpha_k": ak}
     # the night's shared factor: the covariance of the relative misses of
     # points, rebounds and assists, given the minutes
     rel = {}
@@ -426,6 +501,14 @@ def mean_rate(M, s, x):
     return math.exp(w[0] + sum(a * b for a, b in zip(w[1:], x)))
 
 
+def alpha_at(st, mu):
+    """a stat's spread at a projected count mu (the fit's single alpha if no curve)"""
+    k = st.get("alpha_k")
+    if not k:
+        return st["alpha"]
+    return float(min(1.5, max(0.002, math.exp(k[0] + k[1] * math.log(max(mu, 0.3))))))
+
+
 def draw(M, xs, xm, rng, n=DRAWS, lv=None):
     """n games for one man: minutes, then each stat off them; points,
        rebounds and assists share one night's factor (a big night is big
@@ -437,11 +520,13 @@ def draw(M, xs, xm, rng, n=DRAWS, lv=None):
     mins = np.clip(mp + q[u] + rng.normal(0, 0.8, n), 1.0, 53.0)
     out = {"min": mins}
     v = M.get("shared", 0.0)
+    rate = {s: mean_rate(M, s, xs[s]) * lv(s) for s in STATS}
+    A = {s: alpha_at(M["stats"][s], rate[s] * mp) for s in STATS}
+    v = min(v, 0.9 * min(A[s] for s in SHARED))
     gf = rng.gamma(1.0 / v, v, n) if v > 1e-6 else 1.0
     for s in STATS:
-        st = M["stats"][s]
-        mu = mean_rate(M, s, xs[s]) * lv(s) * mins
-        a = st["alpha"]
+        mu = rate[s] * mins
+        a = A[s]
         if s in SHARED and v > 1e-6:
             mu = mu * gf
             a = max(1e-6, a - v)
@@ -489,10 +574,94 @@ def h2h(a, b):
     return w / (1 - t) if t < 1 else 0.5
 
 
+# ------------------------------------------------------ recalibration ---
+RECAL_MK = ["pts", "reb", "ast", "tpm", "blk", "pr", "pa", "ra", "pra"]
+
+
+def recal_rows(season, M, prior, lrate, lpace):
+    """every rung of every man 3+ games in and 15+ minutes, the season walked
+       with the fit frozen: {market: ([p], [won])}"""
+    R = {mk: ([], []) for mk in RECAL_MK + ["dd"] + list(MAIN.values())}
+
+    def visit(gid, rec, S, rs):
+        for r, m, xs, xm in rs:
+            if m["n"] < 3 or m["smin"] < 15:
+                continue
+            d = draw(M, xs, xm, rng_for(gid, r[0]), n=2000, lv=S.level)
+            got = {"pts": r[5], "reb": r[6], "ast": r[7], "tpm": r[8], "blk": r[13] if len(r) > 13 else 0}
+            for k, parts in COMBO.items():
+                got[k] = sum(got[x] for x in parts)
+            for mk in RECAL_MK:
+                c = sf(d[mk], KMAX[mk])
+                for k in range(1, len(c)):
+                    if 0.01 < c[k] < 0.995:
+                        R[mk][0].append(float(c[k])); R[mk][1].append(int(got[mk] >= k))
+                        if (mk, k) in MAIN:
+                            R[MAIN[(mk, k)]][0].append(float(c[k])); R[MAIN[(mk, k)]][1].append(int(got[mk] >= k))
+            R["dd"][0].append(float(d["dd"].mean()))
+            R["dd"][1].append(int(sum(got[x] >= 10 for x in ("pts", "reb", "ast")) >= 2))
+    walk(season, prior, lrate, lpace, visit, M)
+    return R
+
+
+def _lg(p):
+    p = np.clip(np.asarray(p, float), 1e-4, 1 - 1e-4)
+    return np.clip(np.log(p / (1 - p)), -8, 8)
+
+
+def fit_recal(R):
+    """per market, log-odds out = a + b x + c x^2 (x the log-odds in); a
+       curve that would not rise everywhere on [-8, 8] falls back to a line"""
+    out = {}
+    for mk, (p, y) in R.items():
+        if len(p) < 300:
+            continue
+        x, y = _lg(p), np.asarray(y, float)
+        for deg in (2, 1):
+            X = np.column_stack([x ** i for i in range(deg + 1)])
+            w = np.zeros(deg + 1); w[1] = 1.0
+            for _ in range(60):
+                q = 1 / (1 + np.exp(-X @ w))
+                g = X.T @ (q - y) + 1e-3 * w
+                Hs = (X * (q * (1 - q))[:, None]).T @ X + 1e-3 * np.eye(deg + 1)
+                st = np.linalg.solve(Hs, g); w -= st
+                if np.abs(st).max() < 1e-9:
+                    break
+            if deg == 1 or w[1] - 16 * abs(w[2]) > 0.05:
+                break
+        out[mk] = [round(float(v), 5) for v in w]
+    return out
+
+
+def recal(M, mk, p):
+    """the model's chance through its market's map (none kept: as drawn)"""
+    w = (M.get("recal") or {}).get(mk)
+    if not w or p is None:
+        return p
+    x = float(_lg(p))
+    z = sum(c * x ** i for i, c in enumerate(w))
+    return float(1 / (1 + math.exp(-z)))
+
+
+def recal_arr(M, mk, a):
+    w = (M.get("recal") or {}).get(mk)
+    if not w:
+        return np.asarray(a, float)
+    x = _lg(a)
+    z = sum(c * x ** i for i, c in enumerate(w))
+    out = 1 / (1 + np.exp(-z))
+    a = np.asarray(a, float)
+    return np.where(a >= 1.0, np.maximum(out, 0.999), np.where(a <= 0.0, np.minimum(out, 0.001), out))
+
+
 # ------------------------------------------------------------ the test ---
 RUNGS = {"pts": [10, 15, 20, 25, 30, 35], "reb": [4, 6, 8, 10, 12], "ast": [2, 4, 6, 8, 10], "tpm": [1, 2, 3, 4, 5],
          "pr": [15, 20, 25, 30, 35, 40], "pa": [15, 20, 25, 30, 35, 40], "ra": [8, 10, 15, 20], "pra": [20, 25, 30, 35, 40, 45]}
 H2HK = ["pts", "reb", "ast", "tpm", "blk"]
+# the NBA's main markets (Jose, Dec 17, 2026, 7:27 AM), the NFL's ML and 1+
+# PTD in basketball: graded strictly, each rung on its own; the moneyline is
+# build/nba_reads.py's and the double-double is the "dd" market
+MAIN = {("pts", 20): "pts20", ("tpm", 1): "tpm1", ("tpm", 2): "tpm2", ("reb", 10): "reb10", ("ast", 10): "ast10"}
 
 
 def metrics(ps, ys):
@@ -555,11 +724,22 @@ def train():
     rows, (prior, lrate, lpace) = collect(TRAIN)
     print("training rows: %d" % len(rows))
     M = fit_all(rows)
+    # the last map, learned where the fit never looked: 2024-25's fit, its
+    # blind reads of 2025-26
+    rows5, (p5, l5, lp5) = collect((TRAIN[0],))
+    M5 = fit_all(rows5)
+    M["recal"] = fit_recal(recal_rows(TRAIN[1], M5, p5, l5, lp5))
+    M["recal_from"] = "2025-26 read blind by a fit on 2024-25 alone"
+    print("recal:", M["recal"])
+    raw, main = {}, {}
     # the test season, walked forward with the fit frozen
     R = {}          # market -> [model p], [hit p baseline], [avg baseline], [y]
     near = {}
 
     def add(mk, p, b1, b2, y):
+        raw.setdefault(mk, [[], []])
+        raw[mk][0].append(p); raw[mk][1].append(y)
+        p = recal(M, mk, p) if mk in M["recal"] else p
         r = R.setdefault(mk, [[], [], [], []])
         r[0].append(p); r[1].append(b1); r[2].append(b2); r[3].append(y)
         if 0.15 <= p <= 0.85:
@@ -587,6 +767,9 @@ def train():
                     p = float((d[mk] >= k).mean())
                     hit = (sum(1 for v in hist if v >= k) + 0.5) / (len(hist) + 1)
                     add(mk, p, hit, nb_sf(avg, a_nb, k), 1 if got[mk] >= k else 0)
+                    if (mk, k) in MAIN:
+                        r_ = main.setdefault(MAIN[(mk, k)], [[], []])
+                        r_[0].append(recal(M, MAIN[(mk, k)], p)); r_[1].append(1 if got[mk] >= k else 0)
             c10 = sum(1 for s in ("pts", "reb", "ast") if got[s] >= 10)
             for mk, need in (("dd", 2), ("td", 3)):
                 hist = [1 if sum(1 for i in (0, 1, 2) if x[1 + i] >= 10) >= need else 0 for x in g]
@@ -628,9 +811,13 @@ def train():
         nr = near.get(mk) or [[], [], [], []]
         test[mk] = {"model": metrics(p, y), "base_hitrate": metrics(b1, y), "base_avg": metrics(b2, y),
                     "near": {"model": metrics(nr[0], nr[3]), "base_hitrate": metrics(nr[1], nr[3]), "base_avg": metrics(nr[2], nr[3])},
-                    "calibration": calib(p, y), "bands": bands(p, y)}
+                    "calibration": calib(p, y), "bands": bands(p, y),
+                    "calibration_raw": calib(*raw[mk]), "model_raw": metrics(*raw[mk])}
+    for k, (p, y) in main.items():
+        test[k] = {"model": metrics(p, y), "calibration": calib(p, y), "bands": bands(p, y), "main": True}
+    test["dd"]["main"] = True
     out = {"trained": "2024-25 + 2025-26 regular seasons, %d man-games" % len(rows),
-           "tested": "2026-27 to %s, blind, walk-forward, fit frozen; men 3+ games in and 18+ minutes a night" % NOW.strftime("%Y-%m-%d"),
+           "tested": "2026-27 to %s, blind, walk-forward, fit frozen; men 3+ games in and 18+ minutes a night; chances through the map learned on 2025-26 (calibration_raw: before it)" % NOW.strftime("%Y-%m-%d"),
            "model": M, "test": test, "at": NOW.strftime("%Y-%m-%dT%H:%MZ")}
     os.makedirs(os.path.dirname(MODEL), exist_ok=True)
     json.dump(out, open(MODEL, "w"), indent=1)
@@ -678,21 +865,26 @@ def h2h_kind(t):
 
 
 def injuries():
-    """ESPN's injury report: the men listed out or doubtful, by ESPN id"""
+    """ESPN's injury report: {ESPN id: (status, what)} -- status Out,
+       Doubtful, Questionable, Day-To-Day; what the injury, e.g. "hamstring" """
     from curl_cffi import requests as rq
     try:
         j = rq.get("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries", impersonate="chrome", timeout=30).json()
     except Exception:
-        return set()
-    out = set()
+        return {}
+    out = {}
     for t in j.get("injuries", []):
         for i in t.get("injuries", []):
-            if (i.get("status") or "").lower() in ("out", "doubtful"):
-                for l in ((i.get("athlete") or {}).get("links") or []):
-                    m = re.search(r"/id/(\d+)", l.get("href") or "")
-                    if m:
-                        out.add(m.group(1))
-                        break
+            for l in ((i.get("athlete") or {}).get("links") or []):
+                m = re.search(r"/id/(\d+)", l.get("href") or "")
+                if m:
+                    d = i.get("details") or {}
+                    what = " ".join(x for x in (d.get("side") if d.get("side") not in (None, "Not Specified") else "", d.get("type") or "") if x)
+                    if not what:
+                        w = re.search(r"\(([^)]+)\)", i.get("shortComment") or "")
+                        what = w.group(1) if w else ""
+                    out[m.group(1)] = (i.get("status") or "", what.lower())
+                    break
     return out
 
 
@@ -707,7 +899,8 @@ def score():
         prior, lrate, lpace = S.final()
     S = walk(TEST, prior, lrate, lpace, None, M)
     G = (json.load(open(CARDS)).get("games") or {})
-    out_ids = injuries()
+    inj = injuries()
+    out_ids = {p for p, (st, _) in inj.items() if st.lower() in ("out", "doubtful")}
     os.makedirs(OUTDIR, exist_ok=True)
     n = 0
     for gid, g in G.items():
@@ -717,13 +910,14 @@ def score():
         A, H = (g.get("away") or {}).get("ab"), (g.get("home") or {}).get("ab")
         if not A or not H:
             continue
-        cx = {"away": S.context(A, H, False, kick, [p for p in S.regulars(A) if p in out_ids]),
-              "home": S.context(H, A, True, kick, [p for p in S.regulars(H) if p in out_ids])}
+        cx = Season.cross({"away": S.context(A, H, False, kick, [p for p in S.regulars(A) if p in out_ids]),
+                           "home": S.context(H, A, True, kick, [p for p in S.regulars(H) if p in out_ids])})
         men, drawn = {}, {}
-        side_of = {}
+        side_of, nm = {}, {}
         for side in ("away", "home"):
             for p in (g.get("players") or {}).get(side, []):
                 side_of[str(p["id"])] = side
+                nm[str(p["id"])] = p.get("name") or ""
         for h in g.get("h2h") or []:
             side_of.setdefault(str(h["pid"]), None)
         for c in g.get("combo") or []:
@@ -743,8 +937,9 @@ def score():
             drawn[pid] = d
             men[pid] = {"side": side, "min": round(float(d["mp"]), 1), "gp": m["n"],
                         "mean": {k: round(float(d[k].mean()), 2) for k in list(STATS) + list(COMBO)},
-                        "sf": {k: trim(sf(d[k], KMAX[k])) for k in list(STATS) + list(COMBO)},
-                        "dd": round(float(d["dd"].mean()), 4), "td": round(float(d["td"].mean()), 4)}
+                        "sf": {k: trim(recal_arr(M, k, sf(d[k], KMAX[k]))) for k in list(STATS) + list(COMBO)},
+                        "dd": round(recal(M, "dd", float(d["dd"].mean())), 4), "td": round(float(d["td"].mean()), 4),
+                        "main": {key: round(recal(M, key, float((d[mk] >= k).mean())), 4) for (mk, k), key in MAIN.items()}}
         hh = {}
         for h in g.get("h2h") or []:
             hh.setdefault(h["m"], []).append(h)

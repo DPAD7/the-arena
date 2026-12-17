@@ -8,14 +8,19 @@
 
      data/nba_box/<season>.json   {gid: [date, away, home, away_pts, home_pts,
                                          [[pid, side, pos, starter, min, pts, reb,
-                                           ast, tpm, fga, fta, tov, oreb, blk], ...],
-                                         [[pid, side, pos], ...]]}   (did not play)
+                                           ast, tpm, fga, fta, tov, oreb, blk, tpa], ...],
+                                         [[pid, side, pos, reason], ...]]}   (did not play;
+                                         reason is ESPN's, e.g. "LOWER BACK INJURY")
+
+   tpa (three-point attempts) and the reason are kept since Dec 17, 2026;
+   --redo reads this season's games again to fill them in.
 
    season is the year it ends (2025, 2026, 2027). A game is read once; a run
    only reads the games finished since the last one.
 
        python3 build/nba_box.py            this season's new finals
        python3 build/nba_box.py --all      the two past seasons as well
+       python3 build/nba_box.py --redo     this season again, for tpa and reasons
 """
 import json
 import os
@@ -84,10 +89,10 @@ def read(gid):
                 v = dict(zip(lab, a.get("stats") or []))
                 m = num(v.get("MIN"))
                 if a.get("didNotPlay") or not a.get("stats") or m <= 0:
-                    out.append([pid, s, pos])
+                    out.append([pid, s, pos, a.get("reason") or ""])
                     continue
                 played.append([pid, s, pos, 1 if a.get("starter") else 0, m, num(v.get("PTS")), num(v.get("REB")),
-                               num(v.get("AST")), num(v.get("3PT")), att(v.get("FG")), att(v.get("FT")), num(v.get("TO")), num(v.get("OREB")), num(v.get("BLK"))])
+                               num(v.get("AST")), num(v.get("3PT")), att(v.get("FG")), att(v.get("FT")), num(v.get("TO")), num(v.get("OREB")), num(v.get("BLK")), att(v.get("3PT"))])
     if not played:
         return None
     return [comp.get("date") or (j.get("header") or {}).get("date"), ab.get("away"), ab.get("home"),
@@ -96,7 +101,8 @@ def read(gid):
 
 def fill(season, ids):
     have = load(season)
-    need = [g for g in ids if g not in have]
+    redo = "--redo" in sys.argv and season == CUR
+    need = [g for g in ids if g not in have or (redo and len(have[g][5][0]) < 15)]
     if not need:
         return have, 0
     with ThreadPoolExecutor(10) as ex:
