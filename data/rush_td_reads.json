@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T20:07Z",
+ "at": "2026-12-17T22:05Z",
  "games": {
   "401873124": {
    "lg": "nfl",
@@ -561,6 +561,34 @@
     }
    }
   },
+  "401873145": {
+   "lg": "nfl",
+   "kick": "2026-12-26T21:30Z",
+   "men": {
+    "3915511": {
+     "name": "Joe Burrow",
+     "side": "away",
+     "p": 0.1672,
+     "starts": 15,
+     "why": [
+      "2.4 carries a game, 0.5 from inside the 5 (32% of his club's there), last 15 starts",
+      "CIN implied 29.5 points",
+      "IND allow 1.00 rushing TDs a game"
+     ]
+    },
+    "3917792": {
+     "name": "Daniel Jones",
+     "side": "home",
+     "p": 0.1207,
+     "starts": 16,
+     "why": [
+      "2.7 carries a game, 0.2 from inside the 5 (11% of his club's there), last 16 starts",
+      "IND implied 22.0 points",
+      "CIN allow 0.67 rushing TDs a game"
+     ]
+    }
+   }
+  },
   "401874405": {
    "lg": "cfb",
    "kick": "2026-12-18 16:00:00+00:00",
@@ -652,22 +680,22 @@
     "5089314": {
      "name": "Hank Brown",
      "side": "away",
-     "p": 0.1836,
+     "p": 0.1851,
      "starts": 11,
      "why": [
       "5.3 carries a game, 0.5 from inside the 5 (28% of his club's there), last 11 starts",
-      "IOWA implied 16.0 points",
+      "IOWA implied 16.2 points",
       "TENN allow 1.12 rushing TDs a game"
      ]
     },
     "5141571": {
      "name": "George MacIntyre",
      "side": "home",
-     "p": 0.1064,
+     "p": 0.1054,
      "starts": 7,
      "why": [
       "2.6 carries a game, 0.1 from inside the 5 (6% of his club's there), last 7 starts",
-      "TENN implied 20.5 points",
+      "TENN implied 20.2 points",
       "IOWA allow 0.50 rushing TDs a game"
      ]
     }
@@ -848,22 +876,22 @@
     "5079653": {
      "name": "Demond Williams Jr.",
      "side": "home",
-     "p": 0.3408,
+     "p": 0.3503,
      "starts": 16,
      "why": [
       "10.3 carries a game, 0.2 from inside the 5 (11% of his club's there), last 16 starts",
-      "WASH implied 28.0 points",
+      "WASH implied 29.0 points",
       "ASU allow 1.38 rushing TDs a game"
      ]
     },
     "5209295": {
      "name": "Jake Fette",
      "side": "away",
-     "p": 0.2571,
+     "p": 0.2491,
      "starts": 5,
      "why": [
       "11.6 carries a game, 0.2 from inside the 5 (10% of his club's there), last 5 starts",
-      "ASU implied 21.5 points",
+      "ASU implied 20.5 points",
       "WASH allow 0.81 rushing TDs a game"
      ]
     }
@@ -876,22 +904,22 @@
     "4871091": {
      "name": "Lunch Winfield",
      "side": "away",
-     "p": 0.5944,
+     "p": 0.5918,
      "starts": 16,
      "why": [
       "14.1 carries a game, 0.9 from inside the 5 (41% of his club's there), last 16 starts",
-      "UL implied 26.2 points",
+      "UL implied 26.0 points",
       "JXST allow 1.31 rushing TDs a game"
      ]
     },
     "5122157": {
      "name": "Caden Creel",
      "side": "home",
-     "p": 0.5641,
+     "p": 0.5667,
      "starts": 16,
      "why": [
       "15.8 carries a game, 0.9 from inside the 5 (38% of his club's there), last 16 starts",
-      "JXST implied 23.2 points",
+      "JXST implied 23.5 points",
       "UL allow 1.44 rushing TDs a game"
      ]
     }
@@ -960,22 +988,22 @@
     "5122887": {
      "name": "Luke Moga",
      "side": "home",
-     "p": 0.1604,
+     "p": 0.1576,
      "starts": 4,
      "why": [
       "3.8 carries a game, 0.2 from inside the 5 (6% of his club's there), last 4 starts",
-      "UNM implied 20.8 points",
+      "UNM implied 20.2 points",
       "LIB allow 1.25 rushing TDs a game"
      ]
     },
     "5138131": {
      "name": "Deshawn Purdie",
      "side": "away",
-     "p": 0.1606,
+     "p": 0.1577,
      "starts": 16,
      "why": [
       "5.5 carries a game, 0.1 from inside the 5 (6% of his club's there), last 16 starts",
-      "LIB implied 23.8 points",
+      "LIB implied 23.2 points",
       "UNM allow 0.62 rushing TDs a game"
      ]
     }
@@ -1072,23 +1100,51 @@
     "5207640": {
      "name": "Corey Dailey",
      "side": "home",
-     "p": 0.2055,
+     "p": 0.202,
      "starts": 3,
      "why": [
       "8.3 carries a game, 0.0 from inside the 5 (0% of his club's there), last 3 starts",
-      "PITT implied 23.5 points",
+      "PITT implied 23.0 points",
       "JMU allow 1.00 rushing TDs a game"
      ]
     },
     "5172036": {
      "name": "JC Evans",
      "side": "away",
-     "p": 0.4194,
+     "p": 0.4245,
      "starts": 4,
      "why": [
       "11.5 carries a game, 1.0 from inside the 5 (50% of his club's there), last 4 starts",
-      "JMU implied 28.0 points",
+      "JMU implied 28.5 points",
       "PITT allow 1.12 rushing TDs a game"
+     ]
+    }
+   }
+  },
+  "401874419": {
+   "lg": "cfb",
+   "kick": "2026-12-26 20:30:00+00:00",
+   "men": {
+    "5199937": {
+     "name": "Travis Burgess",
+     "side": "home",
+     "p": 0.2964,
+     "starts": 2,
+     "why": [
+      "11.5 carries a game, 0.5 from inside the 5 (17% of his club's there), last 2 starts",
+      "UNC implied 27.0 points",
+      "ILL allow 1.44 rushing TDs a game"
+     ]
+    },
+    "5196352": {
+     "name": "Carson Boyd",
+     "side": "away",
+     "p": 0.209,
+     "starts": 0,
+     "why": [
+      "No starts on record: read at the league's rate",
+      "ILL implied 20.5 points",
+      "UNC allow 1.44 rushing TDs a game"
      ]
     }
    }
