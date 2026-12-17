@@ -1,5 +1,5 @@
 {
-"at": "2026-12-17T23:03Z",
+"at": "2026-12-17T23:18Z",
 "games": [
 "401910130",
 "401910131",
@@ -1801,6 +1801,22 @@ null,
 null,
 "off the report",
 ""
+],
+[
+"2026-12-17T23:18Z",
+"5108024",
+null,
+"available",
+"nba",
+""
+],
+[
+"2026-12-17T23:18Z",
+"4433247",
+null,
+"available",
+"nba",
+""
 ]
 ],
 "men": {
@@ -2035,6 +2051,7 @@ null,
 },
 "3934673": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -2261,6 +2278,7 @@ null,
 },
 "4396818": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -2437,6 +2455,7 @@ null,
 },
 "4432847": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "score": "questionable"
 },
@@ -2505,6 +2524,17 @@ null,
 "src": "nba",
 "st": "out",
 "why": "G League - Two-Way"
+},
+"4433247": {
+"all": {
+"espn": "questionable",
+"score": "questionable"
+},
+"club": "MIN",
+"grp": "ankle",
+"src": "nba",
+"st": "available",
+"why": ""
 },
 "4433255": {
 "all": {
@@ -2602,11 +2632,12 @@ null,
 },
 "4592492": {
 "all": {
+"dk": "questionable",
 "espn": "questionable",
 "score": "questionable"
 },
 "club": "MIN",
-"grp": "other",
+"grp": "ankle",
 "src": "nba",
 "st": "available",
 "why": ""
@@ -2664,6 +2695,7 @@ null,
 },
 "4594268": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -2778,9 +2810,10 @@ null,
 },
 "4683774": {
 "all": {
-"espn": "questionable",
+"dk": "questionable",
+"espn": "out",
 "nba": "out",
-"score": "questionable"
+"score": "out"
 },
 "club": "LAL",
 "grp": "illness",
@@ -3344,14 +3377,23 @@ null,
 "st": "out",
 "why": "G League - Two-Way"
 },
+"5108024": {
+"all": {
+"dk": "questionable"
+},
+"club": "LAC",
+"grp": "ankle",
+"src": "nba",
+"st": "available",
+"why": ""
+},
 "5113969": {
 "all": {
-"espn": "questionable",
-"score": "questionable"
+"dk": "questionable"
 },
 "club": "LAL",
 "grp": "illness",
-"src": "score",
+"src": "dk",
 "st": "questionable",
 "why": "Illness"
 },
@@ -3524,6 +3566,7 @@ null,
 },
 "5279133": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3596,6 +3639,7 @@ null,
 },
 "6580": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3633,7 +3677,7 @@ null,
 }
 },
 "n": {
-"dk": 56,
+"dk": 66,
 "espn": 111,
 "nba": 141,
 "score": 106,
@@ -3697,6 +3741,10 @@ null,
 ]
 },
 "2581018": {
+"Over 0.5 3-Pointers": [
+22,
+27
+],
 "Over 5.5 Points": [
 14,
 27
@@ -3707,10 +3755,6 @@ null,
 ],
 "To Record A Double Double": [
 0,
-27
-],
-"Under 1.5 3-Pointers": [
-16,
 27
 ],
 "Under 1.5 Assists": [
@@ -3923,16 +3967,16 @@ null,
 10,
 16
 ],
-"Over 24.5 Points, Rebounds & Assists": [
+"Over 25.5 Points, Rebounds & Assists": [
 12,
-16
-],
-"Over 4.5 Rebounds": [
-10,
 16
 ],
 "To Record A Double Double": [
 3,
+16
+],
+"Under 5.5 Rebounds": [
+8,
 16
 ]
 },
@@ -4067,8 +4111,8 @@ null,
 18,
 25
 ],
-"Under 21.5 Points, Rebounds & Assists": [
-16,
+"Under 22.5 Points, Rebounds & Assists": [
+17,
 25
 ],
 "Under 7.5 Rebounds": [
@@ -4171,12 +4215,12 @@ null,
 10,
 18
 ],
-"Under 2.5 Rebounds": [
+"Under 10.5 Points": [
 11,
 18
 ],
-"Under 9.5 Points": [
-10,
+"Under 2.5 Rebounds": [
+11,
 18
 ]
 },
@@ -4275,8 +4319,8 @@ null,
 15,
 23
 ],
-"Under 11.5 Points": [
-16,
+"Under 10.5 Points": [
+14,
 23
 ],
 "Under 16.5 Points, Rebounds & Assists": [
@@ -4297,16 +4341,16 @@ null,
 0,
 25
 ],
-"Under 15.5 Points": [
-14,
+"Under 16.5 Points": [
+18,
 25
 ],
 "Under 2.5 Assists": [
 14,
 25
 ],
-"Under 22.5 Points, Rebounds & Assists": [
-19,
+"Under 23.5 Points, Rebounds & Assists": [
+20,
 25
 ],
 "Under 3.5 Rebounds": [
@@ -4317,6 +4361,10 @@ null,
 "4431678": {
 "First Basket": [
 5,
+26
+],
+"Over 1.5 3-Pointers": [
+16,
 26
 ],
 "Over 23.5 Points": [
@@ -4339,10 +4387,6 @@ null,
 0,
 26
 ],
-"Under 2.5 3-Pointers": [
-16,
-26
-],
 "Under 4.5 Assists": [
 13,
 26
@@ -4351,6 +4395,10 @@ null,
 "4431680": {
 "First Basket": [
 2,
+25
+],
+"Over 1.5 3-Pointers": [
+15,
 25
 ],
 "Over 7.5 Rebounds": [
@@ -4367,10 +4415,6 @@ null,
 ],
 "Under 14.5 Points": [
 13,
-25
-],
-"Under 2.5 3-Pointers": [
-20,
 25
 ],
 "Under 2.5 Assists": [
@@ -4691,8 +4735,8 @@ null,
 12,
 19
 ],
-"Under 7.5 Points": [
-15,
+"Under 6.5 Points": [
+12,
 19
 ]
 },
@@ -4795,12 +4839,13 @@ null,
 ]
 }
 },
-"report": "2026-12-17_06_00PM",
-"sig": "fd15039b0ee97b7c6d62e239b8344ee0e84fc0c8",
+"report": "2026-12-17_06_15PM",
+"sig": "b74f7904581c4860b4f8786f765837d366888a60",
 "start": {
 "1966": "Expected",
 "3059318": "Expected",
 "3112335": "Expected",
+"3133603": "Expected",
 "3138160": "Expected",
 "3138196": "Expected",
 "3149673": "Expected",
@@ -4824,7 +4869,6 @@ null,
 "4873153": "Expected",
 "5041939": "Expected",
 "5105565": "Expected",
-"5105854": "Expected",
 "5124612": "Expected",
 "5149077": "Expected",
 "5211175": "Expected"
