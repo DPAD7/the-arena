@@ -152,6 +152,47 @@ def named_club(club):
     return bool(c) and not re.fullmatch(r"TB[AD]|TBD/TBA|N/?A|-+|\?+", c)
 
 
+NBA_TZ = {"ATL": "America/New_York", "BOS": "America/New_York", "BKN": "America/New_York", "CHA": "America/New_York",
+          "CLE": "America/New_York", "DET": "America/New_York", "IND": "America/Indiana/Indianapolis", "MIA": "America/New_York",
+          "NY": "America/New_York", "ORL": "America/New_York", "PHI": "America/New_York", "TOR": "America/Toronto",
+          "WSH": "America/New_York", "CHI": "America/Chicago", "DAL": "America/Chicago", "HOU": "America/Chicago",
+          "MEM": "America/Chicago", "MIL": "America/Chicago", "MIN": "America/Chicago", "NO": "America/Chicago",
+          "OKC": "America/Chicago", "SA": "America/Chicago", "DEN": "America/Denver", "UTAH": "America/Denver",
+          "PHX": "America/Phoenix", "GS": "America/Los_Angeles", "LAC": "America/Los_Angeles", "LAL": "America/Los_Angeles",
+          "POR": "America/Los_Angeles", "SAC": "America/Los_Angeles"}
+
+
+def nba_report_times(rows):
+    """the tips still to come, each with its clubs' injury-report times (UTC)"""
+    import datetime as _dt
+    from zoneinfo import ZoneInfo
+    played = {}                     # club -> its game days, in its own time
+    for r in rows:
+        k = _dt.datetime.fromisoformat(r[1].replace("Z", "+00:00"))
+        for t in (r[5][0], r[6][0]):
+            z = ZoneInfo(NBA_TZ.get(t, "America/New_York"))
+            played.setdefault(t, set()).add(k.astimezone(z).date())
+    out = []
+    for r in rows:
+        if r[3] == "post":
+            continue
+        k = _dt.datetime.fromisoformat(r[1].replace("Z", "+00:00"))
+        times = set()
+        for t in (r[5][0], r[6][0]):
+            z = ZoneInfo(NBA_TZ.get(t, "America/New_York"))
+            lk = k.astimezone(z)
+            day = lk.date()
+            early = lk.hour < 17 or (lk.hour == 17 and lk.minute == 0)
+            gd = _dt.datetime.combine(day, _dt.time(10 if early else 13, 15), z)
+            times.add(gd)
+            prev = day - _dt.timedelta(days=1)
+            if prev not in played.get(t, ()):
+                times.add(_dt.datetime.combine(prev, _dt.time(17, 15), z))
+        out.append(["tip", str(r[0]), r[1], "nba", r[5][0], r[6][0],
+                    sorted(x.astimezone(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ") for x in times)])
+    return out
+
+
 def schedule(page):
     """site/schedule.json: every kickoff and first bell on the board, for the
        site's own clock (site/functions/wake.js), which reads it to know when
@@ -189,11 +230,18 @@ def schedule(page):
     # minutes out, so build/nba_cards.py takes a man ESPN has out off the
     # card before the tip. "tip", not "game": the clock's live and final
     # passes read football's feed for a game (Jose, Dec 16, 2026)
+    # Each tip also carries the NBA's injury-report deadlines for its two
+    # clubs, a quarter hour after each, when the league's next report is out
+    # (nba.com/players/injury-report, read Dec 17, 2026): 5 p.m. local the
+    # day before (not when the club plays that day: the second game of a
+    # back-to-back has no day-before report), 1 p.m. local on game day, 10
+    # a.m. for a tip at 5 p.m. local or earlier. The clock wakes
+    # build/nba_news.py at each ("nbarep@<time>"); it reruns the reads only
+    # when the news moved. ["tip", id, start, "nba", away, home, [times]]
     try:
-        for rs in (_j.load(open(os.path.join(D, "site", "nba.json"))).get("days") or {}).values():
-            for r in rs:
-                if r[3] != "post" and r[1]:
-                    out.append(["tip", str(r[0]), r[1], "nba"])
+        days = (_j.load(open(os.path.join(D, "site", "nba.json"))).get("days") or {})
+        rows = [r for rs in days.values() for r in rs if r[1]]
+        out += nba_report_times(rows)
     except (OSError, ValueError):
         pass
     _j.dump(out, open(os.path.join(D, "site", "schedule.json"), "w"), separators=(",", ":"))

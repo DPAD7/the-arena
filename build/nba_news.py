@@ -388,6 +388,9 @@ def main():
         o = (old.get(pid) or {}).get("st")
         if o != v["st"]:
             log.append([J["at"], pid, o, v["st"], v["src"], v["why"]])
+    for pid, v in old.items():
+        if pid not in J["men"] and v.get("club") in {g for x in J["men"].values() for g in [x.get("club")]}:
+            log.append([J["at"], pid, v.get("st"), None, "off the report", ""])
     J["log"] = log
     print("nba news: %d men listed (league %s, ESPN %s, DK hub %s, theScore %s), %d starters, report %s%s" % (
         len(J["men"]), *(J.get("n", {}).get(k, 0) for k in ("nba", "espn", "dk", "score")), len(J["start"]),

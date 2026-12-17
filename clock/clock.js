@@ -10,7 +10,9 @@
                                 10 for a starter named at the last minute --
                                 Thamel had Woods for Sellers at 7:35, Nov 14, 2026)
      the injury report          3:30-7 p.m. ET, each half hour, on each
-                                game's three practice-report days (REPORT_DAYS)
+                                game's three practice-report days (REPORT_DAYS);
+                                the NBA's at each club's report deadlines
+                                (nbarep@, Dec 17, 2026)
      a card or a game running   every ten minutes while it runs (the live passes;
                                 an NFL game's only when ESPN shows a passer the
                                 card does not name, and none once it is final)
@@ -428,6 +430,17 @@ export class Clock {
       const start = Date.parse(r[2]);
       if (!(start > now - 12 * 60 * MIN && start < now + 36 * 60 * MIN)) continue;
       for (const b of BEFORE) out.push({ key: "pre@" + r[1] + "@" + b, at: start - b * MIN });
+      /* an NBA tip: the league's injury-report deadlines for both clubs, a
+         quarter hour after each (5 p.m. local the day before, 1 p.m. local on
+         game day, 10 a.m. for an early tip; worked out per club in
+         build/pagefile.py's schedule()). The key is the instant, so two games
+         with the same deadline share one wake (Jose, Dec 17, 2026: known
+         times, not polling) */
+      if (r[0] === "tip" && Array.isArray(r[6]))
+        for (const iso of r[6]) {
+          const at = Date.parse(iso);
+          if (at > now - 20 * MIN && !out.some(m => m.key === "nbarep@" + iso)) out.push({ key: "nbarep@" + iso, at });
+        }
       // while it runs, a pass every ten minutes on the ten-minute grid
       const span = r[0] === "card" ? CARD_MS : (r[3] === "nfl" ? GAME_MS : 0);
       // a game already final has no live passes left (Oct 12, 2026)

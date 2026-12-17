@@ -897,6 +897,7 @@ def main():
             watch_nba()
         if want["other"]:
             log("moments with nothing to do: " + ", ".join(want["other"]))
+        sys.stdout.flush()
         os._exit(0)          # no interpreter shutdown to get stuck in
 
     # a report window beside a live pass: watch_news.py first, deploying what
