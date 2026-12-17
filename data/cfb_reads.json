@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T22:05:00Z",
+ "at": "2026-12-17T23:02:23Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -7,64 +7,6 @@
   "ptd2": "model 70%+ with an ESPN line"
  },
  "reads": {
-  "401874403": {
-   "away": "KENN",
-   "home": "TLSA",
-   "kick": "2026-12-15T22:30Z",
-   "ml": {
-    "pick": "TLSA",
-    "p": 0.694885,
-    "call": null,
-    "why": [
-     "Margin rating: TLSA +1.9, KENN -3.9",
-     "Points per game: TLSA 32.5, KENN 25.0",
-     "Points allowed per game: TLSA 24.4, KENN 27.7",
-     "KENN is starting a backup QB"
-    ],
-    "qbs": [
-     "Landon Varnes",
-     "Baylor Hayes"
-    ]
-   },
-   "h2h": {
-    "pick": "Baylor Hayes",
-    "pick_id": "5224011",
-    "team": "TLSA",
-    "p": 0.635543,
-    "call": null,
-    "has_line": true,
-    "qbs": [
-     [
-      "5382898",
-      "Landon Varnes"
-     ],
-     [
-      "5224011",
-      "Baylor Hayes"
-     ]
-    ]
-   },
-   "ptd": {
-    "5224011": {
-     "name": "Baylor Hayes",
-     "team": "TLSA",
-     "p1": 0.825265,
-     "take1": false,
-     "p2": 0.571159,
-     "take2": false,
-     "has_line": true
-    },
-    "5382898": {
-     "name": "Landon Varnes",
-     "team": "KENN",
-     "p1": 0.746155,
-     "take1": false,
-     "p2": 0.453272,
-     "take2": false,
-     "has_line": true
-    }
-   }
-  },
   "401874404": {
    "away": "BUFF",
    "home": "UNT",
@@ -222,18 +164,18 @@
     "4869991": {
      "name": "Caden Veltkamp",
      "team": "FAU",
-     "p1": 0.895812,
+     "p1": 0.898905,
      "take1": false,
-     "p2": 0.719817,
+     "p2": 0.726804,
      "take2": true,
      "has_line": true
     },
     "5079619": {
      "name": "Kalieb Osborne",
      "team": "CONN",
-     "p1": 0.797352,
+     "p1": 0.802724,
      "take1": false,
-     "p2": 0.548185,
+     "p2": 0.556817,
      "take2": false,
      "has_line": true
     }
@@ -477,8 +419,8 @@
    "kick": "2026-12-20T00:30Z",
    "ml": {
     "pick": "MIA",
-    "p": 0.751798,
-    "call": "take",
+    "p": 0.74034,
+    "call": null,
     "why": [
      "Rushing yards allowed per game: MIA 77, TTU 127",
      "Points allowed per game: MIA 21.3, TTU 25.4",
@@ -628,18 +570,18 @@
     "5074245": {
      "name": "Broc Lowry",
      "team": "WMU",
-     "p1": 0.574716,
+     "p1": 0.566487,
      "take1": false,
-     "p2": 0.279679,
+     "p2": 0.2727,
      "take2": false,
      "has_line": true
     },
     "5148803": {
      "name": "Brad Jackson",
      "team": "TXST",
-     "p1": 0.865901,
+     "p1": 0.861954,
      "take1": false,
-     "p2": 0.625582,
+     "p2": 0.617369,
      "take2": false,
      "has_line": true
     }
