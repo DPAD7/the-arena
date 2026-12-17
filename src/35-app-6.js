@@ -1808,7 +1808,7 @@
             list(whyHd, why) + extra + (note ? '<div class="gpnote">' + note + "</div>" : "") + "</div>";
         }
       }
-      if (foot) h += footBody(sg, cellOf, chip, paid);
+      if (foot) h += footBody(sg, cellOf, chip, paid, E);
       else if (sp === "nba") {
         var panes = window.nbPanes(card) || [];
         h += '<div class="gpsep"></div>' + (panes.length && E && E.pnote ? '<div class="gpnote gpnote--props">' + esc(E.pnote) + "</div>" : "") +
@@ -1854,7 +1854,7 @@
       });
     };
     /* football's markets: the two passers head to head, then the touchdowns */
-    var footBody = function (sg, cellOf, chip, paid) {
+    var footBody = function (sg, cellOf, chip, paid, E) {
       var h = '<div class="gpsep"></div>';
       var hh = pr.h2h || [], hHas = has(hh[0]) || has(hh[1]), lean = {};
       ["away", "home"].forEach(function (w) { var c = cellOf("H2H", w).c; if (c === "take" || c === "lean") lean.h2h = w; });
@@ -1920,13 +1920,29 @@
         var d = side[w], who = famName(d.qb), pl = (pr.ptd || [])[w === "away" ? 0 : 1] || [], al = (pr.atd || [])[w === "away" ? 0 : 1] || [];
         var td = function (m, slot, leg, sp2) {
           var x = cellOf(m, w), ph = has(slot) ? price(slot, leg, false) : '<span class="ghost" aria-hidden="true"></span>';
-          var tap = x.c === "take" && m !== "RTD1" ? ' data-tdwhy="' + w + ":" + m + '"' : "";
+          var tap = x.c === "take" || (m === "RTD1" && x.c === "lean") ? ' data-tdwhy="' + w + ":" + m + '"' : "";
           return '<div class="gptc' + (sp2 ? " sp" : "") + '">' + paid(ph, x) + chip(x, ph, tap) + "</div>";
         };
         h += '<div class="gptrow"><span class="gptfc"><img class="gpface" src="' + faceDir + esc(d.qid) + '.png" alt=""><small>' + esc(who).toUpperCase() + "</small></span>" +
           td("PTD1", pl[0], who + " 1+ PTD") + td("PTD2", pl[1], who + " 2+ PTD") + td("RTD1", al[0], who + " 1+ ATD", true) + "</div>";
       });
       h += "</div>";
+      /* the rushing TD read's cap and its blind test (build/rush_td.py, Dec 16, 2026) */
+      if (E && E.rnote) h += '<div class="gpnote gpnote--props">' + esc(E.rnote) + "</div>";
+      /* the rushing TD read's reasons, when its word is tapped: our model
+         against the price's own %, and what it stands on */
+      if (st.tdwhy && /^(away|home):RTD1$/.test(st.tdwhy)) {
+        var rw = st.tdwhy.split(":")[0], rx = cellOf("RTD1", rw);
+        if (rx.c === "take" || rx.c === "lean") {
+          var rs = ((pr.atd || [])[rw === "away" ? 0 : 1] || [])[0], rn = num((rs || [])[0]);
+          var rb = isNaN(rn) ? null : rn < 0 ? -rn / (-rn + 100) : 100 / (rn + 100), rname = famName(side[rw].qb);
+          h += '<div class="gpbox gpml3"><div class="gpchd"><b class="gpc gpc--' + rx.c + '">' + TKW[rx.c] + "</b><span>" + esc(rname) + " 1+ rushing TD</span></div>" +
+            '<table class="gpvs3"><tr><th></th><th>' + esc(rname).toUpperCase() + "</th></tr>" +
+            (rx.p != null ? '<tr><td>Our model</td><td class="pk">' + Math.round(rx.p) + "</td></tr>" : "") +
+            (rb != null ? '<tr><td>Book</td><td class="pk">' + Math.round(100 * rb) + "</td></tr>" : "") + "</table>" +
+            list("Why", ((E && E.rwhy) || {})[rw] || []) + "</div>";
+        }
+      }
       /* the reason under a TAKE, when its word is tapped */
       if (st.tdwhy && /^(away|home):PTD[12]$/.test(st.tdwhy)) {
         var tw = st.tdwhy.split(":"), ws = tw[0], wm = tw[1], wn = wm === "PTD1" ? 1 : 2, rd = (sg.tdread || {})[ws] || {};

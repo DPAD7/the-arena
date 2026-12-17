@@ -4463,6 +4463,7 @@
   .gptw { white-space: nowrap; overflow: hidden; box-sizing: border-box; cursor: default; }
   .gptw--take { background: #17c257; color: #000; cursor: pointer; } .gptw--heavy { background: #ff9f0a; color: #000; cursor: pointer; }
   .gptw--lean { background: #e3b341; color: #000; } .gptw--coin { background: #2c2c2e; color: #aeaeb2; font-size: 10px; }
+  .gptw[data-tdwhy] { cursor: pointer; }
   .gptw--pass { background: #2c2c2e; color: #8e8e93; } .gptw--long { background: #2c2c2e; color: #76CE4F; font-size: 10px; cursor: pointer; }
   .gptc.gold button.price { outline: 3px solid #e3b341; outline-offset: 2px; }
   /* no model behind the price: said, not left blank (Dec 16, 2026) */

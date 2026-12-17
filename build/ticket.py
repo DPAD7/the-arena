@@ -46,7 +46,15 @@
      PTD2  TAKE where the tested 2+ rule fires (NFL rules, CFB 70%+), else PASS.
      KO, SUB, DEC  build/ufc_model.py's read, only where its blind test beat
                   the books' closing method prices; otherwise none (NO READ)
-     RTD1  no model: none.
+     RTD1  build/rush_td.py's chance he runs one in against the price's own %
+           (data/rush_td_reads.json, the card's own passer): TAKE at the
+           edge its blind test against the books' closing prices allowed
+           (data/models/rush_td.json "calls": NFL only, where it beat the
+           close and its bets paid in 2021-23 and since 2024), LEAN at the
+           edge where TAKE is not allowed (college: no archive of prices to
+           beat), else PASS; no price or no read: none. The cap and why are
+           said under the touchdowns (rnote), and each passer's reasons ride
+           in rwhy.
 
    A game keeps the entry it had at kickoff (prices and calls frozen), and is
    graded once it is final: football and NBA off ESPN's box score (the
@@ -111,9 +119,47 @@ def row(m, s, who, slot, call, p=None):
 
 
 # ------------------------------------------------------------- football ---
+def rush_note(lg, MR):
+    """the rushing TD read's cap and its test, said under the touchdowns"""
+    m = (MR.get("leagues") or {}).get(lg) or {}
+    c, t = m.get("calls") or {}, ((m.get("test") or {}).get("test") or {})
+    pr = t.get("priced") or {}
+    if not pr:
+        return ""
+    yrs = "2024-26" if lg == "nfl" else "2026"
+    s = ("1+ rushing TD: our model against the price. Blind test %s (%s %s starters with a price), log loss, lower is better: ours %.3f, the closing price %.3f, his season rate %.3f. " %
+         (yrs, format(pr["n"], ","), "NFL" if lg == "nfl" else "college", pr["model"]["logloss"], pr["close"]["logloss"], pr["naive"]["logloss"]))
+    if c.get("take"):
+        tk = c["take"]
+        s += ("TAKE when we are %d+ points over the price: %d of %d won since 2024, %+.1f units at the close (2021-23: %d of %d, %+.1f)." %
+              (round(100 * tk["edge"]), tk["test"]["won"], tk["test"]["n"], tk["test"]["units"], tk["val"]["won"], tk["val"]["n"], tk["val"]["units"]))
+    else:
+        b = next((x for x in (t.get("bets") or []) if abs(x["edge"] - c.get("lean_edge", 0)) < 1e-9), None)
+        s += ("It does not beat the closing price%s, so it never says TAKE; LEAN when we are %d+ points over it%s." %
+              (" (college has no price archive; held against the board's own %s prices of 2026)" % format(pr["n"], ",") if lg == "cfb" else "",
+               round(100 * c.get("lean_edge", 0.02)),
+               (": %d of %d won there, %+.1f units" % (b["won"], b["n"], b["units"])) if b and b.get("n") else ""))
+    return s
+
+
+def rush_call(p, o, c):
+    b = implied(o)
+    if p is None or b is None:
+        return "none"
+    gap = p - b
+    if c.get("take") and gap >= c["take"]["edge"]:
+        return "take"
+    if gap >= c.get("lean_edge", 1):
+        return "lean"
+    return "pass"
+
+
 def football(page, P, S):
     out = {}
     C = load("data", "cfb_reads.json").get("reads", {})
+    RR = load("data", "rush_td_reads.json").get("games") or {}
+    MR = load("data", "models", "rush_td.json")
+    RN = {lg: rush_note(lg, MR) for lg in ("nfl", "cfb")}
     for lg, name in (("nfl", "SCHED"), ("cfb", "CFB")):
         mlidx = [9, 10, 11, 12] if lg == "nfl" else [10, 11, 12, 13]
         for g in rows_of(page, name):
@@ -157,6 +203,9 @@ def football(page, P, S):
                     rows.append(row("H2H", w, qb[w][0], hh[i] if i < len(hh) else None, call, round(100 * p, 1) if mine and p is not None else None))
             # TDs
             td = sg.get("tdread") or {}
+            rr = (RR.get(gid) or {}).get("men") or {}
+            rc = (((MR.get("leagues") or {}).get(lg) or {}).get("calls") or {})
+            rwhy = {}
             for i, w in enumerate(("away", "home")):
                 rd = td.get(w) or {}
                 lad = ((pr.get("ptd") or [[], []])[i] or []) if len(pr.get("ptd") or []) > i else []
@@ -176,9 +225,15 @@ def football(page, P, S):
                 c2 = "take" if (rd.get("two") or {}).get("take") else "pass" if sg else "none"
                 rows.append(row("PTD1", w, qb[w][0], s1, c1, round(100 * p1, 1) if p1 is not None else None))
                 rows.append(row("PTD2", w, qb[w][0], s2, c2, None))
-                rows.append(row("RTD1", w, qb[w][0], run[0] if run else None, "none", None))
+                rm = rr.get(qb[w][1]) or {}
+                pr_ = rm.get("p")
+                ro = (run[0] if run else None)
+                rows.append(row("RTD1", w, qb[w][0], ro, rush_call(pr_, (ro or [None])[0], rc) if rc else "none",
+                                None if pr_ is None else round(100 * pr_, 1)))
+                if rm.get("why"):
+                    rwhy[w] = rm["why"]
             out[gid] = {"sp": lg, "kick": kick, "away": g[3], "home": g[4], "qid": {w: qb[w][1] for w in qb},
-                        "mlp": (model if side else None), "rows": rows}
+                        "mlp": (model if side else None), "rows": rows, "rnote": RN.get(lg) or "", "rwhy": rwhy}
     return out
 
 

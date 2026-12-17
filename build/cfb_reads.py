@@ -182,6 +182,98 @@ def parse_ptd(d, odds, fbs):
     return rows
 
 
+def parse_rtd(d, odds, fbs):
+    """The rushing touchdown history (build/rush_td.py, Dec 16, 2026): one row
+       per team with a passer -- the man who threw most (as parse_ptd), his
+       carries, rush yards and rush TDs, his carries from inside the 5, the
+       team's carries, rush TDs and carries from inside the 5, its red-zone
+       trips (a drive with a snap inside the 20) and drives. ESPN counts a
+       college sack as a carry; that is left as it is. A carry is the
+       passer's when ESPN's play text names him the way that game's own
+       box score does -- "Jalen Milroe run", "Milroe,Jalen rush", or, from
+       2025, "#4 J.Milroe rush" (his number and initial) -- within one
+       game's own plays, never across games."""
+    h = d.get("header", {})
+    comp = (h.get("competitions") or [{}])[0]
+    if not comp.get("status", {}).get("type", {}).get("completed", True):
+        return []
+    yr = h.get("season", {}).get("year")
+    cs = comp.get("competitors", [])
+    if len(cs) != 2 or yr not in fbs or not all(c["team"]["id"] in fbs[yr] for c in cs):
+        return []
+    box = {p["team"]["id"]: p for p in d.get("boxscore", {}).get("players", [])}
+    home = next(c for c in cs if c["homeAway"] == "home")
+    away = next(c for c in cs if c["homeAway"] == "away")
+    sp_home, ou = line(odds, home["team"].get("abbreviation", ""), away["team"].get("abbreviation", "")) if odds is not None else (np.nan, np.nan)
+    drives = (d.get("drives") or {}).get("previous") or []
+    indoor = (((d.get("gameInfo") or {}).get("venue") or {}).get("indoor"))
+    rows = []
+    for c in cs:
+        o = away if c is home else home
+        tid = c["team"]["id"]
+        st = {s["name"]: s for s in box.get(tid, {}).get("statistics", [])}
+        pas, rus = st.get("passing"), st.get("rushing")
+        if not pas or not pas.get("athletes"):
+            continue
+        best = None
+        for a in pas["athletes"]:
+            v = dict(zip(pas["labels"], a["stats"]))
+            try:
+                att = int(v["C/ATT"].split("/")[1])
+            except Exception:
+                continue
+            if best is None or att > best[0]:
+                best = (att, a["athlete"]["id"], a["athlete"]["displayName"], a["athlete"])
+        if not best:
+            continue
+        att, qid, qname, ath = best
+        fn, ln, jn = ath.get("firstName") or "", ath.get("lastName") or "", str(ath.get("jersey") or "")
+        tags = [qname + " run", qname + " rush", qname + " scramble"]
+        if fn and ln:
+            tags += ["%s,%s rush" % (ln, fn), "%s,%s scramble" % (ln, fn)]
+            if jn:
+                tags += ["#%s %s.%s rush" % (jn, fn[0], ln), "#%s %s.%s scramble" % (jn, fn[0], ln)]
+        q_car = q_yds = q_td = t_car = t_td = 0
+        for a in (rus or {}).get("athletes", []):
+            v = dict(zip(rus["labels"], a["stats"]))
+            car, yds, td = _i(v.get("CAR")), _i(v.get("YDS")), _i(v.get("TD"))
+            t_car += car
+            t_td += td
+            if a["athlete"]["id"] == qid:
+                q_car, q_yds, q_td = car, yds, td
+        q_gl = t_gl = rz = nd = 0
+        for dv in drives:
+            if str((dv.get("team") or {}).get("id")) != str(tid):
+                continue
+            nd += 1
+            inrz = False
+            for p in dv.get("plays") or []:
+                s = p.get("start") or {}
+                ytg = s.get("yardsToEndzone")
+                if not isinstance(ytg, (int, float)) or str((s.get("team") or {}).get("id")) != str(tid):
+                    continue
+                if ytg <= 20 and "kick" not in (p.get("type") or {}).get("text", "").lower():
+                    inrz = True
+                tx = (p.get("type") or {}).get("text", "")
+                if ytg <= 5 and tx in ("Rush", "Rushing Touchdown"):
+                    t_gl += 1
+                    if any(t in (p.get("text") or "") for t in tags):
+                        q_gl += 1
+            rz += inrz
+        try:
+            pts, opts = float(c.get("score")), float(o.get("score"))
+        except Exception:
+            continue
+        rows.append(dict(
+            eid=h["id"], date=comp["date"], season=yr, stype=h["season"].get("type", 2), week=h.get("week") or 0,
+            team=tid, opp=o["team"]["id"], ha=("N" if comp.get("neutralSite") else ("H" if c is home else "A")),
+            conf=bool(comp.get("conferenceCompetition")), qb=qid, qb_name=qname, att=att,
+            q_car=q_car, q_yds=q_yds, q_rtd=q_td, q_gl=q_gl, t_car=t_car, t_rtd=t_td, t_gl=t_gl, rz=rz, drives=nd,
+            pts=pts, opp_pts=opts, indoor=(np.nan if indoor is None else float(bool(indoor))),
+            spread=(sp_home if c is home else -sp_home) if sp_home == sp_home else np.nan, total=ou))
+    return rows
+
+
 def parse_h2h(d, odds, fbs):
     """research h2h/build_h2h.team_games for one summary (both sides or nothing)."""
     h = d.get("header", {})
@@ -566,8 +658,11 @@ def predict(m, F):
 
 def load_hist():
     H = {}
-    for k in ("ptd", "h2h", "ml"):
-        g = pd.read_parquet(os.path.join(HIST, k + ".parquet"))
+    for k in ("ptd", "h2h", "ml", "rtd"):
+        f = os.path.join(HIST, k + ".parquet")
+        if k == "rtd" and not os.path.exists(f):
+            continue           # the rushing history (build/rush_td.py) is optional here
+        g = pd.read_parquet(f)
         g["date"] = pd.to_datetime(g["date"], utc=True)
         H[k] = g
     H["seen"] = json.load(open(os.path.join(HIST, "seen.json")))
@@ -635,7 +730,7 @@ def append_new(H, events, season, dry=False):
 
     with ThreadPoolExecutor(8) as ex:
         got = list(ex.map(one, todo))
-    new = {"ptd": [], "h2h": [], "ml": []}
+    new = {"ptd": [], "h2h": [], "ml": [], "rtd": []}
     done = list(skip)
     for eid, d, od in got:
         if d is None:
@@ -643,9 +738,11 @@ def append_new(H, events, season, dry=False):
         new["ptd"] += parse_ptd(d, od, fbs)
         new["h2h"] += parse_h2h(d, od, fbs)
         new["ml"] += parse_ml(d, rank.get(eid), fbs)
+        if "rtd" in H:
+            new["rtd"] += parse_rtd(d, od, fbs)
         done.append(eid)
     for k, rows in new.items():
-        if rows:
+        if rows and k in H:
             n = pd.DataFrame(rows)
             n["date"] = pd.to_datetime(n["date"], utc=True)
             g = pd.concat([H[k], n], ignore_index=True).drop_duplicates(["eid", "team"], keep="last")
@@ -659,7 +756,9 @@ def append_new(H, events, season, dry=False):
 
 
 def save_hist(H):
-    for k in ("ptd", "h2h", "ml"):
+    for k in ("ptd", "h2h", "ml", "rtd"):
+        if k not in H:
+            continue
         H[k].to_parquet(os.path.join(HIST, k + ".parquet"), compression="zstd", index=False)
     json.dump(H["seen"], open(os.path.join(HIST, "seen.json"), "w"), separators=(",", ":"))
     json.dump({str(k): sorted(v) for k, v in sorted(H["fbs"].items())}, open(os.path.join(HIST, "fbs.json"), "w"), separators=(",", ":"))
