@@ -444,7 +444,7 @@ FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "nb
         "alerts.py", "lineups.py", "qbwire.py", "anim_rebuild.py", "guard.py", "qb_search.py",
         "qb_clips.py", "ask_fold.py", "networks.py", "birthdays.py", "faces.py", "mirror.py", "face_frame.py",
         "records_mma.py", "ufc_records.py", "bfo_odds.py", "h2h_week.py", "nfl_reads.py",
-        "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_reads.py", "nba_box.py", "nba_props_grade.py", "nba_props.py", "ticket.py", "log_reads.py", "covered.py")
+        "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_reads.py", "nba_box.py", "nba_bp_prices.py", "nba_props_grade.py", "nba_props.py", "ticket.py", "log_reads.py", "covered.py")
 # (out of the list, Oct 12, 2026: score_watch.py -- SCORE_WATCH is off on the
 # page, so what it wrote was never drawn; ptd10.py -- it wrote only a picks
 # note into the gitignored notes/, against the standing no-picks order)
@@ -456,6 +456,8 @@ PREGAME = ("nba.py", "nba_final.py", "news.py", "wire.py", "depth.py", "starters
            "fill_fights.py", "dk_kicks.py", "dk_settle.py", "books.py", "alerts.py", "lineups.py", "guard.py", "h2h_week.py", "nfl_reads.py",
            "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_reads.py", "nba_box.py", "nba_props_grade.py", "nba_props.py", "ticket.py", "log_reads.py")
 # nba_box.py reads each NBA final's box score into data/nba_box/; then
+# nba_bp_prices.py (FULL only) keeps DraftKings' closing player lines off
+# BettingPros for each day since the last kept one (data/nba_bp/), and
 # nba_props_grade.py holds the prop read frozen at each tip against the books'
 # kept prices (data/nba_prices/) and says which markets may TAKE; then
 # nba_props.py reads every man on the cards still to tip, and ticket.py puts a
