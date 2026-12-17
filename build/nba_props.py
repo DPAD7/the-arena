@@ -128,7 +128,7 @@ K_L3 = 30.0
 # back-to-back, and whether he starts tonight (the confirmed lineup; past
 # games, the box score's starter). Appended to both fits; NBA_NEWS=0 leaves
 # them out (the test without them)
-NEWS = os.environ.get("NBA_NEWS", "0") == "1"
+NEWS = os.environ.get("NBA_NEWS", "1") == "1"
 GRP = ["soft", "ankle", "knee", "back", "illness", "rest"]
 NFEAT = ["q", "doubt", "prob"] + ["g_" + g for g in GRP] + ["bk_" + g for g in GRP[:5]] + ["travel", "b2b_road", "start_now"]
 if NEWS:

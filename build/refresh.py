@@ -10,6 +10,10 @@
      pre@<id>@<120|60|30>          before a kickoff or first bell: the reads
                                    that must be fresh (PREGAME)
      report@<YYYY-MM-DD> <mins>    the NFL injury-report window: watch_news.py
+     nbarep@<ISO time>             an NBA club's injury-report deadline, a
+                                   quarter hour on: nba_news.py --watch, which
+                                   reruns the NBA reads and deploys only when
+                                   the news moved
      live@<id>@<ms>                a card or a game being played
      final@<id>, dayend@<date>     a game over, the day's last final
 
@@ -444,7 +448,7 @@ FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "nb
         "alerts.py", "lineups.py", "qbwire.py", "anim_rebuild.py", "guard.py", "qb_search.py",
         "qb_clips.py", "ask_fold.py", "networks.py", "birthdays.py", "faces.py", "mirror.py", "face_frame.py",
         "records_mma.py", "ufc_records.py", "bfo_odds.py", "h2h_week.py", "nfl_reads.py",
-        "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_reads.py", "nba_box.py", "nba_bp_prices.py", "nba_props_grade.py", "nba_props.py", "ticket.py", "log_reads.py", "covered.py")
+        "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_bp_prices.py", "nba_props_grade.py", "nba_props.py", "ticket.py", "log_reads.py", "covered.py")
 # (out of the list, Oct 12, 2026: score_watch.py -- SCORE_WATCH is off on the
 # page, so what it wrote was never drawn; ptd10.py -- it wrote only a picks
 # note into the gitignored notes/, against the standing no-picks order)
@@ -454,7 +458,10 @@ FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "nb
 # order as FULL.
 PREGAME = ("nba.py", "nba_final.py", "news.py", "wire.py", "depth.py", "starters.py", "dk_people.py", "fill_week.py", "nba_cards.py", "close_prices.py",
            "fill_fights.py", "dk_kicks.py", "dk_settle.py", "books.py", "alerts.py", "lineups.py", "guard.py", "h2h_week.py", "nfl_reads.py",
-           "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_reads.py", "nba_box.py", "nba_props_grade.py", "nba_props.py", "ticket.py", "log_reads.py")
+           "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_props_grade.py", "nba_props.py", "ticket.py", "log_reads.py")
+# nba_news.py reads the NBA's game-day news first (the league's injury
+# report, ESPN, the DraftKings hub, theScore, NBA.com's starting fives) into
+# data/nba_news.json, which nba_reads.py and nba_props.py read (Dec 17, 2026);
 # nba_box.py reads each NBA final's box score into data/nba_box/; then
 # nba_bp_prices.py (FULL only) keeps DraftKings' closing player lines off
 # BettingPros for each day since the last kept one (data/nba_bp/), and
@@ -781,7 +788,7 @@ def given_moments():
 def read_moments(keys):
     """What the clock's keys ask for: {"sweep": [...], "pre": [(id, mins)],
        "report": bool, "live": [id], "final": [id], "dayend": bool, "ranks": [...]}"""
-    want = {"sweep": [], "pre": [], "report": False, "live": [], "final": [], "dayend": False,
+    want = {"sweep": [], "pre": [], "report": False, "nbarep": False, "live": [], "final": [], "dayend": False,
             "ranks": [], "other": []}
     for k in keys:
         kind, _, rest = k.partition("@")
@@ -800,6 +807,8 @@ def read_moments(keys):
                 want["other"].append(k)
         elif kind == "report":
             want["report"] = True
+        elif kind == "nbarep":
+            want["nbarep"] = True
         elif kind == "live":
             want["live"].append(rest.rpartition("@")[0] or rest)
         elif kind == "final":
@@ -873,7 +882,7 @@ def main():
 
     if CHECK:
         # sweep.yml asks before it installs anything: 0 is due, 78 is not
-        due = busy or want["report"] or (fallback and report_window(seen, mark=False))
+        due = busy or want["report"] or want["nbarep"] or (fallback and report_window(seen, mark=False))
         print("due" if due else "nothing due")
         sys.stdout.flush()
         os._exit(0 if due else 78)
@@ -884,6 +893,8 @@ def main():
         # specific rules to this"). watch_news.py deploys what it changes.
         if want["report"] or (fallback and report_window(seen, mark=not DRY)):
             watch_news()
+        if want["nbarep"]:
+            watch_nba()
         if want["other"]:
             log("moments with nothing to do: " + ", ".join(want["other"]))
         os._exit(0)          # no interpreter shutdown to get stuck in
@@ -893,6 +904,10 @@ def main():
     # read the same and more (Oct 12, 2026)
     if want["report"] and not (full or pregame):
         watch_news()
+    # an NBA report deadline beside a live pass; a sweep or a pregame pass
+    # runs nba_news.py with the rest
+    if want["nbarep"] and not (full or pregame):
+        watch_nba()
     START = fingerprint()
     log("due: " + "; ".join(
         (["sweep " + ", ".join(want["sweep"])] if want["sweep"] else []) +
@@ -1003,6 +1018,19 @@ def watch_news():
     if DRY:
         return
     r = subprocess.run([sys.executable, D + "/build/watch_news.py"], capture_output=True, text=True, cwd=D)
+    for line in (r.stdout + r.stderr).strip().splitlines()[-8:]:
+        log("   " + line)
+
+
+def watch_nba():
+    """the NBA's injury report at a club's deadline: nba_news.py reruns the
+       NBA reads and deploys only when someone's status moved"""
+    if PLAN:
+        log("nba report deadline: would run nba_news --watch")
+        return
+    if DRY:
+        return
+    r = subprocess.run([sys.executable, D + "/build/nba_news.py", "--watch"], capture_output=True, text=True, cwd=D)
     for line in (r.stdout + r.stderr).strip().splitlines()[-8:]:
         log("   " + line)
 

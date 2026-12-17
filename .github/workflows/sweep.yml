@@ -2,7 +2,7 @@
 #
 # The site's clock starts it and names the moments it is for in the "moments"
 # input (clock/clock.js keys: sweep@<date> <h>, pre@<id>@<120|60|30>,
-# report@<date> <mins>, live@<id>@<ms>); refresh.py serves those as given.
+# report@<date> <mins>, nbarep@<time>, live@<id>@<ms>); refresh.py serves those as given.
 # With none named it decides for itself, as the LaunchAgent's copy did: three
 # sweeps a day, 120/60/30 minutes before each kickoff and first bell, the
 # injury-report window, a card or game running (Oct 12, 2026).
@@ -91,7 +91,8 @@ jobs:
         if: steps.due.outputs.due == '1'
         # playwright drives the runner's own Chrome for build/look.py, so no
         # browser is downloaded
-        run: pip install --quiet curl_cffi cryptography playwright pillow pandas numpy pyarrow scikit-learn==1.9.0 "opencv-python-headless<5"
+        # pdfplumber reads the NBA's injury report (build/nba_inj.py)
+        run: pip install --quiet curl_cffi cryptography playwright pillow pandas numpy pyarrow scikit-learn==1.9.0 "opencv-python-headless<5" pdfplumber
 
       - name: The register, and somewhere to write
         if: steps.due.outputs.due == '1'
