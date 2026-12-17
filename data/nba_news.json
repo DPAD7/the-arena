@@ -1,5 +1,5 @@
 {
-"at": "2026-12-17T18:15Z",
+"at": "2026-12-17T19:15Z",
 "games": [
 "401910130",
 "401910131",
@@ -1017,6 +1017,94 @@ null,
 null,
 "off the report",
 ""
+],
+[
+"2026-12-17T19:15Z",
+"4397689",
+null,
+"out",
+"nba",
+"G League - On Assignment"
+],
+[
+"2026-12-17T19:15Z",
+"5242496",
+"questionable",
+"probable",
+"nba",
+"Injury/Illness - Left Neck Stiffness / Soreness"
+],
+[
+"2026-12-17T19:15Z",
+"4848625",
+null,
+"out",
+"nba",
+"G League - On Assignment"
+],
+[
+"2026-12-17T19:15Z",
+"2991139",
+"available",
+"out",
+"nba",
+"Trade Pending"
+],
+[
+"2026-12-17T19:15Z",
+"4898010",
+null,
+"out",
+"nba",
+"G League - Two-Way"
+],
+[
+"2026-12-17T19:15Z",
+"3936099",
+"available",
+"out",
+"nba",
+"Trade Pending"
+],
+[
+"2026-12-17T19:15Z",
+"4565698",
+"out",
+"available",
+"nba",
+"G League - Two-Way"
+],
+[
+"2026-12-17T19:15Z",
+"3150844",
+"questionable",
+"out",
+"score",
+"Left Knee Soreness"
+],
+[
+"2026-12-17T19:15Z",
+"5105555",
+null,
+"out",
+"nba",
+"G League - Two-Way"
+],
+[
+"2026-12-17T19:15Z",
+"4433607",
+"out",
+"available",
+"nba",
+"G League - On Assignment"
+],
+[
+"2026-12-17T19:15Z",
+"4066648",
+"available",
+"out",
+"nba",
+"Trade Pending"
 ]
 ],
 "men": {
@@ -1047,7 +1135,8 @@ null,
 "2530530": {
 "all": {
 "espn": "questionable",
-"nba": "questionable"
+"nba": "questionable",
+"score": "questionable"
 },
 "club": "IND",
 "grp": "soft",
@@ -1080,13 +1169,14 @@ null,
 "2991139": {
 "all": {
 "espn": "questionable",
+"nba": "out",
 "score": "questionable"
 },
 "club": "DEN",
-"grp": "other",
+"grp": "none",
 "src": "nba",
-"st": "available",
-"why": ""
+"st": "out",
+"why": "Trade Pending"
 },
 "2991235": {
 "all": {
@@ -1189,12 +1279,12 @@ null,
 "3150844": {
 "all": {
 "espn": "out",
-"score": "questionable"
+"score": "out"
 },
 "club": "BKN",
 "grp": "knee",
 "src": "score",
-"st": "questionable",
+"st": "out",
 "why": "Left Knee Soreness"
 },
 "3907387": {
@@ -1258,13 +1348,14 @@ null,
 "3936099": {
 "all": {
 "espn": "questionable",
+"nba": "out",
 "score": "questionable"
 },
 "club": "DEN",
-"grp": "other",
+"grp": "none",
 "src": "nba",
-"st": "available",
-"why": ""
+"st": "out",
+"why": "Trade Pending"
 },
 "3975": {
 "all": {
@@ -1348,13 +1439,14 @@ null,
 "4066648": {
 "all": {
 "espn": "questionable",
+"nba": "out",
 "score": "questionable"
 },
 "club": "DEN",
-"grp": "other",
+"grp": "none",
 "src": "nba",
-"st": "available",
-"why": ""
+"st": "out",
+"why": "Trade Pending"
 },
 "4222252": {
 "all": {
@@ -1449,15 +1541,25 @@ null,
 "4396993": {
 "all": {
 "dk": "questionable",
-"espn": "questionable",
+"espn": "out",
 "nba": "out",
-"score": "questionable"
+"score": "out"
 },
 "club": "IND",
 "grp": "soft",
 "src": "nba",
 "st": "out",
 "why": "Injury/Illness - Left Hamstring Tightness / Soreness"
+},
+"4397689": {
+"all": {
+"nba": "out"
+},
+"club": "CHI",
+"grp": "none",
+"src": "nba",
+"st": "out",
+"why": "G League - On Assignment"
 },
 "4411057": {
 "all": {
@@ -1640,22 +1742,22 @@ null,
 },
 "4433607": {
 "all": {
-"nba": "out"
+"nba": "available"
 },
 "club": "DEN",
 "grp": "none",
 "src": "nba",
-"st": "out",
+"st": "available",
 "why": "G League - On Assignment"
 },
 "4565698": {
 "all": {
-"nba": "out"
+"nba": "available"
 },
 "club": "DEN",
 "grp": "none",
 "src": "nba",
-"st": "out",
+"st": "available",
 "why": "G League - Two-Way"
 },
 "4566434": {
@@ -1866,6 +1968,16 @@ null,
 "st": "out",
 "why": "Injury/Illness - Left Foot Fracture"
 },
+"4848625": {
+"all": {
+"nba": "out"
+},
+"club": "CHI",
+"grp": "none",
+"src": "nba",
+"st": "out",
+"why": "G League - On Assignment"
+},
 "4871141": {
 "all": {
 "dk": "out",
@@ -1903,6 +2015,16 @@ null,
 "src": "nba",
 "st": "out",
 "why": "Injury/Illness - Left Great toe surgery"
+},
+"4898010": {
+"all": {
+"nba": "out"
+},
+"club": "CHI",
+"grp": "none",
+"src": "nba",
+"st": "out",
+"why": "G League - Two-Way"
 },
 "4914336": {
 "all": {
@@ -2008,13 +2130,14 @@ null,
 "5095151": {
 "all": {
 "espn": "out",
+"nba": "out",
 "score": "out"
 },
 "club": "CHI",
 "grp": "other",
-"src": "score",
+"src": "nba",
 "st": "out",
-"why": "Right Hand"
+"why": "Injury/Illness - Right Metacarpal Fracture"
 },
 "5101845": {
 "all": {
@@ -2049,6 +2172,16 @@ null,
 "st": "out",
 "why": "Left Foot Surgery"
 },
+"5105555": {
+"all": {
+"nba": "out"
+},
+"club": "CHI",
+"grp": "none",
+"src": "nba",
+"st": "out",
+"why": "G League - Two-Way"
+},
 "5105571": {
 "all": {
 "dk": "out",
@@ -2074,9 +2207,9 @@ null,
 "5105806": {
 "all": {
 "dk": "questionable",
-"espn": "questionable",
+"espn": "out",
 "nba": "out",
-"score": "questionable"
+"score": "out"
 },
 "club": "DAL",
 "grp": "knee",
@@ -2158,7 +2291,7 @@ null,
 "dk": "questionable",
 "espn": "out",
 "nba": "out",
-"score": "questionable"
+"score": "out"
 },
 "club": "IND",
 "grp": "none",
@@ -2226,13 +2359,14 @@ null,
 "5242496": {
 "all": {
 "espn": "questionable",
+"nba": "probable",
 "score": "questionable"
 },
 "club": "CHI",
 "grp": "back",
-"src": "score",
-"st": "questionable",
-"why": "Back"
+"src": "nba",
+"st": "probable",
+"why": "Injury/Illness - Left Neck Stiffness / Soreness"
 },
 "5279129": {
 "all": {
@@ -2305,7 +2439,7 @@ null,
 "6442": {
 "all": {
 "dk": "questionable",
-"espn": "questionable",
+"espn": "out",
 "nba": "out",
 "score": "out"
 },
@@ -2354,8 +2488,8 @@ null,
 "n": {
 "dk": 26,
 "espn": 112,
-"nba": 33,
-"score": 106,
+"nba": 42,
+"score": 107,
 "start": 30
 },
 "rec": {
@@ -2368,7 +2502,7 @@ null,
 11,
 21
 ],
-"Over 28.5 Points, Rebounds & Assists": [
+"Over 29.5 Points, Rebounds & Assists": [
 14,
 21
 ],
@@ -2398,12 +2532,16 @@ null,
 14,
 27
 ],
+"Over 8.5 Points, Rebounds & Assists": [
+16,
+27
+],
 "Under 1.5 3-Pointers": [
 16,
 27
 ],
-"Under 9.5 Points, Rebounds & Assists": [
-14,
+"Under 2.5 Rebounds": [
+16,
 27
 ]
 },
@@ -2548,12 +2686,12 @@ null,
 0,
 21
 ],
-"Under 12.5 Points": [
-12,
+"Under 13.5 Points": [
+14,
 21
 ],
-"Under 18.5 Points, Rebounds & Assists": [
-11,
+"Under 19.5 Points, Rebounds & Assists": [
+13,
 21
 ],
 "Under 2.5 Assists": [
@@ -2670,8 +2808,8 @@ null,
 6,
 21
 ],
-"Over 10.5 Rebounds": [
-13,
+"Over 11.5 Rebounds": [
+11,
 21
 ],
 "To Record A Double Double": [
@@ -2766,8 +2904,8 @@ null,
 ]
 },
 "4278355": {
-"Over 15.5 Points, Rebounds & Assists": [
-14,
+"Over 16.5 Points, Rebounds & Assists": [
+12,
 23
 ],
 "Over 3.5 Rebounds": [
@@ -2874,16 +3012,16 @@ null,
 5,
 22
 ],
-"Under 13.5 Points": [
-11,
+"Under 14.5 Points": [
+13,
 22
 ],
 "Under 2.5 Rebounds": [
 14,
 22
 ],
-"Under 23.5 Points, Rebounds & Assists": [
-12,
+"Under 24.5 Points, Rebounds & Assists": [
+14,
 22
 ],
 "Under 7.5 Assists": [
@@ -2896,10 +3034,6 @@ null,
 1,
 23
 ],
-"Over 1.5 3-Pointers": [
-13,
-23
-],
 "To Record A Double Double": [
 0,
 23
@@ -2908,12 +3042,16 @@ null,
 15,
 23
 ],
-"Under 19.5 Points, Rebounds & Assists": [
-14,
+"Under 2.5 3-Pointers": [
+17,
 23
 ],
 "Under 2.5 Assists": [
 14,
+23
+],
+"Under 20.5 Points, Rebounds & Assists": [
+16,
 23
 ],
 "Under 3.5 Rebounds": [
@@ -2982,8 +3120,8 @@ null,
 14,
 26
 ],
-"Over 32.5 Points, Rebounds & Assists": [
-15,
+"Over 31.5 Points, Rebounds & Assists": [
+16,
 26
 ],
 "To Record A Double Double": [
@@ -3068,6 +3206,10 @@ null,
 2,
 23
 ],
+"Over 19.5 Points, Rebounds & Assists": [
+12,
+23
+],
 "Over 2.5 Assists": [
 13,
 23
@@ -3087,10 +3229,20 @@ null,
 "Under 12.5 Points": [
 12,
 23
+]
+},
+"4593125": {
+"To Record A Double Double": [
+0,
+16
 ],
-"Under 20.5 Points, Rebounds & Assists": [
-13,
-23
+"Under 3.5 Rebounds": [
+11,
+16
+],
+"Under 6.5 Points": [
+8,
+16
 ]
 },
 "4683021": {
@@ -3128,16 +3280,16 @@ null,
 ]
 },
 "4683678": {
+"Under 1.5 3-Pointers": [
+15,
+26
+],
 "Under 13.5 Points": [
 17,
 26
 ],
 "Under 19.5 Points, Rebounds & Assists": [
 19,
-26
-],
-"Under 2.5 3-Pointers": [
-20,
 26
 ],
 "Under 2.5 Assists": [
@@ -3198,12 +3350,12 @@ null,
 19,
 25
 ],
-"Under 10.5 Points": [
-16,
+"Under 11.5 Points": [
+19,
 25
 ],
-"Under 26.5 Points, Rebounds & Assists": [
-15,
+"Under 27.5 Points, Rebounds & Assists": [
+17,
 25
 ],
 "Under 7.5 Assists": [
@@ -3406,8 +3558,8 @@ null,
 ]
 }
 },
-"report": "2026-12-17_01_15PM",
-"sig": "4782f0528da3019987d3b9215824888cf5426f6b",
+"report": "2026-12-17_02_15PM",
+"sig": "d0768d0febfc45d704ab7df736efc42c6da53087",
 "start": {
 "1966": "Expected",
 "3059318": "Expected",
