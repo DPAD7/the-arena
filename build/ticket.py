@@ -31,8 +31,8 @@
              UFC  data/ufc_model_reads.json (build/ufc_model.py): our side LEAN,
                   TAKE only at the edge its blind test against the close
                   allowed (data/models/ufc_model.json "calls")
-             NBA  data/nba_reads.json (no TAKE: the blind test did not beat
-                  the closing price, data/models/nba_ml.json)
+             NBA  data/nba_reads.json: our side LEAN, TAKE where its blind
+                  band won 90%+ on 30+ games (data/models/nba_ml.json)
      NBA props  build/nba_props.py's own chance. TAKE only in a market, side
            and edge band that beat DraftKings' closing price blind this
            season (data/models/nba_props_prices.json "bp"."take", off
@@ -259,7 +259,7 @@ def nba_note():
     if not B:
         return ""
     (lo, hi), (w, v) = max(B.items(), key=lambda x: x[0][0])
-    return ("Blind this season: our side at %d%%+ won %d of %d (%.1f%%). TAKE needs a band that wins 90%%, LEAN 80%%." %
+    return ("Blind this season: our side at %d%%+ won %d of %d (%.1f%%). Our side is a LEAN; a TAKE needs its band to win 90%%." %
             (lo, v["w"], v["n"], v["pct"]))
 
 
@@ -408,7 +408,9 @@ def nba(P):
             side = rd.get("side")
             rows = []
             for i, (w, t) in enumerate((("away", a), ("home", h))):
-                call = "none" if not side else (nba_ml_call(rd["p"]) if w == side else "pass")
+                # the model's side always gets at least LEAN, TAKE where its
+                # blind band won 90%+; the other side PASS (Jose, Dec 17, 2026)
+                call = "none" if not side else (("take" if nba_ml_call(rd["p"]) == "take" else "lean") if w == side else "pass")
                 p = None if not side else (rd["p"] if w == side else round(100 - rd["p"], 1))
                 rows.append(row("ML", w, t[0], [t[4], t[5]], call, p))
             if gid in C:

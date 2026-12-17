@@ -233,6 +233,58 @@ def prob(M, x):
     return 1 / (1 + math.exp(-z))
 
 
+# The chance's last map (Dec 17, 2026): the fit read this season's 70-90%
+# games too sure (75% won 64%, 85% won 77%). A Platt map (a + b z on the fit's
+# log-odds) learned on 2025-26 read blind by a fit on 2024-25 alone, then refit
+# every day on this season's finished games before that day -- never the day
+# being read -- ridged toward it (LAM_IN games' worth).
+LAM_IN = 10.0
+
+
+class InSeason:
+    def __init__(self, ab):
+        self.w0 = np.array(ab or [0.0, 1.0], float)
+        self.rows, self.day, self.w = [], None, self.w0
+
+    def add(self, day, z, y):
+        self.rows.append((day, z, y))
+
+    def at(self, day):
+        if day == self.day:
+            return
+        self.day = day
+        R = [r for r in self.rows if r[0] < day]
+        w = self.w0.copy()
+        if len(R) >= 30:
+            Z = np.array([r[1] for r in R]); Y = np.array([r[2] for r in R], float)
+            X = np.column_stack([np.ones(len(Z)), Z])
+            for _ in range(30):
+                q = 1 / (1 + np.exp(-X @ w))
+                g = X.T @ (q - Y) + LAM_IN * (w - self.w0)
+                Hs = (X * (q * (1 - q))[:, None]).T @ X + LAM_IN * np.eye(2)
+                w -= np.linalg.solve(Hs, g)
+        self.w = w
+
+    def p(self, p0):
+        z = self.w[0] + self.w[1] * logit(p0)
+        return 1 / (1 + math.exp(-z))
+
+
+def logit(p):
+    p = min(max(p, 1e-4), 1 - 1e-4)
+    return math.log(p / (1 - p))
+
+
+def platt(z, y):
+    z, y = np.asarray(z, float), np.asarray(y, float)
+    w = np.array([0.0, 1.0])
+    X = np.column_stack([np.ones(len(z)), z])
+    for _ in range(50):
+        q = 1 / (1 + np.exp(-X @ w))
+        w -= np.linalg.solve((X * (q * (1 - q))[:, None]).T @ X + 1e-3 * np.eye(2), X.T @ (q - y))
+    return [float(v) for v in w]
+
+
 def implied(o):
     try:
         n = int(str(o).replace("−", "-").replace("+", ""))
@@ -262,14 +314,19 @@ BANDS = [(50, 55), (55, 60), (60, 65), (65, 70), (70, 75), (75, 80), (80, 90), (
 def train():
     H = build_hist() if "--refetch" in sys.argv or not os.path.exists(HIST) else json.load(open(HIST))
     g25, g26 = H["2025"], H["2026"]
-    X, y = [], []
+    X, y, yr_ = [], [], []
     for games, prior, yr in ((g25, {}, 2025), (g26, final_mov(g25), 2026)):
         for g, x, row in walk(games, prior, lineups(yr)[0]):
             if row["home"]["n"] < 3 or row["away"]["n"] < 3:
                 continue               # nothing of this season known yet
             X.append(x)
             y.append(1 if g[5] > g[4] else 0)
+            yr_.append(yr)
     M = fit(X, y)
+    # the map's start: 2024-25's fit, its blind reads of 2025-26
+    M5 = fit([x for x, t in zip(X, yr_) if t == 2025], [v for v, t in zip(y, yr_) if t == 2025])
+    M["platt"] = platt([logit(prob(M5, x)) for x, t in zip(X, yr_) if t == 2026], [v for v, t in zip(y, yr_) if t == 2026])
+    IS = InSeason(M["platt"])
     # in-sample, for the record
     ins = sum(1 for x, t in zip(X, y) if (prob(M, x) >= 0.5) == (t == 1)) / len(y)
     # blind: this season, walk-forward, against the closing price
@@ -279,7 +336,10 @@ def train():
         if g[4] is None:
             continue
         cl = closing(g[0])
-        p = prob(M, x)
+        IS.at(g[1][:10])
+        p0 = prob(M, x)
+        p = IS.p(p0)
+        IS.add(g[1][:10], logit(p0), 1 if g[5] > g[4] else 0)
         side = "home" if p >= 0.5 else "away"
         pm = p if side == "home" else 1 - p
         won = (g[5] > g[4]) == (side == "home")
@@ -366,8 +426,10 @@ def score():
     inj = injuries()
     gone = {p for p, (s_, _) in inj.items() if s_.lower() in ("out", "doubtful")}
     up = lambda gid, side, t: share_out(st.get("men", {}), st.get("club", {}), t, lambda p: p in gone) if st else 0.0
+    IS = InSeason(M["model"].get("platt"))
     for g, x, row in walk(cur, final_mov(H["2026"]), past, up):
         if g[4] is not None:
+            IS.add(g[1][:10], logit(prob(M["model"], x)), 1 if g[5] > g[4] else 0)
             continue
         kick = T(g[1])
         if kick <= NOW:
@@ -376,7 +438,8 @@ def score():
             continue
         if kick > NOW + dt.timedelta(days=8):
             continue
-        p = prob(M["model"], x)
+        IS.at("9999")
+        p = IS.p(prob(M["model"], x))
         side = "home" if p >= 0.5 else "away"
         pm = p if side == "home" else 1 - p
         bd = band_of(pm)

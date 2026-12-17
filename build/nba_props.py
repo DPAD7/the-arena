@@ -41,6 +41,20 @@
    0.45 where the over won 0.49; their means ran 1-2% and their minutes half a
    minute under the men DraftKings prices.
 
+   Dec 17, 2026, second pass (the 60-80% overs won far more than they said:
+   DD read 75 won 86, 10+ REB read 65 won 79):
+     the spread's level  the training seasons' misses ran wider than this
+               season's (minutes 5.7 against 4.6 at 32-35 projected), so a
+               star's rungs read low. The season's own misses so far, minutes
+               and each stat (small and big nights apart), set the draws'
+               width, shrunk toward the fit by 400 men's worth, as the level is
+     his own rate   every map also takes his own season's hit rate at the
+               rung, shrunk toward the model by 10 games (own_curve, own_dd)
+     the in-season map  the main markets and DD refit their map each day on
+               this season's finished games before that day, ridged toward
+               the 2025-26 map (InSeason; the reads are cached by game in
+               data/models/nba_props_season.json)
+
    A game is then 20,000 draws per man: minutes first, every stat off those
    minutes. Every price comes off the same draws -- a rung (P of 25+), the
    combos (P+R, P+A, R+A, PRA), the double- and triple-double, a head to
@@ -365,12 +379,30 @@ def walk(season, prior, lrate, lpace, visit=None, M=None):
             if visit:
                 visit(gid, rec, S, rows)
             if M:
+                lv0 = {k: S.level(k) for k in ["min"] + STATS}
                 for r, m, xs, xm in rows:
                     if m["n"] < 3:
                         continue
                     mp = max(2.0, mins_pred(M, xm))
                     d = S.drift.setdefault("min", [0.0, 0.0, 0])
                     d[0] += r[4]; d[1] += mp; d[2] += 1
+                    # the spread's level too (Dec 17, 2026): the training
+                    # seasons' misses ran wider than this season's (their
+                    # Marches rest men), so a star's rungs read low. Minutes:
+                    # the squared miss against the draws' own variance;
+                    # each stat, minutes known: its extra-Poisson variance
+                    # against the fit's, apart for the small and big nights
+                    if m["smin"] >= 15:
+                        mpl = mp * lv0["min"]
+                        d = S.drift.setdefault("min_sd", [0.0, 0.0, 0])
+                        d[0] += (r[4] - mpl) ** 2; d[1] += mins_var(M, mpl); d[2] += 1
+                        for s in STATS:
+                            rt = mean_rate(M, s, xs[s]) * lv0[s]
+                            mu = rt * r[4]
+                            if mu < 0.3:
+                                continue
+                            d = S.drift.setdefault(akey(s, rt * mpl), [0.0, 0.0, 0])
+                            d[0] += (r[SI[s]] - mu) ** 2 - mu; d[1] += alpha_at(M["stats"][s], mu) * mu * mu; d[2] += 1
                     for s in STATS:
                         d = S.drift.setdefault(s, [0.0, 0.0, 0])
                         d[0] += r[SI[s]]; d[1] += mean_rate(M, s, xs[s]) * r[4]; d[2] += 1
@@ -496,6 +528,20 @@ def mins_pred(M, xm):
     return w[0] + sum(a * b for a, b in zip(w[1:], xm))
 
 
+JIT = 0.4               # the minutes draw's own jitter around the fit's misses
+BIG = {"pts": 18.0, "reb": 7.0, "ast": 5.0, "tpm": 2.0, "blk": 1.0}
+
+
+def mins_var(M, mp):
+    q = np.array(M["minutes"]["res"][str(mbucket(mp))])
+    return float(q.var()) + JIT ** 2
+
+
+def akey(s, mu):
+    """the spread level's key: a stat, a small or a big night"""
+    return "a_%s_%s" % (s, "big" if mu >= BIG[s] else "small")
+
+
 def mean_rate(M, s, x):
     w = M["stats"][s]["w"]
     return math.exp(w[0] + sum(a * b for a, b in zip(w[1:], x)))
@@ -517,11 +563,12 @@ def draw(M, xs, xm, rng, n=DRAWS, lv=None):
     mp = max(2.0, mins_pred(M, xm)) * lv("min")
     q = np.array(M["minutes"]["res"][str(mbucket(mp))])
     u = rng.integers(0, len(q), n)
-    mins = np.clip(mp + q[u] + rng.normal(0, 0.8, n), 1.0, 53.0)
+    ms = math.sqrt(min(2.0, max(0.3, lv("min_sd"))))
+    mins = np.clip(mp + (q[u] + rng.normal(0, JIT, n)) * ms, 1.0, 53.0)
     out = {"min": mins}
     v = M.get("shared", 0.0)
     rate = {s: mean_rate(M, s, xs[s]) * lv(s) for s in STATS}
-    A = {s: alpha_at(M["stats"][s], rate[s] * mp) for s in STATS}
+    A = {s: alpha_at(M["stats"][s], rate[s] * mp) * min(2.0, max(0.3, lv(akey(s, rate[s] * mp)))) for s in STATS}
     v = min(v, 0.9 * min(A[s] for s in SHARED))
     gf = rng.gamma(1.0 / v, v, n) if v > 1e-6 else 1.0
     for s in STATS:
@@ -581,7 +628,7 @@ RECAL_MK = ["pts", "reb", "ast", "tpm", "blk", "pr", "pa", "ra", "pra"]
 def recal_rows(season, M, prior, lrate, lpace):
     """every rung of every man 3+ games in and 15+ minutes, the season walked
        with the fit frozen: {market: ([p], [won])}"""
-    R = {mk: ([], []) for mk in RECAL_MK + ["dd"] + list(MAIN.values())}
+    R = {mk: ([], [], [], []) for mk in RECAL_MK + ["dd"] + list(MAIN.values())}
 
     def visit(gid, rec, S, rs):
         for r, m, xs, xm in rs:
@@ -593,13 +640,18 @@ def recal_rows(season, M, prior, lrate, lpace):
                 got[k] = sum(got[x] for x in parts)
             for mk in RECAL_MK:
                 c = sf(d[mk], KMAX[mk])
+                h = own_curve(m, mk, c)
                 for k in range(1, len(c)):
                     if 0.01 < c[k] < 0.995:
-                        R[mk][0].append(float(c[k])); R[mk][1].append(int(got[mk] >= k))
-                        if (mk, k) in MAIN:
-                            R[MAIN[(mk, k)]][0].append(float(c[k])); R[MAIN[(mk, k)]][1].append(int(got[mk] >= k))
-            R["dd"][0].append(float(d["dd"].mean()))
+                        for key in (mk, MAIN.get((mk, k))):
+                            if key:
+                                R[key][0].append(float(c[k])); R[key][1].append(int(got[mk] >= k)); R[key][2].append(float(h[k]))
+                                R[key][3].append(rec[0][:10])
+            pd = float(d["dd"].mean())
+            R["dd"][0].append(pd)
             R["dd"][1].append(int(sum(got[x] >= 10 for x in ("pts", "reb", "ast")) >= 2))
+            R["dd"][2].append(own_dd(m, pd))
+            R["dd"][3].append(rec[0][:10])
     walk(season, prior, lrate, lpace, visit, M)
     return R
 
@@ -613,45 +665,150 @@ def fit_recal(R):
     """per market, log-odds out = a + b x + c x^2 (x the log-odds in); a
        curve that would not rise everywhere on [-8, 8] falls back to a line"""
     out = {}
-    for mk, (p, y) in R.items():
+    for mk, (p, y, h) in ((k, v[:3]) for k, v in R.items()):
         if len(p) < 300:
             continue
-        x, y = _lg(p), np.asarray(y, float)
+        x, y, hx = _lg(p), np.asarray(y, float), _lg(h)
         for deg in (2, 1):
-            X = np.column_stack([x ** i for i in range(deg + 1)])
-            w = np.zeros(deg + 1); w[1] = 1.0
+            # a + b x + c x^2 (deg 2) and, last, e times the log-odds of his
+            # own season's hit rate shrunk toward the model (Dec 17, 2026)
+            X = np.column_stack([x ** i for i in range(deg + 1)] + [hx - x])
+            w = np.zeros(deg + 2); w[1] = 1.0
             for _ in range(60):
                 q = 1 / (1 + np.exp(-X @ w))
                 g = X.T @ (q - y) + 1e-3 * w
-                Hs = (X * (q * (1 - q))[:, None]).T @ X + 1e-3 * np.eye(deg + 1)
+                Hs = (X * (q * (1 - q))[:, None]).T @ X + 1e-3 * np.eye(deg + 2)
                 st = np.linalg.solve(Hs, g); w -= st
                 if np.abs(st).max() < 1e-9:
                     break
             if deg == 1 or w[1] - 16 * abs(w[2]) > 0.05:
                 break
+        if deg == 1:
+            w = np.r_[w[:2], 0.0, w[2]]
         out[mk] = [round(float(v), 5) for v in w]
     return out
 
 
-def recal(M, mk, p):
-    """the model's chance through its market's map (none kept: as drawn)"""
+KH = 10.0               # games of the model's own chance his season's hit rate starts with
+
+
+def own_vals(m, mk):
+    """his numbers this season, game by game, in one market"""
+    parts = COMBO.get(mk, [mk])
+    return np.array([sum(x[1 + STATS.index(q)] for q in parts) for x in m["g"]], float)
+
+
+def own_curve(m, mk, c):
+    """his season's hit rate at every rung, shrunk toward the model's curve c"""
+    v = own_vals(m, mk)
+    c = np.asarray(c, float)
+    if not len(v):
+        return c
+    hits = np.array([(v >= k).sum() for k in range(len(c))], float)
+    return (hits + KH * c) / (len(v) + KH)
+
+
+def own_dd(m, p):
+    g = m["g"]
+    hits = sum(1 for x in g if sum(1 for i in (1, 2, 3) if x[i] >= 10) >= 2)
+    return (hits + KH * p) / (len(g) + KH)
+
+
+def _z(w, x, hx):
+    z = w[0] + w[1] * x + w[2] * x ** 2
+    return z + (w[3] * (hx - x) if len(w) > 3 else 0.0)
+
+
+def recal(M, mk, p, h=None):
+    """the model's chance through its market's map (none kept: as drawn);
+       h his own season's hit rate there, shrunk toward the model (own_curve)"""
     w = (M.get("recal") or {}).get(mk)
     if not w or p is None:
         return p
     x = float(_lg(p))
-    z = sum(c * x ** i for i, c in enumerate(w))
+    z = _z(w, x, x if h is None else float(_lg(h)))
     return float(1 / (1 + math.exp(-z)))
 
 
-def recal_arr(M, mk, a):
+def recal_arr(M, mk, a, h=None):
     w = (M.get("recal") or {}).get(mk)
     if not w:
         return np.asarray(a, float)
     x = _lg(a)
-    z = sum(c * x ** i for i, c in enumerate(w))
+    z = _z(w, x, x if h is None else _lg(h))
     out = 1 / (1 + np.exp(-z))
     a = np.asarray(a, float)
     return np.where(a >= 1.0, np.maximum(out, 0.999), np.where(a <= 0.0, np.minimum(out, 0.001), out))
+
+
+# ----------------------------------------------- the in-season map ---
+# The main markets' maps learned on 2025-26 still read this season's top
+# low (Dec 17, 2026: DD read 75% won 86%, 20+ PTS read 85% won 89%). So each
+# main market's map is refit every day on this season's own finished games
+# before that day -- never the day being read -- ridged toward the 2025-26
+# map (LAM_IN rows' worth), the way the season's level is kept.
+MAINMK = ["pts20", "tpm1", "tpm2", "reb10", "ast10", "dd"]
+LAM_IN = 20.0
+SEASON = os.path.join(D, "data", "models", "nba_props_season.json")
+
+
+def main_rows(m, d, got):
+    """one man's main-market reads off his draws: [(market, p, own, won)]"""
+    out = []
+    for (mk, k), key in MAIN.items():
+        c = sf(d[mk], KMAX[mk])
+        if 0.01 < c[k] < 0.995:
+            out.append((key, float(c[k]), float(own_curve(m, mk, c)[k]), int(got[mk] >= k)))
+    pd = float(d["dd"].mean())
+    out.append(("dd", pd, own_dd(m, pd), int(sum(got[x] >= 10 for x in ("pts", "reb", "ast")) >= 2)))
+    return out
+
+
+class InSeason:
+    def __init__(self, M):
+        self.M, self.rows, self.w, self.day = M, [], {}, None
+
+    def add(self, day, rs):
+        self.rows += [(day,) + tuple(r) for r in rs]
+
+    def at(self, day):
+        """the maps for a day: fit on the rows of the days before it"""
+        if day == self.day:
+            return
+        self.day = day
+        for mk in MAINMK:
+            w0 = list((self.M.get("recal") or {}).get(mk) or [0.0, 1.0, 0.0, 0.0])
+            w0 = np.array((w0 + [0.0])[:4] if len(w0) == 3 else w0, float)
+            R = [r for r in self.rows if r[1] == mk and r[0] < day]
+            if len(R) < 50:
+                self.w[mk] = w0
+                continue
+            p, h, y = (np.array([r[i] for r in R], float) for i in (2, 3, 4))
+            x = _lg(p)
+            X = np.column_stack([np.ones(len(x)), x, x ** 2, _lg(h) - x])
+            w = w0.copy()
+            for _ in range(40):
+                q = 1 / (1 + np.exp(-X @ w))
+                g = X.T @ (q - y) + LAM_IN * (w - w0)
+                Hs = (X * (q * (1 - q))[:, None]).T @ X + LAM_IN * np.eye(4)
+                st = np.linalg.solve(Hs, g); w -= st
+                if np.abs(st).max() < 1e-8:
+                    break
+            self.w[mk] = w
+
+    def recal(self, mk, p, h):
+        w = self.w.get(mk)
+        if w is None:
+            return recal(self.M, mk, p, h)
+        z = _z(list(w), float(_lg(p)), float(_lg(h)))
+        return float(1 / (1 + math.exp(-z)))
+
+
+def got_of(r):
+    got = {"pts": r[5], "reb": r[6], "ast": r[7], "tpm": r[8], "blk": r[13] if len(r) > 13 else 0}
+    for k, parts in COMBO.items():
+        got[k] = sum(got[x] for x in parts)
+    return got
 
 
 # ------------------------------------------------------------ the test ---
@@ -736,10 +893,12 @@ def train():
     R = {}          # market -> [model p], [hit p baseline], [avg baseline], [y]
     near = {}
 
-    def add(mk, p, b1, b2, y):
+    IS = InSeason(M)
+
+    def add(mk, p, b1, b2, y, h=None):
         raw.setdefault(mk, [[], []])
         raw[mk][0].append(p); raw[mk][1].append(y)
-        p = recal(M, mk, p) if mk in M["recal"] else p
+        p = IS.recal(mk, p, h) if mk == "dd" else recal(M, mk, p, h) if mk in M["recal"] else p
         r = R.setdefault(mk, [[], [], [], []])
         r[0].append(p); r[1].append(b1); r[2].append(b2); r[3].append(y)
         if 0.15 <= p <= 0.85:
@@ -748,11 +907,17 @@ def train():
 
     def visit(gid, rec, S, rs):
         drawn = {}
+        day = rec[0][:10]
+        IS.at(day)
+        new = []
         for r, m, xs, xm in rs:
-            # the men a book prices: 3+ games in and 18+ minutes a night
-            if m["n"] < 3 or m["smin"] < 18:
+            if m["n"] < 3 or m["smin"] < 15:
                 continue
             d = draw(M, xs, xm, rng_for(gid, r[0]), n=4000, lv=S.level)
+            new += main_rows(m, d, got_of(r))       # into the in-season map once the game is over
+            # the men a book prices: 3+ games in and 18+ minutes a night
+            if m["smin"] < 18:
+                continue
             drawn[r[0]] = (r, m, d)
             got = {s: r[SI[s]] for s in STATS}
             for k, parts in COMBO.items():
@@ -763,18 +928,20 @@ def train():
                 hist = [sum(x[1 + STATS.index(p)] for p in parts) for x in g]
                 avg = sum(hist) / len(hist)
                 a_nb = sum(M["stats"][p]["alpha"] for p in parts) / len(parts)
+                hc = own_curve(m, mk, sf(d[mk], KMAX[mk]))
                 for k in rungs:
                     p = float((d[mk] >= k).mean())
                     hit = (sum(1 for v in hist if v >= k) + 0.5) / (len(hist) + 1)
-                    add(mk, p, hit, nb_sf(avg, a_nb, k), 1 if got[mk] >= k else 0)
+                    add(mk, p, hit, nb_sf(avg, a_nb, k), 1 if got[mk] >= k else 0, hc[k])
                     if (mk, k) in MAIN:
                         r_ = main.setdefault(MAIN[(mk, k)], [[], []])
-                        r_[0].append(recal(M, MAIN[(mk, k)], p)); r_[1].append(1 if got[mk] >= k else 0)
+                        r_[0].append(IS.recal(MAIN[(mk, k)], p, hc[k])); r_[1].append(1 if got[mk] >= k else 0)
             c10 = sum(1 for s in ("pts", "reb", "ast") if got[s] >= 10)
             for mk, need in (("dd", 2), ("td", 3)):
                 hist = [1 if sum(1 for i in (0, 1, 2) if x[1 + i] >= 10) >= need else 0 for x in g]
                 p = float(d[mk].mean())
-                add(mk, p, (sum(hist) + 0.5) / (len(hist) + 1), (sum(hist) + 0.5) / (len(hist) + 1), 1 if c10 >= need else 0)
+                add(mk, p, (sum(hist) + 0.5) / (len(hist) + 1), (sum(hist) + 0.5) / (len(hist) + 1), 1 if c10 >= need else 0,
+                    own_dd(m, p) if mk == "dd" else None)
         # head to head and points together: each club's two best scorers, across
         top = {}
         for pid, (r, m, d) in drawn.items():
@@ -804,6 +971,7 @@ def train():
                     p = float((tot >= k).mean())
                     b2 = naive_sum(ma["avg"]["pts"], mb["avg"]["pts"], M["stats"]["pts"]["alpha"], k)
                     add("together", p, b2, b2, 1 if got >= k else 0)
+        IS.add(day, new)
 
     walk(TEST, prior, lrate, lpace, visit, M)
     test = {}
@@ -844,6 +1012,8 @@ def report(out):
     print("%-10s %7s %8s %8s %8s   %8s %8s %8s" % ("market", "n", "model", "hitrate", "avgNB", "near n", "model", "avgNB"))
     for mk in sorted(t):
         x = t[mk]
+        if "base_hitrate" not in x:
+            continue
         print("%-10s %7d %8.4f %8.4f %8.4f   %8d %8.4f %8.4f   (log loss)" % (mk, x["model"]["n"], x["model"]["logloss"], x["base_hitrate"]["logloss"],
               x["base_avg"]["logloss"], x["near"]["model"].get("n", 0), x["near"]["model"].get("logloss", 0), x["near"]["base_avg"].get("logloss", 0)))
     for mk in sorted(t):
@@ -897,7 +1067,31 @@ def score():
             lrate, lpace = league_start(yr)
         S = walk(yr, prior, lrate, lpace)
         prior, lrate, lpace = S.final()
-    S = walk(TEST, prior, lrate, lpace, None, M)
+    # this season's main-market reads of its finished games, for the
+    # in-season map (cached by game: the fit is frozen, so they never change)
+    try:
+        C = json.load(open(SEASON))
+    except (OSError, ValueError):
+        C = {}
+    if C.get("model") != J.get("at"):
+        C = {"model": J.get("at"), "games": {}}
+    IS = InSeason(M)
+
+    def visit(gid, rec, S_, rs):
+        if gid not in C["games"]:
+            new = []
+            for r, m, xs, xm in rs:
+                if m["n"] < 3 or m["smin"] < 15:
+                    continue
+                d = draw(M, xs, xm, rng_for(gid, r[0]), n=4000, lv=S_.level)
+                new += [list(x) for x in main_rows(m, d, got_of(r))]
+            C["games"][gid] = [rec[0][:10], new]
+        day, new = C["games"][gid]
+        IS.add(day, new)
+    S = walk(TEST, prior, lrate, lpace, visit, M)
+    if "--dry" not in sys.argv:
+        json.dump(C, open(SEASON, "w"), separators=(",", ":"))
+    IS.at("9999")
     G = (json.load(open(CARDS)).get("games") or {})
     inj = injuries()
     out_ids = {p for p, (st, _) in inj.items() if st.lower() in ("out", "doubtful")}
@@ -937,9 +1131,10 @@ def score():
             drawn[pid] = d
             men[pid] = {"side": side, "min": round(float(d["mp"]), 1), "gp": m["n"],
                         "mean": {k: round(float(d[k].mean()), 2) for k in list(STATS) + list(COMBO)},
-                        "sf": {k: trim(recal_arr(M, k, sf(d[k], KMAX[k]))) for k in list(STATS) + list(COMBO)},
-                        "dd": round(recal(M, "dd", float(d["dd"].mean())), 4), "td": round(float(d["td"].mean()), 4),
-                        "main": {key: round(recal(M, key, float((d[mk] >= k).mean())), 4) for (mk, k), key in MAIN.items()}}
+                        "sf": {k: trim(recal_arr(M, k, sf(d[k], KMAX[k]), own_curve(m, k, sf(d[k], KMAX[k])))) for k in list(STATS) + list(COMBO)},
+                        "dd": round(IS.recal("dd", float(d["dd"].mean()), own_dd(m, float(d["dd"].mean()))), 4), "td": round(float(d["td"].mean()), 4),
+                        "main": {key: round(IS.recal(key, float((d[mk] >= k).mean()), own_curve(m, mk, sf(d[mk], KMAX[mk]))[k]), 4)
+                                 for (mk, k), key in MAIN.items()}}
         hh = {}
         for h in g.get("h2h") or []:
             hh.setdefault(h["m"], []).append(h)
