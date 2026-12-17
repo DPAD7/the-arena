@@ -132,27 +132,20 @@ def rush_note(lg, MR):
     yrs = "2024-26" if lg == "nfl" else "2026"
     s = ("1+ rushing TD: our model against the price. Blind test %s (%s %s starters with a price), log loss, lower is better: ours %.3f, the closing price %.3f, his season rate %.3f. " %
          (yrs, format(pr["n"], ","), "NFL" if lg == "nfl" else "college", pr["model"]["logloss"], pr["close"]["logloss"], pr["naive"]["logloss"]))
-    if c.get("take"):
-        tk = c["take"]
-        s += ("TAKE when we are %d+ points over the price: %d of %d won since 2024, %+.1f units at the close (2021-23: %d of %d, %+.1f)." %
-              (round(100 * tk["edge"]), tk["test"]["won"], tk["test"]["n"], tk["test"]["units"], tk["val"]["won"], tk["val"]["n"], tk["val"]["units"]))
-    else:
-        b = next((x for x in (t.get("bets") or []) if abs(x["edge"] - c.get("lean_edge", 0)) < 1e-9), None)
-        s += ("It does not beat the closing price%s, so it never says TAKE; LEAN when we are %d+ points over it%s." %
-              (" (college has no price archive; held against the board's own %s prices of 2026)" % format(pr["n"], ",") if lg == "cfb" else "",
-               round(100 * c.get("lean_edge", 0.02)),
-               (": %d of %d won there, %+.1f units" % (b["won"], b["n"], b["units"])) if b and b.get("n") else ""))
+    s += "TAKE only at a 90%+ chance he runs one in, LEAN at 80%+; anything lower is PASS, however good the price."
     return s
 
 
 def rush_call(p, o, c):
-    b = implied(o)
-    if p is None or b is None:
+    """will he run one in: TAKE at a 90%+ chance, LEAN at 80%+, otherwise PASS.
+    The word answers whether it hits, not whether the price is soft
+    (Jose, Dec 17, 2026: "Why would I put take on it?" on a 22.8% leg)."""
+    if p is None or implied(o) is None:
         return "none"
-    gap = p - b
-    if c.get("take") and gap >= c["take"]["edge"]:
+    pp = p * 100 if p <= 1 else p
+    if pp >= 90:
         return "take"
-    if gap >= c.get("lean_edge", 1):
+    if pp >= 80:
         return "lean"
     return "pass"
 
