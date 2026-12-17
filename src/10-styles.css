@@ -4462,7 +4462,11 @@
   .gptw { display: block; height: 18px; border-radius: 6px; font: 800 11px/18px Barlow, sans-serif; letter-spacing: .06em; text-align: center; font-style: normal; }
   .gptw { white-space: nowrap; overflow: hidden; box-sizing: border-box; cursor: default; }
   .gptw--take { background: #17c257; color: #000; cursor: pointer; } .gptw--heavy { background: #ff9f0a; color: #000; cursor: pointer; }
-  .gptw--lean { background: #e3b341; color: #000; } .gptw--coin { background: #2c2c2e; color: #aeaeb2; font-size: 10px; }
+  .gptw--lean { background: #e3b341; color: #000; } .gptw--spot { background: #e3b341; color: #000; }
+  .gpspots { padding: 10px 14px 6px; } .gpspot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.06); }
+  .gpspot:first-of-type { border-top: 0; } .gpspotwho { font: 600 15px/1.25 Barlow, sans-serif; color: #fff; min-width: 0; }
+  .gpspotwho b { font-weight: 800; color: #e3b341; white-space: nowrap; } .gpspotwho small { display: block; font-size: 12px; color: #8e8e93; font-weight: 500; }
+  .gpspot .gptc { flex: 0 0 auto; width: 76px; } .gp .gpspot i.gptw--spot { color: #000; } .gptw--coin { background: #2c2c2e; color: #aeaeb2; font-size: 10px; }
   .gptw[data-tdwhy] { cursor: pointer; }
   .gptw--pass { background: #2c2c2e; color: #8e8e93; } .gptw--long { background: #2c2c2e; color: #76CE4F; font-size: 10px; cursor: pointer; }
   .gptc.gold button.price { outline: 3px solid #e3b341; outline-offset: 2px; }

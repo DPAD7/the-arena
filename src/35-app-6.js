@@ -1811,6 +1811,7 @@
       if (foot) h += footBody(sg, cellOf, chip, paid, E);
       else if (sp === "nba") {
         var panes = window.nbPanes(card) || [];
+        h += nbSpots(E);
         h += '<div class="gpsep"></div>' + (panes.length && E && E.pnote ? '<div class="gpnote gpnote--props">' + esc(E.pnote) + "</div>" : "") +
           (panes.length ? '<div class="tkx">' + tabSheet(panes) + "</div>" : "") +
           '<div class="tkx tkmen">' + (window.nbMenRows(card) || "") + "</div>";
@@ -1852,6 +1853,27 @@
       root.querySelectorAll("button.price").forEach(function (b) {
         if (window.slipHas && window.slipHas(b.dataset.oid)) b.classList.add("on");
       });
+    };
+    /* the night's NBA spots (build/nba_spots.py through ticket.py, Dec 17,
+       2026): every leg at -200 to +200 over the bar the blind backtest set,
+       across the night's games, ranked by its case; just the leg, the price
+       and the call (the reasons stay in ticket.json for chat). A night with
+       none over the bar shows its strongest, called BEST */
+    var nbSpots = function (E) {
+      if (!E || !E.night) return "";
+      var TK = window.TICKET || {}, all = [];
+      Object.keys(TK).forEach(function (g) {
+        var e = TK[g];
+        if (e && e.sp === "nba" && e.night === E.night) (e.spots || []).forEach(function (s) { all.push({ s: s, g: g, e: e }); });
+      });
+      if (!all.length) return "";
+      all.sort(function (a, b) { return a.s[8] - b.s[8]; });
+      return '<div class="gpbox gpspots"><div class="gpwhyhd">Spots tonight</div>' + all.map(function (x) {
+        var s = x.s, leg = s[1] + " " + s[0], ph = price([s[2], s[3]], leg, false);
+        var club = x.g === id ? "" : "<small>" + esc(x.e.away) + " @ " + esc(x.e.home) + "</small>";
+        return '<div class="gpspot"><span class="gpspotwho">' + esc(s[1]) + " <b>" + esc(s[0]) + "</b>" + club + "</span>" +
+          '<div class="gptc">' + ph + '<i class="gptw gptw--' + (s[7] ? "pass" : "spot") + '">' + (s[7] ? "BEST" : "SPOT") + "</i></div></div>";
+      }).join("") + "</div>";
     };
     /* football's markets: the two passers head to head, then the touchdowns */
     var footBody = function (sg, cellOf, chip, paid, E) {

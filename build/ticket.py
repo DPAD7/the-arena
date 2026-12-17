@@ -20,6 +20,11 @@
               side    away | home (football, NBA); 0 | 1 (UFC, the card's order)
               call    take | lean | pass | none (no model: NO READ on the page)
               result  W | L | P | "" (not over), DNP for a man who did not play
+     spots  NBA (Dec 17, 2026, build/nba_spots.py): the night's legs at -200
+            to +200 over the backtest's bar, each [leg, who, odds, oid,
+            model %, case, pid, under the bar 0/1, rank in the night], with
+            "night" (the ET date) and "spotwhy" {oid: {up, down}}, the
+            reasons, kept for chat and not drawn
 
    The calls come only from the board's existing models, never a new rule on
    the page:
@@ -416,8 +421,66 @@ def nba(P):
             if gid in C:
                 rows += nba_props(gid, C[gid], Q)
             out[gid] = {"sp": "nba", "kick": kick, "away": a[0], "home": h[0], "mlp": rd.get("p"), "rows": rows,
-                        "why": rd.get("why") or [], "note": note if side else "", "pnote": pnote if gid in C else ""}
+                        "why": rd.get("why") or [], "note": note if side else "", "pnote": pnote if gid in C else "",
+                        "_cand": spot_cands(gid, rows)}
     return out
+
+
+# ---------------------------------------------------------- NBA spots ---
+# build/nba_spots.py: every over at -200 to +200 with the model at 55%+
+# (45%+ at plus money), its case the model's chance and the situations that
+# push it; the night's list is every leg over the bar the blind backtest set,
+# ranked by case (a night with none lists its strongest, marked under the
+# bar). Each spot: [leg, who, odds, oid, model %, case, pid, under], with
+# its reasons in "spotwhy" (kept for chat, not drawn)
+RNBK = {v: k for k, v in NBK.items()}
+
+
+def spot_cands(gid, rows):
+    import nba_spots
+    R = load("data", "nba_props", "%s.json" % gid)
+    men = R.get("men") or {}
+    out = []
+    for r in rows:
+        if len(r) < 9 or r[6] is None or not nba_spots.playable(r[3]):
+            continue
+        m = r[0]
+        if m == "DD":
+            mk, k = "dd", "dd"
+        else:
+            parts = m.rsplit(" ", 1)
+            if len(parts) != 2 or parts[0] not in RNBK or not parts[1].endswith("+"):
+                continue
+            mk, k = RNBK[parts[0]], "%s|%s" % (RNBK[parts[0]], parts[1][:-1])
+        p = r[6] / 100.0
+        if p < (nba_spots.P_MIN if nba_spots.american(r[3]) < 0 else nba_spots.P_MIN_PLUS):
+            continue
+        up, down = ((men.get(str(r[8])) or {}).get("why") or {}).get(k) or [[], []]
+        out.append({"leg": m, "who": r[2], "o": r[3], "oid": r[4], "p": r[6], "pid": str(r[8]),
+                    "case": round(100 * nba_spots.case(p, up, down), 1), "up": [t for _, t in up], "down": [t for _, t in down]})
+    return out
+
+
+def spots(out):
+    """each night's spots across its NBA games still to tip"""
+    import nba_spots
+    bar = nba_spots.bar()
+    nights = {}
+    for gid, e in out.items():
+        if e.get("sp") != "nba" or "_cand" not in e:
+            continue
+        night = (T(e["kick"]) - dt.timedelta(hours=10)).strftime("%Y-%m-%d")
+        for c in e.pop("_cand"):
+            nights.setdefault(night, []).append((gid, c))
+        e["spots"], e["spotwhy"], e["night"] = [], {}, night
+    for night, C in nights.items():
+        C.sort(key=lambda x: -x[1]["case"])
+        keep = [x for x in C if bar is not None and x[1]["case"] >= 100 * bar] or C[:1]
+        for n, (gid, c) in enumerate(keep, 1):
+            e = out[gid]
+            under = 0 if (bar is not None and c["case"] >= 100 * bar) else 1
+            e["spots"].append([c["leg"], c["who"], c["o"], c["oid"], c["p"], c["case"], c["pid"], under, n])
+            e["spotwhy"][c["oid"]] = {"up": c["up"], "down": c["down"]}
 
 
 # ------------------------------------------------------------------ UFC ---
@@ -671,9 +734,12 @@ def main():
         # frozen at the start; a game first seen after its start has no call
         # made before it, so it gets no ticket entry at all
         e = o if (o and T(o["kick"]) <= NOW) else (f if (f and T(f["kick"]) > NOW) else None)
+        if e is o and o is not None:
+            o.pop("_cand", None)
         if not e or T(e["kick"]) < NOW - dt.timedelta(days=KEEP_DAYS):
             continue
         out[gid] = e
+    spots(out)
     # ranks within each sport: NFL keeps its read's rank; the rest by the model %
     groups = {}
     for gid, e in out.items():

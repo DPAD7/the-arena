@@ -1181,6 +1181,14 @@ def injuries():
     return out
 
 
+def spot_names():
+    """ESPN id -> name, for the men out named in a spot's reasons"""
+    try:
+        return dict(json.load(open(os.path.join(D, "data", "nba_bp", "names.json"))))
+    except (OSError, ValueError):
+        return {}
+
+
 def news_now():
     """data/nba_news.json, if it was read in the last six hours"""
     try:
@@ -1248,6 +1256,15 @@ def score():
                            "home": S.context(H, A, True, kick, [p for p in S.regulars(H) if p in out_ids])})
         men, drawn = {}, {}
         side_of, nm = {}, {}
+        # the spots' reasons (build/nba_spots.py): who is out on each club
+        import nba_spots
+        NMS = spot_names()
+        gone = {sd: [NMS.get(p, p) for p in S.regulars(t) if p in out_ids] for sd, t in (("away", A), ("home", H))}
+        dkp = {}
+        for sd in ("away", "home"):
+            for p in (g.get("players") or {}).get(sd, []):
+                NMS.setdefault(str(p["id"]), p.get("name") or "")
+                dkp[str(p["id"])] = p.get("dk") or {}
         for side in ("away", "home"):
             for p in (g.get("players") or {}).get(side, []):
                 side_of[str(p["id"])] = side
@@ -1273,12 +1290,27 @@ def score():
             xs, xm = S.features(m, cx[side], nw)
             d = draw(M, xs, xm, rng_for(gid, pid), lv=S.level)
             drawn[pid] = d
+            # every playable over DraftKings posts on him: the situations
+            # that push its chance up or down, for the spots list
+            why = {}
+            other = "home" if side == "away" else "away"
+            club, opp = (A, H) if side == "away" else (H, A)
+            for mk, lad in (dkp.get(pid) or {}).items():
+                if mk == "dd":
+                    if lad and nba_spots.playable(lad[0]):
+                        why["dd"] = nba_spots.factors(M, m, cx[side], cx[other], xs, float(d["mp"]), "dd", 0, club, opp, gone[side], gone[other], nw)
+                elif (mk in COMBO or mk in STATS) and isinstance(lad, dict):
+                    for v, slot in lad.items():
+                        if str(v).isdigit() and slot and nba_spots.playable(slot[0]):
+                            why["%s|%s" % (mk, v)] = nba_spots.factors(M, m, cx[side], cx[other], xs, float(d["mp"]), mk, int(v), club, opp,
+                                                                     gone[side], gone[other], nw)
             men[pid] = {"side": side, "min": round(float(d["mp"]), 1), "gp": m["n"], "news": [nw["st"], nw["grp"], stn],
                         "mean": {k: round(float(d[k].mean()), 2) for k in list(STATS) + list(COMBO)},
                         "sf": {k: trim(recal_arr(M, k, sf(d[k], KMAX[k]), own_curve(m, k, sf(d[k], KMAX[k])))) for k in list(STATS) + list(COMBO)},
                         "dd": round(IS.recal("dd", float(d["dd"].mean()), own_dd(m, float(d["dd"].mean()))), 4), "td": round(float(d["td"].mean()), 4),
                         "main": {key: round(IS.recal(key, float((d[mk] >= k).mean()), own_curve(m, mk, sf(d[mk], KMAX[mk]))[k]), 4)
-                                 for (mk, k), key in MAIN.items()}}
+                                 for (mk, k), key in MAIN.items()},
+                        "why": why}
         hh = {}
         for h in g.get("h2h") or []:
             hh.setdefault(h["m"], []).append(h)
