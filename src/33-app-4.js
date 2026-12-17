@@ -1387,8 +1387,12 @@
       var got = gL("pts") != null && gR("pts") != null ? gL("pts") + gR("pts") : null;
       cm += head("", sum == null ? "" : sum.toFixed(1) + " AVG", ln(L) + " + " + ln(R) + " POINTS");
       lines.slice(at, at + 3).forEach(function (v) {
-        cm += '<div class="mktrow mktrow--one">' + lab(v + "+ TOGETHER", NBICO.pts + NBICO.pts) +
-          btn(both.ln[String(v)], nbLast(L) + " + " + nbLast(R) + " " + v + "+ PTS", v + "+", got == null ? null : got >= v) + "</div>";
+        /* drawn like every other rung: the mark and the line in the middle,
+           the one combined price on the right at its normal size, nothing on
+           the left (Jose, Dec 16, 2026, 7:01 PM: "40+ TOGETHER" ran into a
+           wide off-center box) */
+        cm += row('<span class="mktnone"></span>', lab(v + "+", NBICO.pts + NBICO.pts),
+          btn(both.ln[String(v)], nbLast(L) + " + " + nbLast(R) + " " + v + "+ PTS", v + "+", got == null ? null : got >= v));
       });
     }
     if (cm) panes.push(["COMBOS", '<div class="mkt nbms">' + cm + "</div>"]);

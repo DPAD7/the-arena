@@ -1653,6 +1653,9 @@
   }
   window.rankTickets = rankTickets;   /* run when a card is painted; no timer */
   var TKW = { take: "TAKE", lean: "LEAN", pass: "PASS", none: "NO READ" };
+  /* a TAKE at -1000 or past stays a TAKE and says HEAVY, every sport (the
+     NFL's rule since Oct 7, 2026; the NBA's props since Dec 16) */
+  var heavy = function (x) { var n = parseInt(String((x && x.o) || "").replace("\u2212", "-"), 10); return x && x.c === "take" && !isNaN(n) && n <= -1000; };
   /* ---- the ticket page: one design, every sport ----
      The two sides with their moneylines on top, each price with its call
      under it; a tap on a side opens the read behind the moneyline. Under
@@ -1737,12 +1740,13 @@
     var NONE = '<div class="gpbox gpbox--none">Odds not available yet.</div>';
     var draw = function (S) {
       var TK = window.TICKET || {}, E = TK[id] || null, tk = {};
-      ((E || {}).rows || []).forEach(function (r) { tk[r[0] + ":" + r[1]] = { c: r[5], p: r[6], r: r[7] }; });
+      ((E || {}).rows || []).forEach(function (r) { tk[r[0] + ":" + r[1]] = { c: r[5], p: r[6], r: r[7], o: r[3] }; });
       var cellOf = function (m, w) { return tk[m + ":" + kw(w)] || { c: "none" }; };
       /* a price and the call under it; green once it paid */
       var chip = function (x, h, tap) {
         if (h.indexOf("ghost") >= 0) return '<i class="gptw"></i>';
-        return '<i class="gptw gptw--' + x.c + '"' + (tap || "") + ">" + TKW[x.c] + "</i>";
+        var hv = heavy(x);
+        return '<i class="gptw gptw--' + (hv ? "heavy" : x.c) + '"' + (tap || "") + ">" + (hv ? "HEAVY" : TKW[x.c]) + "</i>";
       };
       var paid = function (h, x) { return x && x.r === "W" ? h.replace(/class="price/, 'class="price won') : h; };
       var sg = (S || {})[id] || {};
@@ -1828,14 +1832,15 @@
          LEAN at most until it beats DraftKings' close). A price the ticket
          does not hold says NO READ */
       var byOid = {};
-      ((E || {}).rows || []).forEach(function (r) { if (r[4]) byOid[r[4]] = { c: r[5], p: r[6], r: r[7] }; });
+      ((E || {}).rows || []).forEach(function (r) { if (r[4]) byOid[r[4]] = { c: r[5], p: r[6], r: r[7], o: r[3] }; });
       root.querySelectorAll(".tkx button.price").forEach(function (b) {
         var x = byOid[b.dataset.oid] || { c: "none" };
         var w = document.createElement("div");
         w.className = "gptc";
         b.parentNode.insertBefore(w, b);
         w.appendChild(b);
-        w.insertAdjacentHTML("beforeend", '<i class="gptw gptw--' + x.c + '">' + TKW[x.c] + "</i>");
+        var hv = heavy(x);
+        w.insertAdjacentHTML("beforeend", '<i class="gptw gptw--' + (hv ? "heavy" : x.c) + '">' + (hv ? "HEAVY" : TKW[x.c]) + "</i>");
       });
       if (st.tab) {
         var tb = root.querySelector('.mtab[data-tab="' + st.tab + '"]');
