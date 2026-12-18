@@ -45,8 +45,10 @@
            blind hit rate (Jose, Dec 18, 2026): TAKE at 90%+ where the
            market's blind 90-100 band won 90%+ on 30+ props, LEAN at 80%+
            where its 80-90 band won 80%+ on 30+ (a 90%+ read where only the
-           80s held is a LEAN; see prop_bands), else PASS. The price never
-           gates a call. A man the model has never seen play: none.
+           80s held is a LEAN; see prop_bands), else PASS. The price gates
+           one thing: a prop worse than -300 is PASS (Jose's standing rule,
+           Dec 18, 2026; PRICE_FLOOR), and the note's hit rates count only
+           props from -300 up. A man the model has never seen play: none.
      H2H   NFL: the tested read (lead 4+ with every line) on its man, TAKE at
            the read's take, else LEAN; no read PASS. CFB: TAKE at 83.2%+,
            LEAN 60%+, else PASS, on the model's man; the other man PASS.
@@ -281,10 +283,22 @@ H2HN = {"pts": "PTS", "reb": "REB", "ast": "AST", "tpm": "3PM", "blk": "BLK", "p
 # one question, will it hit. TAKE at 90%+, LEAN at 80-90%, each only in a
 # market whose band held blind (data/models/nba_props.json "calibration":
 # the 90-100 band won 90%+, the 80-90 band 80%+, on 30+ props). A 90%+ read
-# where only the 80s held is a LEAN. No price, edge or close enters a call.
-# A TAKE at -1000 or past is still a TAKE; the page tags it HEAVY.
+# where only the 80s held is a LEAN. No edge or close enters a call; the
+# price only sets the floor: a prop priced worse than -300 is never TAKE or
+# LEAN, it is PASS (Jose's standing rule, Dec 18, 2026), and the note's hit
+# rates are counted on props from -300 up (nba_calib.json "words").
 WORD_TAKE, WORD_LEAN = 0.90, 0.80
 BAND_MIN_N = 30
+PRICE_FLOOR = -300
+
+
+def word_of(p, b):
+    """TAKE at 90%+ where the market's 90+ band held, LEAN at 80%+ where its 80s held"""
+    if p >= WORD_TAKE and b.get("take"):
+        return "take"
+    if p >= WORD_LEAN and b.get("lean"):
+        return "lean"
+    return "pass"
 
 
 def prop_bands():
@@ -304,18 +318,19 @@ PB = None
 
 
 def prop_note():
-    """one short line under the NBA tabs: TAKE's and LEAN's blind hit rates"""
-    B = {k: v for k, v in prop_bands().items() if not v.get("main") or k == "dd"}
-    tn = sum(b["t"][0] for b in B.values() if b["take"])
-    tw = sum(b["t"][0] * b["t"][1] / 100.0 for b in B.values() if b["take"])
-    ln = sum(b["l"][0] for b in B.values() if b["lean"])
-    lw = sum(b["l"][0] * b["l"][1] / 100.0 for b in B.values() if b["lean"])
-    if not tn and not ln:
+    """one short line under the NBA tabs: TAKE's and LEAN's blind hit rates on
+       props from -300 up, the only ones that may carry either word"""
+    W = load("data", "models", "nba_calib.json").get("words")
+    if not W:
         return ""
+
+    def said(word):
+        n, w = W.get(word) or [0, 0]
+        return ("%s none called" % word.upper()) if not n else ("%s hit %.1f%% (%d of %s)" % (word.upper(), 100.0 * w / n, w, format(n, ",")))
     sp = load("data", "models", "nba_spots.json").get("spots") or {}
-    return "Blind this season: TAKE hit %.1f%% (%s props), LEAN hit %.1f%% (%s)%s." % (
-        100.0 * tw / max(tn, 1), format(tn, ","), 100.0 * lw / max(ln, 1), format(ln, ","),
-        (", spots hit %.1f%% (%s)" % (sp["pct"], format(sp["n"], ","))) if sp.get("n") else "")
+    return "Blind this season, props from %d up: %s, %s%s. Nothing past %d is called." % (
+        PRICE_FLOOR, said("take"), said("lean"),
+        (", spots hit %.1f%% (%s)" % (sp["pct"], format(sp["n"], ","))) if sp.get("n") else "", PRICE_FLOOR)
 
 
 def prop_call(p, o, mk, k=None):
@@ -326,12 +341,10 @@ def prop_call(p, o, mk, k=None):
         PB = prop_bands()
     if p is None or implied(o) is None:
         return "none"
+    if int(str(o).replace("−", "-").replace("+", "")) < PRICE_FLOOR:
+        return "pass"
     b = PB.get("%s%s" % (mk, k)) if k is not None and ("%s%s" % (mk, k)) in PB else (PB.get(mk) or {})
-    if p >= WORD_TAKE and b.get("take"):
-        return "take"
-    if p >= WORD_LEAN and b.get("lean"):
-        return "lean"
-    return "pass"
+    return word_of(p, b)
 
 
 def nba_props(gid, G):

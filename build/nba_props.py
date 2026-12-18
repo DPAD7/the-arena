@@ -1513,6 +1513,26 @@ def calib_test(rows, pc):
     return out
 
 
+def words_test(rows, pc, use):
+    """the ticket's TAKE and LEAN, blind, on the props it may call: priced
+       -300 or better (Jose's floor, Dec 18, 2026; build/ticket.py PRICE_FLOOR).
+       Each row's chance is the one the ticket would read (the map inside
+       -200 to +200, the read elsewhere), its word by the market's own bands"""
+    import ticket
+    PB = ticket.prop_bands()
+    out = {"take": [0, 0], "lean": [0, 0], "floor": ticket.PRICE_FLOOR}
+    for r, q in zip(rows, pc):
+        o = _am(r["oo"])
+        if o < ticket.PRICE_FLOOR:
+            continue
+        p = q if use and CAL_LO <= o <= CAL_HI else r["p"]
+        w = ticket.word_of(p, PB.get(r["mk"]) or {})
+        if w in out:
+            out[w][0] += 1
+            out[w][1] += r["won"]
+    return out
+
+
 def price_map(force=False):
     """refit the hit map (and the spots' test) when a day of games lands"""
     import nba_props_grade as G
@@ -1523,7 +1543,7 @@ def price_map(force=False):
         old = json.load(open(CALIB))
     except (OSError, ValueError):
         old = {}
-    if old.get("sig") == sig and not force:
+    if old.get("sig") == sig and not force and "words" in old:
         return old
     rows = calib_rows()
     if not rows:
@@ -1532,7 +1552,7 @@ def price_map(force=False):
     t = calib_test(rows, pc)
     use = bool(t["band"]["mapped"] < t["band"]["read"])
     out = {"sig": sig, "at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "w": calib_fit(rows), "use": use, "rows": len(rows),
-           "through": max(r["day"] for r in rows), "test": t,
+           "through": max(r["day"] for r in rows), "test": t, "words": words_test(rows, pc, use),
            "rule": "per market, logit(p') = a + b logit(read), fit on what hit on every main line of the season before the day read; "
                    "used only on legs at %d to +%d and only while its walk-forward log loss there beats the read's" % (CAL_LO, CAL_HI)}
     json.dump(out, open(CALIB, "w"), indent=1)
