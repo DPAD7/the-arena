@@ -2322,7 +2322,7 @@
    "Scottie Barnes"
   ]
  },
- "games": 13,
+ "games": 16,
  "markets": {
   "ast": {
    "beats_close": false,
@@ -2344,38 +2344,38 @@
     "n": 811
    },
    "dk_close": {
-    "brier_model": 0.1416,
-    "brier_price": 0.14,
+    "brier_model": 0.1407,
+    "brier_price": 0.1384,
     "lean": {
-     "l": 26,
-     "model_said": 46.6,
-     "n": 45,
-     "pct": 42.2,
-     "price_said": 38.4,
-     "roi": 16.1,
-     "units": 7.24,
-     "w": 19
+     "l": 31,
+     "model_said": 46.2,
+     "n": 51,
+     "pct": 39.2,
+     "price_said": 38.1,
+     "roi": 10.0,
+     "units": 5.11,
+     "w": 20
     },
-    "logloss_model": 0.4372,
-    "logloss_price": 0.4334,
-    "n": 1009
+    "logloss_model": 0.4389,
+    "logloss_price": 0.4305,
+    "n": 1260
    },
    "dk_open": {
-    "brier_model": 0.1402,
-    "brier_price": 0.1375,
+    "brier_model": 0.1387,
+    "brier_price": 0.1349,
     "lean": {
-     "l": 30,
-     "model_said": 46.9,
-     "n": 44,
-     "pct": 31.8,
+     "l": 31,
+     "model_said": 46.8,
+     "n": 45,
+     "pct": 31.1,
      "price_said": 38.8,
-     "roi": -21.2,
-     "units": -9.33,
+     "roi": -23.0,
+     "units": -10.33,
      "w": 14
     },
-    "logloss_model": 0.435,
-    "logloss_price": 0.4278,
-    "n": 947
+    "logloss_model": 0.4349,
+    "logloss_price": 0.4224,
+    "n": 1176
    },
    "fan_open": {
     "brier_model": 0.1465,
@@ -2415,8 +2415,8 @@
     "n": 129
    },
    "dk_close": {
-    "brier_model": 0.1021,
-    "brier_price": 0.1013,
+    "brier_model": 0.1028,
+    "brier_price": 0.1005,
     "lean": {
      "l": 4,
      "model_said": 40.7,
@@ -2427,13 +2427,13 @@
      "units": 2.97,
      "w": 2
     },
-    "logloss_model": 0.3433,
-    "logloss_price": 0.3345,
-    "n": 155
+    "logloss_model": 0.3437,
+    "logloss_price": 0.3292,
+    "n": 193
    },
    "dk_open": {
-    "brier_model": 0.1082,
-    "brier_price": 0.1077,
+    "brier_model": 0.1127,
+    "brier_price": 0.1099,
     "lean": {
      "l": 3,
      "model_said": 38.7,
@@ -2444,9 +2444,9 @@
      "units": 5.21,
      "w": 2
     },
-    "logloss_model": 0.3626,
-    "logloss_price": 0.354,
-    "n": 145
+    "logloss_model": 0.3746,
+    "logloss_price": 0.357,
+    "n": 175
    },
    "fan_open": {
     "brier_model": 0.1387,
@@ -2469,45 +2469,45 @@
   "h2h_ast": {
    "beats_close": false,
    "dk_close": {
-    "brier_model": 0.2222,
-    "brier_price": 0.1982,
+    "brier_model": 0.221,
+    "brier_price": 0.2016,
     "lean": {
-     "l": 9,
-     "model_said": 59.0,
-     "n": 13,
-     "pct": 30.8,
-     "price_said": 50.0,
-     "roi": -49.6,
-     "units": -6.45,
-     "w": 4
-    },
-    "logloss_model": 0.6378,
-    "logloss_price": 0.5862,
-    "n": 76
-   },
-   "dk_open": {
-    "brier_model": 0.2293,
-    "brier_price": 0.2064,
-    "lean": {
-     "l": 8,
-     "model_said": 55.8,
-     "n": 14,
-     "pct": 42.9,
-     "price_said": 46.2,
-     "roi": -9.7,
-     "units": -1.36,
+     "l": 11,
+     "model_said": 59.7,
+     "n": 17,
+     "pct": 35.3,
+     "price_said": 50.9,
+     "roi": -42.3,
+     "units": -7.19,
      "w": 6
     },
-    "logloss_model": 0.6532,
-    "logloss_price": 0.603,
-    "n": 72
+    "logloss_model": 0.6344,
+    "logloss_price": 0.5928,
+    "n": 94
+   },
+   "dk_open": {
+    "brier_model": 0.236,
+    "brier_price": 0.2165,
+    "lean": {
+     "l": 9,
+     "model_said": 56.9,
+     "n": 15,
+     "pct": 40.0,
+     "price_said": 47.3,
+     "roi": -15.7,
+     "units": -2.36,
+     "w": 6
+    },
+    "logloss_model": 0.6668,
+    "logloss_price": 0.624,
+    "n": 84
    }
   },
   "h2h_blk": {
    "beats_close": false,
    "dk_close": {
-    "brier_model": 0.1905,
-    "brier_price": 0.1907,
+    "brier_model": 0.1821,
+    "brier_price": 0.1941,
     "lean": {
      "l": 1,
      "model_said": 48.2,
@@ -2518,9 +2518,9 @@
      "units": 0.17,
      "w": 1
     },
-    "logloss_model": 0.5629,
-    "logloss_price": 0.5611,
-    "n": 16
+    "logloss_model": 0.5416,
+    "logloss_price": 0.5674,
+    "n": 20
    },
    "dk_open": {
     "brier_model": 0.1823,
@@ -2543,45 +2543,45 @@
   "h2h_pts": {
    "beats_close": false,
    "dk_close": {
-    "brier_model": 0.2154,
-    "brier_price": 0.2195,
+    "brier_model": 0.2204,
+    "brier_price": 0.2231,
     "lean": {
-     "l": 10,
-     "model_said": 57.3,
-     "n": 20,
-     "pct": 50.0,
+     "l": 14,
+     "model_said": 57.1,
+     "n": 26,
+     "pct": 46.2,
      "price_said": 49.0,
-     "roi": -3.7,
-     "units": -0.74,
-     "w": 10
+     "roi": -12.9,
+     "units": -3.35,
+     "w": 12
     },
-    "logloss_model": 0.6215,
-    "logloss_price": 0.6314,
-    "n": 172
+    "logloss_model": 0.6316,
+    "logloss_price": 0.6373,
+    "n": 220
    },
    "dk_open": {
-    "brier_model": 0.2196,
-    "brier_price": 0.2245,
+    "brier_model": 0.2326,
+    "brier_price": 0.2342,
     "lean": {
-     "l": 12,
-     "model_said": 59.3,
-     "n": 25,
-     "pct": 52.0,
-     "price_said": 50.6,
-     "roi": 0.7,
-     "units": 0.17,
-     "w": 13
+     "l": 15,
+     "model_said": 59.7,
+     "n": 29,
+     "pct": 48.3,
+     "price_said": 51.2,
+     "roi": -8.4,
+     "units": -2.44,
+     "w": 14
     },
-    "logloss_model": 0.6296,
-    "logloss_price": 0.6414,
-    "n": 144
+    "logloss_model": 0.6576,
+    "logloss_price": 0.6615,
+    "n": 182
    }
   },
   "h2h_reb": {
    "beats_close": false,
    "dk_close": {
-    "brier_model": 0.2511,
-    "brier_price": 0.2445,
+    "brier_model": 0.2417,
+    "brier_price": 0.2376,
     "lean": {
      "l": 10,
      "model_said": 55.3,
@@ -2592,33 +2592,33 @@
      "units": -3.3,
      "w": 5
     },
-    "logloss_model": 0.706,
-    "logloss_price": 0.6809,
-    "n": 82
+    "logloss_model": 0.6839,
+    "logloss_price": 0.6662,
+    "n": 102
    },
    "dk_open": {
-    "brier_model": 0.2267,
-    "brier_price": 0.2261,
+    "brier_model": 0.2248,
+    "brier_price": 0.2278,
     "lean": {
      "l": 7,
-     "model_said": 59.4,
-     "n": 11,
-     "pct": 36.4,
-     "price_said": 50.3,
-     "roi": -21.2,
-     "units": -2.33,
-     "w": 4
+     "model_said": 57.5,
+     "n": 12,
+     "pct": 41.7,
+     "price_said": 48.7,
+     "roi": -0.9,
+     "units": -0.11,
+     "w": 5
     },
-    "logloss_model": 0.648,
-    "logloss_price": 0.6401,
-    "n": 70
+    "logloss_model": 0.6432,
+    "logloss_price": 0.6443,
+    "n": 84
    }
   },
   "h2h_tpm": {
    "beats_close": false,
    "dk_close": {
-    "brier_model": 0.2416,
-    "brier_price": 0.2388,
+    "brier_model": 0.2364,
+    "brier_price": 0.2335,
     "lean": {
      "l": 5,
      "model_said": 58.4,
@@ -2629,13 +2629,13 @@
      "units": 1.63,
      "w": 7
     },
-    "logloss_model": 0.6743,
-    "logloss_price": 0.6693,
-    "n": 104
+    "logloss_model": 0.6635,
+    "logloss_price": 0.6581,
+    "n": 126
    },
    "dk_open": {
-    "brier_model": 0.2491,
-    "brier_price": 0.2412,
+    "brier_model": 0.2419,
+    "brier_price": 0.2347,
     "lean": {
      "l": 7,
      "model_said": 62.3,
@@ -2646,9 +2646,9 @@
      "units": -3.24,
      "w": 6
     },
-    "logloss_model": 0.6898,
-    "logloss_price": 0.6731,
-    "n": 92
+    "logloss_model": 0.6749,
+    "logloss_price": 0.6597,
+    "n": 114
    }
   },
   "pa": {
@@ -2671,25 +2671,25 @@
     "n": 631
    },
    "dk_close": {
-    "brier_model": 0.1509,
-    "brier_price": 0.146,
+    "brier_model": 0.1508,
+    "brier_price": 0.1451,
     "lean": {
-     "l": 24,
-     "model_said": 53.8,
-     "n": 35,
-     "pct": 31.4,
-     "price_said": 45.3,
-     "roi": -27.1,
-     "units": -9.47,
+     "l": 28,
+     "model_said": 54.0,
+     "n": 39,
+     "pct": 28.2,
+     "price_said": 45.7,
+     "roi": -34.5,
+     "units": -13.47,
      "w": 11
     },
-    "logloss_model": 0.4525,
-    "logloss_price": 0.4468,
-    "n": 944
+    "logloss_model": 0.4517,
+    "logloss_price": 0.4448,
+    "n": 1170
    },
    "dk_open": {
-    "brier_model": 0.147,
-    "brier_price": 0.1462,
+    "brier_model": 0.1467,
+    "brier_price": 0.1445,
     "lean": {
      "l": 13,
      "model_said": 58.3,
@@ -2700,9 +2700,9 @@
      "units": 6.75,
      "w": 15
     },
-    "logloss_model": 0.4413,
-    "logloss_price": 0.4471,
-    "n": 854
+    "logloss_model": 0.4405,
+    "logloss_price": 0.4432,
+    "n": 1053
    }
   },
   "pr": {
@@ -2725,25 +2725,25 @@
     "n": 862
    },
    "dk_close": {
-    "brier_model": 0.1449,
-    "brier_price": 0.1419,
+    "brier_model": 0.1479,
+    "brier_price": 0.1429,
     "lean": {
-     "l": 33,
-     "model_said": 56.0,
-     "n": 48,
-     "pct": 31.2,
-     "price_said": 48.1,
-     "roi": -40.0,
-     "units": -19.21,
+     "l": 37,
+     "model_said": 56.4,
+     "n": 52,
+     "pct": 28.8,
+     "price_said": 48.5,
+     "roi": -44.6,
+     "units": -23.21,
      "w": 15
     },
-    "logloss_model": 0.4397,
-    "logloss_price": 0.436,
-    "n": 1146
+    "logloss_model": 0.4466,
+    "logloss_price": 0.4395,
+    "n": 1418
    },
    "dk_open": {
-    "brier_model": 0.1419,
-    "brier_price": 0.1439,
+    "brier_model": 0.143,
+    "brier_price": 0.1429,
     "lean": {
      "l": 21,
      "model_said": 56.7,
@@ -2754,9 +2754,9 @@
      "units": 2.51,
      "w": 21
     },
-    "logloss_model": 0.4326,
-    "logloss_price": 0.4409,
-    "n": 1102
+    "logloss_model": 0.4343,
+    "logloss_price": 0.4388,
+    "n": 1335
    }
   },
   "pra": {
@@ -2779,38 +2779,38 @@
     "n": 3598
    },
    "dk_close": {
-    "brier_model": 0.1497,
-    "brier_price": 0.1454,
+    "brier_model": 0.15,
+    "brier_price": 0.1442,
     "lean": {
-     "l": 28,
-     "model_said": 56.3,
-     "n": 47,
-     "pct": 40.4,
-     "price_said": 48.6,
-     "roi": -13.8,
-     "units": -6.48,
+     "l": 33,
+     "model_said": 56.5,
+     "n": 52,
+     "pct": 36.5,
+     "price_said": 48.8,
+     "roi": -22.1,
+     "units": -11.48,
      "w": 19
     },
-    "logloss_model": 0.4523,
-    "logloss_price": 0.4453,
-    "n": 1066
+    "logloss_model": 0.4519,
+    "logloss_price": 0.4426,
+    "n": 1321
    },
    "dk_open": {
-    "brier_model": 0.1493,
-    "brier_price": 0.1493,
+    "brier_model": 0.1482,
+    "brier_price": 0.1462,
     "lean": {
-     "l": 18,
-     "model_said": 55.7,
-     "n": 34,
-     "pct": 47.1,
-     "price_said": 47.0,
-     "roi": 26.5,
-     "units": 9.01,
+     "l": 20,
+     "model_said": 55.4,
+     "n": 36,
+     "pct": 44.4,
+     "price_said": 46.8,
+     "roi": 19.5,
+     "units": 7.01,
      "w": 16
     },
-    "logloss_model": 0.4518,
-    "logloss_price": 0.4568,
-    "n": 971
+    "logloss_model": 0.4479,
+    "logloss_price": 0.4484,
+    "n": 1196
    }
   },
   "pts": {
@@ -2833,38 +2833,38 @@
     "n": 3627
    },
    "dk_close": {
-    "brier_model": 0.1564,
+    "brier_model": 0.1582,
     "brier_price": 0.1545,
     "lean": {
-     "l": 31,
-     "model_said": 57.4,
-     "n": 52,
-     "pct": 40.4,
-     "price_said": 49.2,
-     "roi": -30.7,
-     "units": -15.96,
+     "l": 38,
+     "model_said": 56.0,
+     "n": 59,
+     "pct": 35.6,
+     "price_said": 48.1,
+     "roi": -38.9,
+     "units": -22.96,
      "w": 21
     },
-    "logloss_model": 0.4703,
-    "logloss_price": 0.468,
-    "n": 1451
+    "logloss_model": 0.4748,
+    "logloss_price": 0.4686,
+    "n": 1802
    },
    "dk_open": {
-    "brier_model": 0.1551,
-    "brier_price": 0.1576,
+    "brier_model": 0.1554,
+    "brier_price": 0.1559,
     "lean": {
-     "l": 22,
-     "model_said": 57.3,
-     "n": 54,
-     "pct": 59.3,
-     "price_said": 49.1,
-     "roi": 18.3,
-     "units": 9.89,
-     "w": 32
+     "l": 27,
+     "model_said": 56.2,
+     "n": 60,
+     "pct": 55.0,
+     "price_said": 48.2,
+     "roi": 10.9,
+     "units": 6.56,
+     "w": 33
     },
-    "logloss_model": 0.468,
-    "logloss_price": 0.4761,
-    "n": 1396
+    "logloss_model": 0.4677,
+    "logloss_price": 0.4714,
+    "n": 1700
    },
    "fan_open": {
     "brier_model": 0.1594,
@@ -2924,25 +2924,25 @@
     "n": 1375
    },
    "dk_close": {
-    "brier_model": 0.128,
-    "brier_price": 0.1285,
+    "brier_model": 0.1295,
+    "brier_price": 0.1296,
     "lean": {
-     "l": 42,
+     "l": 45,
      "model_said": 49.6,
-     "n": 71,
-     "pct": 40.8,
-     "price_said": 41.1,
-     "roi": 4.3,
-     "units": 3.03,
+     "n": 74,
+     "pct": 39.2,
+     "price_said": 41.2,
+     "roi": 0.0,
+     "units": 0.03,
      "w": 29
     },
-    "logloss_model": 0.402,
-    "logloss_price": 0.4038,
-    "n": 1630
+    "logloss_model": 0.4051,
+    "logloss_price": 0.4076,
+    "n": 2010
    },
    "dk_open": {
-    "brier_model": 0.1271,
-    "brier_price": 0.1311,
+    "brier_model": 0.1267,
+    "brier_price": 0.13,
     "lean": {
      "l": 39,
      "model_said": 51.6,
@@ -2953,9 +2953,9 @@
      "units": 3.9,
      "w": 27
     },
-    "logloss_model": 0.4003,
-    "logloss_price": 0.4112,
-    "n": 1562
+    "logloss_model": 0.3978,
+    "logloss_price": 0.4085,
+    "n": 1901
    }
   },
   "td": {
@@ -2968,18 +2968,18 @@
     "n": 32
    },
    "dk_close": {
-    "brier_model": 0.0014,
-    "brier_price": 0.0017,
-    "logloss_model": 0.018,
-    "logloss_price": 0.0285,
-    "n": 49
+    "brier_model": 0.0162,
+    "brier_price": 0.0176,
+    "logloss_model": 0.063,
+    "logloss_price": 0.0761,
+    "n": 61
    },
    "dk_open": {
-    "brier_model": 0.0014,
-    "brier_price": 0.0018,
-    "logloss_model": 0.018,
-    "logloss_price": 0.0291,
-    "n": 49
+    "brier_model": 0.0168,
+    "brier_price": 0.0188,
+    "logloss_model": 0.0651,
+    "logloss_price": 0.079,
+    "n": 59
    },
    "fan_open": {
     "brier_model": 0.0065,
@@ -2992,8 +2992,8 @@
   "together": {
    "beats_close": false,
    "dk_close": {
-    "brier_model": 0.163,
-    "brier_price": 0.1736,
+    "brier_model": 0.1707,
+    "brier_price": 0.181,
     "lean": {
      "l": 13,
      "model_said": 40.4,
@@ -3004,16 +3004,16 @@
      "units": -13.0,
      "w": 0
     },
-    "logloss_model": 0.4948,
-    "logloss_price": 0.5146,
-    "n": 575
+    "logloss_model": 0.5161,
+    "logloss_price": 0.5337,
+    "n": 719
    },
    "dk_open": {
-    "brier_model": 0.162,
-    "brier_price": 0.1763,
-    "logloss_model": 0.4934,
-    "logloss_price": 0.5212,
-    "n": 454
+    "brier_model": 0.1717,
+    "brier_price": 0.1857,
+    "logloss_model": 0.5202,
+    "logloss_price": 0.5449,
+    "n": 597
    }
   },
   "tpm": {
@@ -3036,38 +3036,38 @@
     "n": 675
    },
    "dk_close": {
-    "brier_model": 0.1226,
-    "brier_price": 0.1199,
+    "brier_model": 0.1257,
+    "brier_price": 0.1216,
     "lean": {
-     "l": 21,
-     "model_said": 46.6,
-     "n": 30,
-     "pct": 30.0,
-     "price_said": 38.5,
-     "roi": -24.9,
-     "units": -7.46,
+     "l": 26,
+     "model_said": 46.2,
+     "n": 35,
+     "pct": 25.7,
+     "price_said": 38.2,
+     "roi": -35.6,
+     "units": -12.46,
      "w": 9
     },
-    "logloss_model": 0.386,
-    "logloss_price": 0.3819,
-    "n": 819
+    "logloss_model": 0.3925,
+    "logloss_price": 0.3861,
+    "n": 1023
    },
    "dk_open": {
-    "brier_model": 0.1219,
-    "brier_price": 0.1191,
+    "brier_model": 0.1259,
+    "brier_price": 0.1219,
     "lean": {
-     "l": 23,
-     "model_said": 49.2,
-     "n": 32,
-     "pct": 28.1,
+     "l": 25,
+     "model_said": 49.1,
+     "n": 34,
+     "pct": 26.5,
      "price_said": 41.4,
-     "roi": -46.5,
-     "units": -14.87,
+     "roi": -49.6,
+     "units": -16.87,
      "w": 9
     },
-    "logloss_model": 0.3843,
-    "logloss_price": 0.3796,
-    "n": 776
+    "logloss_model": 0.3931,
+    "logloss_price": 0.3866,
+    "n": 954
    },
    "fan_open": {
     "brier_model": 0.1131,
@@ -3088,6 +3088,6 @@
    }
   }
  },
- "rows": 33078,
+ "rows": 37299,
  "rule": "TAKE allowed in a market once DraftKings' closing prices hold 150+ LEAN calls (model 5 to 15 points over the price, model 25%+) that won more often than the close said and made money"
 }

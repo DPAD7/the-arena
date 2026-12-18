@@ -608,7 +608,7 @@
      service worker and the browser keep a face for a month under its
      address, so a changed one is asked for at a new one (build/mirror.py;
      Pasley, Dec 16, 2026) */
-  var FACEV = {"4215200":"9fb06197","4237015":"f5404aad","4412813":"882e6679","4705658":"dadb4f77","5157674":"8d105243","5307124":"c6bd21de","5310567":"8a9b1716"};
+  var FACEV = {"3960470":"6b5146f5","4215200":"9fb06197","4237015":"f5404aad","4412813":"882e6679","4705658":"dadb4f77","4836549":"4f595b38","5157674":"8d105243","5307124":"c6bd21de","5310567":"8a9b1716"};
   function faceV(id) { var v = FACEV[String(id)]; return v ? "?v=" + v : ""; }
   function facePic(id) { return "face/mma/" + id + ".png" + faceV(id); }
   function faceAway(id) {
