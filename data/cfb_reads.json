@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T19:34:49Z",
+ "at": "2026-12-18T20:09:18Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -187,7 +187,7 @@
    "kick": "2026-12-19T01:00Z",
    "ml": {
     "pick": "IU",
-    "p": 0.502205,
+    "p": 0.502442,
     "call": null,
     "why": [
      "Margin rating: IU +13.6, BYU +10.4",
@@ -204,7 +204,7 @@
     "pick": "Bear Bachmeier",
     "pick_id": "5141367",
     "team": "BYU",
-    "p": 0.531892,
+    "p": 0.531888,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -222,18 +222,18 @@
     "5141367": {
      "name": "Bear Bachmeier",
      "team": "BYU",
-     "p1": 0.632082,
+     "p1": 0.632103,
      "take1": false,
-     "p2": 0.305885,
+     "p2": 0.305913,
      "take2": false,
      "has_line": true
     },
     "4685401": {
      "name": "Josh Hoover",
      "team": "IU",
-     "p1": 0.703222,
+     "p1": 0.703241,
      "take1": false,
-     "p2": 0.410135,
+     "p2": 0.410166,
      "take2": false,
      "has_line": true
     }
@@ -245,7 +245,7 @@
    "kick": "2026-12-19T17:00Z",
    "ml": {
     "pick": "TENN",
-    "p": 0.586109,
+    "p": 0.584793,
     "call": null,
     "why": [
      "Points per game: TENN 28.4, IOWA 26.2",
@@ -280,18 +280,18 @@
     "5089314": {
      "name": "Hank Brown",
      "team": "IOWA",
-     "p1": 0.512268,
+     "p1": 0.512284,
      "take1": false,
-     "p2": 0.214526,
+     "p2": 0.214539,
      "take2": false,
      "has_line": true
     },
     "5141571": {
      "name": "George MacIntyre",
      "team": "TENN",
-     "p1": 0.487334,
+     "p1": 0.487351,
      "take1": false,
-     "p2": 0.183246,
+     "p2": 0.183258,
      "take2": false,
      "has_line": true
     }
@@ -303,7 +303,7 @@
    "kick": "2026-12-19T20:30Z",
    "ml": {
     "pick": "TEX",
-    "p": 0.763555,
+    "p": 0.763182,
     "call": "take",
     "why": [
      "Margin rating: TEX +13.5, BOIS +9.2",
@@ -320,7 +320,7 @@
     "pick": "Arch Manning",
     "pick_id": "4870906",
     "team": "TEX",
-    "p": 0.675273,
+    "p": 0.675269,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -338,18 +338,18 @@
     "4870906": {
      "name": "Arch Manning",
      "team": "TEX",
-     "p1": 0.840201,
+     "p1": 0.840203,
      "take1": false,
-     "p2": 0.596407,
+     "p2": 0.596417,
      "take2": false,
      "has_line": true
     },
     "4870513": {
      "name": "Maddux Madsen",
      "team": "BOIS",
-     "p1": 0.581452,
+     "p1": 0.581456,
      "take1": false,
-     "p2": 0.281985,
+     "p2": 0.281994,
      "take2": false,
      "has_line": true
     }
@@ -361,8 +361,8 @@
    "kick": "2026-12-20T00:30Z",
    "ml": {
     "pick": "MIA",
-    "p": 0.751798,
-    "call": "take",
+    "p": 0.741309,
+    "call": null,
     "why": [
      "Rushing yards allowed per game: MIA 77, TTU 127",
      "Points allowed per game: MIA 21.3, TTU 25.4",
@@ -378,7 +378,7 @@
     "pick": "Darian Mensah",
     "pick_id": "5121169",
     "team": "MIA",
-    "p": 0.757098,
+    "p": 0.760389,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -396,18 +396,18 @@
     "5121169": {
      "name": "Darian Mensah",
      "team": "MIA",
-     "p1": 0.895232,
+     "p1": 0.893761,
      "take1": false,
-     "p2": 0.720616,
+     "p2": 0.716961,
      "take2": true,
      "has_line": true
     },
     "4773919": {
      "name": "Thomas Castellanos",
      "team": "TTU",
-     "p1": 0.746643,
+     "p1": 0.736757,
      "take1": false,
-     "p2": 0.464879,
+     "p2": 0.452037,
      "take2": false,
      "has_line": true
     }
@@ -419,11 +419,11 @@
    "kick": "2026-12-21T16:00Z",
    "ml": {
     "pick": "MTSU",
-    "p": 0.568172,
+    "p": 0.567447,
     "call": null,
     "why": [
      "Points per game: MTSU 27.9, APP 21.1",
-     "Margin rating: MTSU -5.6, APP -7.2",
+     "Margin rating: MTSU -5.7, APP -7.2",
      "QB INT rate: MTSU 1.8%, APP 2.9%",
      "Last 3 games, average margin: MTSU +4.0, APP -0.7"
     ],
@@ -436,7 +436,7 @@
     "pick": "Roman Gagliano",
     "pick_id": "5194626",
     "team": "MTSU",
-    "p": 0.568906,
+    "p": 0.568904,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -454,18 +454,18 @@
     "4870999": {
      "name": "Malachi Singleton",
      "team": "APP",
-     "p1": 0.775797,
+     "p1": 0.775794,
      "take1": false,
-     "p2": 0.477475,
+     "p2": 0.477472,
      "take2": false,
      "has_line": true
     },
     "5194626": {
      "name": "Roman Gagliano",
      "team": "MTSU",
-     "p1": 0.778772,
+     "p1": 0.778769,
      "take1": false,
-     "p2": 0.498091,
+     "p2": 0.498088,
      "take2": false,
      "has_line": true
     }
@@ -477,7 +477,7 @@
    "kick": "2026-12-21T19:30Z",
    "ml": {
     "pick": "TXST",
-    "p": 0.746127,
+    "p": 0.744894,
     "call": null,
     "why": [
      "Margin rating: TXST +4.4, WMU +0.3",
@@ -494,7 +494,7 @@
     "pick": "Brad Jackson",
     "pick_id": "5148803",
     "team": "TXST",
-    "p": 0.766827,
+    "p": 0.766822,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -512,18 +512,18 @@
     "5074245": {
      "name": "Broc Lowry",
      "team": "WMU",
-     "p1": 0.574681,
+     "p1": 0.574692,
      "take1": false,
-     "p2": 0.279667,
+     "p2": 0.279683,
      "take2": false,
      "has_line": true
     },
     "5148803": {
      "name": "Brad Jackson",
      "team": "TXST",
-     "p1": 0.865885,
+     "p1": 0.86589,
      "take1": false,
-     "p2": 0.625567,
+     "p2": 0.625587,
      "take2": false,
      "has_line": true
     }
@@ -535,7 +535,7 @@
    "kick": "2026-12-22T18:30Z",
    "ml": {
     "pick": "M-OH",
-    "p": 0.559097,
+    "p": 0.564572,
     "call": null,
     "why": [
      "Points allowed per game: M-OH 25.2, DEL 29.9",
@@ -552,7 +552,7 @@
     "pick": "Nick Minicucci",
     "pick_id": "5153846",
     "team": "DEL",
-    "p": 0.774505,
+    "p": 0.774491,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -570,18 +570,18 @@
     "5280838": {
      "name": "Drew Bellisari",
      "team": "M-OH",
-     "p1": 0.621342,
+     "p1": 0.621353,
      "take1": false,
-     "p2": 0.311143,
+     "p2": 0.311154,
      "take2": false,
      "has_line": true
     },
     "5153846": {
      "name": "Nick Minicucci",
      "team": "DEL",
-     "p1": 0.875402,
+     "p1": 0.875406,
      "take1": false,
-     "p2": 0.665615,
+     "p2": 0.665625,
      "take2": false,
      "has_line": true
     }
@@ -593,10 +593,10 @@
    "kick": "2026-12-22T22:00Z",
    "ml": {
     "pick": "GASO",
-    "p": 0.713997,
+    "p": 0.713782,
     "call": null,
     "why": [
-     "Margin rating: GASO +5.4, TOL +1.2",
+     "Margin rating: GASO +5.4, TOL +1.3",
      "Last 3 games, average margin: GASO +26.7, TOL +7.7",
      "Points allowed per game: GASO 18.4, TOL 21.4",
      "Points per game: GASO 30.8, TOL 29.2"
@@ -610,7 +610,7 @@
     "pick": "Max Johnson",
     "pick_id": "4685740",
     "team": "GASO",
-    "p": 0.766993,
+    "p": 0.76699,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -628,18 +628,18 @@
     "5082330": {
      "name": "John Alan Richter",
      "team": "TOL",
-     "p1": 0.710721,
+     "p1": 0.710733,
      "take1": false,
-     "p2": 0.397611,
+     "p2": 0.39763,
      "take2": false,
      "has_line": true
     },
     "4685740": {
      "name": "Max Johnson",
      "team": "GASO",
-     "p1": 0.865771,
+     "p1": 0.865778,
      "take1": false,
-     "p2": 0.621441,
+     "p2": 0.62146,
      "take2": false,
      "has_line": true
     }
@@ -651,7 +651,7 @@
    "kick": "2026-12-23T01:30Z",
    "ml": {
     "pick": "WASH",
-    "p": 0.67926,
+    "p": 0.679821,
     "call": null,
     "why": [
      "Margin rating: WASH +5.5, ASU -1.0",
@@ -668,7 +668,7 @@
     "pick": "Demond Williams Jr.",
     "pick_id": "5079653",
     "team": "WASH",
-    "p": 0.712344,
+    "p": 0.712339,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -686,9 +686,9 @@
     "5079653": {
      "name": "Demond Williams Jr.",
      "team": "WASH",
-     "p1": 0.838573,
+     "p1": 0.838574,
      "take1": false,
-     "p2": 0.598717,
+     "p2": 0.598716,
      "take2": false,
      "has_line": true
     },
@@ -697,7 +697,7 @@
      "team": "ASU",
      "p1": 0.708116,
      "take1": false,
-     "p2": 0.398822,
+     "p2": 0.398819,
      "take2": false,
      "has_line": true
     }
@@ -709,7 +709,7 @@
    "kick": "2026-12-23T19:00Z",
    "ml": {
     "pick": "JVST",
-    "p": 0.615304,
+    "p": 0.615093,
     "call": null,
     "why": [
      "Average margin: JVST +4.4, UL +7.2",
@@ -726,7 +726,7 @@
     "pick": "Caden Creel",
     "pick_id": "5122157",
     "team": "JVST",
-    "p": 0.643395,
+    "p": 0.64339,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -744,18 +744,18 @@
     "4871091": {
      "name": "Lunch Winfield",
      "team": "UL",
-     "p1": 0.682378,
+     "p1": 0.682376,
      "take1": false,
-     "p2": 0.357183,
+     "p2": 0.357177,
      "take2": false,
      "has_line": true
     },
     "5122157": {
      "name": "Caden Creel",
      "team": "JVST",
-     "p1": 0.681576,
+     "p1": 0.681574,
      "take1": false,
-     "p2": 0.362686,
+     "p2": 0.36268,
      "take2": false,
      "has_line": true
     }
@@ -767,7 +767,7 @@
    "kick": "2026-12-23T22:30Z",
    "ml": {
     "pick": "AFA",
-    "p": 0.63724,
+    "p": 0.64888,
     "call": null,
     "why": [
      "Rushing yards per game: AFA 327, UTSA 169",
@@ -784,7 +784,7 @@
     "pick": "Owen McCown",
     "pick_id": "4775136",
     "team": "UTSA",
-    "p": 0.806548,
+    "p": 0.806541,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -804,7 +804,7 @@
      "team": "AFA",
      "p1": 0.622913,
      "take1": false,
-     "p2": 0.304855,
+     "p2": 0.304858,
      "take2": false,
      "has_line": true
     },
@@ -813,7 +813,7 @@
      "team": "UTSA",
      "p1": 0.672982,
      "take1": false,
-     "p2": 0.341626,
+     "p2": 0.341627,
      "take2": false,
      "has_line": true
     }
@@ -825,10 +825,10 @@
    "kick": "2026-12-24T00:30Z",
    "ml": {
     "pick": "ORST",
-    "p": 0.767542,
+    "p": 0.766594,
     "call": "take",
     "why": [
-     "Margin rating: ORST +4.0, STAN -4.1",
+     "Margin rating: ORST +4.0, STAN -4.0",
      "Points per game: ORST 36.4, STAN 24.4",
      "Points allowed per game: ORST 27.7, STAN 37.5",
      "Passing yards per game: ORST 355, STAN 251"
@@ -842,7 +842,7 @@
     "pick": "Maalik Murphy",
     "pick_id": "4685497",
     "team": "ORST",
-    "p": 0.731146,
+    "p": 0.731135,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -860,18 +860,18 @@
     "4685497": {
      "name": "Maalik Murphy",
      "team": "ORST",
-     "p1": 0.865067,
+     "p1": 0.865068,
      "take1": false,
-     "p2": 0.653744,
+     "p2": 0.653747,
      "take2": false,
      "has_line": true
     },
     "4878681": {
      "name": "Davis Warren",
      "team": "STAN",
-     "p1": 0.853003,
+     "p1": 0.853004,
      "take1": false,
-     "p2": 0.623366,
+     "p2": 0.623369,
      "take2": false,
      "has_line": true
     }
@@ -883,7 +883,7 @@
    "kick": "2026-12-24T02:00Z",
    "ml": {
     "pick": "LIB",
-    "p": 0.516349,
+    "p": 0.514733,
     "call": null,
     "why": [
      "Points per game: LIB 34.8, UNM 29.5",
@@ -899,7 +899,7 @@
     "pick": "Luke Moga",
     "pick_id": "5122887",
     "team": "UNM",
-    "p": 0.563738,
+    "p": 0.563737,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -917,18 +917,18 @@
     "5122887": {
      "name": "Luke Moga",
      "team": "UNM",
-     "p1": 0.63048,
+     "p1": 0.630478,
      "take1": false,
-     "p2": 0.301974,
+     "p2": 0.301975,
      "take2": false,
      "has_line": true
     },
     "5138131": {
      "name": "Deshawn Purdie",
      "team": "LIB",
-     "p1": 0.62985,
+     "p1": 0.629845,
      "take1": false,
-     "p2": 0.297807,
+     "p2": 0.297805,
      "take2": false,
      "has_line": true
     }
@@ -940,12 +940,12 @@
    "kick": "2026-12-24T19:30Z",
    "ml": {
     "pick": "WYO",
-    "p": 0.517871,
+    "p": 0.52685,
     "call": null,
     "why": [
      "QB INT rate: WYO 1.0%, TULN 4.2%",
      "Points allowed per game: WYO 21.6, TULN 28.2",
-     "Margin rating: WYO -4.1, TULN -4.7"
+     "Margin rating: WYO -4.0, TULN -4.8"
     ],
     "qbs": [
      "Landon Sims",
@@ -956,7 +956,7 @@
     "pick": "Trace Johnson",
     "pick_id": "5291713",
     "team": "TULN",
-    "p": 0.597157,
+    "p": 0.59716,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -974,18 +974,18 @@
     "5291713": {
      "name": "Trace Johnson",
      "team": "TULN",
-     "p1": 0.689792,
+     "p1": 0.689791,
      "take1": false,
-     "p2": 0.367937,
+     "p2": 0.367939,
      "take2": false,
      "has_line": true
     },
     "5296625": {
      "name": "Landon Sims",
      "team": "WYO",
-     "p1": 0.631357,
+     "p1": 0.631358,
      "take1": false,
-     "p2": 0.311541,
+     "p2": 0.311543,
      "take2": false,
      "has_line": true
     }
@@ -997,7 +997,7 @@
    "kick": "2026-12-25T00:00Z",
    "ml": {
     "pick": "UNLV",
-    "p": 0.661532,
+    "p": 0.661994,
     "call": null,
     "why": [
      "Margin rating: UNLV +0.6, SDSU -3.0",
@@ -1014,7 +1014,7 @@
     "pick": "Jackson Arnold",
     "pick_id": "4870607",
     "team": "UNLV",
-    "p": 0.638756,
+    "p": 0.638746,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1032,18 +1032,18 @@
     "5141664": {
      "name": "Stone Saunders",
      "team": "SDSU",
-     "p1": 0.661141,
+     "p1": 0.661158,
      "take1": false,
-     "p2": 0.333518,
+     "p2": 0.333551,
      "take2": false,
      "has_line": true
     },
     "4870607": {
      "name": "Jackson Arnold",
      "team": "UNLV",
-     "p1": 0.763633,
+     "p1": 0.763643,
      "take1": false,
-     "p2": 0.480402,
+     "p2": 0.480431,
      "take2": false,
      "has_line": true
     }
@@ -1055,7 +1055,7 @@
    "kick": "2026-12-26T17:00Z",
    "ml": {
     "pick": "NU",
-    "p": 0.575698,
+    "p": 0.574784,
     "call": null,
     "why": [
      "Margin rating: NU +7.8, UVA +3.5",
@@ -1072,7 +1072,7 @@
     "pick": "Nicco Marchiol",
     "pick_id": "4685459",
     "team": "NU",
-    "p": 0.571583,
+    "p": 0.571584,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1090,18 +1090,18 @@
     "4685696": {
      "name": "Beau Pribula",
      "team": "UVA",
-     "p1": 0.65948,
+     "p1": 0.659484,
      "take1": false,
-     "p2": 0.338597,
+     "p2": 0.338603,
      "take2": false,
      "has_line": true
     },
     "4685459": {
      "name": "Nicco Marchiol",
      "team": "NU",
-     "p1": 0.652957,
+     "p1": 0.652961,
      "take1": false,
-     "p2": 0.330626,
+     "p2": 0.330632,
      "take2": false,
      "has_line": true
     }
@@ -1113,10 +1113,10 @@
    "kick": "2026-12-26T19:00Z",
    "ml": {
     "pick": "JMU",
-    "p": 0.743327,
+    "p": 0.745431,
     "call": null,
     "why": [
-     "Margin rating: JMU +7.2, PITT -1.8",
+     "Margin rating: JMU +7.3, PITT -1.7",
      "Points per game: JMU 37.0, PITT 24.1",
      "Last 3 games, average margin: JMU +10.7, PITT -19.3",
      "QB INT rate: JMU 1.5%, PITT 5.1%"
@@ -1130,7 +1130,7 @@
     "pick": "JC Evans",
     "pick_id": "5172036",
     "team": "JMU",
-    "p": 0.612232,
+    "p": 0.612228,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1148,18 +1148,18 @@
     "5207640": {
      "name": "Corey Dailey",
      "team": "PITT",
-     "p1": 0.67124,
+     "p1": 0.671258,
      "take1": false,
-     "p2": 0.367533,
+     "p2": 0.367563,
      "take2": false,
      "has_line": true
     },
     "5172036": {
      "name": "JC Evans",
      "team": "JMU",
-     "p1": 0.770024,
+     "p1": 0.770037,
      "take1": false,
-     "p2": 0.49067,
+     "p2": 0.490699,
      "take2": false,
      "has_line": true
     }
