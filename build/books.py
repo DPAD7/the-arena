@@ -40,7 +40,10 @@
         "bets":[{"eventId":n,"marketId":n,"selectionId":n}, ...]}
    several bets in one link (a parlay), Dec 16, 2026. Oddschecker's
    Caesars ids (K8) fill any leg the Caesars reader below missed, and stand
-   in for it whole if the headless browser fails.
+   in for it whole if the headless browser fails. BettingPros' book links
+   (bettingpros() below) fill every leg both of those miss -- from GitHub's
+   runners, which Oddschecker and Caesars turn away, it is the one that
+   answers.
 
    Names, by the board's rules: a game is tied through the club register
    (and cfb_names.json for college), never by a guess; a passer is one of
@@ -225,6 +228,96 @@ def oddschecker(ids, extra=()):
     print("Oddschecker: %d events, %d markets, %d Fanatics legs, %d Caesars legs, %d NBA rows"
           % (len(paths), len(mids), len(fan), len(czr), len(nba_rows)))
     return fan, czr, nba_rows
+
+
+# -------------------------------------------------------- BettingPros ----
+# Oddschecker and Caesars' own API turn away datacenter addresses (403 to
+# GitHub's runners and to a Cloudflare function, Dec 18, 2026); BettingPros
+# answers them. Each of its offers carries, per book, the very link that
+# book's "bet now" opens: DraftKings' holds the board's own selection id
+# (outcomes=<id>), Caesars' the selectionIds, Fanatics' the event, market and
+# selection. A book's line is the same line as DraftKings' when the hash after
+# the book's prefix ("12_<h>", "13_<h>", "14_<h>") is the same. So a leg is
+# joined to the board by DraftKings' id, never by a name. Checked against
+# Oddschecker the same evening: Fanatics 128 of 128 legs the same ids; Caesars
+# 130 of 139, the nine others the passer's Over n.5 where Oddschecker has the
+# n+1 rung, the same bet at the same price. It fills what the two above miss.
+BP = "https://api.bettingpros.com/v3/"
+BP_H = {"x-api-key": "CHi8Hy5CEE4khd46XNYL23dCFX96oUdw6qOt1Dnh", "User-Agent": "Mozilla/5.0"}   # its own public site key
+BP_SPORTS = {"NBA": (2, "127:156:157:151:162:152:136:335:336:337:338:147"),
+             "NFL": (9, "1:78:102:334"), "NCAAF": (9, "198:446:441:450"), "UFC": (9, "237")}
+
+
+def bettingpros(ids):
+    """{dk id: [[event, market, selection], odds]} for Fanatics and
+       {dk id: [selection, odds]} for Caesars, off BettingPros' book links."""
+    import time
+    import urllib.parse
+    from concurrent.futures import ThreadPoolExecutor
+    from curl_cffi import requests as R
+
+    def get(path):
+        for i in range(4):
+            try:
+                r = R.get(BP + path, headers=BP_H, timeout=40)
+                if r.status_code == 200:
+                    return r.json()
+                if r.status_code not in (429, 500, 502, 503, 504):
+                    print("bettingpros %s: %d" % (path[:60], r.status_code))
+                    return {}
+            except Exception as e:
+                print("bettingpros %s: %s" % (path[:60], e))
+            time.sleep(3 * (i + 1))
+        return {}
+    et = (NOW - dt.timedelta(hours=5)).date()
+    asks = [(sp, et + dt.timedelta(d)) for sp, (days, _) in BP_SPORTS.items() for d in range(days)]
+    with ThreadPoolExecutor(4) as ex:
+        got = list(ex.map(lambda a: (a[0], get("events?sport=%s&date=%s" % a)), asks))
+    evs = {}
+    for sp, j in got:
+        for e in j.get("events") or []:
+            evs.setdefault(sp, set()).add(e["id"])
+
+    def offers(job):
+        sp, chunk = job
+        out, page = [], 1
+        while True:
+            j = get("offers?sport=%s&market_id=%s&event_id=%s&location=%s&limit=50&page=%d"
+                    % (sp, BP_SPORTS[sp][1], ":".join(map(str, chunk)), STATE.upper(), page))
+            out += j.get("offers") or []
+            if page >= ((j.get("_pagination") or {}).get("total_pages") or 1):
+                return out
+            page += 1
+    jobs = [(sp, sorted(e)[i:i + 10]) for sp, e in evs.items() for i in range(0, len(e), 10)]
+    with ThreadPoolExecutor(4) as ex:
+        offs = [o for batch in ex.map(offers, jobs) for o in batch]
+    fan, czr = {}, {}
+    for o in offs:
+        for s in o.get("selections") or []:
+            bk = {b.get("id"): b.get("lines") or [] for b in s.get("books") or []}
+            for l in bk.get(12) or []:
+                m = re.search(r"outcomes=([^&]+)", l.get("link") or "")
+                if not m:
+                    continue
+                oid = urllib.parse.unquote(m.group(1))
+                if oid not in ids:
+                    continue
+                h = (l.get("id") or "").split("_", 1)[-1]
+                for x in bk.get(13) or []:
+                    q = re.search(r"selectionIds=([^&]+)", x.get("link") or "")
+                    if q and x.get("active", True) and (x.get("id") or "").split("_", 1)[-1] == h:
+                        czr[oid] = [q.group(1), american(x.get("cost"))]
+                for x in bk.get(14) or []:
+                    q = re.search(r"deep_link_sub1=([^&]+)", x.get("link") or "")
+                    if q and x.get("active", True) and (x.get("id") or "").split("_", 1)[-1] == h:
+                        try:
+                            lg = json.loads(urllib.parse.unquote(q.group(1)))["legs"][0]
+                            fan[oid] = [[str(lg["eventId"]), str(lg["marketId"]), str(lg["selectionId"])], american(x.get("cost"))]
+                        except (ValueError, KeyError, IndexError, TypeError):
+                            pass
+    print("BettingPros: %d events, %d offers, %d Fanatics legs, %d Caesars legs"
+          % (sum(len(e) for e in evs.values()), len(offs), len(fan), len(czr)))
+    return fan, czr
 
 
 # ------------------------------------------------------------ Caesars ----
@@ -680,6 +773,15 @@ def main():
         print("BOOKS: Caesars reader failed: %r" % e)
     for k, v in oc_czr.items():
         czr.setdefault(k, v)
+    try:
+        bp_fan, bp_czr = bettingpros(board_ids(pr) | nba_ids(cards))
+    except Exception as e:
+        print("BOOKS: BettingPros reader failed: %r" % e)
+        bp_fan, bp_czr = {}, {}
+    for k, v in bp_czr.items():
+        czr.setdefault(k, v)
+    for k, v in bp_fan.items():
+        fan.setdefault(k, v)
 
     for v in held.values():
         print("  " + v)
