@@ -21,10 +21,11 @@
               call    take | lean | pass | none (no model: NO READ on the page)
               result  W | L | P | "" (not over), DNP for a man who did not play
      spots  NBA (Dec 17, 2026, build/nba_spots.py): the night's legs at -200
-            to +200 over the backtest's bar, each [leg, who, odds, oid,
-            model %, case, pid, under the bar 0/1, rank in the night], with
-            "night" (the ET date) and "spotwhy" {oid: {up, down}}, the
-            reasons, kept for chat and not drawn
+            to +200 the model says hit (its chance 50%+), ranked by that
+            chance alone, each [leg, who, odds, oid, model %, model %, pid,
+            under 0/1, rank in the night] (under: a night with none at 50%+
+            lists its likeliest), with "night" (the ET date) and "spotwhy"
+            {oid: {up, down, min}}, the reasons, kept for chat and not drawn
 
    The calls come only from the board's existing models, never a new rule on
    the page:
@@ -38,13 +39,14 @@
                   allowed (data/models/ufc_model.json "calls")
              NBA  data/nba_reads.json: our side LEAN, TAKE where its blind
                   band won 90%+ on 30+ games (data/models/nba_ml.json)
-     NBA props  build/nba_props.py's own chance. TAKE only in a market, side
-           and edge band that beat DraftKings' closing price blind this
-           season (data/models/nba_props_prices.json "bp"."take", off
-           BettingPros' closes, build/nba_props_grade.py); LEAN at 80%+ in a
-           market whose blind band held (80-90 won 80%+, or 90+ won 90%+, 30+
-           props; see prop_bands), else PASS. A man the model has never seen
-           play: none.
+     NBA props  build/nba_props.py's own chance (a leg at -200 to +200
+           through its hit map, learned only from what hit; nba_props.py
+           cal()), judged the way the NFL moneyline is, on the model's own
+           blind hit rate (Jose, Dec 18, 2026): TAKE at 90%+ where the
+           market's blind 90-100 band won 90%+ on 30+ props, LEAN at 80%+
+           where its 80-90 band won 80%+ on 30+ (a 90%+ read where only the
+           80s held is a LEAN; see prop_bands), else PASS. The price never
+           gates a call. A man the model has never seen play: none.
      H2H   NFL: the tested read (lead 4+ with every line) on its man, TAKE at
            the read's take, else LEAN; no read PASS. CFB: TAKE at 83.2%+,
            LEAN 60%+, else PASS, on the model's man; the other man PASS.
@@ -268,24 +270,19 @@ def nba_note():
             (lo, v["w"], v["n"], v["pct"]))
 
 
-# the prop read (build/nba_props.py): our chance against the price
-PROP_LEAN = 0.05        # LEAN: the model 5+ points over the price's own %
-PROP_MIN = 0.25         # and never on a long shot the model gives under 25%
-PROP_MAX = 0.15         # a gap of more than 15 points is news the model does not
-                        # have (a minutes limit, a man back from injury): PASS
+# the prop read (build/nba_props.py)
 NBK = {"pts": "PTS", "reb": "REB", "ast": "AST", "tpm": "3PM", "pr": "PTS+REB", "pa": "PTS+AST", "ra": "REB+AST", "pra": "PRA"}
 H2HN = {"pts": "PTS", "reb": "REB", "ast": "AST", "tpm": "3PM", "blk": "BLK", "pra": "PRA"}
 
 
 # the prop words, by the model's own chance the way football's are (Jose,
-# Dec 16, 2026, 7:03 PM, and again Dec 17, 7:11 AM: "I'm not trying to beat
-# DraftKings"): a call answers one question, will it hit. TAKE at 90%+, LEAN
-# at 80-90%, each only in a market whose band held blind (data/models/
-# nba_props.json "calibration", the chances through the map learned on
-# 2025-26: the 90-100 band won 90%+, the 80-90 band 80%+, on 30+ props). A
-# 90%+ read where only the 80s held is a LEAN. The grade against DraftKings'
-# close (nba_props_grade.py) stays in the data and gates nothing. A TAKE at
-# -1000 or past is still a TAKE; the page tags it HEAVY.
+# Dec 16, 2026, 7:03 PM; Dec 17, 7:11 AM: "I'm not trying to beat
+# DraftKings"; Dec 18: judged on the model's own hit rate): a call answers
+# one question, will it hit. TAKE at 90%+, LEAN at 80-90%, each only in a
+# market whose band held blind (data/models/nba_props.json "calibration":
+# the 90-100 band won 90%+, the 80-90 band 80%+, on 30+ props). A 90%+ read
+# where only the 80s held is a LEAN. No price, edge or close enters a call.
+# A TAKE at -1000 or past is still a TAKE; the page tags it HEAVY.
 WORD_TAKE, WORD_LEAN = 0.90, 0.80
 BAND_MIN_N = 30
 
@@ -306,7 +303,7 @@ def prop_bands():
 PB = None
 
 
-def prop_note(Q=None):
+def prop_note():
     """one short line under the NBA tabs: TAKE's and LEAN's blind hit rates"""
     B = {k: v for k, v in prop_bands().items() if not v.get("main") or k == "dd"}
     tn = sum(b["t"][0] for b in B.values() if b["take"])
@@ -315,17 +312,13 @@ def prop_note(Q=None):
     lw = sum(b["l"][0] * b["l"][1] / 100.0 for b in B.values() if b["lean"])
     if not tn and not ln:
         return ""
-    return "Blind this season: TAKE hit %.1f%% (%s props), LEAN hit %.1f%% (%s)." % (
-        100.0 * tw / max(tn, 1), format(tn, ","), 100.0 * lw / max(ln, 1), format(ln, ","))
+    sp = load("data", "models", "nba_spots.json").get("spots") or {}
+    return "Blind this season: TAKE hit %.1f%% (%s props), LEAN hit %.1f%% (%s)%s." % (
+        100.0 * tw / max(tn, 1), format(tn, ","), 100.0 * lw / max(ln, 1), format(ln, ","),
+        (", spots hit %.1f%% (%s)" % (sp["pct"], format(sp["n"], ","))) if sp.get("n") else "")
 
 
-def prop_lean(p, b):
-    """the model far enough over the price to call, and not so far it must be missing news
-       (build/nba_props_grade.py's price test; information, not the ticket's gate)"""
-    return p is not None and b is not None and p >= PROP_MIN and PROP_LEAN <= p - b <= PROP_MAX
-
-
-def prop_call(p, o, mk, Q=None, k=None):
+def prop_call(p, o, mk, k=None):
     """a main market's rung (20+ PTS, 1+ and 2+ 3PM, 10+ REB, 10+ AST, DD)
        goes by its own blind bands; every other price by its market's"""
     global PB
@@ -341,7 +334,7 @@ def prop_call(p, o, mk, Q=None, k=None):
     return "pass"
 
 
-def nba_props(gid, G, Q):
+def nba_props(gid, G):
     """every NBA player price on the card, each with its call"""
     import nba_props as NP
     R = load("data", "nba_props", "%s.json" % gid)
@@ -359,14 +352,14 @@ def nba_props(gid, G, Q):
                 for v, slot in sorted((dk.get(k) or {}).items(), key=lambda x: int(x[0])):
                     mn = (me or {}).get("main") or {}
                     p = mn.get("%s%s" % (k, v), NP.p_at(me["sf"][k], int(v))) if me else None
-                    p = NP.cal(p, (slot or [None])[0], k)       # the price map (nba_props.py cal())
-                    rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, prop_call(p, (slot or [None])[0], k, Q, int(v)),
+                    p = NP.cal(p, (slot or [None])[0], k)       # the hit map at -200 to +200 (nba_props.py cal())
+                    rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, prop_call(p, (slot or [None])[0], k, int(v)),
                                     None if p is None else round(100 * p, 1)) + [pid])
             for k in ("dd", "td"):
                 slot = dk.get(k)
                 if slot and slot[0]:
                     p = NP.cal(me.get(k) if me else None, slot[0], k)
-                    rows.append(row(k.upper(), side, pl.get("name"), slot, prop_call(p, slot[0], k, Q), None if p is None else round(100 * p, 1)) + [pid])
+                    rows.append(row(k.upper(), side, pl.get("name"), slot, prop_call(p, slot[0], k), None if p is None else round(100 * p, 1)) + [pid])
     # head to head: each pair DraftKings posts, the model's chance of each man
     pairs = {}
     for h in G.get("h2h") or []:
@@ -381,7 +374,7 @@ def nba_props(gid, G, Q):
             on = name.get(str(o["pid"]), ("", None))[0]
             p = (R.get("h2h") or {}).get(h["sel"])
             rows.append(row("H2H " + H2HN.get(k, k.upper()), sd or "", "%s (v %s)" % (nm or h["pid"], (on.split() or ["?"])[-1]), [h.get("odds"), h["sel"]],
-                            prop_call(p, h.get("odds"), "h2h_" + k, Q), None if p is None else round(100 * p, 1)) + ["%s|%s" % (h["pid"], o["pid"])])
+                            prop_call(p, h.get("odds"), "h2h_" + k), None if p is None else round(100 * p, 1)) + ["%s|%s" % (h["pid"], o["pid"])])
     # the two men's points together
     for c in G.get("combo") or []:
         if c.get("k") != "pts":
@@ -391,7 +384,7 @@ def nba_props(gid, G, Q):
         who = "%s + %s" % (name.get(a, (a,))[0], name.get(b, (b,))[0])
         for v, slot in sorted((c.get("ln") or {}).items(), key=lambda x: int(x[0])):
             p = both.get(v)
-            rows.append(row("PTS TOG %s+" % v, "", who, slot, prop_call(p, (slot or [None])[0], "together", Q), None if p is None else round(100 * p, 1)) + ["%s|%s" % (a, b)])
+            rows.append(row("PTS TOG %s+" % v, "", who, slot, prop_call(p, (slot or [None])[0], "together"), None if p is None else round(100 * p, 1)) + ["%s|%s" % (a, b)])
     return rows
 
 
@@ -400,7 +393,6 @@ def nba(P):
     R = load("data", "nba_reads.json")
     note = nba_note()
     C = (load("site", "nba_cards.json").get("games") or {})
-    Q = load("data", "models", "nba_props_prices.json")
     pnote = prop_note()
     N = load("site", "nba.json")
     for day in sorted((N.get("days") or {})):
@@ -420,7 +412,7 @@ def nba(P):
                 p = None if not side else (rd["p"] if w == side else round(100 - rd["p"], 1))
                 rows.append(row("ML", w, t[0], [t[4], t[5]], call, p))
             if gid in C:
-                rows += nba_props(gid, C[gid], Q)
+                rows += nba_props(gid, C[gid])
             out[gid] = {"sp": "nba", "kick": kick, "away": a[0], "home": h[0], "mlp": rd.get("p"), "rows": rows,
                         "why": rd.get("why") or [], "note": note if side else "", "pnote": pnote if gid in C else "",
                         "_cand": spot_cands(gid, rows)}
@@ -428,13 +420,12 @@ def nba(P):
 
 
 # ---------------------------------------------------------- NBA spots ---
-# build/nba_spots.py: every over at -200 to +200 with the model at 55%+
-# (45%+ at plus money), its case the model's chance and the situations that
-# push it; the night's list is every leg over the bar the blind backtest set,
-# ranked by case (a night with none lists its strongest, marked under the
-# bar). Each spot: [leg, who, odds, oid, model %, case, pid, under], with
-# its reasons in "spotwhy" (kept for chat, not drawn), with his minutes
-# note ("min": the projection, the lineup match and who is out tonight)
+# build/nba_spots.py: every over at -200 to +200 the model says hits (its
+# chance 50%+), the night's list ranked by that chance alone; a night with
+# none lists its likeliest leg, marked under. Each spot: [leg, who, odds,
+# oid, model %, model %, pid, under, rank], its reasons in "spotwhy" (kept
+# for chat, not drawn) with his minutes note ("min": the projection, the
+# lineup match and who is out tonight)
 RNBK = {v: k for k, v in NBK.items()}
 
 
@@ -448,18 +439,15 @@ def spot_cands(gid, rows):
             continue
         m = r[0]
         if m == "DD":
-            mk, k = "dd", "dd"
+            k = "dd"
         else:
             parts = m.rsplit(" ", 1)
             if len(parts) != 2 or parts[0] not in RNBK or not parts[1].endswith("+"):
                 continue
-            mk, k = RNBK[parts[0]], "%s|%s" % (RNBK[parts[0]], parts[1][:-1])
-        p = r[6] / 100.0
-        if p < (nba_spots.P_MIN if nba_spots.american(r[3]) < 0 else nba_spots.P_MIN_PLUS):
-            continue
+            k = "%s|%s" % (RNBK[parts[0]], parts[1][:-1])
         up, down = ((men.get(str(r[8])) or {}).get("why") or {}).get(k) or [[], []]
         out.append({"leg": m, "who": r[2], "o": r[3], "oid": r[4], "p": r[6], "pid": str(r[8]),
-                    "case": round(100 * nba_spots.case(p, up, down), 1), "up": [t for _, t in up], "down": [t for _, t in down],
+                    "up": [t for _, t in up], "down": [t for _, t in down],
                     "min": (men.get(str(r[8])) or {}).get("mnote") or ""})
     return out
 
@@ -467,7 +455,6 @@ def spot_cands(gid, rows):
 def spots(out):
     """each night's spots across its NBA games still to tip"""
     import nba_spots
-    bar = nba_spots.bar()
     nights = {}
     for gid, e in out.items():
         if e.get("sp") != "nba" or "_cand" not in e:
@@ -477,12 +464,12 @@ def spots(out):
             nights.setdefault(night, []).append((gid, c))
         e["spots"], e["spotwhy"], e["night"] = [], {}, night
     for night, C in nights.items():
-        C.sort(key=lambda x: -x[1]["case"])
-        keep = [x for x in C if bar is not None and x[1]["case"] >= 100 * bar] or C[:1]
+        C.sort(key=lambda x: -x[1]["p"])
+        keep = [x for x in C if x[1]["p"] >= 100 * nba_spots.P_MIN] or C[:1]
         for n, (gid, c) in enumerate(keep, 1):
             e = out[gid]
-            under = 0 if (bar is not None and c["case"] >= 100 * bar) else 1
-            e["spots"].append([c["leg"], c["who"], c["o"], c["oid"], c["p"], c["case"], c["pid"], under, n])
+            under = 0 if c["p"] >= 100 * nba_spots.P_MIN else 1
+            e["spots"].append([c["leg"], c["who"], c["o"], c["oid"], c["p"], c["p"], c["pid"], under, n])
             e["spotwhy"][c["oid"]] = {"up": c["up"], "down": c["down"], "min": c.get("min") or ""}
 
 

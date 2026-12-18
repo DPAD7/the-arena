@@ -1830,8 +1830,8 @@
       root.innerHTML = h;
       /* the NBA's tabs and rows: each price wears the prop read's call,
          found by the price's own id (build/nba_props.py through ticket.py;
-         LEAN at most until it beats DraftKings' close). A price the ticket
-         does not hold says NO READ */
+         TAKE and LEAN by the model's own blind hit bands). A price the
+         ticket does not hold says NO READ */
       var byOid = {};
       ((E || {}).rows || []).forEach(function (r) { if (r[4]) byOid[r[4]] = { c: r[5], p: r[6], r: r[7], o: r[3] }; });
       root.querySelectorAll(".tkx button.price").forEach(function (b) {
@@ -1855,10 +1855,10 @@
       });
     };
     /* the night's NBA spots (build/nba_spots.py through ticket.py, Dec 17,
-       2026): every leg at -200 to +200 over the bar the blind backtest set,
-       across the night's games, ranked by its case; just the leg, the price
-       and the call (the reasons stay in ticket.json for chat). A night with
-       none over the bar shows its strongest, called BEST */
+       2026; Dec 18 by hit chance alone): every leg at -200 to +200 the
+       model says hits, across the night's games, ranked by its chance; just
+       the leg, the price and the call (the reasons stay in ticket.json for
+       chat). A night with none at 50%+ shows its likeliest, called BEST */
     var nbSpots = function (E) {
       if (!E || !E.night) return "";
       var TK = window.TICKET || {}, all = [];

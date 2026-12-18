@@ -1,13 +1,18 @@
-"""NBA spots: the legs at playable prices with the strongest case (Jose,
+"""NBA spots: the legs at playable prices the model says hit (Jose,
    Dec 17, 2026: "TAKE only ever lands on -1000 to -4000 ... I will never bet
-   those").
+   those"; Dec 18: judged on the model's own hit rate, never the close).
 
    Every man on every game, every night: each over DraftKings posts at
-   -200 to +200 (the ladder's X+ rungs and the double-double) is a
-   candidate. Its case is the prop model's chance (build/nba_props.py, the
-   same read the ticket's TAKE/LEAN/PASS uses) and the game situations that
-   push that chance up, each read off the model's own inputs, never a new
-   rule on top:
+   -200 to +200 (the ladder's X+ rungs and the double-double) whose chance
+   from the prop model (build/nba_props.py, the read through its hit map,
+   the same chance the ticket's TAKE/LEAN/PASS uses) is 50%+ is a spot.
+   The night's list is every spot, ranked by that chance alone; no price,
+   edge or return gate. A night with none lists its single likeliest leg at
+   -200 to +200, marked under. Nothing worse than -200 is ever listed.
+
+   The game situations that push the chance up, each read off the model's
+   own inputs, ride beside each spot as its reasons (kept for chat, not
+   drawn; they do not move the rank):
 
      minutes   his projected minutes 4%+ over his season's (who is out on
                his club is why)
@@ -24,33 +29,22 @@
    and the ones that pull it down (his own back-to-back, a first game back
    from injury, listed questionable) are kept beside them.
 
-   case = the model's chance + CASE_W for each push up - CASE_W for each pull
-   down. The chance is the read through the price map (Dec 18, 2026,
-   build/nba_props.py cal()). The bar on the case is walk-forward on money:
-   each night's legs are held to the bar at which the nights before it made
-   the most at flat stakes, DraftKings' closing price, the over at -200 to
-   +200 (200+ legs over it); data/models/nba_spots.json keeps the bar, what
-   the legs over it won and paid, and ROI's 95% interval (nights resampled).
-   It is refit with the price map when a day of closes lands. ticket.py lists
-   every leg over the bar, ranked by case; a night with none over it lists
-   its single strongest leg, marked under the bar. The reasons ride in
-   site/ticket.json and are not drawn.
+   The test (data/models/nba_spots.json, refit with the hit map): every main
+   line of the season at -200 to +200, read blind, the chance through the
+   map fit on the days before; how often the legs at 50%+ hit, by band.
 
-       python3 build/nba_spots.py --test     the backtest and the bar
+       python3 build/nba_spots.py --test     the blind test
 """
 import json
 import math
 import os
 import sys
 
-import numpy as np
-
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(D, "build"))
 OUT = os.path.join(D, "data", "models", "nba_spots.json")
 LO, HI = -200, 200
-P_MIN, P_MIN_PLUS = 0.55, 0.45
-CASE_W = 0.02
+P_MIN = 0.50           # the model says it hits
 SN = {"pts": "points", "reb": "rebounds", "ast": "assists", "tpm": "threes", "blk": "blocks"}
 POSN = {"G": "guards", "F": "forwards", "C": "centers"}
 COMBO = {"pr": ["pts", "reb"], "pa": ["pts", "ast"], "ra": ["reb", "ast"], "pra": ["pts", "reb", "ast"], "dd": ["pts", "reb", "ast"]}
@@ -135,101 +129,33 @@ def factors(M, m, cx, ocx, xs, mp, mk, k, club, opp, out_names=None, opp_out_nam
     return up, down
 
 
-def case(p, up, down):
-    return p + CASE_W * (len({k for k, _ in up}) - len({k for k, _ in down}))
-
-
-def bar():
-    try:
-        return json.load(open(OUT)).get("bar")
-    except (OSError, ValueError):
-        return None
-
-
 # ------------------------------------------------------------ the test ---
-def payout(o):
-    n = american(o)
-    return 100.0 / -n if n < 0 else n / 100.0
-
-
-def implied(o):
-    n = american(o)
-    return -n / (-n + 100.0) if n < 0 else 100.0 / (n + 100)
-
-
 def cell(R):
-    """R: [(odds, won, p)]"""
+    """R: [(won, p)]"""
     if not R:
         return {"n": 0}
-    w = sum(r[1] for r in R)
-    u = sum(payout(r[0]) if r[1] else -1.0 for r in R)
-    return {"n": len(R), "w": w, "pct": round(100.0 * w / len(R), 1), "price_said": round(100.0 * sum(implied(r[0]) for r in R) / len(R), 1),
-            "model_said": round(100.0 * sum(r[2] for r in R) / len(R), 1), "units": round(u, 1), "roi": round(100.0 * u / len(R), 1)}
+    w = sum(r[0] for r in R)
+    return {"n": len(R), "w": w, "pct": round(100.0 * w / len(R), 1), "model_said": round(100.0 * sum(r[1] for r in R) / len(R), 1)}
 
 
-def boot(R, n=4000, seed=7):
-    """ROI's 95% interval, resampling whole nights. R: [(day, odds, won)]"""
-    by = {}
-    for d, o, w in R:
-        by.setdefault(d, []).append(payout(o) if w else -1.0)
-    ds = sorted(by)
-    if not ds:
-        return None
-    rng = np.random.default_rng(seed)
-    S = []
-    for _ in range(n):
-        x = [u for i in rng.integers(0, len(ds), len(ds)) for u in by[ds[i]]]
-        S.append(sum(x) / len(x))
-    return [round(100 * float(v), 1) for v in np.percentile(S, [2.5, 97.5])]
-
-
-GRID = [round(x, 2) for x in np.arange(0.50, 0.80, 0.01)]
-BAR_N = 200
-
-
-def pick_bar(L):
-    """the bar the legs L (before the day) made the most at flat stakes over, 200+ of them"""
-    best = None
-    for b in GRID:
-        S = [r for r in L if r["case"] >= b]
-        if len(S) < BAR_N:
-            break
-        u = sum(payout(r["oo"]) if r["won"] else -1.0 for r in S) / len(S)
-        if best is None or u > best[1]:
-            best = (b, u)
-    return best[0] if best else None
+BANDS = [(0.50, 0.55), (0.55, 0.60), (0.60, 0.65), (0.65, 1.01)]
 
 
 def judge(rows, pc):
-    """the spots' bar, walk-forward: each night's legs are held to the bar
-       the nights before it set (the case off the price-mapped chance);
-       rows and pc from build/nba_props.py's calib_rows() and calib_walk()"""
-    E = []
-    for r, p in zip(rows, pc):
-        if r["mk"] == "blk" or not r["elig"] or not playable(r["oo"]) or p < (P_MIN if american(r["oo"]) < 0 else P_MIN_PLUS):
-            continue
-        E.append(dict(r, p=p, case=p + CASE_W * (len(r["up"]) - len(r["down"]))))
+    """how often the spots hit, blind: every main line at -200 to +200 the
+       model, through the map fit on the days before, gave 50%+; rows and pc
+       from build/nba_props.py's calib_rows() and calib_walk()"""
+    E = [dict(r, p=p) for r, p in zip(rows, pc)
+         if r["mk"] != "blk" and r["elig"] and playable(r["oo"]) and p >= P_MIN]
     days = sorted({r["day"] for r in E})
-    took, bars = [], {}
-    for d in days:
-        b = pick_bar([r for r in E if r["day"] < d])
-        bars[d] = b
-        if b is not None:
-            took += [r for r in E if r["day"] == d and r["case"] >= b]
-    bar = pick_bar(E)
     dec = "2026-12-01"
-    T = lambda R: dict(cell([(r["oo"], r["won"], r["p"]) for r in R]), ci95=boot([(r["day"], r["oo"], r["won"]) for r in R]),
-                       nights=len({r["day"] for r in R}))
-    out = {"season": "2026-27 to %s, blind: DraftKings' closing main line (BettingPros), the over at %d to +%d, the read through the price map "
-                     "fit on the days before" % (days[-1] if days else "-", LO, HI),
-           "rule": "model %d%%+ (%d%%+ at plus money), mapped; case = mapped chance + %.2f a push up - %.2f a pull down; the bar is the case "
-                   "the nights before made the most over at flat stakes (%d+ legs); a night with none lists its strongest" % (
-                       100 * P_MIN, 100 * P_MIN_PLUS, CASE_W, CASE_W, BAR_N),
-           "bar": bar, "eligible": cell([(r["oo"], r["won"], r["p"]) for r in E]),
-           "walk_forward": T(took), "walk_forward_since_dec1": T([r for r in took if r["day"] >= dec]),
-           "bars": bars, "per_night": round(len([r for r in E if bar is not None and r["case"] >= bar and r["day"] >= dec]) /
-                                            max(len({r["day"] for r in E if r["day"] >= dec}), 1), 1),
-           "by_bar": [{"bar": b, "all": cell([(r["oo"], r["won"], r["p"]) for r in E if r["case"] >= b])} for b in GRID]}
+    C = lambda R: cell([(r["won"], r["p"]) for r in R])
+    out = {"season": "2026-27 to %s, blind: every main line posted at %d to +%d, the model's chance through its hit map fit on "
+                     "the days before" % (days[-1] if days else "-", LO, HI),
+           "rule": "the model %d%%+; ranked by the model's chance alone" % (100 * P_MIN),
+           "spots": C(E), "spots_since_dec1": C([r for r in E if r["day"] >= dec]),
+           "bands": {"%d-%d" % (100 * lo, min(100, 100 * hi)): C([r for r in E if lo <= r["p"] < hi]) for lo, hi in BANDS},
+           "per_night": round(len(E) / max(len(days), 1), 1)}
     json.dump(out, open(OUT, "w"), indent=1)
     return out
 
@@ -243,4 +169,4 @@ def test():
 if __name__ == "__main__":
     if "--test" in sys.argv:
         o = test()
-        print(json.dumps({k: v for k, v in o.items() if k not in ("by_bar", "bars")}, indent=1))
+        print(json.dumps(o, indent=1))

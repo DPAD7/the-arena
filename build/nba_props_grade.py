@@ -38,7 +38,17 @@ D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(D, "build"))
 import nba_box
 import nba_props as NP
-from ticket import PROP_LEAN, PROP_MAX, PROP_MIN, implied, prop_lean
+from ticket import implied
+
+# the price test's own rule (information only: no call on the ticket reads it
+# since Dec 18, 2026, when props went to the model's own hit rate)
+PROP_LEAN = 0.05        # the model 5+ points over the price's own %
+PROP_MIN = 0.25         # and never on a long shot the model gives under 25%
+PROP_MAX = 0.15         # a gap of more than 15 points is news the model does not have
+
+
+def prop_lean(p, b):
+    return p is not None and b is not None and p >= PROP_MIN and PROP_LEAN <= p - b <= PROP_MAX
 
 OUT = os.path.join(D, "data", "models", "nba_props_prices.json")
 LADDER = ("pts", "reb", "ast", "tpm", "pr", "pa", "ra", "pra")

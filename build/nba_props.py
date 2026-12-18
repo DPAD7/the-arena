@@ -89,7 +89,7 @@
 
        python3 build/nba_props.py            score the games still to tip
        python3 build/nba_props.py --train    refit and retest
-       python3 build/nba_props.py --calib    refit the price map and the spots' bar now
+       python3 build/nba_props.py --calib    refit the hit map and the spots' test now
 """
 import datetime as dt
 import json
@@ -1325,23 +1325,27 @@ def news_now():
     return J
 
 
-# ------------------------------------------------------ the price map ---
-# Dec 18, 2026: the read was too sure against DraftKings' close (blind
-# 2026-27, -200 to +200: its 20-30% won 43%, its 60-70% won 55%). Every
-# ladder rung and double-double the ticket calls goes through one last map
-# that leans on DraftKings' own price:
-#     logit(p') = a + b logit(p) + c logit(price's %, vig in)
-# fitted on this season's DraftKings closing main lines (BettingPros) read
-# blind the way the scorer reads tonight (starters hidden), every game before
-# the day being read. Tried walk-forward against it: Platt on the read alone,
-# isotonic, both per market; the price blend beat all of them, and a map per
-# market did not beat the one map. The fit, its walk-forward test and the
-# spots' bar (build/nba_spots.py) are refit when a day of closes lands and
-# kept in data/models/nba_calib.json. A head to head or points-together
-# price has no closes kept, so it keeps the read's own chance.
+# ------------------------------------------------------- the hit map ---
+# Dec 18, 2026 (Jose: props are judged on the model's own hit rate, never on
+# DraftKings' close). The read was too sure on the legs a book posts at
+# -200 to +200 (blind 2026-27: its 60-70% won 55%), so those legs go through
+# one last map learned only from what hit, per market:
+#     logit(p') = a + b logit(read)
+# fit on every main line posted this season (the line is only where the leg
+# sits; its price never enters the map), read blind the way the scorer reads
+# tonight (starters hidden), on the days before the day being read. It is
+# used only while its walk-forward log loss against what hit beats the
+# read's own at -200 to +200, and only on legs at -200 to +200, the ground
+# it was learned on; a heavier rung keeps the read (its 90+ band won 90%+
+# blind). The fit, its test, how often each band hit and the spots' test
+# (build/nba_spots.py) are refit when a day of games lands and kept in
+# data/models/nba_calib.json. A head to head or points-together price keeps
+# the read's own chance.
 CALIB = os.path.join(D, "data", "models", "nba_calib.json")
-CAL_MIN = 1500          # closes the map needs before it is used
+CAL_MIN = 1500          # legs the map needs before it is used
+CAL_MK_N = 300          # and a market's own before it gets one
 CAL_MK = set(STATS) | set(COMBO) | {"dd"}
+CAL_LO, CAL_HI = -200, 200
 _CAL = None
 
 
@@ -1431,62 +1435,76 @@ def calib_rows():
     return rows
 
 
-def _cal_x(p, q):
-    p, q = np.clip(np.asarray(p, float), 1e-4, 1 - 1e-4), np.clip(np.asarray(q, float), 1e-4, 1 - 1e-4)
-    return np.column_stack([np.ones(len(p)), np.log(p / (1 - p)), np.log(q / (1 - q))])
+def _cal_x(p):
+    p = np.clip(np.asarray(p, float), 1e-4, 1 - 1e-4)
+    return np.column_stack([np.ones(len(p)), np.log(p / (1 - p))])
 
 
 def calib_fit(R):
-    """the map's (a, b, c) on rows R, by Newton, lightly ridged toward an even blend"""
-    X = _cal_x([r["p"] for r in R], [r["qv"] for r in R])
-    y = np.array([r["won"] for r in R], float)
-    w0 = np.array([0.0, 0.5, 0.5])
-    w = w0.copy()
-    for _ in range(30):
-        s = 1 / (1 + np.exp(-X @ w))
-        st = np.linalg.solve((X * (s * (1 - s))[:, None]).T @ X + np.eye(3), X.T @ (s - y) + (w - w0))
-        w -= st
-        if np.abs(st).max() < 1e-9:
-            break
-    return [float(v) for v in w]
+    """{market: (a, b)} on rows R, by Newton, lightly ridged toward the read as is"""
+    by = {}
+    for r in R:
+        by.setdefault(r["mk"], []).append(r)
+    out = {}
+    for mk, rr in by.items():
+        if len(rr) < CAL_MK_N:
+            continue
+        X = _cal_x([r["p"] for r in rr])
+        y = np.array([r["won"] for r in rr], float)
+        w0 = np.array([0.0, 1.0])
+        w = w0.copy()
+        for _ in range(40):
+            s = 1 / (1 + np.exp(-X @ w))
+            st = np.linalg.solve((X * (s * (1 - s))[:, None]).T @ X + np.eye(2), X.T @ (s - y) + (w - w0))
+            w -= st
+            if np.abs(st).max() < 1e-9:
+                break
+        out[mk] = [float(v) for v in w]
+    return out
+
+
+def _cal_one(W, mk, p):
+    w = W.get(mk)
+    if w is None:
+        return p
+    return float(1 / (1 + np.exp(-(_cal_x([p]) @ np.array(w))[0])))
 
 
 def calib_walk(rows):
     """each row's chance through the map fit on the days before its own (the
-       read itself until CAL_MIN closes are in)"""
+       read itself until CAL_MIN legs are in)"""
     out = [r["p"] for r in rows]
     for day in sorted({r["day"] for r in rows}):
         tr = [r for r in rows if r["day"] < day]
         if len(tr) < CAL_MIN:
             continue
-        w = np.array(calib_fit(tr))
-        ix = [i for i, r in enumerate(rows) if r["day"] == day]
-        z = _cal_x([rows[i]["p"] for i in ix], [rows[i]["qv"] for i in ix]) @ w
-        for i, v in zip(ix, 1 / (1 + np.exp(-z))):
-            out[i] = float(v)
+        W = calib_fit(tr)
+        for i, r in enumerate(rows):
+            if r["day"] == day:
+                out[i] = _cal_one(W, r["mk"], r["p"])
     return out
 
 
-def calib_test(rows, pc):
-    def am(o):
-        return int(str(o).replace("−", "-").replace("+", ""))
+def _am(o):
+    return int(str(o).replace("−", "-").replace("+", ""))
 
+
+def calib_test(rows, pc):
     def ll(ps, R):
         ps = np.clip(np.array(ps, float), 1e-4, 1 - 1e-4)
         y = np.array([r["won"] for r in R], float)
         return round(float(-(y * np.log(ps) + (1 - y) * np.log(1 - ps)).mean()), 4) if len(R) else None
 
     out = {}
-    for nm, sel in (("band", lambda r: -200 <= am(r["oo"]) <= 200), ("all", lambda r: True),
-                    ("band_since_dec1", lambda r: -200 <= am(r["oo"]) <= 200 and r["day"] >= "2026-12-01")):
+    for nm, sel in (("band", lambda r: CAL_LO <= _am(r["oo"]) <= CAL_HI), ("all", lambda r: True),
+                    ("band_since_dec1", lambda r: CAL_LO <= _am(r["oo"]) <= CAL_HI and r["day"] >= "2026-12-01")):
         ix = [i for i, r in enumerate(rows) if sel(r)]
         R = [rows[i] for i in ix]
-        out[nm] = {"n": len(R), "read": ll([rows[i]["p"] for i in ix], R), "mapped": ll([pc[i] for i in ix], R),
-                   "close": ll([r["qn"] if r["qn"] is not None else r["qv"] for r in R], R)}
+        out[nm] = {"n": len(R), "read": ll([rows[i]["p"] for i in ix], R), "mapped": ll([pc[i] for i in ix], R)}
     tab = []
     for raw in (True, False):
         for lo in range(0, 100, 10):
-            ix = [i for i, r in enumerate(rows) if -200 <= am(r["oo"]) <= 200 and lo <= 100 * (r["p"] if raw else pc[i]) < lo + 10]
+            ix = [i for i, r in enumerate(rows) if CAL_LO <= _am(r["oo"]) <= CAL_HI and lo <= 100 * (r["p"] if raw else pc[i]) < lo + 10]
             if ix:
                 tab.append({"of": "read" if raw else "mapped", "bin": "%d-%d" % (lo, lo + 10), "n": len(ix),
                             "said": round(100 * float(np.mean([rows[i]["p"] if raw else pc[i] for i in ix])), 1),
@@ -1496,11 +1514,11 @@ def calib_test(rows, pc):
 
 
 def price_map(force=False):
-    """refit the map (and the spots' bar) when a day of closes lands"""
+    """refit the hit map (and the spots' test) when a day of games lands"""
     import nba_props_grade as G
     import nba_spots
     J = json.load(open(MODEL))
-    sig = [J.get("at"), len(G.bp_days(TEST)), len(G.nba_box.load(TEST))]
+    sig = [J.get("at"), len(G.bp_days(TEST)), len(G.nba_box.load(TEST)), "hits"]
     try:
         old = json.load(open(CALIB))
     except (OSError, ValueError):
@@ -1512,36 +1530,37 @@ def price_map(force=False):
         return old
     pc = calib_walk(rows)
     t = calib_test(rows, pc)
-    use = bool(t["band"]["mapped"] < t["band"]["read"] and t["all"]["mapped"] <= t["all"]["read"])
+    use = bool(t["band"]["mapped"] < t["band"]["read"])
     out = {"sig": sig, "at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "w": calib_fit(rows), "use": use, "rows": len(rows),
            "through": max(r["day"] for r in rows), "test": t,
-           "rule": "logit(p') = a + b logit(read) + c logit(DraftKings' %, vig in); fit on every closing main line of the season "
-                   "before the day read; used only while its walk-forward log loss beats the read's at -200 to +200 and is no worse overall"}
+           "rule": "per market, logit(p') = a + b logit(read), fit on what hit on every main line of the season before the day read; "
+                   "used only on legs at %d to +%d and only while its walk-forward log loss there beats the read's" % (CAL_LO, CAL_HI)}
     json.dump(out, open(CALIB, "w"), indent=1)
     global _CAL
     _CAL = None
-    nba_spots.judge(rows, pc)
+    nba_spots.judge(rows, pc if use else [r["p"] for r in rows])
     return out
 
 
 def cal(p, o, mk="pts"):
-    """the read through the price map; the read itself where no map, price or close-tested market"""
+    """the read through the hit map on a leg at -200 to +200; the read itself
+       anywhere else (the price only says where the leg sits)"""
     global _CAL
     if _CAL is None:
         try:
             _CAL = json.load(open(CALIB))
         except (OSError, ValueError):
             _CAL = {}
-    if p is None or mk not in CAL_MK or not _CAL.get("use") or not _CAL.get("w") or (_CAL.get("rows") or 0) < CAL_MIN:
+    W = _CAL.get("w")
+    if p is None or mk not in CAL_MK or not _CAL.get("use") or not isinstance(W, dict) or (_CAL.get("rows") or 0) < CAL_MIN:
         return p
     try:
-        n = int(str(o).replace("−", "-").replace("+", ""))
+        n = _am(o)
     except (TypeError, ValueError):
         return p
-    if not n or -100 < n < 100:
+    if not (CAL_LO <= n <= -100 or 100 <= n <= CAL_HI):
         return p
-    q = -n / (-n + 100.0) if n < 0 else 100.0 / (n + 100)
-    return float(1 / (1 + np.exp(-(_cal_x([p], [q]) @ np.array(_CAL["w"]))[0])))
+    return _cal_one(W, mk, p)
 
 
 def mnote(m, mp, names):
@@ -1564,7 +1583,7 @@ def mnote(m, mp, names):
 def score():
     J = json.load(open(MODEL))
     M = J["model"]
-    price_map()                        # the price map, refit when a day of closes lands
+    price_map()                        # the hit map, refit when a day of games lands
     # this season's priors are last season's own games (final() reads
     # nothing earlier), so only the last training season is walked
     lrate, lpace = league_start(TRAIN[-1])
