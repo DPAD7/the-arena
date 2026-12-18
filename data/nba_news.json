@@ -1,5 +1,5 @@
 {
-"at": "2026-12-17T23:52Z",
+"at": "2026-12-18T00:03Z",
 "games": [
 "401910130",
 "401910131",
@@ -1849,6 +1849,30 @@ null,
 null,
 "off the report",
 ""
+],
+[
+"2026-12-18T00:03Z",
+"4395725",
+null,
+"questionable",
+"nba",
+"Injury/Illness - Right Foot Soreness"
+],
+[
+"2026-12-18T00:03Z",
+"4684443",
+"doubtful",
+"out",
+"nba",
+"G League - Two-Way"
+],
+[
+"2026-12-18T00:03Z",
+"5214989",
+"out",
+null,
+"off the report",
+""
 ]
 ],
 "men": {
@@ -2298,6 +2322,16 @@ null,
 "src": "nba",
 "st": "out",
 "why": "Injury/Illness - Right Hamstring Strain"
+},
+"4395725": {
+"all": {
+"nba": "questionable"
+},
+"club": "MIL",
+"grp": "ankle",
+"src": "nba",
+"st": "questionable",
+"why": "Injury/Illness - Right Foot Soreness"
 },
 "4396818": {
 "all": {
@@ -2857,12 +2891,12 @@ null,
 },
 "4684443": {
 "all": {
-"nba": "doubtful"
+"nba": "out"
 },
 "club": "ATL",
 "grp": "none",
 "src": "nba",
-"st": "doubtful",
+"st": "out",
 "why": "G League - Two-Way"
 },
 "4684682": {
@@ -3504,16 +3538,6 @@ null,
 "src": "nba",
 "st": "out",
 "why": "Injury/Illness - Right Partially torn hamstring"
-},
-"5214989": {
-"all": {
-"nba": "out"
-},
-"club": "MIL",
-"grp": "none",
-"src": "nba",
-"st": "out",
-"why": "G League - On Assignment"
 },
 "5217746": {
 "all": {
@@ -4169,11 +4193,11 @@ null,
 14,
 22
 ],
-"Under 2.5 Rebounds": [
-13,
+"Under 2.5 Assists": [
+12,
 22
 ],
-"Under 3.5 Assists": [
+"Under 2.5 Rebounds": [
 13,
 22
 ]
@@ -4497,8 +4521,8 @@ null,
 15,
 22
 ],
-"Under 5.5 Points": [
-14,
+"Under 6.5 Points": [
+15,
 22
 ]
 },
@@ -4551,12 +4575,16 @@ null,
 ]
 },
 "4683678": {
+"Under 1.5 3-Pointers": [
+15,
+26
+],
 "Under 14.5 Points": [
 18,
 26
 ],
-"Under 2.5 3-Pointers": [
-20,
+"Under 19.5 Points, Rebounds & Assists": [
+19,
 26
 ],
 "Under 2.5 Assists": [
@@ -4565,10 +4593,6 @@ null,
 ],
 "Under 2.5 Rebounds": [
 13,
-26
-],
-"Under 20.5 Points, Rebounds & Assists": [
-19,
 26
 ]
 },
@@ -4655,16 +4679,16 @@ null,
 15,
 24
 ],
-"Under 10.5 Points": [
-21,
-24
-],
-"Under 19.5 Points, Rebounds & Assists": [
-21,
+"Under 18.5 Points, Rebounds & Assists": [
+20,
 24
 ],
 "Under 6.5 Rebounds": [
 18,
+24
+],
+"Under 9.5 Points": [
+19,
 24
 ]
 },
@@ -4693,8 +4717,8 @@ null,
 13,
 24
 ],
-"Under 42.5 Points, Rebounds & Assists": [
-14,
+"Under 41.5 Points, Rebounds & Assists": [
+12,
 24
 ],
 "Under 7.5 Assists": [
@@ -4839,6 +4863,10 @@ null,
 0,
 25
 ],
+"Over 16.5 Points, Rebounds & Assists": [
+13,
+25
+],
 "Over 4.5 Rebounds": [
 13,
 25
@@ -4855,18 +4883,14 @@ null,
 18,
 25
 ],
-"Under 11.5 Points": [
-17,
-25
-],
-"Under 17.5 Points, Rebounds & Assists": [
-15,
+"Under 10.5 Points": [
+13,
 25
 ]
 }
 },
-"report": "2026-12-17_06_45PM",
-"sig": "8ada4bee777ddea267705820ef000c59763a2c30",
+"report": "2026-12-17_07_00PM",
+"sig": "2c83af692b4bcf0437a7352686006c1e74befaac",
 "start": {
 "1966": "Confirmed",
 "3059318": "Confirmed",
@@ -4901,6 +4925,7 @@ null,
 },
 "untied": [
 "Anthony Edwards|LAL",
+"Bogoljub Markovic|PHX",
 "Bones Hyland|LAL",
 "Christopher Cenac Jr.|BOS",
 "Coby White|OKC",
