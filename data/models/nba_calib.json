@@ -1,0 +1,165 @@
+{
+ "sig": [
+  "2026-12-18T03:55Z",
+  58,
+  396
+ ],
+ "at": "2026-12-18T04:17Z",
+ "w": [
+  -0.15612558043767574,
+  0.11426409541199274,
+  0.9507576025356688
+ ],
+ "use": true,
+ "rows": 34475,
+ "through": "2026-12-17",
+ "test": {
+  "band": {
+   "n": 30714,
+   "read": 0.7011,
+   "mapped": 0.6898,
+   "close": 0.6879
+  },
+  "all": {
+   "n": 34475,
+   "read": 0.6539,
+   "mapped": 0.6434,
+   "close": 0.6418
+  },
+  "band_since_dec1": {
+   "n": 9319,
+   "read": 0.6961,
+   "mapped": 0.6868,
+   "close": 0.6875
+  },
+  "calibration_band": [
+   {
+    "of": "read",
+    "bin": "0-10",
+    "n": 7,
+    "said": 6.6,
+    "won": 57.1
+   },
+   {
+    "of": "read",
+    "bin": "10-20",
+    "n": 169,
+    "said": 16.6,
+    "won": 45.6
+   },
+   {
+    "of": "read",
+    "bin": "20-30",
+    "n": 1376,
+    "said": 26.4,
+    "won": 42.5
+   },
+   {
+    "of": "read",
+    "bin": "30-40",
+    "n": 5874,
+    "said": 35.9,
+    "won": 44.2
+   },
+   {
+    "of": "read",
+    "bin": "40-50",
+    "n": 11892,
+    "said": 45.2,
+    "won": 48.1
+   },
+   {
+    "of": "read",
+    "bin": "50-60",
+    "n": 8962,
+    "said": 54.2,
+    "won": 50.3
+   },
+   {
+    "of": "read",
+    "bin": "60-70",
+    "n": 2264,
+    "said": 63.4,
+    "won": 55.2
+   },
+   {
+    "of": "read",
+    "bin": "70-80",
+    "n": 165,
+    "said": 72.8,
+    "won": 55.2
+   },
+   {
+    "of": "read",
+    "bin": "80-90",
+    "n": 5,
+    "said": 81.5,
+    "won": 60.0
+   },
+   {
+    "of": "mapped",
+    "bin": "0-10",
+    "n": 1,
+    "said": 9.3,
+    "won": 100.0
+   },
+   {
+    "of": "mapped",
+    "bin": "10-20",
+    "n": 53,
+    "said": 15.7,
+    "won": 45.3
+   },
+   {
+    "of": "mapped",
+    "bin": "20-30",
+    "n": 282,
+    "said": 26.6,
+    "won": 40.4
+   },
+   {
+    "of": "mapped",
+    "bin": "30-40",
+    "n": 2272,
+    "said": 36.3,
+    "won": 39.4
+   },
+   {
+    "of": "mapped",
+    "bin": "40-50",
+    "n": 17347,
+    "said": 46.7,
+    "won": 46.6
+   },
+   {
+    "of": "mapped",
+    "bin": "50-60",
+    "n": 10101,
+    "said": 52.9,
+    "won": 52.6
+   },
+   {
+    "of": "mapped",
+    "bin": "60-70",
+    "n": 639,
+    "said": 62.1,
+    "won": 61.5
+   },
+   {
+    "of": "mapped",
+    "bin": "70-80",
+    "n": 18,
+    "said": 72.6,
+    "won": 50.0
+   },
+   {
+    "of": "mapped",
+    "bin": "80-90",
+    "n": 1,
+    "said": 80.2,
+    "won": 100.0
+   }
+  ]
+ },
+ "rule": "logit(p') = a + b logit(read) + c logit(DraftKings' %, vig in); fit on every closing main line of the season before the day read; used only while its walk-forward log loss beats the read's at -200 to +200 and is no worse overall"
+}

@@ -359,12 +359,13 @@ def nba_props(gid, G, Q):
                 for v, slot in sorted((dk.get(k) or {}).items(), key=lambda x: int(x[0])):
                     mn = (me or {}).get("main") or {}
                     p = mn.get("%s%s" % (k, v), NP.p_at(me["sf"][k], int(v))) if me else None
+                    p = NP.cal(p, (slot or [None])[0], k)       # the price map (nba_props.py cal())
                     rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, prop_call(p, (slot or [None])[0], k, Q, int(v)),
                                     None if p is None else round(100 * p, 1)) + [pid])
             for k in ("dd", "td"):
                 slot = dk.get(k)
                 if slot and slot[0]:
-                    p = me.get(k) if me else None
+                    p = NP.cal(me.get(k) if me else None, slot[0], k)
                     rows.append(row(k.upper(), side, pl.get("name"), slot, prop_call(p, slot[0], k, Q), None if p is None else round(100 * p, 1)) + [pid])
     # head to head: each pair DraftKings posts, the model's chance of each man
     pairs = {}

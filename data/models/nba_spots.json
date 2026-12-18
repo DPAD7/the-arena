@@ -1,1370 +1,440 @@
 {
- "season": "2026-27 to 2026-12-17, blind: fit frozen (2026), walked forward; DraftKings' closing main line (BettingPros), the over at -200 to +200",
- "rule": "model 55%+ (45%+ at plus money); case = model + 0.02 a push up - 0.02 a pull down",
+ "season": "2026-27 to 2026-12-17, blind: DraftKings' closing main line (BettingPros), the over at -200 to +200, the read through the price map fit on the days before",
+ "rule": "model 55%+ (45%+ at plus money), mapped; case = mapped chance + 0.02 a push up - 0.02 a pull down; the bar is the case the nights before made the most over at flat stakes (200+ legs); a night with none lists its strongest",
+ "bar": 0.65,
  "eligible": {
-  "n": 6783,
-  "w": 3517,
-  "pct": 51.9,
-  "price_said": 53.9,
-  "model_said": 57.7,
-  "units": -260.9,
-  "roi": -3.8
+  "n": 2823,
+  "w": 1553,
+  "pct": 55.0,
+  "price_said": 58.4,
+  "model_said": 55.0,
+  "units": -171.1,
+  "roi": -6.1
  },
- "bar": 0.66,
- "over_bar": {
-  "n": 1404,
-  "w": 796,
-  "pct": 56.7,
-  "price_said": 56.7,
-  "model_said": 65.2,
-  "units": 3.0,
-  "roi": 0.2
+ "walk_forward": {
+  "n": 975,
+  "w": 559,
+  "pct": 57.3,
+  "price_said": 61.7,
+  "model_said": 58.2,
+  "units": -67.7,
+  "roi": -6.9,
+  "ci95": [
+   -11.8,
+   -2.0
+  ],
+  "nights": 45
  },
- "over_bar_since_dec1": {
-  "n": 441,
-  "w": 244,
-  "pct": 55.3,
-  "price_said": 56.7,
-  "model_said": 65.7,
-  "units": -11.4,
-  "roi": -2.6
+ "walk_forward_since_dec1": {
+  "n": 107,
+  "w": 69,
+  "pct": 64.5,
+  "price_said": 63.5,
+  "model_said": 60.8,
+  "units": 1.6,
+  "roi": 1.5,
+  "ci95": [
+   -13.4,
+   17.6
+  ],
+  "nights": 15
  },
- "nightly_best": {
-  "n": 51,
-  "w": 30,
-  "pct": 58.8,
-  "price_said": 59.8,
-  "model_said": 72.2,
-  "units": -0.6,
-  "roi": -1.2
+ "bars": {
+  "2026-10-25": null,
+  "2026-10-26": null,
+  "2026-10-27": null,
+  "2026-10-28": null,
+  "2026-10-29": null,
+  "2026-10-30": 0.51,
+  "2026-10-31": 0.51,
+  "2026-11-01": 0.51,
+  "2026-11-02": 0.51,
+  "2026-11-03": 0.51,
+  "2026-11-05": 0.51,
+  "2026-11-06": 0.51,
+  "2026-11-07": 0.51,
+  "2026-11-08": 0.51,
+  "2026-11-09": 0.51,
+  "2026-11-10": 0.6,
+  "2026-11-11": 0.6,
+  "2026-11-12": 0.6,
+  "2026-11-13": 0.58,
+  "2026-11-14": 0.6,
+  "2026-11-15": 0.6,
+  "2026-11-16": 0.6,
+  "2026-11-17": 0.6,
+  "2026-11-18": 0.6,
+  "2026-11-19": 0.6,
+  "2026-11-20": 0.61,
+  "2026-11-21": 0.61,
+  "2026-11-22": 0.61,
+  "2026-11-23": 0.61,
+  "2026-11-24": 0.61,
+  "2026-11-25": 0.58,
+  "2026-11-26": 0.58,
+  "2026-11-28": 0.58,
+  "2026-11-29": 0.64,
+  "2026-11-30": 0.64,
+  "2026-12-01": 0.64,
+  "2026-12-02": 0.64,
+  "2026-12-03": 0.64,
+  "2026-12-04": 0.64,
+  "2026-12-05": 0.64,
+  "2026-12-06": 0.64,
+  "2026-12-07": 0.64,
+  "2026-12-08": 0.64,
+  "2026-12-09": 0.65,
+  "2026-12-11": 0.65,
+  "2026-12-12": 0.65,
+  "2026-12-13": 0.65,
+  "2026-12-14": 0.65,
+  "2026-12-15": 0.65,
+  "2026-12-16": 0.65,
+  "2026-12-17": 0.65
  },
+ "per_night": 5.8,
  "by_bar": [
   {
    "bar": 0.5,
-   "first": {
-    "n": 4164,
-    "w": 2189,
-    "pct": 52.6,
-    "price_said": 54.5,
-    "model_said": 58.6,
-    "units": -142.5,
-    "roi": -3.4
-   },
-   "last": {
-    "n": 2076,
-    "w": 1079,
-    "pct": 52.0,
-    "price_said": 54.6,
-    "model_said": 58.7,
-    "units": -103.1,
-    "roi": -5.0
-   },
    "all": {
-    "n": 6240,
-    "w": 3268,
-    "pct": 52.4,
-    "price_said": 54.5,
-    "model_said": 58.6,
-    "units": -245.6,
-    "roi": -3.9
+    "n": 2291,
+    "w": 1326,
+    "pct": 57.9,
+    "price_said": 60.5,
+    "model_said": 57.1,
+    "units": -97.8,
+    "roi": -4.3
    }
   },
   {
    "bar": 0.51,
-   "first": {
-    "n": 4067,
-    "w": 2145,
-    "pct": 52.7,
-    "price_said": 54.6,
-    "model_said": 58.9,
-    "units": -139.4,
-    "roi": -3.4
-   },
-   "last": {
-    "n": 2027,
-    "w": 1058,
-    "pct": 52.2,
-    "price_said": 54.8,
-    "model_said": 58.9,
-    "units": -98.8,
-    "roi": -4.9
-   },
    "all": {
-    "n": 6094,
-    "w": 3203,
-    "pct": 52.6,
-    "price_said": 54.7,
-    "model_said": 58.9,
-    "units": -238.2,
-    "roi": -3.9
-   }
-  },
-  {
-   "bar": 0.52,
-   "first": {
-    "n": 3976,
-    "w": 2106,
-    "pct": 53.0,
-    "price_said": 54.8,
-    "model_said": 59.1,
-    "units": -129.9,
-    "roi": -3.3
-   },
-   "last": {
-    "n": 1975,
-    "w": 1034,
-    "pct": 52.4,
-    "price_said": 55.0,
-    "model_said": 59.2,
-    "units": -96.2,
-    "roi": -4.9
-   },
-   "all": {
-    "n": 5951,
-    "w": 3140,
-    "pct": 52.8,
-    "price_said": 54.9,
-    "model_said": 59.1,
-    "units": -226.1,
+    "n": 2253,
+    "w": 1313,
+    "pct": 58.3,
+    "price_said": 60.7,
+    "model_said": 57.3,
+    "units": -86.1,
     "roi": -3.8
    }
   },
   {
-   "bar": 0.53,
-   "first": {
-    "n": 3882,
-    "w": 2066,
-    "pct": 53.2,
-    "price_said": 55.0,
-    "model_said": 59.3,
-    "units": -120.4,
-    "roi": -3.1
-   },
-   "last": {
-    "n": 1942,
-    "w": 1022,
-    "pct": 52.6,
-    "price_said": 55.1,
-    "model_said": 59.3,
-    "units": -88.3,
-    "roi": -4.5
-   },
+   "bar": 0.52,
    "all": {
-    "n": 5824,
-    "w": 3088,
-    "pct": 53.0,
-    "price_said": 55.0,
-    "model_said": 59.3,
-    "units": -208.7,
-    "roi": -3.6
-   }
-  },
-  {
-   "bar": 0.54,
-   "first": {
-    "n": 3785,
-    "w": 2021,
-    "pct": 53.4,
-    "price_said": 55.1,
-    "model_said": 59.5,
-    "units": -115.3,
-    "roi": -3.0
-   },
-   "last": {
-    "n": 1898,
-    "w": 1002,
-    "pct": 52.8,
-    "price_said": 55.3,
-    "model_said": 59.5,
-    "units": -86.4,
-    "roi": -4.6
-   },
-   "all": {
-    "n": 5683,
-    "w": 3023,
-    "pct": 53.2,
-    "price_said": 55.2,
-    "model_said": 59.5,
-    "units": -201.7,
-    "roi": -3.5
-   }
-  },
-  {
-   "bar": 0.55,
-   "first": {
-    "n": 3685,
-    "w": 1976,
-    "pct": 53.6,
-    "price_said": 55.2,
-    "model_said": 59.7,
-    "units": -104.2,
-    "roi": -2.8
-   },
-   "last": {
-    "n": 1856,
-    "w": 981,
-    "pct": 52.9,
-    "price_said": 55.4,
-    "model_said": 59.7,
-    "units": -86.5,
-    "roi": -4.7
-   },
-   "all": {
-    "n": 5541,
-    "w": 2957,
-    "pct": 53.4,
-    "price_said": 55.3,
-    "model_said": 59.7,
-    "units": -190.7,
-    "roi": -3.4
-   }
-  },
-  {
-   "bar": 0.56,
-   "first": {
-    "n": 3532,
-    "w": 1903,
-    "pct": 53.9,
-    "price_said": 55.3,
-    "model_said": 59.9,
-    "units": -89.6,
-    "roi": -2.5
-   },
-   "last": {
-    "n": 1762,
-    "w": 933,
-    "pct": 53.0,
-    "price_said": 55.5,
-    "model_said": 60.0,
-    "units": -82.6,
-    "roi": -4.7
-   },
-   "all": {
-    "n": 5294,
-    "w": 2836,
-    "pct": 53.6,
-    "price_said": 55.4,
-    "model_said": 60.0,
-    "units": -172.2,
-    "roi": -3.3
-   }
-  },
-  {
-   "bar": 0.57,
-   "first": {
-    "n": 3379,
-    "w": 1838,
-    "pct": 54.4,
-    "price_said": 55.4,
-    "model_said": 60.2,
-    "units": -60.0,
-    "roi": -1.8
-   },
-   "last": {
-    "n": 1701,
-    "w": 901,
-    "pct": 53.0,
-    "price_said": 55.6,
-    "model_said": 60.1,
-    "units": -83.2,
-    "roi": -4.9
-   },
-   "all": {
-    "n": 5080,
-    "w": 2739,
-    "pct": 53.9,
-    "price_said": 55.5,
-    "model_said": 60.2,
-    "units": -143.2,
-    "roi": -2.8
-   }
-  },
-  {
-   "bar": 0.58,
-   "first": {
-    "n": 3126,
-    "w": 1696,
-    "pct": 54.3,
-    "price_said": 55.5,
-    "model_said": 60.5,
-    "units": -68.3,
-    "roi": -2.2
-   },
-   "last": {
-    "n": 1554,
-    "w": 820,
-    "pct": 52.8,
-    "price_said": 55.7,
-    "model_said": 60.6,
-    "units": -85.5,
-    "roi": -5.5
-   },
-   "all": {
-    "n": 4680,
-    "w": 2516,
-    "pct": 53.8,
-    "price_said": 55.6,
-    "model_said": 60.5,
-    "units": -153.8,
-    "roi": -3.3
-   }
-  },
-  {
-   "bar": 0.59,
-   "first": {
-    "n": 2879,
-    "w": 1564,
-    "pct": 54.3,
-    "price_said": 55.6,
-    "model_said": 60.8,
-    "units": -65.1,
-    "roi": -2.3
-   },
-   "last": {
-    "n": 1435,
-    "w": 770,
-    "pct": 53.7,
-    "price_said": 55.8,
-    "model_said": 60.9,
-    "units": -57.9,
-    "roi": -4.0
-   },
-   "all": {
-    "n": 4314,
-    "w": 2334,
-    "pct": 54.1,
-    "price_said": 55.7,
-    "model_said": 60.8,
-    "units": -123.0,
-    "roi": -2.9
-   }
-  },
-  {
-   "bar": 0.6,
-   "first": {
-    "n": 2560,
-    "w": 1412,
-    "pct": 55.2,
-    "price_said": 55.8,
-    "model_said": 61.3,
-    "units": -24.2,
-    "roi": -0.9
-   },
-   "last": {
-    "n": 1274,
-    "w": 682,
-    "pct": 53.5,
-    "price_said": 56.0,
-    "model_said": 61.4,
-    "units": -59.2,
-    "roi": -4.6
-   },
-   "all": {
-    "n": 3834,
-    "w": 2094,
-    "pct": 54.6,
-    "price_said": 55.8,
-    "model_said": 61.3,
-    "units": -83.4,
-    "roi": -2.2
-   }
-  },
-  {
-   "bar": 0.61,
-   "first": {
-    "n": 2271,
-    "w": 1252,
-    "pct": 55.1,
-    "price_said": 56.0,
-    "model_said": 61.7,
-    "units": -29.1,
-    "roi": -1.3
-   },
-   "last": {
-    "n": 1125,
-    "w": 606,
-    "pct": 53.9,
-    "price_said": 56.1,
-    "model_said": 61.9,
-    "units": -48.2,
-    "roi": -4.3
-   },
-   "all": {
-    "n": 3396,
-    "w": 1858,
-    "pct": 54.7,
-    "price_said": 56.0,
-    "model_said": 61.8,
-    "units": -77.3,
-    "roi": -2.3
-   }
-  },
-  {
-   "bar": 0.62,
-   "first": {
-    "n": 1974,
-    "w": 1095,
-    "pct": 55.5,
-    "price_said": 56.1,
-    "model_said": 62.3,
-    "units": -15.9,
-    "roi": -0.8
-   },
-   "last": {
-    "n": 969,
-    "w": 527,
-    "pct": 54.4,
-    "price_said": 56.2,
-    "model_said": 62.6,
-    "units": -34.1,
-    "roi": -3.5
-   },
-   "all": {
-    "n": 2943,
-    "w": 1622,
-    "pct": 55.1,
-    "price_said": 56.1,
-    "model_said": 62.4,
-    "units": -50.0,
-    "roi": -1.7
-   }
-  },
-  {
-   "bar": 0.63,
-   "first": {
-    "n": 1681,
-    "w": 925,
-    "pct": 55.0,
-    "price_said": 56.2,
-    "model_said": 62.9,
-    "units": -30.3,
-    "roi": -1.8
-   },
-   "last": {
-    "n": 816,
-    "w": 444,
-    "pct": 54.4,
-    "price_said": 56.4,
-    "model_said": 63.2,
-    "units": -30.1,
-    "roi": -3.7
-   },
-   "all": {
-    "n": 2497,
-    "w": 1369,
-    "pct": 54.8,
-    "price_said": 56.2,
-    "model_said": 63.0,
-    "units": -60.4,
-    "roi": -2.4
-   }
-  },
-  {
-   "bar": 0.64,
-   "first": {
-    "n": 1416,
-    "w": 785,
-    "pct": 55.4,
-    "price_said": 56.3,
-    "model_said": 63.5,
-    "units": -18.7,
-    "roi": -1.3
-   },
-   "last": {
-    "n": 683,
-    "w": 374,
-    "pct": 54.8,
-    "price_said": 56.5,
-    "model_said": 64.0,
-    "units": -22.7,
-    "roi": -3.3
-   },
-   "all": {
-    "n": 2099,
-    "w": 1159,
-    "pct": 55.2,
-    "price_said": 56.4,
-    "model_said": 63.7,
-    "units": -41.4,
-    "roi": -2.0
-   }
-  },
-  {
-   "bar": 0.65,
-   "first": {
-    "n": 1156,
-    "w": 651,
-    "pct": 56.3,
-    "price_said": 56.5,
-    "model_said": 64.3,
-    "units": -0.8,
-    "roi": -0.1
-   },
-   "last": {
-    "n": 563,
-    "w": 302,
-    "pct": 53.6,
-    "price_said": 56.6,
-    "model_said": 64.8,
-    "units": -30.8,
-    "roi": -5.5
-   },
-   "all": {
-    "n": 1719,
-    "w": 953,
-    "pct": 55.4,
-    "price_said": 56.5,
-    "model_said": 64.5,
-    "units": -31.6,
-    "roi": -1.8
-   }
-  },
-  {
-   "bar": 0.66,
-   "first": {
-    "n": 963,
-    "w": 552,
-    "pct": 57.3,
-    "price_said": 56.6,
-    "model_said": 64.9,
-    "units": 14.4,
-    "roi": 1.5
-   },
-   "last": {
-    "n": 441,
-    "w": 244,
-    "pct": 55.3,
-    "price_said": 56.7,
-    "model_said": 65.7,
-    "units": -11.4,
-    "roi": -2.6
-   },
-   "all": {
-    "n": 1404,
-    "w": 796,
-    "pct": 56.7,
-    "price_said": 56.7,
-    "model_said": 65.2,
-    "units": 3.0,
-    "roi": 0.2
-   }
-  },
-  {
-   "bar": 0.67,
-   "first": {
-    "n": 778,
-    "w": 458,
-    "pct": 58.9,
-    "price_said": 56.9,
-    "model_said": 65.6,
-    "units": 29.8,
-    "roi": 3.8
-   },
-   "last": {
-    "n": 356,
-    "w": 201,
-    "pct": 56.5,
-    "price_said": 56.7,
-    "model_said": 66.5,
-    "units": -1.6,
-    "roi": -0.4
-   },
-   "all": {
-    "n": 1134,
-    "w": 659,
-    "pct": 58.1,
-    "price_said": 56.8,
-    "model_said": 65.9,
-    "units": 28.3,
-    "roi": 2.5
-   }
-  },
-  {
-   "bar": 0.68,
-   "first": {
-    "n": 616,
-    "w": 371,
-    "pct": 60.2,
-    "price_said": 57.1,
-    "model_said": 66.3,
-    "units": 35.4,
-    "roi": 5.7
-   },
-   "last": {
-    "n": 288,
-    "w": 158,
-    "pct": 54.9,
-    "price_said": 56.6,
-    "model_said": 67.4,
-    "units": -9.8,
-    "roi": -3.4
-   },
-   "all": {
-    "n": 904,
-    "w": 529,
-    "pct": 58.5,
-    "price_said": 56.9,
-    "model_said": 66.7,
-    "units": 25.6,
-    "roi": 2.8
-   }
-  },
-  {
-   "bar": 0.69,
-   "first": {
-    "n": 491,
-    "w": 291,
-    "pct": 59.3,
-    "price_said": 57.2,
-    "model_said": 67.0,
-    "units": 18.2,
-    "roi": 3.7
-   },
-   "last": {
-    "n": 234,
-    "w": 136,
-    "pct": 58.1,
-    "price_said": 56.8,
-    "model_said": 68.2,
-    "units": 4.9,
-    "roi": 2.1
-   },
-   "all": {
-    "n": 725,
-    "w": 427,
-    "pct": 58.9,
-    "price_said": 57.1,
-    "model_said": 67.4,
-    "units": 23.0,
-    "roi": 3.2
-   }
-  },
-  {
-   "bar": 0.7,
-   "first": {
-    "n": 366,
-    "w": 209,
-    "pct": 57.1,
-    "price_said": 57.6,
-    "model_said": 67.9,
-    "units": -2.9,
-    "roi": -0.8
-   },
-   "last": {
-    "n": 198,
-    "w": 116,
-    "pct": 58.6,
-    "price_said": 56.8,
-    "model_said": 68.8,
-    "units": 5.6,
-    "roi": 2.8
-   },
-   "all": {
-    "n": 564,
-    "w": 325,
-    "pct": 57.6,
-    "price_said": 57.3,
-    "model_said": 68.2,
-    "units": 2.7,
-    "roi": 0.5
-   }
-  },
-  {
-   "bar": 0.71,
-   "first": {
-    "n": 299,
-    "w": 166,
-    "pct": 55.5,
-    "price_said": 57.9,
-    "model_said": 68.5,
-    "units": -11.9,
-    "roi": -4.0
-   },
-   "last": {
-    "n": 154,
-    "w": 91,
-    "pct": 59.1,
-    "price_said": 56.9,
-    "model_said": 69.7,
-    "units": 6.2,
-    "roi": 4.0
-   },
-   "all": {
-    "n": 453,
-    "w": 257,
-    "pct": 56.7,
-    "price_said": 57.6,
-    "model_said": 68.9,
-    "units": -5.7,
-    "roi": -1.3
-   }
-  },
-  {
-   "bar": 0.72,
-   "first": {
-    "n": 230,
-    "w": 129,
-    "pct": 56.1,
-    "price_said": 58.2,
-    "model_said": 69.2,
-    "units": -8.1,
-    "roi": -3.5
-   },
-   "last": {
-    "n": 120,
-    "w": 74,
-    "pct": 61.7,
-    "price_said": 56.9,
-    "model_said": 70.5,
-    "units": 10.3,
-    "roi": 8.6
-   },
-   "all": {
-    "n": 350,
-    "w": 203,
+    "n": 2192,
+    "w": 1272,
     "pct": 58.0,
-    "price_said": 57.8,
-    "model_said": 69.7,
-    "units": 2.1,
-    "roi": 0.6
-   }
-  },
-  {
-   "bar": 0.73,
-   "first": {
-    "n": 168,
-    "w": 93,
-    "pct": 55.4,
-    "price_said": 58.3,
-    "model_said": 70.2,
-    "units": -8.0,
-    "roi": -4.7
-   },
-   "last": {
-    "n": 93,
-    "w": 58,
-    "pct": 62.4,
-    "price_said": 56.8,
-    "model_said": 71.3,
-    "units": 9.2,
-    "roi": 9.9
-   },
-   "all": {
-    "n": 261,
-    "w": 151,
-    "pct": 57.9,
-    "price_said": 57.8,
-    "model_said": 70.6,
-    "units": 1.2,
-    "roi": 0.5
-   }
-  },
-  {
-   "bar": 0.74,
-   "first": {
-    "n": 133,
-    "w": 78,
-    "pct": 58.6,
-    "price_said": 58.7,
-    "model_said": 70.9,
-    "units": 0.6,
-    "roi": 0.5
-   },
-   "last": {
-    "n": 73,
-    "w": 47,
-    "pct": 64.4,
-    "price_said": 56.8,
-    "model_said": 72.1,
-    "units": 9.9,
-    "roi": 13.6
-   },
-   "all": {
-    "n": 206,
-    "w": 125,
-    "pct": 60.7,
-    "price_said": 58.0,
-    "model_said": 71.3,
-    "units": 10.6,
-    "roi": 5.1
-   }
-  },
-  {
-   "bar": 0.75,
-   "first": {
-    "n": 97,
-    "w": 55,
-    "pct": 56.7,
-    "price_said": 58.8,
-    "model_said": 71.8,
-    "units": -2.7,
-    "roi": -2.7
-   },
-   "last": {
-    "n": 58,
-    "w": 35,
-    "pct": 60.3,
-    "price_said": 56.9,
-    "model_said": 72.7,
-    "units": 3.5,
-    "roi": 6.0
-   },
-   "all": {
-    "n": 155,
-    "w": 90,
-    "pct": 58.1,
-    "price_said": 58.1,
-    "model_said": 72.1,
-    "units": 0.8,
-    "roi": 0.5
-   }
-  },
-  {
-   "bar": 0.76,
-   "first": {
-    "n": 67,
-    "w": 35,
-    "pct": 52.2,
-    "price_said": 59.4,
-    "model_said": 73.0,
-    "units": -7.7,
-    "roi": -11.5
-   },
-   "last": {
-    "n": 47,
-    "w": 29,
-    "pct": 61.7,
-    "price_said": 57.1,
-    "model_said": 73.4,
-    "units": 3.7,
-    "roi": 8.0
-   },
-   "all": {
-    "n": 114,
-    "w": 64,
-    "pct": 56.1,
-    "price_said": 58.5,
-    "model_said": 73.2,
-    "units": -3.9,
-    "roi": -3.5
-   }
-  },
-  {
-   "bar": 0.77,
-   "first": {
-    "n": 53,
-    "w": 29,
-    "pct": 54.7,
-    "price_said": 59.6,
-    "model_said": 73.8,
-    "units": -4.3,
-    "roi": -8.2
-   },
-   "last": {
-    "n": 38,
-    "w": 23,
-    "pct": 60.5,
-    "price_said": 57.1,
-    "model_said": 74.1,
-    "units": 2.3,
-    "roi": 6.1
-   },
-   "all": {
-    "n": 91,
-    "w": 52,
-    "pct": 57.1,
-    "price_said": 58.6,
-    "model_said": 73.9,
-    "units": -2.0,
-    "roi": -2.2
-   }
-  },
-  {
-   "bar": 0.78,
-   "first": {
-    "n": 43,
-    "w": 25,
-    "pct": 58.1,
-    "price_said": 59.8,
-    "model_said": 73.9,
-    "units": -1.0,
-    "roi": -2.4
-   },
-   "last": {
-    "n": 30,
-    "w": 18,
-    "pct": 60.0,
-    "price_said": 57.5,
-    "model_said": 74.7,
-    "units": 1.6,
-    "roi": 5.3
-   },
-   "all": {
-    "n": 73,
-    "w": 43,
-    "pct": 58.9,
-    "price_said": 58.8,
-    "model_said": 74.2,
-    "units": 0.6,
-    "roi": 0.8
-   }
-  },
-  {
-   "bar": 0.79,
-   "first": {
-    "n": 33,
-    "w": 21,
-    "pct": 63.6,
-    "price_said": 60.5,
-    "model_said": 74.4,
-    "units": 1.6,
-    "roi": 4.9
-   },
-   "last": {
-    "n": 20,
-    "w": 10,
-    "pct": 50.0,
-    "price_said": 56.9,
-    "model_said": 76.4,
-    "units": -2.2,
-    "roi": -11.0
-   },
-   "all": {
-    "n": 53,
-    "w": 31,
-    "pct": 58.5,
-    "price_said": 59.1,
-    "model_said": 75.2,
-    "units": -0.6,
-    "roi": -1.1
-   }
-  },
-  {
-   "bar": 0.8,
-   "first": {
-    "n": 19,
-    "w": 13,
-    "pct": 68.4,
-    "price_said": 60.4,
-    "model_said": 75.6,
-    "units": 2.5,
-    "roi": 13.0
-   },
-   "last": {
-    "n": 15,
-    "w": 7,
-    "pct": 46.7,
-    "price_said": 56.4,
-    "model_said": 77.0,
-    "units": -2.6,
-    "roi": -17.1
-   },
-   "all": {
-    "n": 34,
-    "w": 20,
-    "pct": 58.8,
-    "price_said": 58.6,
-    "model_said": 76.2,
-    "units": -0.1,
-    "roi": -0.3
-   }
-  },
-  {
-   "bar": 0.81,
-   "first": {
-    "n": 13,
-    "w": 8,
-    "pct": 61.5,
-    "price_said": 60.6,
-    "model_said": 76.2,
-    "units": -0.1,
-    "roi": -0.5
-   },
-   "last": {
-    "n": 8,
-    "w": 3,
-    "pct": 37.5,
-    "price_said": 55.9,
-    "model_said": 78.4,
-    "units": -2.5,
-    "roi": -31.1
-   },
-   "all": {
-    "n": 21,
-    "w": 11,
-    "pct": 52.4,
-    "price_said": 58.8,
-    "model_said": 77.1,
-    "units": -2.6,
-    "roi": -12.2
-   }
-  },
-  {
-   "bar": 0.82,
-   "first": {
-    "n": 6,
-    "w": 4,
-    "pct": 66.7,
-    "price_said": 63.5,
-    "model_said": 75.3,
-    "units": 0.3,
-    "roi": 4.5
-   },
-   "last": {
-    "n": 5,
-    "w": 2,
-    "pct": 40.0,
-    "price_said": 55.8,
-    "model_said": 79.5,
-    "units": -1.3,
-    "roi": -26.2
-   },
-   "all": {
-    "n": 11,
-    "w": 6,
-    "pct": 54.5,
-    "price_said": 60.0,
-    "model_said": 77.2,
-    "units": -1.0,
-    "roi": -9.5
-   }
-  },
-  {
-   "bar": 0.83,
-   "first": {
-    "n": 4,
-    "w": 3,
-    "pct": 75.0,
-    "price_said": 63.7,
-    "model_said": 75.5,
-    "units": 0.8,
-    "roi": 19.0
-   },
-   "last": {
-    "n": 1,
-    "w": 0,
-    "pct": 0.0,
-    "price_said": 55.2,
-    "model_said": 82.3,
-    "units": -1.0,
-    "roi": -100.0
-   },
-   "all": {
-    "n": 5,
-    "w": 3,
-    "pct": 60.0,
-    "price_said": 62.0,
-    "model_said": 76.9,
-    "units": -0.2,
+    "price_said": 61.0,
+    "model_said": 57.6,
+    "units": -106.0,
     "roi": -4.8
    }
   },
   {
-   "bar": 0.84,
-   "first": {
-    "n": 2,
+   "bar": 0.53,
+   "all": {
+    "n": 2157,
+    "w": 1254,
+    "pct": 58.1,
+    "price_said": 61.1,
+    "model_said": 57.7,
+    "units": -105.1,
+    "roi": -4.9
+   }
+  },
+  {
+   "bar": 0.54,
+   "all": {
+    "n": 2084,
+    "w": 1213,
+    "pct": 58.2,
+    "price_said": 61.2,
+    "model_said": 57.9,
+    "units": -103.4,
+    "roi": -5.0
+   }
+  },
+  {
+   "bar": 0.55,
+   "all": {
+    "n": 2043,
+    "w": 1190,
+    "pct": 58.2,
+    "price_said": 61.3,
+    "model_said": 57.9,
+    "units": -100.4,
+    "roi": -4.9
+   }
+  },
+  {
+   "bar": 0.56,
+   "all": {
+    "n": 1900,
+    "w": 1105,
+    "pct": 58.2,
+    "price_said": 61.4,
+    "model_said": 58.1,
+    "units": -100.3,
+    "roi": -5.3
+   }
+  },
+  {
+   "bar": 0.57,
+   "all": {
+    "n": 1764,
+    "w": 1029,
+    "pct": 58.3,
+    "price_said": 61.5,
+    "model_said": 58.2,
+    "units": -90.2,
+    "roi": -5.1
+   }
+  },
+  {
+   "bar": 0.58,
+   "all": {
+    "n": 1521,
+    "w": 902,
+    "pct": 59.3,
+    "price_said": 61.7,
+    "model_said": 58.5,
+    "units": -59.7,
+    "roi": -3.9
+   }
+  },
+  {
+   "bar": 0.59,
+   "all": {
+    "n": 1326,
+    "w": 787,
+    "pct": 59.4,
+    "price_said": 61.8,
+    "model_said": 58.6,
+    "units": -52.9,
+    "roi": -4.0
+   }
+  },
+  {
+   "bar": 0.6,
+   "all": {
+    "n": 1081,
+    "w": 641,
+    "pct": 59.3,
+    "price_said": 62.1,
+    "model_said": 59.0,
+    "units": -48.7,
+    "roi": -4.5
+   }
+  },
+  {
+   "bar": 0.61,
+   "all": {
+    "n": 862,
+    "w": 514,
+    "pct": 59.6,
+    "price_said": 62.3,
+    "model_said": 59.2,
+    "units": -36.6,
+    "roi": -4.2
+   }
+  },
+  {
+   "bar": 0.62,
+   "all": {
+    "n": 645,
+    "w": 382,
+    "pct": 59.2,
+    "price_said": 62.7,
+    "model_said": 59.7,
+    "units": -35.9,
+    "roi": -5.6
+   }
+  },
+  {
+   "bar": 0.63,
+   "all": {
+    "n": 491,
+    "w": 295,
+    "pct": 60.1,
+    "price_said": 62.9,
+    "model_said": 60.0,
+    "units": -22.7,
+    "roi": -4.6
+   }
+  },
+  {
+   "bar": 0.64,
+   "all": {
+    "n": 352,
+    "w": 214,
+    "pct": 60.8,
+    "price_said": 63.3,
+    "model_said": 60.5,
+    "units": -14.1,
+    "roi": -4.0
+   }
+  },
+  {
+   "bar": 0.65,
+   "all": {
+    "n": 256,
+    "w": 161,
+    "pct": 62.9,
+    "price_said": 63.6,
+    "model_said": 60.8,
+    "units": -2.6,
+    "roi": -1.0
+   }
+  },
+  {
+   "bar": 0.66,
+   "all": {
+    "n": 179,
+    "w": 112,
+    "pct": 62.6,
+    "price_said": 63.6,
+    "model_said": 61.0,
+    "units": -2.6,
+    "roi": -1.5
+   }
+  },
+  {
+   "bar": 0.67,
+   "all": {
+    "n": 120,
+    "w": 78,
+    "pct": 65.0,
+    "price_said": 64.1,
+    "model_said": 61.5,
+    "units": 2.2,
+    "roi": 1.8
+   }
+  },
+  {
+   "bar": 0.68,
+   "all": {
+    "n": 68,
+    "w": 42,
+    "pct": 61.8,
+    "price_said": 64.4,
+    "model_said": 61.8,
+    "units": -2.3,
+    "roi": -3.3
+   }
+  },
+  {
+   "bar": 0.69,
+   "all": {
+    "n": 42,
+    "w": 24,
+    "pct": 57.1,
+    "price_said": 64.4,
+    "model_said": 62.1,
+    "units": -4.4,
+    "roi": -10.4
+   }
+  },
+  {
+   "bar": 0.7,
+   "all": {
+    "n": 23,
+    "w": 11,
+    "pct": 47.8,
+    "price_said": 64.5,
+    "model_said": 62.6,
+    "units": -5.7,
+    "roi": -24.7
+   }
+  },
+  {
+   "bar": 0.71,
+   "all": {
+    "n": 11,
+    "w": 6,
+    "pct": 54.5,
+    "price_said": 64.5,
+    "model_said": 63.9,
+    "units": -1.5,
+    "roi": -13.3
+   }
+  },
+  {
+   "bar": 0.72,
+   "all": {
+    "n": 5,
+    "w": 2,
+    "pct": 40.0,
+    "price_said": 63.4,
+    "model_said": 65.0,
+    "units": -1.6,
+    "roi": -32.5
+   }
+  },
+  {
+   "bar": 0.73,
+   "all": {
+    "n": 4,
     "w": 1,
-    "pct": 50.0,
-    "price_said": 66.1,
-    "model_said": 74.8,
-    "units": -0.5,
-    "roi": -25.0
-   },
-   "last": {
-    "n": 1,
-    "w": 0,
-    "pct": 0.0,
-    "price_said": 55.2,
-    "model_said": 82.3,
-    "units": -1.0,
-    "roi": -100.0
-   },
+    "pct": 25.0,
+    "price_said": 62.6,
+    "model_said": 65.2,
+    "units": -2.1,
+    "roi": -53.1
+   }
+  },
+  {
+   "bar": 0.74,
    "all": {
     "n": 3,
     "w": 1,
     "pct": 33.3,
-    "price_said": 62.4,
-    "model_said": 77.3,
-    "units": -1.5,
-    "roi": -50.0
+    "price_said": 61.6,
+    "model_said": 65.8,
+    "units": -1.1,
+    "roi": -37.4
    }
   },
   {
-   "bar": 0.85,
-   "first": {
-    "n": 1,
-    "w": 0,
-    "pct": 0.0,
-    "price_said": 65.5,
-    "model_said": 73.2,
-    "units": -1.0,
-    "roi": -100.0
-   },
-   "last": {
-    "n": 0
-   },
+   "bar": 0.75,
    "all": {
-    "n": 1,
-    "w": 0,
-    "pct": 0.0,
-    "price_said": 65.5,
-    "model_said": 73.2,
-    "units": -1.0,
-    "roi": -100.0
+    "n": 2,
+    "w": 1,
+    "pct": 50.0,
+    "price_said": 59.6,
+    "model_said": 67.5,
+    "units": -0.1,
+    "roi": -6.1
    }
   },
   {
-   "bar": 0.86,
-   "first": {
-    "n": 0
-   },
-   "last": {
-    "n": 0
-   },
+   "bar": 0.76,
    "all": {
     "n": 0
    }
   },
   {
-   "bar": 0.87,
-   "first": {
-    "n": 0
-   },
-   "last": {
-    "n": 0
-   },
+   "bar": 0.77,
    "all": {
     "n": 0
    }
   },
   {
-   "bar": 0.88,
-   "first": {
-    "n": 0
-   },
-   "last": {
-    "n": 0
-   },
+   "bar": 0.78,
    "all": {
     "n": 0
    }
   },
   {
-   "bar": 0.89,
-   "first": {
+   "bar": 0.79,
+   "all": {
     "n": 0
-   },
-   "last": {
-    "n": 0
-   },
+   }
+  },
+  {
+   "bar": 0.8,
    "all": {
     "n": 0
    }
   }
- ],
- "by_factors": {
-  "-1": {
-   "n": 344,
-   "w": 181,
-   "pct": 52.6,
-   "price_said": 53.6,
-   "model_said": 54.8,
-   "units": -8.0,
-   "roi": -2.3
-  },
-  "0": {
-   "n": 1081,
-   "w": 548,
-   "pct": 50.7,
-   "price_said": 53.6,
-   "model_said": 56.2,
-   "units": -51.6,
-   "roi": -4.8
-  },
-  "1": {
-   "n": 1899,
-   "w": 945,
-   "pct": 49.8,
-   "price_said": 53.9,
-   "model_said": 57.4,
-   "units": -149.8,
-   "roi": -7.9
-  },
-  "2": {
-   "n": 1935,
-   "w": 997,
-   "pct": 51.5,
-   "price_said": 53.9,
-   "model_said": 58.3,
-   "units": -86.4,
-   "roi": -4.5
-  },
-  "3": {
-   "n": 1524,
-   "w": 846,
-   "pct": 55.5,
-   "price_said": 54.4,
-   "model_said": 59.0,
-   "units": 34.8,
-   "roi": 2.3
-  }
- },
- "by_model": {
-  "45-50": {
-   "n": 938,
-   "w": 434,
-   "pct": 46.3,
-   "price_said": 47.2,
-   "model_said": 47.3,
-   "units": -13.4,
-   "roi": -1.4
-  },
-  "50-55": {
-   "n": 498,
-   "w": 215,
-   "pct": 43.2,
-   "price_said": 47.6,
-   "model_said": 52.2,
-   "units": -45.7,
-   "roi": -9.2
-  },
-  "55-60": {
-   "n": 3161,
-   "w": 1650,
-   "pct": 52.2,
-   "price_said": 55.1,
-   "model_said": 57.3,
-   "units": -170.1,
-   "roi": -5.4
-  },
-  "60-65": {
-   "n": 1519,
-   "w": 834,
-   "pct": 54.9,
-   "price_said": 56.3,
-   "model_said": 62.1,
-   "units": -35.1,
-   "roi": -2.3
-  },
-  "65-70": {
-   "n": 521,
-   "w": 298,
-   "pct": 57.2,
-   "price_said": 57.3,
-   "model_said": 67.0,
-   "units": -0.1,
-   "roi": -0.0
-  },
-  "70-75": {
-   "n": 111,
-   "w": 68,
-   "pct": 61.3,
-   "price_said": 57.4,
-   "model_said": 71.9,
-   "units": 7.4,
-   "roi": 6.7
-  },
-  "75-80": {
-   "n": 32,
-   "w": 17,
-   "pct": 53.1,
-   "price_said": 57.9,
-   "model_said": 76.8,
-   "units": -2.7,
-   "roi": -8.4
-  },
-  "80-85": {
-   "n": 3,
-   "w": 1,
-   "pct": 33.3,
-   "price_said": 54.4,
-   "model_said": 81.2,
-   "units": -1.2,
-   "roi": -39.3
-  }
- },
- "over_bar_by_market": {
-  "ast": {
-   "n": 246,
-   "w": 139,
-   "pct": 56.5,
-   "price_said": 59.5,
-   "model_said": 65.2,
-   "units": -14.8,
-   "roi": -6.0
-  },
-  "dd": {
-   "n": 5,
-   "w": 3,
-   "pct": 60.0,
-   "price_said": 61.3,
-   "model_said": 64.7,
-   "units": -0.3,
-   "roi": -5.9
-  },
-  "pa": {
-   "n": 135,
-   "w": 73,
-   "pct": 54.1,
-   "price_said": 54.0,
-   "model_said": 65.1,
-   "units": 0.3,
-   "roi": 0.3
-  },
-  "pr": {
-   "n": 157,
-   "w": 90,
-   "pct": 57.3,
-   "price_said": 54.0,
-   "model_said": 65.1,
-   "units": 9.2,
-   "roi": 5.8
-  },
-  "pra": {
-   "n": 146,
-   "w": 80,
-   "pct": 54.8,
-   "price_said": 53.9,
-   "model_said": 65.5,
-   "units": 2.5,
-   "roi": 1.7
-  },
-  "pts": {
-   "n": 150,
-   "w": 82,
-   "pct": 54.7,
-   "price_said": 53.7,
-   "model_said": 64.7,
-   "units": 2.2,
-   "roi": 1.5
-  },
-  "ra": {
-   "n": 154,
-   "w": 90,
-   "pct": 58.4,
-   "price_said": 55.6,
-   "model_said": 64.7,
-   "units": 8.0,
-   "roi": 5.2
-  },
-  "reb": {
-   "n": 178,
-   "w": 101,
-   "pct": 56.7,
-   "price_said": 56.8,
-   "model_said": 65.4,
-   "units": 1.6,
-   "roi": 0.9
-  },
-  "tpm": {
-   "n": 233,
-   "w": 138,
-   "pct": 59.2,
-   "price_said": 61.0,
-   "model_said": 65.5,
-   "units": -5.6,
-   "roi": -2.4
-  }
- },
- "per_night": 27.5
+ ]
 }

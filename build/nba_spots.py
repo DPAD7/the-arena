@@ -25,13 +25,16 @@
    from injury, listed questionable) are kept beside them.
 
    case = the model's chance + CASE_W for each push up - CASE_W for each pull
-   down. The bar on the case is set by the blind backtest
-   (build/nba_spots.py --test: the 2026-27 season walked forward with the
-   fit frozen, DraftKings' closing main line off BettingPros, the over at
-   -200 to +200), written to data/models/nba_spots.json with what legs over
-   it won and paid. ticket.py lists every leg over the bar, ranked by case;
-   a night with none over it lists its single strongest leg, marked under
-   the bar. The reasons ride in site/ticket.json and are not drawn.
+   down. The chance is the read through the price map (Dec 18, 2026,
+   build/nba_props.py cal()). The bar on the case is walk-forward on money:
+   each night's legs are held to the bar at which the nights before it made
+   the most at flat stakes, DraftKings' closing price, the over at -200 to
+   +200 (200+ legs over it); data/models/nba_spots.json keeps the bar, what
+   the legs over it won and paid, and ROI's 95% interval (nights resampled).
+   It is refit with the price map when a day of closes lands. ticket.py lists
+   every leg over the bar, ranked by case; a night with none over it lists
+   its single strongest leg, marked under the bar. The reasons ride in
+   site/ticket.json and are not drawn.
 
        python3 build/nba_spots.py --test     the backtest and the bar
 """
@@ -48,7 +51,6 @@ OUT = os.path.join(D, "data", "models", "nba_spots.json")
 LO, HI = -200, 200
 P_MIN, P_MIN_PLUS = 0.55, 0.45
 CASE_W = 0.02
-HIT_BAR = 0.57
 SN = {"pts": "points", "reb": "rebounds", "ast": "assists", "tpm": "threes", "blk": "blocks"}
 POSN = {"G": "guards", "F": "forwards", "C": "centers"}
 COMBO = {"pr": ["pts", "reb"], "pa": ["pts", "ast"], "ra": ["reb", "ast"], "pra": ["pts", "reb", "ast"], "dd": ["pts", "reb", "ast"]}
@@ -155,149 +157,90 @@ def implied(o):
     return -n / (-n + 100.0) if n < 0 else 100.0 / (n + 100)
 
 
-def gather():
-    """[(day, gid, pid, mk, line, odds, p, case, up keys, down keys, won)]: every
-       DraftKings closing over (and double-double) at -200 to +200 this
-       season, read blind the way the scorer reads tonight"""
-    import nba_props as NP
-    import nba_props_grade as G
-    J = json.load(open(NP.MODEL))
-    M = J["model"]
-    lrate, lpace = NP.league_start(NP.TRAIN[-1])
-    prior, lrate, lpace = NP.walk(NP.TRAIN[-1], {}, lrate, lpace).final()
-    tied, miss, ng = G.bp_tie(NP.TEST)
-    IS = NP.InSeason(M)
-    rows = []
-
-    def visit(gid, rec, S, rs):
-        day = rec[0][:10]
-        IS.at(day)
-        A, H = rec[1], rec[2]
-        new = []
-        P = tied.get(gid) or {}
-        cxs = None
-        for r, m, xs, xm in rs:
-            if m["n"] < 3 or m["smin"] < 15:
-                continue
-            d = NP.draw(M, xs, xm, NP.rng_for(gid, r[0]), n=4000, lv=S.level)
-            got = NP.got_of(r)
-            new += NP.main_rows(m, d, got)
-            px = P.get(r[0])
-            if not px:
-                continue
-            if cxs is None:
-                out = {}
-                for side, t in (("away", A), ("home", H)):
-                    inbox = {x[0] for x in rec[5] if x[1] == side}
-                    out[side] = [p for p in S.regulars(t) if p not in inbox]
-                day_t = NP.T(rec[0])
-                cxs = NP.Season.cross({"away": S.context(A, H, False, day_t, out["away"]), "home": S.context(H, A, True, day_t, out["home"])})
-            side = r[1]
-            club, opp = (A, H) if side == "away" else (H, A)
-            cx, ocx = cxs[side], cxs["home" if side == "away" else "away"]
-            mp = float(d["mp"])
-            n10 = sum(1 for x in ("pts", "reb", "ast") if got[x] >= 10)
-            for mk, (line, oo, uo) in px.items():
-                if not playable(oo):
-                    continue
-                if mk == "dd":
-                    pd = float(d["dd"].mean())
-                    p = IS.recal("dd", pd, NP.own_dd(m, pd))
-                    k, won = 0, int(n10 >= 2)
-                else:
-                    if line is None or mk not in NP.KMAX:
-                        continue
-                    k = int(math.floor(line)) + 1
-                    if float(line).is_integer() and got[mk] == line:
-                        continue
-                    c = NP.sf(d[mk], NP.KMAX[mk])
-                    if k >= len(c):
-                        continue
-                    h = NP.own_curve(m, mk, c)
-                    key = NP.MAIN.get((mk, k))
-                    p = IS.recal(key, float(c[k]), float(h[k])) if key else NP.recal(M, mk, float(c[k]), float(h[k]))
-                    won = int(got[mk] >= k)
-                up, down = factors(M, m, cx, ocx, xs, mp, mk, k, club, opp)
-                rows.append((day, gid, r[0], mk, line, oo, p, case(p, up, down), [a for a, _ in up], [a for a, _ in down], won))
-        IS.add(day, new)
-    NP.walk(NP.TEST, prior, lrate, lpace, visit, M)
-    return rows
-
-
 def cell(R):
+    """R: [(odds, won, p)]"""
     if not R:
         return {"n": 0}
-    w = sum(r[10] for r in R)
-    u = sum(payout(r[5]) if r[10] else -1.0 for r in R)
-    return {"n": len(R), "w": w, "pct": round(100.0 * w / len(R), 1), "price_said": round(100.0 * sum(implied(r[5]) for r in R) / len(R), 1),
-            "model_said": round(100.0 * sum(r[6] for r in R) / len(R), 1), "units": round(u, 1), "roi": round(100.0 * u / len(R), 1)}
+    w = sum(r[1] for r in R)
+    u = sum(payout(r[0]) if r[1] else -1.0 for r in R)
+    return {"n": len(R), "w": w, "pct": round(100.0 * w / len(R), 1), "price_said": round(100.0 * sum(implied(r[0]) for r in R) / len(R), 1),
+            "model_said": round(100.0 * sum(r[2] for r in R) / len(R), 1), "units": round(u, 1), "roi": round(100.0 * u / len(R), 1)}
 
 
-def eligible(r):
-    """the ticket's own markets (no blocks ladder on the card), at the floor"""
-    return r[3] != "blk" and r[6] >= (P_MIN if american(r[5]) < 0 else P_MIN_PLUS)
+def boot(R, n=4000, seed=7):
+    """ROI's 95% interval, resampling whole nights. R: [(day, odds, won)]"""
+    by = {}
+    for d, o, w in R:
+        by.setdefault(d, []).append(payout(o) if w else -1.0)
+    ds = sorted(by)
+    if not ds:
+        return None
+    rng = np.random.default_rng(seed)
+    S = []
+    for _ in range(n):
+        x = [u for i in rng.integers(0, len(ds), len(ds)) for u in by[ds[i]]]
+        S.append(sum(x) / len(x))
+    return [round(100 * float(v), 1) for v in np.percentile(S, [2.5, 97.5])]
+
+
+GRID = [round(x, 2) for x in np.arange(0.50, 0.80, 0.01)]
+BAR_N = 200
+
+
+def pick_bar(L):
+    """the bar the legs L (before the day) made the most at flat stakes over, 200+ of them"""
+    best = None
+    for b in GRID:
+        S = [r for r in L if r["case"] >= b]
+        if len(S) < BAR_N:
+            break
+        u = sum(payout(r["oo"]) if r["won"] else -1.0 for r in S) / len(S)
+        if best is None or u > best[1]:
+            best = (b, u)
+    return best[0] if best else None
+
+
+def judge(rows, pc):
+    """the spots' bar, walk-forward: each night's legs are held to the bar
+       the nights before it set (the case off the price-mapped chance);
+       rows and pc from build/nba_props.py's calib_rows() and calib_walk()"""
+    E = []
+    for r, p in zip(rows, pc):
+        if r["mk"] == "blk" or not r["elig"] or not playable(r["oo"]) or p < (P_MIN if american(r["oo"]) < 0 else P_MIN_PLUS):
+            continue
+        E.append(dict(r, p=p, case=p + CASE_W * (len(r["up"]) - len(r["down"]))))
+    days = sorted({r["day"] for r in E})
+    took, bars = [], {}
+    for d in days:
+        b = pick_bar([r for r in E if r["day"] < d])
+        bars[d] = b
+        if b is not None:
+            took += [r for r in E if r["day"] == d and r["case"] >= b]
+    bar = pick_bar(E)
+    dec = "2026-12-01"
+    T = lambda R: dict(cell([(r["oo"], r["won"], r["p"]) for r in R]), ci95=boot([(r["day"], r["oo"], r["won"]) for r in R]),
+                       nights=len({r["day"] for r in R}))
+    out = {"season": "2026-27 to %s, blind: DraftKings' closing main line (BettingPros), the over at %d to +%d, the read through the price map "
+                     "fit on the days before" % (days[-1] if days else "-", LO, HI),
+           "rule": "model %d%%+ (%d%%+ at plus money), mapped; case = mapped chance + %.2f a push up - %.2f a pull down; the bar is the case "
+                   "the nights before made the most over at flat stakes (%d+ legs); a night with none lists its strongest" % (
+                       100 * P_MIN, 100 * P_MIN_PLUS, CASE_W, CASE_W, BAR_N),
+           "bar": bar, "eligible": cell([(r["oo"], r["won"], r["p"]) for r in E]),
+           "walk_forward": T(took), "walk_forward_since_dec1": T([r for r in took if r["day"] >= dec]),
+           "bars": bars, "per_night": round(len([r for r in E if bar is not None and r["case"] >= bar and r["day"] >= dec]) /
+                                            max(len({r["day"] for r in E if r["day"] >= dec}), 1), 1),
+           "by_bar": [{"bar": b, "all": cell([(r["oo"], r["won"], r["p"]) for r in E if r["case"] >= b])} for b in GRID]}
+    json.dump(out, open(OUT, "w"), indent=1)
+    return out
 
 
 def test():
-    import pickle
-    rows = gather()
-    if "--keep" in sys.argv:
-        pickle.dump(rows, open(sys.argv[sys.argv.index("--keep") + 1], "wb"))
-    return judge(rows)
-
-
-def judge(rows):
     import nba_props as NP
-    E = [r for r in rows if eligible(r)]
-    split = "2026-12-01"
-    first, last = [r for r in E if r[0] < split], [r for r in E if r[0] >= split]
-    # the bar: the lowest case at which every leg over it, before Dec 1,
-    # won more often than its price said (so made money at flat stakes);
-    # the legs from Dec 1 on are the bar's own blind check
-    grid = [round(x, 3) for x in np.arange(0.50, 0.90, 0.01)]
-    by = []
-    for b in grid:
-        f = cell([r for r in first if r[7] >= b])
-        by.append({"bar": b, "first": f, "last": cell([r for r in last if r[7] >= b]), "all": cell([r for r in E if r[7] >= b])})
-    # the bar answers "will it hit" (Jose's rule): the lowest case at which
-    # the legs over it, before Dec 1, won HIT_BAR or more on 200+ legs; the
-    # legs from Dec 1 on are its own blind check. Units are reported, never
-    # the gate (the blind test found no bar that beat the close: see units)
-    pick = None
-    for x in by:
-        if x["first"].get("n", 0) >= 200 and x["first"]["pct"] >= 100 * HIT_BAR:
-            pick = x["bar"]
-            break
-    nights = {}
-    for r in E:
-        nights.setdefault(r[0], []).append(r)
-    top = [max(v, key=lambda r: r[7]) for v in nights.values()]
-    fac = {}
-    for r in E:
-        n = len(set(r[8])) - len(set(r[9]))
-        fac.setdefault(min(max(n, -1), 3), []).append(r)
-    pband = {}
-    for r in E:
-        pband.setdefault(int(r[6] * 20) * 5, []).append(r)
-    mk = {}
-    for r in E:
-        if pick is not None and r[7] >= pick:
-            mk.setdefault(r[3], []).append(r)
-    out = {"season": "2026-27 to %s, blind: fit frozen (%s), walked forward; DraftKings' closing main line (BettingPros), the over at %d to +%d" % (
-               max(r[0] for r in rows), NP.TRAIN[-1], LO, HI),
-           "rule": "model %d%%+ (%d%%+ at plus money); case = model + %.2f a push up - %.2f a pull down" % (100 * P_MIN, 100 * P_MIN_PLUS, CASE_W, CASE_W),
-           "eligible": cell(E), "bar": pick, "over_bar": cell([r for r in E if pick is not None and r[7] >= pick]),
-           "over_bar_since_dec1": cell([r for r in last if pick is not None and r[7] >= pick]),
-           "nightly_best": cell(top), "by_bar": by,
-           "by_factors": {str(k): cell(v) for k, v in sorted(fac.items())},
-           "by_model": {"%d-%d" % (k, k + 5): cell(v) for k, v in sorted(pband.items())},
-           "over_bar_by_market": {k: cell(v) for k, v in sorted(mk.items())},
-           "per_night": round(len([r for r in E if pick is not None and r[7] >= pick]) / max(len(nights), 1), 1)}
-    json.dump(out, open(OUT, "w"), indent=1)
-    return out
+    rows = NP.calib_rows()
+    return judge(rows, NP.calib_walk(rows))
 
 
 if __name__ == "__main__":
     if "--test" in sys.argv:
         o = test()
-        print(json.dumps({k: v for k, v in o.items() if k != "by_bar"}, indent=1))
+        print(json.dumps({k: v for k, v in o.items() if k not in ("by_bar", "bars")}, indent=1))
