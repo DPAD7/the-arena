@@ -1,0 +1,15 @@
+# One-off probe: what Oddschecker answers GitHub's runners (Dec 18, 2026)
+name: ocprobe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q curl_cffi
+      - run: python3 build/oc_probe.py
