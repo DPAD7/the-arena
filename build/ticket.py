@@ -47,8 +47,7 @@
            where its 80-90 band won 80%+ on 30+ (a 90%+ read where only the
            80s held is a LEAN; see prop_bands), else PASS. The price gates
            one thing: a prop worse than -300 is PASS (Jose's standing rule,
-           Dec 18, 2026; PRICE_FLOOR), and the note's hit rates count only
-           props from -300 up. A man the model has never seen play: none.
+           Dec 18, 2026; PRICE_FLOOR). A man the model has never seen play: none.
      H2H   NFL: the tested read (lead 4+ with every line) on its man, TAKE at
            the read's take, else LEAN; no read PASS. CFB: TAKE at 83.2%+,
            LEAN 60%+, else PASS, on the model's man; the other man PASS.
@@ -58,15 +57,13 @@
      PTD2  TAKE where the tested 2+ rule fires (NFL rules, CFB 70%+), else PASS.
      KO, SUB, DEC  build/ufc_model.py's read, only where its blind test beat
                   the books' closing method prices; otherwise none (NO READ)
-     RTD1  build/rush_td.py's chance he runs one in against the price's own %
-           (data/rush_td_reads.json, the card's own passer): TAKE at the
-           edge its blind test against the books' closing prices allowed
-           (data/models/rush_td.json "calls": NFL only, where it beat the
-           close and its bets paid in 2021-23 and since 2024), LEAN at the
-           edge where TAKE is not allowed (college: no archive of prices to
-           beat), else PASS; no price or no read: none. The cap and why are
-           said under the touchdowns (rnote), and each passer's reasons ride
-           in rwhy.
+     RTD1  build/rush_td.py's chance he runs one in (data/rush_td_reads.json,
+           the card's own passer): TAKE at 90%+, LEAN at 80%+, else PASS; a
+           leg priced worse than -300 is PASS (PRICE_FLOOR); no price or no
+           read: none. Each passer's reasons ride in rwhy.
+
+   No model-test note (blind hit rates, log loss, calibration) is written to
+   the ticket: those stay in data/models (Jose, Dec 18, 2026).
 
    A game keeps the entry it had at kickoff (prices and calls frozen), and is
    graded once it is final: football and NBA off ESPN's box score (the
@@ -131,26 +128,15 @@ def row(m, s, who, slot, call, p=None):
 
 
 # ------------------------------------------------------------- football ---
-def rush_note(lg, MR):
-    """the rushing TD read's cap and its test, said under the touchdowns"""
-    m = (MR.get("leagues") or {}).get(lg) or {}
-    c, t = m.get("calls") or {}, ((m.get("test") or {}).get("test") or {})
-    pr = t.get("priced") or {}
-    if not pr:
-        return ""
-    yrs = "2024-26" if lg == "nfl" else "2026"
-    s = ("1+ rushing TD: our model against the price. Blind test %s (%s %s starters with a price), log loss, lower is better: ours %.3f, the closing price %.3f, his season rate %.3f. " %
-         (yrs, format(pr["n"], ","), "NFL" if lg == "nfl" else "college", pr["model"]["logloss"], pr["close"]["logloss"], pr["naive"]["logloss"]))
-    s += "TAKE only at a 90%+ chance he runs one in, LEAN at 80%+; anything lower is PASS, however good the price."
-    return s
-
-
 def rush_call(p, o, c):
     """will he run one in: TAKE at a 90%+ chance, LEAN at 80%+, otherwise PASS.
     The word answers whether it hits, not whether the price is soft
-    (Jose, Dec 17, 2026: "Why would I put take on it?" on a 22.8% leg)."""
+    (Jose, Dec 17, 2026: "Why would I put take on it?" on a 22.8% leg).
+    A leg priced worse than -300 is PASS (PRICE_FLOOR, Jose's standing rule)."""
     if p is None or implied(o) is None:
         return "none"
+    if int(str(o).replace("−", "-").replace("+", "")) < PRICE_FLOOR:
+        return "pass"
     pp = p * 100 if p <= 1 else p
     if pp >= 90:
         return "take"
@@ -164,7 +150,6 @@ def football(page, P, S):
     C = load("data", "cfb_reads.json").get("reads", {})
     RR = load("data", "rush_td_reads.json").get("games") or {}
     MR = load("data", "models", "rush_td.json")
-    RN = {lg: rush_note(lg, MR) for lg in ("nfl", "cfb")}
     for lg, name in (("nfl", "SCHED"), ("cfb", "CFB")):
         mlidx = [9, 10, 11, 12] if lg == "nfl" else [10, 11, 12, 13]
         for g in rows_of(page, name):
@@ -238,7 +223,7 @@ def football(page, P, S):
                 if rm.get("why"):
                     rwhy[w] = rm["why"]
             out[gid] = {"sp": lg, "kick": kick, "away": g[3], "home": g[4], "qid": {w: qb[w][1] for w in qb},
-                        "mlp": (model if side else None), "rows": rows, "rnote": RN.get(lg) or "", "rwhy": rwhy}
+                        "mlp": (model if side else None), "rows": rows, "rwhy": rwhy}
     return out
 
 
@@ -262,16 +247,6 @@ def nba_ml_call(p):
     return "pass"
 
 
-def nba_note():
-    """the blind test, said plainly under every NBA moneyline read"""
-    B = nba_ml_bands()
-    if not B:
-        return ""
-    (lo, hi), (w, v) = max(B.items(), key=lambda x: x[0][0])
-    return ("Blind this season: our side at %d%%+ won %d of %d (%.1f%%). Our side is a LEAN; a TAKE needs its band to win 90%%." %
-            (lo, v["w"], v["n"], v["pct"]))
-
-
 # the prop read (build/nba_props.py)
 NBK = {"pts": "PTS", "reb": "REB", "ast": "AST", "tpm": "3PM", "pr": "PTS+REB", "pa": "PTS+AST", "ra": "REB+AST", "pra": "PRA"}
 H2HN = {"pts": "PTS", "reb": "REB", "ast": "AST", "tpm": "3PM", "blk": "BLK", "pra": "PRA"}
@@ -285,8 +260,7 @@ H2HN = {"pts": "PTS", "reb": "REB", "ast": "AST", "tpm": "3PM", "blk": "BLK", "p
 # the 90-100 band won 90%+, the 80-90 band 80%+, on 30+ props). A 90%+ read
 # where only the 80s held is a LEAN. No edge or close enters a call; the
 # price only sets the floor: a prop priced worse than -300 is never TAKE or
-# LEAN, it is PASS (Jose's standing rule, Dec 18, 2026), and the note's hit
-# rates are counted on props from -300 up (nba_calib.json "words").
+# LEAN, it is PASS (Jose's standing rule, Dec 18, 2026; rush_call too).
 WORD_TAKE, WORD_LEAN = 0.90, 0.80
 BAND_MIN_N = 30
 PRICE_FLOOR = -300
@@ -315,22 +289,6 @@ def prop_bands():
 
 
 PB = None
-
-
-def prop_note():
-    """one short line under the NBA tabs: TAKE's and LEAN's blind hit rates on
-       props from -300 up, the only ones that may carry either word"""
-    W = load("data", "models", "nba_calib.json").get("words")
-    if not W:
-        return ""
-
-    def said(word):
-        n, w = W.get(word) or [0, 0]
-        return ("%s none called" % word.upper()) if not n else ("%s hit %.1f%% (%d of %s)" % (word.upper(), 100.0 * w / n, w, format(n, ",")))
-    sp = load("data", "models", "nba_spots.json").get("spots") or {}
-    return "Blind this season, props from %d up: %s, %s%s. Nothing past %d is called." % (
-        PRICE_FLOOR, said("take"), said("lean"),
-        (", spots hit %.1f%% (%s)" % (sp["pct"], format(sp["n"], ","))) if sp.get("n") else "", PRICE_FLOOR)
 
 
 def prop_call(p, o, mk, k=None):
@@ -404,9 +362,7 @@ def nba_props(gid, G):
 def nba(P):
     out = {}
     R = load("data", "nba_reads.json")
-    note = nba_note()
     C = (load("site", "nba_cards.json").get("games") or {})
-    pnote = prop_note()
     N = load("site", "nba.json")
     for day in sorted((N.get("days") or {})):
         for r in N["days"][day]:
@@ -427,7 +383,7 @@ def nba(P):
             if gid in C:
                 rows += nba_props(gid, C[gid])
             out[gid] = {"sp": "nba", "kick": kick, "away": a[0], "home": h[0], "mlp": rd.get("p"), "rows": rows,
-                        "why": rd.get("why") or [], "note": note if side else "", "pnote": pnote if gid in C else "",
+                        "why": rd.get("why") or [],
                         "_cand": spot_cands(gid, rows)}
     return out
 
@@ -491,44 +447,6 @@ def spots(out):
 # the closing moneyline, tested blind against the close since 2024; what each
 # market may say is in data/models/ufc_model.json "calls", from that test
 UMK = {"KO": "ko", "SUB": "sub", "DEC": "dec"}
-UNAME = {"ko": "KO/TKO", "sub": "Submission", "dec": "Decision"}
-
-
-def ufc_notes(UM):
-    """the moneyline's cap and the methods' reason, said under the ticket"""
-    c = UM.get("calls") or {}
-    ml = c.get("ml") or {}
-    t = {x["read"]: x for x in ((UM.get("test") or {}).get("ml") or {}).get("test", [])}
-    new = next((x for k, x in t.items() if k.startswith("new: ")), None)
-    old = t.get("old ufc_reads")
-    if not new:
-        return "", ""
-    note = ("Blind test since 2024 (%s men's fights): our side won %.1f%%; the closing price's favorite won %.1f%%; the old stats-only read %.1f%%. " %
-            (format(new["n"], ","), new["hit"], t["close"]["hit"], old["hit"] if old else 0))
-    if ml.get("take"):
-        tk = ml["take"]
-        note += "TAKE when we are %d+ points over the price: %d-%d there, %+.1f units." % (round(100 * tk["edge"]), tk["won"], tk["n"] - tk["won"], tk["units"])
-    else:
-        note += ("It reads fights %s the close, so it never says TAKE; LEAN names our side." %
-                 ("no better than" if not ml.get("beat_close") else "a hair better than, but its bets did not make money at"))
-    parts = []
-    for k in ("ko", "sub", "dec"):
-        x = c.get(k) or {}
-        lt, lv = x.get("at_lean") or {}, x.get("at_lean_val") or {}
-        if x.get("holds"):
-            s_ = "%s: LEAN when our read is %d+ points over the price" % (UNAME[k], round(100 * x["lean_edge"]))
-            if x.get("take"):
-                tk = x["take"]
-                s_ += ", TAKE at %d+ (since 2024: %d of %d won, %+.1f units at the close; 2021-23: %d of %d, %+.1f)" % (
-                    round(100 * tk["edge"]), tk["won"], tk["n"], tk["units"], tk["val"]["won"], tk["val"]["n"], tk["val"]["units"])
-            parts.append(s_ + ".")
-        elif not x.get("beat_close"):
-            parts.append("%s: NO READ. Our read did not beat the books' closing prices (%s prices since 2024)." % (UNAME[k], format(x.get("n") or 0, ",")))
-        else:
-            parts.append("%s: NO READ. Our read edged the closing prices, but its bets lost in 2021-23 (%d of %d won) and are too few since (%d)." % (
-                UNAME[k], lv.get("won", 0), lv.get("n", 0), lt.get("n", 0)))
-    pn = "How it ends. " + " ".join(parts)
-    return note, pn
 
 
 def ufc(page, P):
@@ -538,7 +456,6 @@ def ufc(page, P):
     UM = load("data", "models", "ufc_model.json")
     UR = (load("data", "ufc_model_reads.json").get("bouts") or {})
     C = UM.get("calls") or {}
-    note, pnote = ufc_notes(UM)
     fights = {str(f[1]): f for f in rows_of(page, "FIGHTS")}
     FP = P.get("FPROPS") or {}
     for bid in set(picks) | set(UR):
@@ -589,8 +506,7 @@ def ufc(page, P):
                 for i in (0, 1):
                     rows.append(row(mk, i, sides[i], ((FP.get(str(bid)) or {}).get(key) or [None, None])[i], "none", None))
             mlp = pp
-        e = {"sp": "ufc", "kick": kick, "event": str(f[0]), "sides": sides, "mlp": mlp, "rows": rows,
-             "note": note + ("" if not r or r.get("priced") else " No price yet: this is the stats read alone."), "pnote": pnote}
+        e = {"sp": "ufc", "kick": kick, "event": str(f[0]), "sides": sides, "mlp": mlp, "rows": rows}
         out[str(bid)] = e
     # the rank inside the ticket: by our side's chance, within the card
     for ev in {e["event"] for e in out.values()}:
@@ -739,6 +655,11 @@ def main():
         e = o if (o and T(o["kick"]) <= NOW) else (f if (f and T(f["kick"]) > NOW) else None)
         if e is o and o is not None:
             o.pop("_cand", None)
+        # model-test notes are internal and never ride to the page (Jose,
+        # Dec 18, 2026), frozen entries included
+        if e:
+            for k in ("note", "pnote", "rnote"):
+                e.pop(k, None)
         if not e or T(e["kick"]) < NOW - dt.timedelta(days=KEEP_DAYS):
             continue
         out[gid] = e

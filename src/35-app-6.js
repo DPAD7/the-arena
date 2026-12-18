@@ -1777,15 +1777,12 @@
         if (!ps) h += ((E && E.rows && E.rows[0] && E.rows[0][3]) || has(side.away.ml) || has(side.home.ml)) ? '<div class="gpbox gpbox--none">No read on this one yet.</div>' : NONE;
         else {
           var x0 = cellOf("ML", ps), mOf = function (w) { var v = cellOf("ML", w).p; return v == null ? "–" : Math.round(v); };
-          var whyHd = "Why our model likes " + side[ps].club, why = [], extra = "", note = "";
+          var whyHd = "Why our model likes " + side[ps].club, why = [], extra = "";
           if (foot) {
             var mlr = sg.mlread || {};
             why = mlr.why || [];
-            note = mlr.wontxt ? "Won before: " + esc(mlr.wontxt) + "." : mlr.won != null ? "Won before: past reads like this won <b>" + mlr.won + "%</b> (" + mlr.n + " games)." :
-                   x0.c === "take" ? "" : "A TAKE needs our model at 75+.";
           } else if (sp === "nba") {
             why = (E && E.why) || [];
-            note = esc((E && E.note) || "");
           } else {
             var P = BOXPICKS[id] || {};
             /* the write-up argues for its own man: shown only when the model
@@ -1795,9 +1792,6 @@
             whyHd = "Why"; why = same ? (P.why || []) : [];
             extra = (same ? list("Against", P.against, false) : "") + list("Fight week", P.week) +
               (P.style ? '<div class="gpwhy"><div class="gpwhyhd">Styles</div><div class="gpnote">' + esc(P.style) + "</div></div>" : "");
-            note = E && E.note ? esc(E.note) :
-                   (P.ticket && P.ticket.ml && P.ticket.ml.won != null ? "Won before: picks like this won <b>" + P.ticket.ml.won + "%</b> (" + P.ticket.ml.n + " fights). " : "") +
-                   (x0.c === "take" ? "" : "A TAKE needs our model at 75+.");
             if (P.sides) extra += '<button type="button" class="gpmore">Every market</button>';
           }
           var cell = function (w, v) { return '<td class="' + (w === ps ? "pk" : "") + '">' + v + "</td>"; };
@@ -1805,19 +1799,18 @@
             '<table class="gpvs3"><tr><th></th><th>' + esc(side.away.club) + "</th><th>" + esc(side.home.club) + "</th></tr>" +
             "<tr><td>Our model</td>" + cell("away", mOf("away")) + cell("home", mOf("home")) + "</tr>" +
             "<tr><td>Book</td>" + cell("away", book("away")) + cell("home", book("home")) + "</tr></table>" +
-            list(whyHd, why) + extra + (note ? '<div class="gpnote">' + note + "</div>" : "") + "</div>";
+            list(whyHd, why) + extra + "</div>";
         }
       }
       if (foot) h += footBody(sg, cellOf, chip, paid, E);
       else if (sp === "nba") {
         var panes = window.nbPanes(card) || [];
-        h += nbSpots(E);
-        h += '<div class="gpsep"></div>' + (panes.length && E && E.pnote ? '<div class="gpnote gpnote--props">' + esc(E.pnote) + "</div>" : "") +
+        h += '<div class="gpsep"></div>' +
           (panes.length ? '<div class="tkx">' + tabSheet(panes) + "</div>" : "") +
           '<div class="tkx tkmen">' + (window.nbMenRows(card) || "") + "</div>";
       } else {
         /* how it ends, each man in his own column as the card shows him */
-        h += '<div class="gpsep"></div>' + (E && E.pnote ? '<div class="gpnote gpnote--props">' + esc(E.pnote) + "</div>" : "") +
+        h += '<div class="gpsep"></div>' +
           '<div class="mkt">' + [["KO", "ko", "mko", "BY KO/TKO"], ["SUB", "sub", "msub", "BY SUB"], ["DEC", "dec", "mdec", "BY DEC"]].map(function (r) {
           var one = function (w) {
             var x = cellOf(r[0], w), i = +kw(w), ph = withLeg(pkPrice(id, r[1], i), side[w].full + " " + r[3], false);
@@ -1853,27 +1846,6 @@
       root.querySelectorAll("button.price").forEach(function (b) {
         if (window.slipHas && window.slipHas(b.dataset.oid)) b.classList.add("on");
       });
-    };
-    /* the night's NBA spots (build/nba_spots.py through ticket.py, Dec 17,
-       2026; Dec 18 by hit chance alone): every leg at -200 to +200 the
-       model says hits, across the night's games, ranked by its chance; just
-       the leg, the price and the call (the reasons stay in ticket.json for
-       chat). A night with none at 50%+ shows its likeliest, called BEST */
-    var nbSpots = function (E) {
-      if (!E || !E.night) return "";
-      var TK = window.TICKET || {}, all = [];
-      Object.keys(TK).forEach(function (g) {
-        var e = TK[g];
-        if (e && e.sp === "nba" && e.night === E.night) (e.spots || []).forEach(function (s) { all.push({ s: s, g: g, e: e }); });
-      });
-      if (!all.length) return "";
-      all.sort(function (a, b) { return a.s[8] - b.s[8]; });
-      return '<div class="gpbox gpspots"><div class="gpwhyhd">Spots tonight</div>' + all.map(function (x) {
-        var s = x.s, leg = s[1] + " " + s[0], ph = price([s[2], s[3]], leg, false);
-        var club = x.g === id ? "" : "<small>" + esc(x.e.away) + " @ " + esc(x.e.home) + "</small>";
-        return '<div class="gpspot"><span class="gpspotwho">' + esc(s[1]) + " <b>" + esc(s[0]) + "</b>" + club + "</span>" +
-          '<div class="gptc">' + ph + '<i class="gptw gptw--' + (s[7] ? "pass" : "spot") + '">' + (s[7] ? "BEST" : "SPOT") + "</i></div></div>";
-      }).join("") + "</div>";
     };
     /* football's markets: the two passers head to head, then the touchdowns */
     var footBody = function (sg, cellOf, chip, paid, E) {
@@ -1949,8 +1921,7 @@
           td("PTD1", pl[0], who + " 1+ PTD") + td("PTD2", pl[1], who + " 2+ PTD") + td("RTD1", al[0], who + " 1+ ATD", true) + "</div>";
       });
       h += "</div>";
-      /* the rushing TD read's cap and its blind test (build/rush_td.py, Dec 16, 2026) */
-      if (E && E.rnote) h += '<div class="gpnote gpnote--props">' + esc(E.rnote) + "</div>";
+      /* no model-test note under any tab: those stay internal (Jose, Dec 18, 2026) */
       /* the rushing TD read's reasons, when its word is tapped: our model
          against the price's own %, and what it stands on */
       if (st.tdwhy && /^(away|home):RTD1$/.test(st.tdwhy)) {
@@ -1972,13 +1943,11 @@
           var wslot = ((pr.ptd || [])[ws === "away" ? 0 : 1] || [])[wn - 1], wn0 = num((wslot || [])[0]);
           var wp = isNaN(wn0) ? null : wn0 < 0 ? -wn0 / (-wn0 + 100) : 100 / (wn0 + 100), wname = famName(side[ws].qb);
           var lines = wn === 1 ? (rd.why1 || []) : ((rd.two || {}).why || []);
-          var foot2 = wn === 1 ? (rd.won1 ? "Won before: " + esc(rd.won1) + "." : "Won before: our model 80+ with the book 85%+ threw a TD about 90% of the time (210 games).") :
-                      "Won before: " + esc((rd.two || {}).won || "") + ".";
           h += '<div class="gpbox gpml3"><div class="gpchd"><b class="gpc gpc--take">TAKE</b><span>' + esc(wname) + " " + wn + "+ passing TD" + (wn > 1 ? "s" : "") + "</span></div>" +
             '<table class="gpvs3"><tr><th></th><th>' + esc(wname).toUpperCase() + "</th></tr>" +
             (wn === 1 && rd.p1 != null ? '<tr><td>Our model</td><td class="pk">' + Math.round(100 * rd.p1) + "</td></tr>" : "") +
             (wp != null ? '<tr><td>Book</td><td class="pk">' + Math.round(100 * wp) + "</td></tr>" : "") + "</table>" +
-            list("Why", lines) + '<div class="gpnote">' + foot2 + "</div></div>";
+            list("Why", lines) + "</div>";
         }
       }
       return h;
