@@ -55,6 +55,19 @@
                the 2025-26 map (InSeason; the reads are cached by game in
                data/models/nba_props_season.json)
 
+   Dec 18, 2026, tonight's role (ROLE): both fits also take his minutes and
+   rate a minute in his games with his current club, each weighed by how
+   closely its lineup matches tonight's (the with/without splits of the men
+   out tonight; after a trade only the new club's games), a position share of
+   the minutes of a man out he has not played without, and the shots out
+   tonight to whoever takes the most. Blind on DraftKings' closing main line,
+   2026-27 (34,475 lines, 30,714 at -200 to +200): log loss at -200 to +200
+   0.6992 -> 0.6989 with the box score's starters known, 0.7020 -> 0.7013
+   with them hidden (most tickets are read before the lineups post); all
+   lines 0.6522 -> 0.6519 and 0.6547 -> 0.6540; rebounds, the worst market,
+   0.6990 -> 0.6974. The close's own: 0.6879. Each man's minutes note
+   ("mnote") rides in the reasons, never drawn.
+
    A game is then 20,000 draws per man: minutes first, every stat off those
    minutes. Every price comes off the same draws -- a rung (P of 25+), the
    combos (P+R, P+A, R+A, PRA), the double- and triple-double, a head to
@@ -134,6 +147,24 @@ NFEAT = ["q", "doubt", "prob"] + ["g_" + g for g in GRP] + ["bk_" + g for g in G
 if NEWS:
     SFEAT = SFEAT + NFEAT
     MFEAT = MFEAT + NFEAT
+# tonight's role (Dec 18, 2026): who is out tonight, read man by man. His
+# minutes and his rate a minute in his games with his current club, each game
+# weighed by how closely its lineup matches tonight's (a teammate out then
+# and out tonight, or in then and in tonight, matches; each mismatch costs
+# by that teammate's minutes) -- the with/without splits, any number of men
+# at once, and after a trade only the new club's games. A teammate out
+# tonight he has never played without leaves his minutes to the men at his
+# position (pos_vac), and the shots he took go to whoever takes the most
+# (usg_bump). NBA_ROLE=0 leaves them out (the old fit)
+ROLE = os.environ.get("NBA_ROLE", "1") == "1"
+LAM = float(os.environ.get("NBA_ROLE_LAM", "2.0"))       # weight lost a full mismatched 36-minute man
+DEC = 0.97              # each game further back weighs 3% less
+KW = 2.0                # games of his season minutes the lineup match starts with
+KRW = 60.0              # minutes of his season rate it starts with
+ROT_MIN = 10.0          # a teammate in the rotation: 3+ games for the club, 10+ minutes
+if ROLE:
+    SFEAT = SFEAT + ["ww_rate", "usg_bump"]
+    MFEAT = MFEAT + ["ww_min", "pos_vac"]
 # each club's floor, for the miles between games
 SITE = {"ATL": (33.76, -84.40), "BKN": (40.68, -73.98), "BOS": (42.37, -71.06), "CHA": (35.23, -80.84), "CHI": (41.88, -87.67),
         "CLE": (41.50, -81.69), "DAL": (32.79, -96.81), "DEN": (39.75, -105.01), "DET": (42.34, -83.06), "GS": (37.77, -122.39),
@@ -244,11 +275,12 @@ class Season:
         if back and NEWS:
             import nba_inj
             bgrp = nba_inj.group(self.why.get(pid) or "")
-        return {"n": n, "pos": pos, "smin": smin, "l5": l5min, "start5": start5, "start": last_start,
+        return {"pid": pid, "team": (p or {}).get("team"), "n": n, "pos": pos, "smin": smin, "l5": l5min, "start5": start5, "start": last_start,
                 "rate": rate, "l10": l10, "avg": avg, "g": g, "l3": l3, "l2": l2, "back": back, "back_gap": gap, "bgrp": bgrp}
 
     def team(self, t):
-        return self.T.setdefault(t, {"poss": [], "mov": [], "last": None, "played": [], "tot": [0.0] * 5, "n": 0, "site": None})
+        return self.T.setdefault(t, {"poss": [], "mov": [], "last": None, "played": [], "tot": [0.0] * 5, "n": 0, "site": None,
+                                     "men": {}, "unk": [], "usg": 0.0})
 
     def pace(self, t):
         x = self.team(t)["poss"]
@@ -304,7 +336,9 @@ class Season:
             vac[s] = min(0.6, sum(m["avg"][s] for m in gone) / tot) if tot else 0.0
         ctot = sum(m["smin"] for m in regs.values() if m["pos"] == "C")
         cgone = sum(m["smin"] for m in gone if m["pos"] == "C")
-        return {"b2b": 1.0 if rest < 30 else 0.0, "pace": (pt + po) / (2 * lp), "gap": abs(self.mov(t) - self.mov(o)),
+        rot = self.rotation(t) if ROLE else {}
+        return {"rot": rot, "absent": {p for p in out_ids if p in rot}, "t": t,
+                "b2b": 1.0 if rest < 30 else 0.0, "pace": (pt + po) / (2 * lp), "gap": abs(self.mov(t) - self.mov(o)),
                 "home": 1.0 if home else 0.0, "vac": vac, "vac_min": min(96.0, sum(m["smin"] for m in gone)), "opp_t": o,
                 "c_out": cgone / ctot if ctot else 0.0, "rest2": 1.0 if 60 <= rest < 99 else 0.0,
                 "travel": miles(tm.get("site"), floor) / 1000.0 if rest < 99 else 0.0}
@@ -345,7 +379,83 @@ class Season:
             nx = self.news_x(m, cx, nw)
             xs = {s: v + nx for s, v in xs.items()}
             xm = xm + nx
+        if ROLE:
+            rl = self.role(m, cx)
+            m["role"] = rl
+            xs = {s: v + [rl["ww_rate"][s], rl["usg_bump"]] for s, v in xs.items()}
+            xm = xm + [rl["ww_min"], rl["pos_vac"]]
         return xs, xm
+
+    def rotation(self, t):
+        """the club's rotation now: {pid: (minutes a night for it, position)}"""
+        out = {}
+        for pid, v in self.team(t)["men"].items():
+            p = self.P.get(pid)
+            if v[0] >= 3 and v[1] / v[0] >= ROT_MIN and p and p.get("team") == t:
+                out[pid] = (v[1] / v[0], p.get("pos") or "F", v[2] / v[0])
+        return out
+
+    def box_out(self, t, played_ids, listed=None):
+        """the rotation men not in tonight's box -- less any the report had
+           questionable or probable (not known out before the tip)"""
+        listed = listed or {}
+        return [p for p in self.rotation(t) if p not in played_ids
+                and not str((listed.get(p) or [""])[0] or "").lower().startswith(("quest", "prob", "avail"))]
+
+    def role(self, m, cx):
+        """his minutes and rate tonight off the games whose lineup matches
+           tonight's (see ROLE)"""
+        pid, t = m["pid"], cx.get("t")
+        rot, absent = cx.get("rot") or {}, cx.get("absent") or set()
+        tm = self.team(t)
+        cur = [x for x in m["g"] if len(x) > 11 and x[10] == t]
+        smin, rate = m["smin"], m["rate"]
+        out = {"ww_min": 0.0, "pos_vac": 0.0, "usg_bump": 0.0, "ww_rate": {s: 0.0 for s in STATS},
+               "kmin": smin, "n_cur": len(cur), "like": 0.0, "without": {}}
+        mates = [(j, v) for j, v in rot.items() if j != pid]
+        wsum = wmin = 0.0
+        wst = [0.0] * 5
+        wo = {j: 0 for j in absent}
+        n = len(cur)
+        for k, x in enumerate(cur):
+            P, U = tm["played"][x[11]], tm["unk"][x[11]]
+            mm = 0.0
+            for j, v in mates:
+                if j in U:
+                    continue
+                then = j not in P
+                if then:
+                    if j in wo:
+                        wo[j] += 1
+                if then != (j in absent):
+                    mm += v[0] / 36.0
+            w = math.exp(-LAM * mm) * DEC ** (n - 1 - k)
+            wsum += w; wmin += w * x[0]
+            for i in range(5):
+                wst[i] += w * x[1 + i]
+        if wsum > 0:
+            kmin = (wmin + KW * smin) / (wsum + KW)
+            out["kmin"], out["ww_min"], out["like"] = kmin, kmin - smin, wsum
+            for i, s in enumerate(STATS):
+                out["ww_rate"][s] = math.log(max((wst[i] + KRW * rate[s]) / (wmin + KRW), 1e-4) / rate[s])
+        out["without"] = wo
+        # a man out tonight he has (almost) never played without: his minutes
+        # to the rotation men at his position who are in
+        pos = m["pos"]
+        same = [j for j, v in mates if v[1] == pos and j not in absent]
+        for j in absent:
+            if j == pid or j not in rot or wo.get(j, 0) >= 2:
+                continue
+            if rot[j][1] == pos:
+                out["pos_vac"] += rot[j][0] / (len(same) + 1)
+        # the shots out tonight, to the men who take the most
+        tu = tm["usg"] / tm["n"] if tm["n"] else 0.0
+        mine = [x for x in cur if len(x) > 9]
+        if tu > 0 and mine:
+            share = sum(x[7] + 0.44 * x[8] + x[9] for x in mine) / len(mine) / tu
+            gone = sum(rot[j][2] for j in absent if j in rot and j != pid) / tu
+            out["usg_bump"] = min(0.6, gone) * share
+        return out
 
     def feed(self, rec):
         """the game's result goes in after it is read"""
@@ -374,10 +484,18 @@ class Season:
         for t, ps in seen.items():
             for pos in ps:
                 self.DEF[t][pos][2] += 1
+        listed = getattr(self, "_listed", None) or {}
+        usg = {"away": 0.0, "home": 0.0}
         for r in played:
+            t = club[r[1]]
+            tm = self.team(t)
+            u = r[9] + 0.44 * r[10] + r[11]
+            usg[r[1]] += u
             p = self.P.setdefault(r[0], {"g": [], "team": None, "pos": r[2] or "F"})
-            p["g"].append((r[4], r[5], r[6], r[7], r[8], r[13] if len(r) > 13 else 0, r[3]))
-            p["team"] = club[r[1]]
+            p["g"].append((r[4], r[5], r[6], r[7], r[8], r[13] if len(r) > 13 else 0, r[3], r[9], r[10], r[11], t, len(tm["played"])))
+            p["team"] = t
+            v = tm["men"].setdefault(r[0], [0, 0.0, 0.0])
+            v[0] += 1; v[1] += r[4]; v[2] += u
             if r[2]:
                 p["pos"] = r[2]
         for x in rec[6] if len(rec) > 6 else []:
@@ -390,6 +508,9 @@ class Season:
             tm["mov"].append((sa - sh) if side == "away" else (sh - sa))
             tm["last"] = when
             tm["played"].append(ids[side])
+            tm["unk"].append({p for p, v in listed.items() if p not in ids[side]
+                              and str((v or [""])[0] or "").lower().startswith(("quest", "prob", "avail"))})
+            tm["usg"] += usg[side]
             tm["tot"] = [a + b for a, b in zip(tm["tot"], tot[side])]
             tm["n"] += 1
             self.poss_sum += poss[side]
@@ -448,12 +569,14 @@ def walk(season, prior, lrate, lpace, visit=None, M=None):
         if visit or M:
             out = {"away": [x[0] for x in rec[6] if x[1] == "away"] + [], "home": [x[0] for x in rec[6] if x[1] == "home"]}
             # a regular who is not in the box at all did not play either
+            gi = INJ.get(gid) or {}
             for side, t in (("away", A), ("home", H)):
                 inbox = {x[0] for x in rec[5] if x[1] == side}
                 out[side] = [p for p in S.regulars(t) if p not in inbox]
+                if ROLE:
+                    out[side] = sorted(set(out[side]) | set(S.box_out(t, inbox, gi)))
             cx = Season.cross({"away": S.context(A, H, False, day, out["away"]), "home": S.context(H, A, True, day, out["home"])})
             rows = []
-            gi = INJ.get(gid) or {}
             for r in rec[5]:
                 m = S.man(r[0], r[2])
                 li = gi.get(r[0]) or [None, ""]
@@ -489,6 +612,7 @@ def walk(season, prior, lrate, lpace, visit=None, M=None):
                     for s in STATS:
                         d = S.drift.setdefault(s, [0.0, 0.0, 0])
                         d[0] += r[SI[s]]; d[1] += mean_rate(M, s, xs[s]) * r[4]; d[2] += 1
+        S._listed = (INJ.get(gid) or {}) if INJ else {}
         S.feed(rec)
     return S
 
@@ -1200,6 +1324,23 @@ def news_now():
     return J
 
 
+def mnote(m, mp, names):
+    """one line on his minutes tonight, for the reasons (never drawn)"""
+    rl = m.get("role")
+    s = "%.0f min projected (season %.0f" % (mp, m["smin"])
+    if not rl:
+        return s + ")"
+    s += ", lineup match %.0f" % rl["kmin"]
+    wo = [(names.get(j, j), n) for j, n in rl["without"].items()]
+    if wo:
+        s += "; out tonight: " + ", ".join("%s (%d game%s without)" % (a, n, "" if n == 1 else "s") for a, n in wo[:4])
+    if rl["pos_vac"] >= 1:
+        s += "; +%.0f at his position from men he has not played without" % rl["pos_vac"]
+    if rl["n_cur"] < m["n"]:
+        s += "; %d of %d games with this club" % (rl["n_cur"], m["n"])
+    return s + ")"
+
+
 def score():
     J = json.load(open(MODEL))
     M = J["model"]
@@ -1252,8 +1393,11 @@ def score():
         A, H = (g.get("away") or {}).get("ab"), (g.get("home") or {}).get("ab")
         if not A or not H:
             continue
-        cx = Season.cross({"away": S.context(A, H, False, kick, [p for p in S.regulars(A) if p in out_ids]),
-                           "home": S.context(H, A, True, kick, [p for p in S.regulars(H) if p in out_ids])})
+        # every man of each club listed out or doubtful: the regulars' share
+        # of the stats (vac) reads the regulars among them, the role (ROLE)
+        # the rotation
+        cx = Season.cross({"away": S.context(A, H, False, kick, [p for p in out_ids if S.P.get(p, {}).get("team") == A]),
+                           "home": S.context(H, A, True, kick, [p for p in out_ids if S.P.get(p, {}).get("team") == H])})
         men, drawn = {}, {}
         side_of, nm = {}, {}
         # the spots' reasons (build/nba_spots.py): who is out on each club
@@ -1305,6 +1449,7 @@ def score():
                             why["%s|%s" % (mk, v)] = nba_spots.factors(M, m, cx[side], cx[other], xs, float(d["mp"]), mk, int(v), club, opp,
                                                                      gone[side], gone[other], nw)
             men[pid] = {"side": side, "min": round(float(d["mp"]), 1), "gp": m["n"], "news": [nw["st"], nw["grp"], stn],
+                        "mnote": mnote(m, float(d["mp"]), NMS),
                         "mean": {k: round(float(d[k].mean()), 2) for k in list(STATS) + list(COMBO)},
                         "sf": {k: trim(recal_arr(M, k, sf(d[k], KMAX[k]), own_curve(m, k, sf(d[k], KMAX[k])))) for k in list(STATS) + list(COMBO)},
                         "dd": round(IS.recal("dd", float(d["dd"].mean()), own_dd(m, float(d["dd"].mean()))), 4), "td": round(float(d["td"].mean()), 4),

@@ -432,7 +432,8 @@ def nba(P):
 # push it; the night's list is every leg over the bar the blind backtest set,
 # ranked by case (a night with none lists its strongest, marked under the
 # bar). Each spot: [leg, who, odds, oid, model %, case, pid, under], with
-# its reasons in "spotwhy" (kept for chat, not drawn)
+# its reasons in "spotwhy" (kept for chat, not drawn), with his minutes
+# note ("min": the projection, the lineup match and who is out tonight)
 RNBK = {v: k for k, v in NBK.items()}
 
 
@@ -457,7 +458,8 @@ def spot_cands(gid, rows):
             continue
         up, down = ((men.get(str(r[8])) or {}).get("why") or {}).get(k) or [[], []]
         out.append({"leg": m, "who": r[2], "o": r[3], "oid": r[4], "p": r[6], "pid": str(r[8]),
-                    "case": round(100 * nba_spots.case(p, up, down), 1), "up": [t for _, t in up], "down": [t for _, t in down]})
+                    "case": round(100 * nba_spots.case(p, up, down), 1), "up": [t for _, t in up], "down": [t for _, t in down],
+                    "min": (men.get(str(r[8])) or {}).get("mnote") or ""})
     return out
 
 
@@ -480,7 +482,7 @@ def spots(out):
             e = out[gid]
             under = 0 if (bar is not None and c["case"] >= 100 * bar) else 1
             e["spots"].append([c["leg"], c["who"], c["o"], c["oid"], c["p"], c["case"], c["pid"], under, n])
-            e["spotwhy"][c["oid"]] = {"up": c["up"], "down": c["down"]}
+            e["spotwhy"][c["oid"]] = {"up": c["up"], "down": c["down"], "min": c.get("min") or ""}
 
 
 # ------------------------------------------------------------------ UFC ---
