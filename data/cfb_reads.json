@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T18:33:22Z",
+ "at": "2026-12-18T19:05:09Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -146,7 +146,7 @@
     "pick": "Keelon Russell",
     "pick_id": "5141629",
     "team": "ALA",
-    "p": 0.808684,
+    "p": 0.808669,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -204,7 +204,7 @@
     "pick": "Bear Bachmeier",
     "pick_id": "5141367",
     "team": "BYU",
-    "p": 0.53189,
+    "p": 0.531884,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -320,7 +320,7 @@
     "pick": "Arch Manning",
     "pick_id": "4870906",
     "team": "TEX",
-    "p": 0.675271,
+    "p": 0.675264,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -361,8 +361,8 @@
    "kick": "2026-12-20T00:30Z",
    "ml": {
     "pick": "MIA",
-    "p": 0.74034,
-    "call": null,
+    "p": 0.751798,
+    "call": "take",
     "why": [
      "Rushing yards allowed per game: MIA 77, TTU 127",
      "Points allowed per game: MIA 21.3, TTU 25.4",
@@ -378,7 +378,7 @@
     "pick": "Darian Mensah",
     "pick_id": "5121169",
     "team": "MIA",
-    "p": 0.757091,
+    "p": 0.757071,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -436,7 +436,7 @@
     "pick": "Roman Gagliano",
     "pick_id": "5194626",
     "team": "MTSU",
-    "p": 0.568905,
+    "p": 0.5689,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -494,7 +494,7 @@
     "pick": "Brad Jackson",
     "pick_id": "5148803",
     "team": "TXST",
-    "p": 0.766824,
+    "p": 0.766816,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -552,7 +552,7 @@
     "pick": "Nick Minicucci",
     "pick_id": "5153846",
     "team": "DEL",
-    "p": 0.774497,
+    "p": 0.774475,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -610,7 +610,7 @@
     "pick": "Max Johnson",
     "pick_id": "4685740",
     "team": "GASO",
-    "p": 0.766991,
+    "p": 0.766988,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -668,7 +668,7 @@
     "pick": "Demond Williams Jr.",
     "pick_id": "5079653",
     "team": "WASH",
-    "p": 0.712341,
+    "p": 0.712334,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -726,7 +726,7 @@
     "pick": "Caden Creel",
     "pick_id": "5122157",
     "team": "JVST",
-    "p": 0.643393,
+    "p": 0.643385,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -784,7 +784,7 @@
     "pick": "Owen McCown",
     "pick_id": "4775136",
     "team": "UTSA",
-    "p": 0.806544,
+    "p": 0.806533,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -842,7 +842,7 @@
     "pick": "Maalik Murphy",
     "pick_id": "4685497",
     "team": "ORST",
-    "p": 0.731139,
+    "p": 0.731122,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -899,7 +899,7 @@
     "pick": "Luke Moga",
     "pick_id": "5122887",
     "team": "UNM",
-    "p": 0.563737,
+    "p": 0.563735,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -956,7 +956,7 @@
     "pick": "Trace Johnson",
     "pick_id": "5291713",
     "team": "TULN",
-    "p": 0.597159,
+    "p": 0.597163,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1014,7 +1014,7 @@
     "pick": "Jackson Arnold",
     "pick_id": "4870607",
     "team": "UNLV",
-    "p": 0.63875,
+    "p": 0.638733,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1072,7 +1072,7 @@
     "pick": "Nicco Marchiol",
     "pick_id": "4685459",
     "team": "NU",
-    "p": 0.571583,
+    "p": 0.571585,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1102,6 +1102,64 @@
      "p1": 0.652968,
      "take1": false,
      "p2": 0.330623,
+     "take2": false,
+     "has_line": true
+    }
+   }
+  },
+  "401874418": {
+   "away": "JMU",
+   "home": "PITT",
+   "kick": "2026-12-26T19:00Z",
+   "ml": {
+    "pick": "JMU",
+    "p": 0.743327,
+    "call": null,
+    "why": [
+     "Margin rating: JMU +7.2, PITT -1.8",
+     "Points per game: JMU 37.0, PITT 24.1",
+     "Last 3 games, average margin: JMU +10.7, PITT -19.3",
+     "QB INT rate: JMU 1.5%, PITT 5.1%"
+    ],
+    "qbs": [
+     "JC Evans",
+     "Corey Dailey"
+    ]
+   },
+   "h2h": {
+    "pick": "JC Evans",
+    "pick_id": "5172036",
+    "team": "JMU",
+    "p": 0.612223,
+    "call": null,
+    "has_line": true,
+    "qbs": [
+     [
+      "5172036",
+      "JC Evans"
+     ],
+     [
+      "5207640",
+      "Corey Dailey"
+     ]
+    ]
+   },
+   "ptd": {
+    "5207640": {
+     "name": "Corey Dailey",
+     "team": "PITT",
+     "p1": 0.671251,
+     "take1": false,
+     "p2": 0.367532,
+     "take2": false,
+     "has_line": true
+    },
+    "5172036": {
+     "name": "JC Evans",
+     "team": "JMU",
+     "p1": 0.770034,
+     "take1": false,
+     "p2": 0.490671,
      "take2": false,
      "has_line": true
     }
