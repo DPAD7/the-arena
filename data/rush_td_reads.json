@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T00:53Z",
+ "at": "2026-12-19T01:06Z",
  "games": {
   "401873125": {
    "lg": "nfl",
@@ -565,24 +565,24 @@
    "lg": "nfl",
    "kick": "2026-12-27T01:00Z",
    "men": {
-    "3917315": {
-     "name": "Kyler Murray",
+    "14880": {
+     "name": "Kirk Cousins",
      "side": "home",
-     "p": 0.1764,
-     "starts": 16,
+     "p": 0.1145,
+     "starts": 15,
      "why": [
-      "4.5 carries a game, 0.2 from inside the 5 (17% of his club's there), last 16 starts",
+      "1.4 carries a game, 0.2 from inside the 5 (11% of his club's there), last 15 starts",
       "MIN implied 25.0 points",
       "WSH allow 0.80 rushing TDs a game"
      ]
     },
-    "2576980": {
-     "name": "Marcus Mariota",
+    "4426348": {
+     "name": "Jayden Daniels",
      "side": "away",
-     "p": 0.1044,
-     "starts": 16,
+     "p": 0.1591,
+     "starts": 15,
      "why": [
-      "3.2 carries a game, 0.2 from inside the 5 (11% of his club's there), last 16 starts",
+      "4.9 carries a game, 0.3 from inside the 5 (19% of his club's there), last 15 starts",
       "WSH implied 18.5 points",
       "MIN allow 0.53 rushing TDs a game"
      ]
@@ -764,10 +764,10 @@
     "14880": {
      "name": "Kirk Cousins",
      "side": "home",
-     "p": 0.1334,
-     "starts": 15,
+     "p": 0.1366,
+     "starts": 14,
      "why": [
-      "1.4 carries a game, 0.2 from inside the 5 (11% of his club's there), last 15 starts",
+      "1.4 carries a game, 0.2 from inside the 5 (11% of his club's there), last 14 starts",
       "LV implied 26.0 points",
       "TEN allow 1.60 rushing TDs a game"
      ]
@@ -809,34 +809,6 @@
       "3.8 carries a game, 0.2 from inside the 5 (11% of his club's there), last 16 starts",
       "SF implied 25.5 points",
       "KC allow 0.67 rushing TDs a game"
-     ]
-    }
-   }
-  },
-  "401874295": {
-   "lg": "cfb",
-   "kick": "2026-12-19 01:00:00+00:00",
-   "men": {
-    "5141367": {
-     "name": "Bear Bachmeier",
-     "side": "home",
-     "p": 0.4012,
-     "starts": 16,
-     "why": [
-      "10.5 carries a game, 0.9 from inside the 5 (36% of his club's there), last 16 starts",
-      "BYU implied 22.5 points",
-      "IU allow 0.75 rushing TDs a game"
-     ]
-    },
-    "4685401": {
-     "name": "Josh Hoover",
-     "side": "away",
-     "p": 0.1084,
-     "starts": 16,
-     "why": [
-      "3.9 carries a game, 0.4 from inside the 5 (17% of his club's there), last 16 starts",
-      "IU implied 21.0 points",
-      "BYU allow 0.75 rushing TDs a game"
      ]
     }
    }
@@ -1128,22 +1100,22 @@
     "4685497": {
      "name": "Maalik Murphy",
      "side": "home",
-     "p": 0.1572,
+     "p": 0.149,
      "starts": 16,
      "why": [
       "2.2 carries a game, 0.1 from inside the 5 (6% of his club's there), last 16 starts",
-      "ORST implied 34.5 points",
+      "ORST implied 33.0 points",
       "STAN allow 2.56 rushing TDs a game"
      ]
     },
     "4878681": {
      "name": "Davis Warren",
      "side": "away",
-     "p": 0.1389,
+     "p": 0.1365,
      "starts": 16,
      "why": [
       "2.5 carries a game, 0.0 from inside the 5 (0% of his club's there), last 16 starts",
-      "STAN implied 32.0 points",
+      "STAN implied 31.5 points",
       "ORST allow 1.81 rushing TDs a game"
      ]
     }
@@ -1369,6 +1341,34 @@
       "10.1 carries a game, 0.4 from inside the 5 (19% of his club's there), last 16 starts",
       "UCF implied 22.2 points",
       "MINN allow 1.44 rushing TDs a game"
+     ]
+    }
+   }
+  },
+  "401874295": {
+   "lg": "cfb",
+   "kick": "2026-12-19 01:00:00+00:00",
+   "men": {
+    "5141367": {
+     "name": "Bear Bachmeier",
+     "side": "home",
+     "p": 0.4012,
+     "starts": 16,
+     "why": [
+      "10.5 carries a game, 0.9 from inside the 5 (36% of his club's there), last 16 starts",
+      "BYU implied 22.5 points",
+      "IU allow 0.75 rushing TDs a game"
+     ]
+    },
+    "4685401": {
+     "name": "Josh Hoover",
+     "side": "away",
+     "p": 0.1084,
+     "starts": 16,
+     "why": [
+      "3.9 carries a game, 0.4 from inside the 5 (17% of his club's there), last 16 starts",
+      "IU implied 21.0 points",
+      "BYU allow 0.75 rushing TDs a game"
      ]
     }
    }
