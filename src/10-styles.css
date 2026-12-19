@@ -4503,8 +4503,9 @@
   .gptcols .sp { border-left: 1.5px solid #3a3a3f; }
   .gptw { display: block; height: 18px; border-radius: 6px; font: 800 11px/18px Barlow, sans-serif; letter-spacing: .06em; text-align: center; font-style: normal; }
   .gptw { white-space: nowrap; overflow: hidden; box-sizing: border-box; cursor: default; }
-  .gptw--take { background: #17c257; color: #000; cursor: pointer; } .gptw--heavy { background: #ff9f0a; color: #000; cursor: pointer; }
+  .gptw--take { background: #17c257; color: #000; cursor: pointer; }
   .gptw--lean { background: #e3b341; color: #000; }
+  .gptw--hv { letter-spacing: .03em; font-size: 10.5px; }
   .gptw--coin { background: #2c2c2e; color: #aeaeb2; font-size: 10px; }
   .gptw[data-tdwhy] { cursor: pointer; }
   .gptw--pass { background: #2c2c2e; color: #8e8e93; } .gptw--long { background: #2c2c2e; color: #76CE4F; font-size: 10px; cursor: pointer; }
@@ -5209,3 +5210,102 @@ dialog.nbawp { background:
 .nbagame .nbgcells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .nbagame .nbgc .price, .nbagame .nbgc .ghost { width: 100%; min-width: 0; margin: 0; }
 .nbagame .mkt .mktrow .price.nbl2 { font-size: 18px !important; }
+
+/* ---- Favorites (Dec 19, 2026): the strip on Leagues, the Add sheet and the
+   one page every favorite opens. Rounded squares, never pills. ---- */
+.favstrip { display: flex; gap: 12px; overflow-x: auto; margin: -4px -16px 16px; padding: 4px 16px 2px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none; touch-action: pan-x; }
+.favstrip::-webkit-scrollbar { display: none; }
+.favsq { flex: none; width: 72px; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0; border: 0; background: none;
+  color: #fff; cursor: pointer; font-family: inherit; -webkit-tap-highlight-color: transparent; }
+.favsqi { width: 72px; height: 72px; border-radius: 20px; background: #1c1c1e; border: 1px solid rgba(255,255,255,.1); overflow: hidden;
+  display: grid; place-items: center; position: relative; }
+.favsqi img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; display: block; -webkit-user-drag: none; }
+.favsqi img.favmiss { object-fit: contain; padding: 10px; opacity: .6; }
+.favsqi--logo img { object-fit: contain; padding: 12px; }
+.favadd .favsqi { background: #2c2c2e; }
+.favadd .favsqi svg { width: 30px; height: 30px; }
+.favsqn { font: 600 14px/1.1 Barlow, "Helvetica Neue", Arial, sans-serif; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+dialog.favsheet { z-index: 64; inset: 0; margin: auto auto 0; width: min(560px, 100%); height: 88vh; max-height: 88vh; border-radius: 24px 24px 0 0;
+  background: #1c1c1e; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:has(dialog.favsheet[open]) #scrim { z-index: 63; }
+.favsheet .sheet__head { grid-template-columns: 1fr auto; padding: 12px 14px; border-bottom: 0; }
+.favsheet .sheet__title { justify-self: start; font-size: 24px; letter-spacing: .12em; padding-left: 4px; }
+.favclose { font: 700 15px/1 "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: #2c2c2e;
+  border: 1px solid rgba(255,255,255,.16); border-radius: 10px; padding: 11px 14px; cursor: pointer; }
+.favsearch { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 12px; background: #2c2c2e; color: #8e8e93; }
+.favsearch svg { width: 20px; height: 20px; flex: none; }
+.favsearch input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: #fff; font: 500 17px Barlow, sans-serif; -webkit-appearance: none; }
+.favsearch input::-webkit-search-cancel-button { display: none; }
+.favtog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 6px; }
+.favtog button { height: 44px; border: 0; border-radius: 12px; background: #2c2c2e; color: #8e8e93; cursor: pointer;
+  font: 700 17px/1 "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.favtog button[aria-selected="true"] { background: #fff; color: #000; }
+.favhd { margin: 14px 4px 4px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,.1); color: #8e8e93;
+  font: 700 14px/1 "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.favrow2 { display: flex; align-items: center; gap: 12px; padding: 8px 2px; border-bottom: 1px solid rgba(255,255,255,.07); cursor: pointer; }
+.favrp { width: 40px; height: 40px; border-radius: 10px; background: #2c2c2e; overflow: hidden; flex: none; display: grid; place-items: center; }
+.favrp img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; }
+.favrp--logo img { object-fit: contain; padding: 5px; }
+.favrp img.favmiss { object-fit: contain; padding: 5px; opacity: .6; }
+.favrt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.favrt b { font: 700 19px/1.05 Barlow, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.favrt small { font: 700 14px/1 "Barlow Condensed", sans-serif; letter-spacing: .06em; color: #8e8e93; text-transform: uppercase; }
+.favstar { width: 44px; height: 44px; border-radius: 12px; border: 0; background: none; padding: 0; display: grid; place-items: center; color: #8e8e93; cursor: pointer; flex: none; }
+.favstar svg, .favpst svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.favstar.on, .favpst.on { color: #e3b341; }
+.favstar.on svg, .favpst.on svg { fill: currentColor; }
+.favnone { color: #8e8e93; text-align: center; padding: 24px 0; margin: 0; }
+
+.favpage { position: fixed; inset: 0; z-index: 62; background: #000; color: #fff; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: calc(env(safe-area-inset-top) + 14px) 8px calc(40px + env(safe-area-inset-bottom)); font-family: Barlow, "Helvetica Neue", Arial, sans-serif; touch-action: pan-y; }
+.favpage[hidden] { display: none; }
+html.favon, html.favon body { overflow: hidden; }
+html.favon dialog.sheet { z-index: 64; }
+html.favon #scrim { z-index: 63; }
+html.favon .cashfab, html.favon #pbbtn { display: none !important; }
+.favtop { display: flex; justify-content: space-between; padding: 0 4px; }
+.favback, .favpst { width: 40px; height: 40px; border-radius: 11px; border: 0; background: #1c1c1e; color: #fff; display: grid; place-items: center; padding: 0; cursor: pointer; }
+.favback svg { width: 20px; height: 20px; }
+.favhero { text-align: center; margin-top: -6px; }
+.favface { width: 96px; height: 96px; border-radius: 20px; overflow: hidden; background: #2c2c2e; margin: 0 auto; }
+.favface img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.favface--logo img { object-fit: contain; padding: 12px; box-sizing: border-box; }
+.favface img.favmiss { object-fit: contain; padding: 14px; opacity: .6; box-sizing: border-box; }
+.favhero h1 { margin: 10px 0 0; font: 800 26px/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+.favhero p { margin: 4px 0 0; color: #8e8e93; font: 600 14px/1.6 Barlow, sans-serif; }
+.favsum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 16px 0 14px; text-align: center; }
+.favsum b { display: block; font: 800 30px/1 "Barlow Condensed", sans-serif; }
+.favsum span { display: block; margin-top: 4px; font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .12em; color: #8e8e93; text-transform: uppercase; }
+.favnext { width: calc(100% - 4px); margin: 6px 2px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #1c1c1e; border: 0; border-radius: 12px;
+  padding: 12px 14px; color: #8e8e93; cursor: pointer; font: 700 16px/1 "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase; text-align: left; }
+.favnext svg { width: 20px; height: 20px; flex: none; transition: transform .2s ease; }
+.favnext[aria-expanded="true"] svg { transform: rotate(180deg); }
+.favnc[hidden] { display: none; }
+.favnc { margin: 6px 0 0; }
+.favpage .gcard { margin-left: 0; margin-right: 0; }
+.favph { margin: 18px 6px 6px; color: #8e8e93; font: 700 17px/1 "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.favt { margin-top: 4px; }
+.favt th { padding: 8px 2px !important; border-bottom: 1px solid rgba(255,255,255,.12); }
+.favt td { padding: 8px 2px !important; }
+.favt tr.favrow.xok { cursor: pointer; }
+.favt--open tr.favrow:not(.on) { opacity: .38; }
+.favt--open tr.favrow.on td { background: rgba(255,255,255,.09); }
+.favt tr.favx td { padding: 6px 0 10px !important; border-bottom: 0; }
+.favt tr.favx .gcard { margin: 0; }
+.favt .ql-q .qsface, .favt .ql-q img { width: 26px; height: 26px; }
+.favtf { width: 24px; height: 24px; border-radius: 6px; object-fit: cover; object-position: top; background: #26272b; vertical-align: middle; }
+.favt--nba td.ql-n { font-size: 19px; }
+.favt--nba td.ql-o, .favt--ufc td.ql-o { font-size: 17px; }
+.favt .ql-wl.d { background: #8e8e93; color: #000; }
+.favt--ufc th:nth-child(n+4), .favt--ufc td.favmeth { text-align: left; }
+.favt--ufc th:nth-child(5) { text-align: right; }
+.favopp > div { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.favopp b { min-width: 0; font: 700 19px "Barlow Condensed", sans-serif; overflow: hidden; text-overflow: ellipsis; }
+.favof { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; object-position: top; background: #26272b; flex: none; }
+.favmeth { font: 700 17px/1.15 "Barlow Condensed", sans-serif; }
+.favrd { font: 700 20px/1 "Barlow Condensed", sans-serif; }
+.favrd i { display: block; font: 600 13px Barlow, sans-serif; color: #8e8e93; }
+.favt--ufc td:nth-child(3) { max-width: 150px; }
+.favt--team td.ql-ml, .favt--qb td.ql-ml { text-align: right; }

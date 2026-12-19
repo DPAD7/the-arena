@@ -829,14 +829,20 @@
       if (ff && inFace(ff, 0.17, 0.78) && window._rhOpen) {
         var c2 = card.getBoundingClientRect(), f2 = ff.getBoundingClientRect();
         var side = (f2.left + f2.width / 2) < (c2.left + c2.width / 2) ? "l" : "r";
+        /* a UFC man opens his favorite page; a boxer, who has no ESPN id,
+           keeps the career card */
+        var fid = card.dataset[side === "l" ? "lfid" : "rfid"] || "";
+        if (/^\d+$/.test(fid) && window._favOpen) return function () { window._favOpen({ k: "p", lg: "ufc", id: fid }); };
         return function () { window._rhOpen(card, side); };
       }
-      /* an NBA man: his season and last ten, the picture the carousel shows */
+      /* an NBA man: his favorite page, for the picture the carousel shows */
       var car = lg === "nba" && pick(".nbacar");
-      if (car && inFace(car, 0.12, 0.8) && window.nbFaceLog) {
+      if (car && inFace(car, 0.12, 0.8) && window._favOpen) {
         var sd = car.closest(".gside--l") ? "l" : car.closest(".gside--r") ? "r" : "";
         if (!sd) return null;
-        return function () { window.nbFaceLog(card, sd); };
+        var man = nbMan(card, sd);
+        if (!man || !man.id) return null;
+        return function () { window._favOpen({ k: "p", lg: "nba", id: String(man.id) }); };
       }
       return null;
     }

@@ -92,6 +92,9 @@ export async function onRequest({ request, env }) {
       /* the books switched on in the slip's row, from the Leagues page's
          Sportsbooks ({fan, czr, dk: 1|0, at}, Dec 19, 2026) */
       books: obj("books") || held0.books || null,
+      /* his favorites, the Leagues strip: {list: [[kind, id, lg, name, sub], ...], at}
+         (Dec 19, 2026) */
+      favs: obj("favs") || held0.favs || null,
       /* the leagues starred into the nav and their order (Dec 16, 2026) */
       nav: obj("nav") || held0.nav || null,
       /* who wrote the nav, the last ten times: when, and the browser */

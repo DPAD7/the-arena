@@ -979,7 +979,7 @@
        all done, what is going on?"). Hidden means out of sight, not struck
        off -- the same rule the football sweep already follows. */
     var cards = [].slice.call(document.querySelectorAll(
-      ".board:not([hidden]) .gcard[data-bout], .hidebox .gcard[data-bout]"));
+      ".board:not([hidden]) .gcard[data-bout], .hidebox .gcard[data-bout], #favpage .gcard[data-bout]"));
     /* the readings are handed back, so the fight beat waits on them and not
        on a guessed 1.6 seconds (Oct 12, 2026) */
     if (!cards.length) return Promise.resolve();
@@ -1653,9 +1653,13 @@
   }
   window.rankTickets = rankTickets;   /* run when a card is painted; no timer */
   var TKW = { take: "TAKE", lean: "LEAN", pass: "PASS", none: "NO READ" };
-  /* a TAKE at -1000 or past stays a TAKE and says HEAVY, every sport (the
-     NFL's rule since Oct 7, 2026; the NBA's props since Dec 16) */
-  var heavy = function (x) { var n = parseInt(String((x && x.o) || "").replace("\u2212", "-"), 10); return x && x.c === "take" && !isNaN(n) && n <= -1000; };
+  /* HEAVY is a price label, never a call: any price at -300 or worse keeps
+     its TAKE, LEAN or PASS and the chip leads with HEAVY ("HEAVY \u00b7 TAKE"),
+     in the call's own colour, every sport and every market (Dec 19, 2026;
+     before it a TAKE at -1000 replaced its call with HEAVY, the NFL's rule
+     since Oct 7 and the NBA's props since Dec 16). A cell with no call (NO
+     READ) is left alone. */
+  var heavy = function (x) { var n = parseInt(String((x && x.o) || "").replace("\u2212", "-"), 10); return !!x && (x.c === "take" || x.c === "lean" || x.c === "pass") && !isNaN(n) && n <= -300; };
   /* ---- the ticket page: one design, every sport ----
      The two sides with their moneylines on top, each price with its call
      under it; a tap on a side opens the read behind the moneyline. Under
@@ -1746,7 +1750,7 @@
       var chip = function (x, h, tap) {
         if (h.indexOf("ghost") >= 0) return '<i class="gptw"></i>';
         var hv = heavy(x);
-        return '<i class="gptw gptw--' + (hv ? "heavy" : x.c) + '"' + (tap || "") + ">" + (hv ? "HEAVY" : TKW[x.c]) + "</i>";
+        return '<i class="gptw gptw--' + x.c + (hv ? " gptw--hv" : "") + '"' + (tap || "") + ">" + (hv ? "HEAVY \u00b7 " : "") + TKW[x.c] + "</i>";
       };
       var paid = function (h, x) { return x && x.r === "W" ? h.replace(/class="price/, 'class="price won') : h; };
       var sg = (S || {})[id] || {};
@@ -1834,7 +1838,7 @@
         b.parentNode.insertBefore(w, b);
         w.appendChild(b);
         var hv = heavy(x);
-        w.insertAdjacentHTML("beforeend", '<i class="gptw gptw--' + (hv ? "heavy" : x.c) + '">' + (hv ? "HEAVY" : TKW[x.c]) + "</i>");
+        w.insertAdjacentHTML("beforeend", '<i class="gptw gptw--' + x.c + (hv ? " gptw--hv" : "") + '">' + (hv ? "HEAVY \u00b7 " : "") + TKW[x.c] + "</i>");
       });
       if (st.tab) {
         var tb = root.querySelector('.mtab[data-tab="' + st.tab + '"]');

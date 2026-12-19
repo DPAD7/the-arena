@@ -774,26 +774,23 @@
         .then(function (j) { return (j && j.qbs) || {}; }).catch(function () { CF = null; return {}; });
       return CF;
     }
-    /* the moneyline the club closed at, the spread under it: the line green
-       when the club won, the spread green when it covered. A moneyline past
-       three digits says nothing and is left out (Jose, Oct 28, 2026) */
+    /* the moneyline the club closed at: green when the club won. A moneyline
+       past three digits says nothing and is left out (Jose, Oct 28, 2026).
+       No spread is drawn: the board has no spread markets (Dec 16, 2026) */
     function mlCell(g) {
-      var ml = g.ml, sp = g.sp, sc = /(\d+)-(\d+)/.exec(g.r || ""), w = /^W/.test(g.r || ""), l = /^L/.test(g.r || "");
+      var ml = g.ml, w = /^W/.test(g.r || ""), l = /^L/.test(g.r || "");
       var mt = ml === undefined || ml === null || Math.abs(ml) >= 1000 ? '<span class="ql-dash">—</span>'
         : '<span class="' + (w ? "up" : l ? "dn" : "") + '">' + (ml > 0 ? "+" : "−") + Math.abs(ml) + '</span>';
-      var st = "";
-      if (sp !== undefined && sp !== null) {
-        var cv = sc ? (+sc[1] - +sc[2]) + sp : 0;
-        st = '<small class="ql-sp ' + (cv > 0 ? "up" : cv < 0 ? "dn" : "") + '">' + (sp > 0 ? "+" : sp < 0 ? "−" : "") + (sp ? Math.abs(sp) : "PK") + '</small>';
-      }
-      return '<td class="ql-n ql-ml">' + mt + st + '</td>';
+      return '<td class="ql-n ql-ml">' + mt + '</td>';
     }
-    function seasonOf(id, qs) {
+    /* a club's season as the passer's own page reads it: the games, newest
+       last, each with the passer who threw it. A game another passer started
+       is on his list too, with that man's face and name, so a lost job or a
+       missed start shows (Jose, Oct 28, 2026: "we need to see the entire
+       season"). */
+    function seasonData(id, qs) {
       var q = qs[id];
-      if (!q) return "";
-      /* the club's whole season: a game another passer started is on his
-         card too, with that man's face and name, so a lost job or a missed
-         start shows (Jose, Oct 28, 2026: "we need to see the entire season") */
+      if (!q) return null;
       var mine = {}, games = (q.g || []).map(function (g) { mine[g.d] = 1; return { g: g, by: id, bn: q.n }; });
       Object.keys(qs).forEach(function (k) {
         var x = qs[k];
@@ -802,52 +799,39 @@
       });
       games.sort(function (a, b) { return a.g.d < b.g.d ? -1 : 1; });
       var tot = { yd: 0, p: 0, ru: 0, w: 0, l: 0 }, own = 0;
-      var rows = games.map(function (G) {
+      games.forEach(function (G) {
         var g = G.g, me = G.by === id;
-        var oy = null, on = "";
+        G.oy = null; G.on = "";
         Object.keys(qs).forEach(function (k) {
           var x = qs[k];
           if (x.t !== g.o) return;
-          (x.g || []).forEach(function (y) { if (y.d === g.d && y.o === q.t) { oy = y.yd; on = x.n; } });
+          (x.g || []).forEach(function (y) { if (y.d === g.d && y.o === q.t) { G.oy = y.yd; G.on = x.n; } });
         });
-        var w = /^W/.test(g.r || ""), m = oy === null ? null : (g.yd || 0) - oy;
-        if (me) { own++; tot.yd += g.yd || 0; tot.p += g.p || 0; tot.ru += g.ru || 0; if (w) tot.w++; else if (/^L/.test(g.r || "")) tot.l++; }
-        var lastOn = on ? (typeof famName === "function" ? famName(on) : on.split(" ").pop()) : "";
-        return '<tr' + (me ? "" : ' class="ql-other"') + '><td class="ql-d">' + etDay(g.d) + '</td>' +
-          '<td><span class="ql-wl ' + (w ? "w" : "l") + '">' + esc((g.r || " ").charAt(0)) + '</span> <span class="ql-sc">' + esc(String(g.r || "").slice(2)) + '</span></td>' +
-          '<td class="ql-o">' + (g.h ? "vs " : "@ ") + esc(g.o) + '</td>' +
-          mlCell(g) +
-          '<td class="ql-q">' + face(G.by, q.lg) + '</td>' +
-          '<td class="ql-n">' + (g.yd || 0) + '</td>' +
-          '<td class="ql-n ' + (m > 0 ? "up" : m < 0 ? "dn" : "") + '">' + (m === null ? "—" : (m > 0 ? "+" : m < 0 ? "−" : "") + Math.abs(m)) + (lastOn ? "<i>" + esc(lastOn) + "</i>" : "") + '</td>' +
-          '<td class="ql-n"><b' + ((g.p || 0) > 0 ? ' class="hit"' : "") + '>' + (g.p || 0) + '</b></td>' +
-          '<td class="ql-n"><b' + ((g.ru || 0) > 0 ? ' class="hit"' : "") + '>' + (g.ru || 0) + '</b></td></tr>';
-      }).join("");
-      var n = own || 1, nx = q.nx;
-      var next = nx ? "next: " + (nx.h ? "vs " : "@ ") + esc(nx.o) + ", " + new Date(nx.d).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) : "";
-      return '<div class="ql-card"><div class="ql-hd">' + face(id, q.lg) + '<div><b>' + esc(q.n) + '</b><i>' + esc(q.t || "") + (next ? " · " + next : "") + '</i></div></div>' +
-        '<div class="ql-sum"><div><b>' + tot.w + "-" + tot.l + '</b><span>Record</span></div><div><b>' + Math.round(tot.yd / n) + '</b><span>Yds / game</span></div>' +
-        '<div><b>' + tot.p + '</b><span>Pass TD</span></div><div><b>' + tot.ru + '</b><span>Rush TD</span></div></div>' +
-        (games.length ? '<table class="ql-t"><tr><th>Date</th><th>Result</th><th>Opp</th><th>ML<br>Sprd</th><th>QB</th><th>Yds</th><th>H2H</th><th>PTD</th><th>RTD</th></tr>' + rows + '</table>'
-                      : '<div class="ql-none">No games played yet</div>') + '</div>';
-    }
-    function popOpen(id, at, lg) {
-      (lg === "cfb" ? cfLoad() : load().then(function () { return DATA.qbs; })).then(function (qs) {
-        var html = seasonOf(id, qs);
-        if (!html) return;
-        pop.innerHTML = html; pop.hidden = false; openedAt = Date.now();
-        /* over the card he is holding, not the top of the screen (Jose, Oct 3,
-           2026: "I told you where I wanted it") */
-        var cd = pop.querySelector(".ql-card");
-        if (at && cd) {
-          /* the card's own size: the face and name are already on it, so the
-             season sits in its place, scrolling inside if it runs long */
-          cd.classList.add("ql-card--in");
-          cd.style.position = "fixed"; cd.style.left = at.left + "px"; cd.style.width = at.width + "px";
-          cd.style.top = at.top + "px"; cd.style.height = at.height + "px"; cd.style.maxHeight = "none";
-        }
-        document.documentElement.classList.add("qblog-on");
+        G.w = /^W/.test(g.r || "");
+        G.m = G.oy === null ? null : (g.yd || 0) - G.oy;
+        G.me = me;
+        if (me) { own++; tot.yd += g.yd || 0; tot.p += g.p || 0; tot.ru += g.ru || 0; if (G.w) tot.w++; else if (/^L/.test(g.r || "")) tot.l++; }
       });
+      return { q: q, games: games, tot: tot, own: own };
+    }
+    function seasonRow(G, lg, attrs) {
+      var g = G.g, m = G.m;
+      var lastOn = G.on ? (typeof famName === "function" ? famName(G.on) : G.on.split(" ").pop()) : "";
+      return '<tr' + (G.me ? "" : ' class="ql-other"') + (attrs || "") + '><td class="ql-d">' + etDay(g.d) + '</td>' +
+        '<td><span class="ql-wl ' + (G.w ? "w" : "l") + '">' + esc((g.r || " ").charAt(0)) + '</span> <span class="ql-sc">' + esc(String(g.r || "").slice(2)) + '</span></td>' +
+        '<td class="ql-o">' + (g.h ? "vs " : "@ ") + esc(g.o) + '</td>' +
+        mlCell(g) +
+        '<td class="ql-q">' + face(G.by, lg) + '</td>' +
+        '<td class="ql-n">' + (g.yd || 0) + '</td>' +
+        '<td class="ql-n ' + (m > 0 ? "up" : m < 0 ? "dn" : "") + '">' + (m === null ? "—" : (m > 0 ? "+" : m < 0 ? "−" : "") + Math.abs(m)) + (lastOn ? "<i>" + esc(lastOn) + "</i>" : "") + '</td>' +
+        '<td class="ql-n"><b' + ((g.p || 0) > 0 ? ' class="hit"' : "") + '>' + (g.p || 0) + '</b></td>' +
+        '<td class="ql-n"><b' + ((g.ru || 0) > 0 ? ' class="hit"' : "") + '>' + (g.ru || 0) + '</b></td></tr>';
+    }
+    /* a held passer's face opens his favorite page, the one page every
+       man and club has (Dec 19, 2026); the season list it carries is this
+       file's seasonData/seasonRow */
+    function popOpen(id, at, lg) {
+      if (window._favOpen) window._favOpen({ k: "p", lg: lg === "cfb" ? "cfb" : "nfl", id: String(id) });
     }
     function popClose() { pop.hidden = true; document.documentElement.classList.remove("qblog-on"); }
     var openedAt = 0;
@@ -899,6 +883,12 @@
     document.addEventListener("click", function (e) { if (held) { held = false; e.stopPropagation(); e.preventDefault(); } }, true);
     document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest("img.qbface")) e.preventDefault(); });
     window._qbLog = popOpen;
+    /* what a favorite page reads of a passer's season (the page is in the
+       favorites section below) */
+    window._qbSeason = {
+      qbs: function (lg) { return lg === "cfb" ? cfLoad() : load().then(function () { return DATA.qbs; }); },
+      data: seasonData, row: seasonRow, face: face, ml: mlCell
+    };
 
     /* ---- hold a fighter's record: his whole career (Jose, Oct 8, 2026) ----
        Half a second on the record over a UFC face lifts his pro record over
@@ -918,6 +908,8 @@
     function rhOpen(card, side) {
       var mine = side === "l" ? "lf" : "rf", his = side === "l" ? "rf" : "lf";
       var id = card.dataset[mine + "id"];
+      /* a UFC man's hold opens his favorite page; a boxer keeps this card */
+      if (/^\d+$/.test(id || "") && window._favOpen) { window._favOpen({ k: "p", lg: "ufc", id: id }); return; }
       rhLoad().then(function (all) {
         var x = all && all[id];
         /* a man ufc_records.json does not hold -- every boxer (box:<slug>)
@@ -1492,5 +1484,789 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
       .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected", "class"] });
     document.addEventListener("click", function () { setTimeout(sync, 0); }, true);
     setTimeout(function () { sync(); paint(); }, 800);
+  })();
+
+  /* ---- Favorites (Jose, Dec 19, 2026) ----
+     A strip on the Leagues page (his men and clubs, an Add square first), an
+     Add sheet, and ONE page for every favorite, any sport: the man's face or
+     the club's mark, four numbers, the next game's real card, and every game
+     played, each row opening that game's final card under it. A held face on
+     any card opens the same page (31-app-2 holdSwipe, 40-search hold). The
+     list is kept in his marks (state.js "favs") so every device agrees.
+     A written name is not an identifier: a favorite is the ESPN id and its
+     league, never the spelling. */
+  (function favorites() {
+    var QS = window._qbSeason;
+    if (!QS) return;
+    var KEY = "arena.favs", FV = { list: [], at: 0 };
+    try { var f0 = JSON.parse(localStorage.getItem(KEY) || "null"); if (f0 && Array.isArray(f0.list)) FV = f0; } catch (e) {}
+    var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.87l-5.5 2.88 1.05-6.12L3.1 9.3l6.15-.9z" stroke-linejoin="round"/></svg>';
+    var CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5L12 15l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    var LENS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    var SPORT = { nfl: "football/nfl", cfb: "football/college-football", nba: "basketball/nba", ufc: "mma/ufc" };
+    var LGNAME = { nfl: "NFL", cfb: "CFB", nba: "NBA", ufc: "UFC" };
+    var ESPNAPI = "https://site.web.api.espn.com/apis/common/v3/sports/";
+    function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    function jget(u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+    function fkey(f) { return f.lg + ":" + f.k + ":" + f.id; }
+    function norm(t) { return String(t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[.'’]/g, "").replace(/\s+/g, " ").trim(); }
+    var ET = "America/New_York";
+    function etMD(iso, yr) {
+      var d = new Date(iso);
+      return d.toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: yr ? "2-digit" : undefined, timeZone: ET });
+    }
+    function etDayKey(iso) { return new Date(iso).toLocaleDateString("en-CA", { timeZone: ET }); }
+    function etWhen(iso) {
+      var d = new Date(iso), now = new Date();
+      var t = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: ET });
+      if (etDayKey(iso) === etDayKey(now.toISOString())) {
+        var h = +d.toLocaleTimeString("en-US", { hour: "numeric", hour12: false, timeZone: ET });
+        return (h >= 17 ? "TONIGHT " : "TODAY ") + t;
+      }
+      return d.toLocaleDateString("en-US", { weekday: "short", timeZone: ET }).toUpperCase() + " " + etMD(iso) + " \u00b7 " + t;
+    }
+    function etDate(iso) { return d0(iso).toLocaleDateString("en-US", { weekday: "short", timeZone: ET }).toUpperCase() + " " + etMD(iso); }
+    function d0(iso) { return new Date(iso); }
+
+    /* ---- the list ---- */
+    function has(f) { return FV.list.some(function (x) { return fkey(x) === fkey(f); }); }
+    function keep() { try { localStorage.setItem(KEY, JSON.stringify(FV)); } catch (e) {} }
+    function save(e) {
+      FV.at = Date.now(); keep();
+      if (e && e.isTrusted) {
+        try {
+          fetch(ARENAQ(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ favs: FV }) }).catch(function () {});
+        } catch (e2) {}
+      }
+    }
+    function put(f, e) {
+      var k = fkey(f), i = -1;
+      FV.list.forEach(function (x, j) { if (fkey(x) === k) i = j; });
+      if (i >= 0) FV.list.splice(i, 1);
+      else FV.list.push({ k: f.k, lg: f.lg, id: String(f.id), n: f.n || "", ab: f.ab || "" });
+      save(e); drawStrip(); syncStars();
+    }
+    try {
+      fetch(ARENAQ(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var f = j && j.favs;
+        if (f && Array.isArray(f.list) && (f.at || 0) > (FV.at || 0)) { FV = f; keep(); drawStrip(); syncStars(); }
+      }).catch(function () {});
+    } catch (e) {}
+
+    /* ---- pictures: ours first, ESPN's behind it, the board's missing
+       face last ---- */
+    function missing() { return (typeof NOFACE !== "undefined" && NOFACE) || "faces/mma/unknown.png"; }
+    function faceSrcs(lg, id) {
+      if (lg === "nfl") return ["face/nfl/" + id + ".png", "https://a.espncdn.com/i/headshots/nfl/players/full/" + id + ".png"];
+      if (lg === "cfb") return ["face/college-football/" + id + ".png", "https://a.espncdn.com/i/headshots/college-football/players/full/" + id + ".png"];
+      if (lg === "nba") return ["https://a.espncdn.com/i/headshots/nba/players/full/" + id + ".png"];
+      return ["face/mma/" + id + ".png", "https://a.espncdn.com/i/headshots/mma/players/full/" + id + ".png"];
+    }
+    function teamLogo(f) {
+      var k = f.lg === "cfb" ? "ncaa/500/" + f.id : (f.lg === "nba" ? "nba" : "nfl") + "/500/" + String(f.ab || "").toLowerCase();
+      return "https://a.espncdn.com/i/teamlogos/" + k + ".png";
+    }
+    function img(srcs, cls) {
+      return '<img class="favimg ' + (cls || "") + '" alt="" src="' + esc(srcs[0]) + '" data-alt="' + esc(srcs.slice(1).join(" ")) + '">';
+    }
+    document.addEventListener("error", function (e) {
+      var im = e.target;
+      if (!im || !im.classList || !im.classList.contains("favimg")) return;
+      var rest = (im.dataset.alt || "").split(" ").filter(Boolean);
+      if (rest.length) { im.dataset.alt = rest.slice(1).join(" "); im.src = rest[0]; return; }
+      im.classList.remove("favimg"); im.classList.add("favmiss"); im.src = missing();
+    }, true);
+    function picOf(f) { return f.k === "t" ? img([teamLogo(f)], "favlogo") : img(faceSrcs(f.lg, f.id)); }
+    function shortName(f) {
+      if (f.k === "t") return f.ab || f.n;
+      var p = String(f.n || "").replace(/\s+(jr|sr|ii|iii|iv)\.?$/i, "").split(/\s+/).filter(Boolean);
+      return p.length > 1 ? p[0].charAt(0) + ". " + p.slice(1).join(" ") : (p[0] || "");
+    }
+
+    /* ---- the strip on the Leagues page ---- */
+    function drawStrip() {
+      var el = document.getElementById("lgfavs");
+      if (!el) return;
+      el.innerHTML = '<button type="button" class="favsq favadd" aria-label="Add a favorite"><span class="favsqi">' + PLUS + '</span><span class="favsqn">Add</span></button>' +
+        FV.list.map(function (f) {
+          return '<button type="button" class="favsq" data-fk="' + esc(fkey(f)) + '"><span class="favsqi' + (f.k === "t" ? " favsqi--logo" : "") + '">' + picOf(f) +
+            '</span><span class="favsqn">' + esc(shortName(f)) + '</span></button>';
+        }).join("");
+    }
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("#lgfavs .favsq");
+      if (!b) return;
+      if (b.classList.contains("favadd")) { openAdd(); return; }
+      var f = FV.list.filter(function (x) { return fkey(x) === b.dataset.fk; })[0];
+      if (f) openPage(f);
+    });
+
+    /* ---- the Add sheet ---- */
+    var dlg = null, inp = null, resEl = null, mode = "all", askT = null, askN = 0, SHOWN = {};
+    function ensureSheet() {
+      if (dlg) return;
+      dlg = document.createElement("dialog");
+      dlg.className = "sheet favsheet";
+      dlg.innerHTML = '<div class="sheet__head"><h2 class="sheet__title">Add favorites</h2>' +
+        '<button type="button" class="favclose" data-shut>Close</button></div>' +
+        '<div class="sheet__scroll"><label class="favsearch">' + LENS + '<input type="search" placeholder="Search teams and players" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>' +
+        '<div class="favtog" role="tablist">' + [["all", "All"], ["t", "Teams"], ["p", "Players"]].map(function (m) {
+          return '<button type="button" data-m="' + m[0] + '" aria-selected="' + (m[0] === "all") + '">' + m[1] + '</button>';
+        }).join("") + '</div><div class="favres"></div></div>';
+      document.body.appendChild(dlg);
+      inp = dlg.querySelector("input"); resEl = dlg.querySelector(".favres");
+      inp.addEventListener("input", function () { clearTimeout(askT); askT = setTimeout(ask, 220); });
+      dlg.querySelector(".favtog").addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        mode = b.dataset.m;
+        [].forEach.call(dlg.querySelectorAll(".favtog button"), function (x) { x.setAttribute("aria-selected", String(x === b)); });
+        ask();
+      });
+      resEl.addEventListener("click", function (e) {
+        var st = e.target.closest(".favstar"), row = e.target.closest(".favrow2");
+        if (!row) return;
+        var f = SHOWN[row.dataset.i];
+        if (!f) return;
+        if (st) { put(f, e); st.classList.toggle("on", has(f)); st.setAttribute("aria-pressed", String(has(f))); if (!inp.value.trim()) ask(); return; }
+        dlg.close(); openPage(f);
+      });
+    }
+    function openAdd() {
+      ensureSheet();
+      mode = "all"; inp.value = "";
+      [].forEach.call(dlg.querySelectorAll(".favtog button"), function (x) { x.setAttribute("aria-selected", String(x.dataset.m === "all")); });
+      ask();
+      openSheet(dlg);
+    }
+    /* the clubs, each from ESPN's own list, with the board's abbreviation:
+       the NFL's and the NBA's are ESPN's; a college club's is the one the
+       board writes (site/cfb_names.json) */
+    var TEAMS = null;
+    function teams() {
+      if (TEAMS) return TEAMS;
+      var one = function (lg, url) {
+        return jget(url).then(function (j) {
+          var ts = (((((j || {}).sports || [{}])[0] || {}).leagues || [{}])[0] || {}).teams || [];
+          return ts.map(function (x) { return x.team; });
+        });
+      };
+      TEAMS = Promise.all([
+        one("nfl", "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams"),
+        one("nba", "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams"),
+        one("cfb", "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams?groups=80&limit=400"),
+        jget("cfb_names.json")
+      ]).then(function (a) {
+        var names = a[3] || {}, out = [];
+        [["nfl", a[0]], ["nba", a[1]], ["cfb", a[2]]].forEach(function (p) {
+          p[1].forEach(function (t) {
+            if (!t) return;
+            var ab = t.abbreviation || "";
+            if (p[0] === "cfb") ab = names[t.displayName] || names[t.location] || names[t.shortDisplayName] || ab;
+            out.push({ k: "t", lg: p[0], id: String(t.id), n: t.displayName, ab: ab, sub: LGNAME[p[0]] });
+          });
+        });
+        return out;
+      });
+      return TEAMS;
+    }
+    /* the men: every passer the board holds, then ESPN's own search for the
+       rest -- an NFL or college man, a basketball man, a fighter */
+    function qbMen(lg) {
+      return QS.qbs(lg).then(function (qs) {
+        return Object.keys(qs || {}).map(function (id) {
+          var q = qs[id];
+          return { k: "p", lg: lg, id: String(id), n: q.n, sub: q.t + " \u00b7 QB" };
+        });
+      });
+    }
+    function espnMen(q) {
+      return jget("https://site.web.api.espn.com/apis/common/v3/search?type=player&limit=14&query=" + encodeURIComponent(q)).then(function (j) {
+        var out = [];
+        ((j && j.items) || []).forEach(function (it) {
+          var lg = it.league === "nfl" ? "nfl" : it.league === "college-football" ? "cfb" : it.league === "nba" ? "nba" : it.sport === "mma" ? "ufc" : "";
+          if (!lg || !it.id) return;
+          out.push({ k: "p", lg: lg, id: String(it.id), n: it.displayName, sub: LGNAME[lg] });
+        });
+        return out;
+      });
+    }
+    function today() {
+      var day = etDayKey(new Date().toISOString()), seen = {}, out = [];
+      var add = function (f) { var k = fkey(f); if (!seen[k]) { seen[k] = 1; out.push(f); } };
+      return teams().then(function (ts) {
+        var byAb = {};
+        ts.forEach(function (t) { byAb[t.lg + ":" + t.ab] = t; });
+        [[SCHED, "nfl"], [CFB, "cfb"]].forEach(function (p) {
+          (typeof p[0] === "object" ? p[0] : []).forEach(function (g) {
+            if (etDayKey(g[2]) !== day) return;
+            [g[3], g[4]].forEach(function (ab) { var t = byAb[p[1] + ":" + ab]; if (t) add(t); });
+            [[g[5], g[6]], [g[7], g[8]]].forEach(function (m) {
+              if (m[1] && /^\d+$/.test(String(m[1]))) add({ k: "p", lg: p[1], id: String(m[1]), n: m[0], sub: LGNAME[p[1]] + " \u00b7 QB" });
+            });
+          });
+        });
+        (typeof FIGHTS === "object" ? FIGHTS : []).forEach(function (f) {
+          if (etDayKey(f[2]) !== day) return;
+          [[f[3], f[4]], [f[5], f[6]]].forEach(function (m) {
+            if (/^\d+$/.test(String(m[1] || ""))) add({ k: "p", lg: "ufc", id: String(m[1]), n: m[0], sub: "UFC" });
+          });
+        });
+        Object.keys(NBA.rows || {}).forEach(function (y) {
+          (NBA.rows[y] || []).forEach(function (r) {
+            if (etDayKey(r.kick) !== day) return;
+            [r.away, r.home].forEach(function (s) { var t = byAb["nba:" + s.ab]; if (t) add(t); });
+          });
+        });
+        return out;
+      });
+    }
+    function row(f, i) {
+      var on = has(f);
+      SHOWN[i] = f;
+      return '<div class="favrow2" data-i="' + i + '"><span class="favrp' + (f.k === "t" ? " favrp--logo" : "") + '">' + picOf(f) + '</span>' +
+        '<span class="favrt"><b>' + esc(f.n) + '</b><small>' + esc(f.sub || LGNAME[f.lg] || "") + '</small></span>' +
+        '<button type="button" class="favstar' + (on ? " on" : "") + '" aria-pressed="' + on + '" aria-label="' + (on ? "Take out of favorites" : "Add to favorites") + '">' + STAR + '</button></div>';
+    }
+    function ask() {
+      var q = inp.value.trim(), n = ++askN, nq = norm(q);
+      SHOWN = {};
+      var okMode = function (f) { return mode === "all" || f.k === mode; };
+      var seq = 0;
+      var draw = function (parts) {
+        if (n !== askN) return;
+        var html = "", i = 0;
+        parts.forEach(function (p) {
+          var rows = p[1].filter(okMode);
+          if (!rows.length) return;
+          html += '<div class="favhd">' + p[0] + '</div>' + rows.map(function (f) { return row(f, i++); }).join("");
+        });
+        resEl.innerHTML = html || '<p class="favnone">' + (q ? "Nothing found" : "Nothing on the board today") + '</p>';
+      };
+      if (nq.length < 2) {
+        var mine = FV.list.map(function (f) { return Object.assign({ sub: f.k === "t" ? LGNAME[f.lg] : LGNAME[f.lg] }, f); });
+        draw([["Your favorites", mine]]);
+        today().then(function (t) {
+          var gone = {}; FV.list.forEach(function (f) { gone[fkey(f)] = 1; });
+          draw([["Your favorites", mine], ["On the board today", t.filter(function (f) { return !gone[fkey(f)]; }).slice(0, 40)]]);
+        });
+        return;
+      }
+      var local = Promise.all([teams(), qbMen("nfl"), qbMen("cfb")]).then(function (a) {
+        var ts = a[0].filter(function (t) { return norm(t.n).indexOf(nq) >= 0 || norm(t.ab) === nq; });
+        var ms = a[1].concat(a[2]).filter(function (m) { return norm(m.n).indexOf(nq) >= 0; });
+        return ts.concat(ms);
+      });
+      Promise.all([local, mode === "t" ? Promise.resolve([]) : espnMen(q)]).then(function (a) {
+        var seen = {}, out = [];
+        a[0].concat(a[1]).forEach(function (f) { var k = fkey(f); if (!seen[k]) { seen[k] = 1; out.push(f); } });
+        out.sort(function (x, y) { return (norm(y.n).indexOf(nq) === 0) - (norm(x.n).indexOf(nq) === 0); });
+        draw([["Results", out.slice(0, 40)]]);
+      });
+    }
+
+    /* ---- the page ---- */
+    var page = null, P = null, tok = 0;
+    function ensurePage() {
+      if (page) return;
+      page = document.createElement("div");
+      page.id = "favpage"; page.className = "favpage"; page.hidden = true;
+      page.setAttribute("role", "region"); page.setAttribute("aria-label", "Favorite");
+      document.body.appendChild(page);
+      page.addEventListener("click", function (e) {
+        if (e.target.closest(".favback")) { closePage(); return; }
+        var st = e.target.closest(".favpst");
+        if (st && P) { put(P.f, e); return; }
+        var nb = e.target.closest(".favnext");
+        if (nb && P) { toggleNext(); return; }
+        var tr = e.target.closest("tr[data-i]");
+        if (tr && P && !e.target.closest(".favx")) toggleRow(tr);
+      });
+    }
+    function syncStars() {
+      var s = page && page.querySelector(".favpst");
+      if (s && P) { var on = has(P.f); s.classList.toggle("on", on); s.setAttribute("aria-pressed", String(on)); }
+      if (dlg && dlg.open) ask();
+    }
+    function closePage() {
+      if (!page) return;
+      tok++; if (P && P.live) clearInterval(P.live);
+      page.hidden = true; P = null;
+      document.documentElement.classList.remove("favon");
+      page.innerHTML = "";
+    }
+    window._favClose = closePage;
+    function openPage(f) {
+      ensurePage();
+      var mine = FV.list.filter(function (x) { return fkey(x) === fkey(f); })[0];
+      f = Object.assign({}, mine || f);
+      if (P && P.live) clearInterval(P.live);
+      var my = ++tok;
+      P = { f: f, rows: [], open: -1, nextOpen: true, tok: my };
+      page.innerHTML = skeleton(f);
+      page.hidden = false; page.scrollTop = 0;
+      document.documentElement.classList.add("favon");
+      model(f).then(function (m) {
+        if (my !== tok || !m) return;
+        paint(m);
+      });
+    }
+    window._favOpen = function (spec) {
+      var f = { k: spec.k || "p", lg: spec.lg, id: String(spec.id), n: spec.n || "", ab: spec.ab || "" };
+      openPage(f);
+    };
+    function skeleton(f) {
+      return topbar(f) + '<div class="favhero"><div class="favface' + (f.k === "t" ? " favface--logo" : "") + '">' + picOf(f) + '</div><h1>' + esc(f.n) + '</h1><p>&nbsp;</p></div>';
+    }
+    function topbar(f) {
+      var on = has(f);
+      return '<div class="favtop"><button type="button" class="favback" aria-label="Back">' + BACK + '</button>' +
+        '<button type="button" class="favpst' + (on ? " on" : "") + '" aria-pressed="' + on + '" aria-label="Favorite">' + STAR + '</button></div>';
+    }
+    function paint(m) {
+      var f = P.f;
+      if (m.ent) { f.n = f.n || m.ent.n; f.ab = f.ab || m.ent.ab || ""; var mine = FV.list.filter(function (x) { return fkey(x) === fkey(f); })[0]; if (mine && (!mine.n || (!mine.ab && f.ab))) { mine.n = mine.n || f.n; mine.ab = mine.ab || f.ab; keep(); drawStrip(); } }
+      P.m = m; P.rows = m.rows;
+      var nw = m.nextWord || "GAME";
+      var cols = m.cols;
+      page.innerHTML = topbar(f) +
+        '<div class="favhero"><div class="favface' + (f.k === "t" ? " favface--logo" : "") + '">' + picOf(f) + '</div><h1>' + esc(m.name || f.n) + '</h1><p>' + esc(m.sub || "") + '</p></div>' +
+        '<div class="favsum">' + m.sum.map(function (s) { return '<div><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div>'; }).join("") + '</div>' +
+        (m.next ? '<button type="button" class="favnext" aria-expanded="true"><span>NEXT ' + nw + ' \u00b7 ' + esc(m.next.label) + '</span>' + CHEV + '</button><div class="favnc"></div>' : "") +
+        '<h3 class="favph">' + m.prev + '</h3>' +
+        (m.rows.length ? '<table class="ql-t favt ' + (m.tcls || "") + '"><thead><tr>' + m.head + '</tr></thead><tbody>' +
+          m.rows.map(function (r, i) { return markRow(r.html, i, r.x); }).join("") + '</tbody></table>'
+          : '<div class="ql-none">Nothing played yet</div>');
+      var hdr = page.querySelector("thead tr"); P.cols = hdr ? hdr.children.length : 6;
+      var my = P.tok;
+      if (m.next) buildCard(m.next.lg, m.next.id, m.next.row).then(function (c) {
+        if (!P || P.tok !== my) return;
+        var host = page.querySelector(".favnc");
+        if (host && c) { host.appendChild(c); P.nextCard = c; }
+        else if (host) { var nb = page.querySelector(".favnext"); if (nb) nb.remove(); host.remove(); }
+      });
+      if (m.after) m.after(page, P);
+      /* a game on is read again every half minute */
+      P.live = setInterval(function () {
+        if (!P) return;
+        [].forEach.call(page.querySelectorAll(".gcard"), function (c) {
+          if (c.dataset.espn && typeof refresh === "function") refresh(c);
+          if (c.dataset.bout && typeof refreshFights === "function") refreshFights();
+          if (c.dataset.nba) { var id = c.dataset.nba; nbaRowFor(id, true).then(function (r) { if (r && c.isConnected) nbLive(c, r); }); }
+        });
+      }, 30000);
+    }
+    function markRow(html, i, x) {
+      var c = "favrow" + (x ? " xok" : "");
+      if (/^<tr class="/.test(html)) return html.replace(/^<tr class="/, '<tr data-i="' + i + '" class="' + c + ' ');
+      return html.replace(/^<tr/, '<tr data-i="' + i + '" class="' + c + '"');
+    }
+    function toggleNext() {
+      var b = page.querySelector(".favnext"), h = page.querySelector(".favnc");
+      if (!b || !h) return;
+      var open = b.getAttribute("aria-expanded") !== "true";
+      if (open) closeRow();
+      b.setAttribute("aria-expanded", String(open)); h.hidden = !open; P.nextOpen = open;
+    }
+    function closeRow() {
+      var x = page.querySelector("tr.favx");
+      if (x) x.remove();
+      var t = page.querySelector(".favt");
+      if (t) { t.classList.remove("favt--open"); [].forEach.call(t.querySelectorAll("tr.on"), function (r) { r.classList.remove("on"); }); }
+      P.open = -1;
+    }
+    function toggleRow(tr) {
+      var i = +tr.dataset.i, r = P.rows[i];
+      if (!r || !r.x) return;
+      if (P.open === i) { closeRow(); return; }
+      closeRow();
+      /* the file is there or the row stays as it is: no blank card */
+      fetch(r.x.file, { cache: "force-cache" }).then(function (res) {
+        if (!res.ok || !/json/.test(res.headers.get("content-type") || "")) return null;
+        return buildCard(r.x.lg, r.x.id, null);
+      }).then(function (c) {
+        if (!c || !P || !tr.isConnected) return;
+        closeRow();
+        P.open = i;
+        var nb = page.querySelector(".favnext"), nh = page.querySelector(".favnc");
+        if (nb && nh) { nb.setAttribute("aria-expanded", "false"); nh.hidden = true; }
+        var x = document.createElement("tr");
+        x.className = "favx"; x.innerHTML = '<td colspan="' + P.cols + '"></td>';
+        x.firstChild.appendChild(c);
+        tr.parentNode.insertBefore(x, tr.nextSibling);
+        tr.classList.add("on"); tr.closest(".favt").classList.add("favt--open");
+        var rt = tr.getBoundingClientRect();
+        if (rt.top < 60) page.scrollTop += rt.top - 70;
+      });
+    }
+
+    /* ---- the board's own card, for any game or bout ---- */
+    function nbaRowFor(gid, fresh) {
+      gid = String(gid);
+      var find = function () {
+        var hit = null;
+        Object.keys(NBA.rows || {}).forEach(function (y) { (NBA.rows[y] || []).forEach(function (r) { if (r.id === gid) hit = r; }); });
+        if (hit && (fresh || hit.state === "post")) return hit;
+        var st = NBA.store && NBA.store.days;
+        if (st && !fresh) Object.keys(st).forEach(function (y) { (st[y] || []).forEach(function (r) { if (r[0] === gid && !hit) hit = nbaStoreRow(r); }); });
+        return hit;
+      };
+      var got = find();
+      if (got && !fresh) return Promise.resolve(got);
+      return jget("schedule.json").then(function (s) {
+        var t = (s || []).filter(function (x) { return x[0] === "tip" && String(x[1]) === gid; })[0];
+        var kick = t ? t[2] : (got && got.kick);
+        if (!kick) return got;
+        var tryDay = function (off) {
+          var d = new Date(Date.parse(kick) + off * 864e5), y = d.toLocaleDateString("en-CA", { timeZone: ET }).replace(/-/g, "");
+          return jget(NBAURL + y).then(function (j) {
+            var rows = ((j && j.events) || []).map(nbaRow);
+            if (rows.length) { NBA.rows[y] = NBA.rows[y] || rows; }
+            return rows.filter(function (r) { return r.id === gid; })[0] || null;
+          });
+        };
+        return tryDay(0).then(function (r) { return r || tryDay(-1); }).then(function (r) { return r || got; });
+      });
+    }
+    function buildCard(lg, gid, rowHint) {
+      gid = String(gid);
+      var html = null, nrow = null, p = Promise.resolve();
+      if (lg === "nfl") { var g = SCHED.filter(function (x) { return String(x[1]) === gid; })[0]; if (g) html = frame(g); }
+      else if (lg === "cfb") { var c = CFB.filter(function (x) { return String(x[1]) === gid; })[0]; if (c) html = cfbFrame(c); }
+      else if (lg === "ufc") { var fi = FIGHTS.filter(function (x) { return String(x[1]) === gid; })[0]; if (fi) html = fightFrame(fi); }
+      else if (lg === "nba") {
+        p = nbaRowFor(gid).then(function (r) { nrow = r; if (r) html = nbaFrame(r); });
+      }
+      return p.then(function () {
+        if (!html) return null;
+        var card = nodeFor("fav:" + gid, html);
+        card.hidden = false;
+        var host = document.createElement("div"); host.className = "favcard";
+        host.appendChild(card);
+        var pending = host;
+        document.body.appendChild(host);        /* the pipeline reads a card that is on the page */
+        try {
+          paintSides(card); lockOne(card); seatEye(card); fightRec(card); nameUnder(card); cfbOnce(card);
+          if (window.markSaved) markSaved(card);
+          if (card.dataset.espn && typeof refresh === "function") refresh(card);
+          if (card.dataset.bout) { clearTimeout(window._fightTick); window._fightTick = setTimeout(refreshFights, 150); }
+          if (nrow) nbLive(card, nrow);
+        } catch (e) {}
+        host.remove();
+        return card;
+      });
+    }
+
+    /* ---- what each page says ---- */
+    function nextOf(list) { return list; }
+    function playedBy(list) { var m = {}; list.forEach(function (d) { m[d] = 1; }); return m; }
+    function footGid(lg, club, g) {
+      var arr = lg === "cfb" ? CFB : SCHED, hit = null;
+      arr.forEach(function (r) {
+        if (hit || r[2] !== g.d) return;
+        if ((r[3] === club && r[4] === g.o) || (r[4] === club && r[3] === g.o)) hit = String(r[1]);
+      });
+      if (!hit) arr.forEach(function (r) {
+        if (hit || etDayKey(r[2]) !== etDayKey(g.d)) return;
+        if ((r[3] === club && r[4] === g.o) || (r[4] === club && r[3] === g.o)) hit = String(r[1]);
+      });
+      return hit;
+    }
+    function footNext(lg, club, played) {
+      var arr = lg === "cfb" ? CFB : SCHED, now = Date.now(), best = null;
+      arr.forEach(function (r) {
+        if (r[3] !== club && r[4] !== club) return;
+        var t = Date.parse(r[2]);
+        if (t < now - 4 * 3600000 || played[r[2]]) return;
+        if (!best || t < Date.parse(best[2])) best = r;
+      });
+      return best ? { lg: lg, id: String(best[1]), label: etWhen(best[2]) } : null;
+    }
+    function finalX(lg, gid) { return gid ? { lg: lg, id: gid, file: "final/" + gid + ".json" } : null; }
+    function streakOf(res) {
+      if (!res.length) return "\u2013";
+      var last = res[res.length - 1], n = 0;
+      for (var i = res.length - 1; i >= 0 && res[i] === last; i--) n++;
+      return last + n;
+    }
+    function avg(a) { return a.length ? (a.reduce(function (x, y) { return x + y; }, 0) / a.length).toFixed(1) : "\u2013"; }
+    function scoreOf(g) { var m = /(\d+)-(\d+)/.exec(g.r || ""); return m ? [+m[1], +m[2]] : null; }
+
+    function athlete(f) {
+      return jget(ESPNAPI + SPORT[f.lg] + "/athletes/" + f.id);
+    }
+    /* a passer: the file the board keeps for him; a man it does not hold
+       gets ESPN's game log under the same page */
+    function modelQb(f) {
+      var lgk = f.lg === "cfb" ? "cfb" : "nfl";
+      return Promise.all([QS.qbs(lgk), athlete(f)]).then(function (a) {
+        var qs = a[0] || {}, at = (a[1] || {}).athlete || {}, D = QS.data(f.id, qs);
+        if (!D) return modelLog(f, at);
+        var q = D.q, n = D.own || 1, t = D.tot;
+        var played = playedBy(D.games.map(function (G) { return G.g.d; }));
+        var team = (at.team && (f.lg === "cfb" ? (at.team.location || at.team.displayName) : at.team.displayName)) || q.t;
+        var rows = D.games.map(function (G) {
+          var gid = footGid(lgk, q.t, G.g);
+          return { html: QS.row(G, lgk, ""), x: finalX(lgk, gid) };
+        });
+        return {
+          ent: { n: q.n }, name: q.n, sub: team + " \u00b7 " + ((at.position && at.position.abbreviation) || "QB"),
+          sum: [[t.w + "-" + t.l, "Record"], [Math.round(t.yd / n), "Yds / game"], [t.p, "Pass TD"], [t.ru, "Rush TD"]],
+          next: footNext(lgk, q.t, played), prev: "PREVIOUS GAMES", nextWord: "GAME",
+          head: "<th>Date</th><th>Result</th><th>Opp</th><th>ML</th><th>QB</th><th>Yds</th><th>H2H</th><th>PTD</th><th>RTD</th>",
+          rows: rows, tcls: "favt--qb"
+        };
+      });
+    }
+    /* ESPN's log for a man the board has no season for */
+    function modelLog(f, at) {
+      return jget(ESPNAPI + SPORT[f.lg] + "/athletes/" + f.id + "/gamelog").then(function (d) {
+        d = d || {};
+        var labs = d.labels || [], names = d.names || [], evs = d.events || {}, all = [];
+        (d.seasonTypes || []).forEach(function (st) {
+          if (/preseason/i.test(st.displayName)) return;
+          (st.categories || []).forEach(function (c) { (c.events || []).forEach(function (e) { if (evs[e.eventId]) all.push({ e: evs[e.eventId], s: e.stats }); }); });
+        });
+        all.sort(function (a, b) { return a.e.gameDate < b.e.gameDate ? 1 : -1; });
+        var cols = labs.slice(0, 4), w = 0, l = 0;
+        all.forEach(function (x) { if (x.e.gameResult === "W") w++; else if (x.e.gameResult === "L") l++; });
+        var sums = cols.map(function (c, ci) {
+          var vals = all.map(function (x) { return parseFloat(x.s[ci]); }).filter(function (v) { return !isNaN(v); });
+          return [avg(vals), c + " / game"];
+        });
+        var team = at.team ? (f.lg === "cfb" ? (at.team.location || at.team.displayName) : at.team.displayName) : "";
+        var lgk = f.lg;
+        var rows = all.map(function (x) {
+          var e = x.e, won = e.gameResult === "W";
+          return { html: '<tr><td class="ql-d">' + etMD(e.gameDate) + '</td><td><span class="ql-wl ' + (won ? "w" : "l") + '">' + esc(e.gameResult || "") + '</span> <span class="ql-sc">' + esc(e.score || "") + '</span></td>' +
+            '<td class="ql-o">' + esc(e.atVs === "@" ? "@ " : "vs ") + esc((e.opponent || {}).abbreviation || "") + '</td>' +
+            cols.map(function (c, ci) { return '<td class="ql-n">' + esc(x.s[ci]) + '</td>'; }).join("") + '</tr>',
+            x: finalX(lgk, footGidByDate(lgk, e)) };
+        });
+        return {
+          ent: { n: at.displayName || f.n }, name: at.displayName || f.n,
+          sub: [team, at.position && at.position.abbreviation].filter(Boolean).join(" \u00b7 "),
+          sum: [[w + "-" + l, "Record"]].concat(sums.slice(0, 3)),
+          next: null, prev: "PREVIOUS GAMES", nextWord: "GAME",
+          head: "<th>Date</th><th>Result</th><th>Opp</th>" + cols.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join(""),
+          rows: rows, tcls: "favt--log"
+        };
+      });
+    }
+    function footGidByDate(lg, e) {
+      var arr = lg === "cfb" ? CFB : SCHED, id = String(e.id || ""), hit = null;
+      arr.forEach(function (r) { if (String(r[1]) === id) hit = id; });
+      return hit;
+    }
+    function modelNba(f) {
+      return Promise.all([athlete(f), jget(ESPNAPI + SPORT.nba + "/athletes/" + f.id + "/gamelog"), jget("schedule.json")]).then(function (a) {
+        var at = (a[0] || {}).athlete || {}, d = a[1] || {}, evs = d.events || {}, all = [];
+        var nm = d.names || [], ix = function (k) { return nm.indexOf(k); };
+        var iMin = ix("minutes"), iPts = ix("points"), iReb = ix("totalRebounds"), iAst = ix("assists"), i3 = ix("threePointFieldGoalsMade-threePointFieldGoalsAttempted");
+        (d.seasonTypes || []).forEach(function (st) {
+          if (/preseason/i.test(st.displayName)) return;
+          (st.categories || []).forEach(function (c) { (c.events || []).forEach(function (e) { if (evs[e.eventId]) all.push({ e: evs[e.eventId], s: e.stats, id: e.eventId }); }); });
+        });
+        all.sort(function (x, y) { return x.e.gameDate < y.e.gameDate ? 1 : -1; });
+        var w = 0, l = 0, P_ = [], R_ = [], A_ = [];
+        all.forEach(function (x) {
+          if (x.e.gameResult === "W") w++; else if (x.e.gameResult === "L") l++;
+          P_.push(+x.s[iPts] || 0); R_.push(+x.s[iReb] || 0); A_.push(+x.s[iAst] || 0);
+        });
+        var ab = all.length ? (all[0].e.team || {}).abbreviation : (at.team && at.team.abbreviation) || "";
+        var played = {}; all.forEach(function (x) { played[x.id] = 1; });
+        var nxt = null, now = Date.now();
+        (a[2] || []).forEach(function (t) {
+          if (t[0] !== "tip" || (t[4] !== ab && t[5] !== ab) || played[String(t[1])]) return;
+          var k = Date.parse(t[2]);
+          if (k < now - 4 * 3600000) return;
+          if (!nxt || k < Date.parse(nxt.kick)) nxt = { kick: t[2], id: String(t[1]) };
+        });
+        var rows = all.map(function (x) {
+          var e = x.e, won = e.gameResult === "W";
+          return { html: '<tr><td class="ql-d">' + etMD(e.gameDate) + '</td><td><span class="ql-wl ' + (won ? "w" : "l") + '">' + esc(e.gameResult || "") + '</span> <span class="ql-sc">' + esc(e.score || "") + '</span></td>' +
+            '<td class="ql-o">' + (e.atVs === "@" ? "@ " : "vs ") + esc((e.opponent || {}).abbreviation || "") + '</td>' +
+            '<td class="ql-n">' + esc(x.s[iMin]) + '</td><td class="ql-n">' + esc(x.s[iPts]) + '</td><td class="ql-n">' + esc(x.s[iReb]) + '</td><td class="ql-n">' + esc(x.s[iAst]) +
+            '</td><td class="ql-n">' + esc(String(x.s[i3] || "").replace("-", "/")) + '</td></tr>',
+            x: { lg: "nba", id: String(x.id), file: "final/nbacard-" + x.id + ".json" } };
+        });
+        var sub = [at.team && at.team.displayName, at.position && at.position.abbreviation].filter(Boolean).join(" \u00b7 ");
+        return {
+          ent: { n: at.displayName || f.n }, name: at.displayName || f.n, sub: sub,
+          sum: [[w + "-" + l, "Record"], [avg(P_), "Pts / game"], [avg(R_), "Reb / game"], [avg(A_), "Ast / game"]],
+          next: nxt ? { lg: "nba", id: nxt.id, label: etWhen(nxt.kick) } : null, prev: "PREVIOUS GAMES", nextWord: "GAME",
+          head: "<th>Date</th><th>Result</th><th>Opp</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>3PT</th>",
+          rows: rows, tcls: "favt--nba"
+        };
+      });
+    }
+    function modelUfc(f) {
+      return athlete(f).then(function (d) {
+        d = d || {};
+        var at = d.athlete || {}, em = d.eventsMap || {}, all = [];
+        Object.keys(em).forEach(function (k) {
+          var m = /e:(\d+)~c:(\d+)/.exec(k);
+          all.push(Object.assign({ eid: m ? m[1] : "", cid: m ? m[2] : "" }, em[k]));
+        });
+        all.sort(function (a, b) { return a.gameDate < b.gameDate ? 1 : -1; });
+        var stat = function (n) { var s = (((at.statsSummary || {}).statistics) || []).filter(function (x) { return x.name === n; })[0]; return s ? s.displayValue : ""; };
+        var rec = stat("wins-losses-draws"), wins = parseInt(rec, 10) || 0;
+        var ko = parseInt(stat("tkos-tkoLosses"), 10) || 0, sub = parseInt(stat("submissions-submissionLosses"), 10) || 0;
+        var past = {}; all.forEach(function (x) { past[x.cid] = 1; });
+        var now = Date.now(), nxt = null;
+        FIGHTS.forEach(function (x) {
+          if (String(x[4]) !== f.id && String(x[6]) !== f.id) return;
+          var t = Date.parse(x[2]);
+          if (t < now - 12 * 3600000 || past[String(x[1])]) return;
+          if (!nxt || t < Date.parse(nxt[2])) nxt = x;
+        });
+        var inBoard = {}; FIGHTS.forEach(function (x) { inBoard[String(x[1])] = x[0]; });
+        var rows = all.map(function (x) {
+          var res = (x.status || {}).result || {}, wl = x.gameResult || "", op = x.opponent || {};
+          var meth = String(res.displayName || "").replace(/^Decision/, "Dec").replace(" - ", " \u00b7 ");
+          var rd = (x.status || {}).period ? "R" + x.status.period : "";
+          return { html: '<tr><td class="ql-d">' + etMD(x.gameDate, true) + '</td><td><span class="ql-wl ' + (wl === "W" ? "w" : wl === "L" ? "l" : "d") + '">' + esc(wl) + '</span></td>' +
+            '<td class="favopp"><div>' + img(faceSrcs("ufc", op.id || "0"), "favof") + '<b>' + esc(op.displayName || "") + '</b></div></td>' +
+            '<td class="favmeth">' + esc(meth) + '</td><td class="ql-n favrd">' + rd + '<i>' + esc((x.status || {}).displayClock || "") + '</i></td></tr>',
+            x: inBoard[x.cid] ? { lg: "ufc", id: x.cid, file: "final/mma-" + (inBoard[x.cid] || x.eid) + ".json" } : null };
+        });
+        return {
+          ent: { n: at.displayName || f.n }, name: at.displayName || f.n, sub: (at.weightClass && at.weightClass.text) || "",
+          sum: [[rec || "\u2013", "Record"], [ko, "KO / TKO"], [sub, "SUB"], [Math.max(0, wins - ko - sub), "DEC"]],
+          next: nxt ? { lg: "ufc", id: String(nxt[1]), label: etDate(nxt[2]) } : null, prev: "PREVIOUS FIGHTS", nextWord: "FIGHT",
+          head: "<th>Date</th><th></th><th>Opp</th><th>Method</th><th>Rd</th>", rows: rows, tcls: "favt--ufc"
+        };
+      });
+    }
+    /* a club: the record and the games from the files the board keeps */
+    function modelTeam(f) {
+      if (f.lg === "nba") return modelNbaTeam(f);
+      var lgk = f.lg;
+      return QS.qbs(lgk).then(function (qs) {
+        var by = {}, games = [];
+        Object.keys(qs || {}).forEach(function (id) {
+          var q = qs[id];
+          if (q.t !== f.ab) return;
+          (q.g || []).forEach(function (g) { if (!by[g.d]) { by[g.d] = 1; games.push({ g: g, by: id }); } });
+        });
+        games.sort(function (a, b) { return a.g.d < b.g.d ? -1 : 1; });
+        var w = 0, l = 0, pf = [], pa = [], res = [];
+        games.forEach(function (G) {
+          var sc = scoreOf(G.g), won = /^W/.test(G.g.r || "");
+          G.w = won;
+          if (won) w++; else if (/^L/.test(G.g.r || "")) l++;
+          res.push(won ? "W" : "L");
+          if (sc) { pf.push(sc[0]); pa.push(sc[1]); }
+        });
+        var played = playedBy(games.map(function (G) { return G.g.d; }));
+        var rows = games.map(function (G) {
+          var g = G.g, gid = footGid(lgk, f.ab, g);
+          return { html: '<tr><td class="ql-d">' + etMD(g.d) + '</td><td><span class="ql-wl ' + (G.w ? "w" : "l") + '">' + esc((g.r || " ").charAt(0)) + '</span> <span class="ql-sc">' + esc(String(g.r || "").slice(2)) + '</span></td>' +
+            '<td class="ql-o">' + (g.h ? "vs " : "@ ") + esc(g.o) + '</td>' + QS.ml(g) +
+            '<td class="ql-q">' + QS.face(G.by, lgk) + '</td><td class="ql-n">' + (g.yd || 0) + '</td></tr>', x: finalX(lgk, gid) };
+        });
+        return {
+          ent: { n: f.n, ab: f.ab }, name: f.n, sub: LGNAME[lgk],
+          sum: [[w + "-" + l, "Record"], [avg(pf), "Pts / game"], [avg(pa), "Opp / game"], [streakOf(res), "Streak"]],
+          next: footNext(lgk, f.ab, played), prev: "PREVIOUS GAMES", nextWord: "GAME",
+          head: "<th>Date</th><th>Result</th><th>Opp</th><th>ML</th><th>QB</th><th>Yds</th>", rows: rows, tcls: "favt--team",
+          after: function () { standing(f); }
+        };
+      });
+    }
+    function modelNbaTeam(f) {
+      return Promise.all([jget("nba.json"), jget("schedule.json")]).then(function (a) {
+        var days = ((a[0] || {}).days) || {}, games = [];
+        Object.keys(days).sort().forEach(function (y) {
+          days[y].forEach(function (r) {
+            if (r[3] !== "post") return;
+            var aw = r[5], hm = r[6];
+            if (aw[0] !== f.ab && hm[0] !== f.ab) return;
+            var home = hm[0] === f.ab, me = home ? hm : aw, op = home ? aw : hm;
+            games.push({ id: r[0], kick: r[1], home: home, me: me, op: op });
+          });
+        });
+        games.sort(function (x, y) { return x.kick < y.kick ? -1 : 1; });
+        var w = 0, l = 0, pf = [], pa = [], res = [];
+        games.forEach(function (G) {
+          G.w = !!G.me[3]; if (G.w) w++; else l++;
+          res.push(G.w ? "W" : "L"); pf.push(+G.me[2] || 0); pa.push(+G.op[2] || 0);
+        });
+        var played = {}; games.forEach(function (G) { played[G.id] = 1; });
+        var nxt = null, now = Date.now();
+        (a[1] || []).forEach(function (t) {
+          if (t[0] !== "tip" || (t[4] !== f.ab && t[5] !== f.ab) || played[String(t[1])]) return;
+          var k = Date.parse(t[2]);
+          if (k < now - 4 * 3600000) return;
+          if (!nxt || k < Date.parse(nxt.kick)) nxt = { kick: t[2], id: String(t[1]) };
+        });
+        var rows = games.slice().reverse().map(function (G) {
+          var ml = G.me[4], mt = !ml ? '<span class="ql-dash">\u2014</span>' : '<span class="' + (G.w ? "up" : "dn") + '">' + String(ml).replace("-", "\u2212") + '</span>';
+          return { html: '<tr data-id="' + G.id + '"><td class="ql-d">' + etMD(G.kick) + '</td><td><span class="ql-wl ' + (G.w ? "w" : "l") + '">' + (G.w ? "W" : "L") + '</span> <span class="ql-sc">' + esc(G.me[2] + "-" + G.op[2]) + '</span></td>' +
+            '<td class="ql-o">' + (G.home ? "vs " : "@ ") + esc(G.op[0]) + '</td><td class="ql-n ql-ml">' + mt + '</td><td class="ql-q favtop" data-id="' + G.id + '"></td><td class="ql-n favtopn"></td></tr>',
+            x: { lg: "nba", id: G.id, file: "final/nbacard-" + G.id + ".json" }, id: G.id };
+        });
+        return {
+          ent: { n: f.n, ab: f.ab }, name: f.n, sub: "NBA",
+          sum: [[w + "-" + l, "Record"], [avg(pf), "Pts / game"], [avg(pa), "Opp / game"], [streakOf(res), "Streak"]],
+          next: nxt ? { lg: "nba", id: nxt.id, label: etWhen(nxt.kick) } : null, prev: "PREVIOUS GAMES", nextWord: "GAME",
+          head: "<th>Date</th><th>Result</th><th>Opp</th><th>ML</th><th>Top</th><th>Pts</th>", rows: rows, tcls: "favt--team",
+          after: function (pg) {
+            standing(f);
+            /* his top scorer in each game, from the box the board kept */
+            rows.forEach(function (r) {
+              jget("final/nbacard-" + r.id + ".json").then(function (j) {
+                var b = j && j.box; if (!b) return;
+                var side = null, best = null, tr = pg.querySelector('tr[data-id="' + r.id + '"]');
+                if (!tr) return;
+                games.forEach(function (G) { if (G.id === r.id) side = G.home ? "home" : "away"; });
+                Object.keys(b).forEach(function (pid) {
+                  var p = b[pid]; if (p.s !== side) return;
+                  if (!best || (p.pts || 0) > (best.p.pts || 0)) best = { id: pid, p: p };
+                });
+                if (!best) return;
+                tr.querySelector(".favtop").innerHTML = img(faceSrcs("nba", best.id), "favtf");
+                tr.querySelector(".favtopn").textContent = best.p.pts;
+              });
+            });
+          }
+        };
+      });
+    }
+    /* "4th in NFC North": ESPN's standings, the club's place in its group */
+    function standing(f) {
+      var url = "https://site.web.api.espn.com/apis/v2/sports/" + SPORT[f.lg] + "/standings?level=3";
+      jget(url).then(function (j) {
+        if (!j || !P || P.f.id !== f.id) return;
+        var groups = [];
+        var walk = function (c) { if (c.standings) groups.push(c); (c.children || []).forEach(walk); };
+        (j.children || []).forEach(walk);
+        var mine = null, rank = 0;
+        groups.forEach(function (g) {
+          var es = (g.standings.entries || []).slice();
+          es.sort(function (a, b) {
+            var v = function (e, n) { var s = (e.stats || []).filter(function (x) { return x.name === n; })[0]; return s ? +s.value : 0; };
+            return (v(b, "winPercent") || v(b, "leagueWinPercent")) - (v(a, "winPercent") || v(a, "leagueWinPercent")) || v(b, "pointDifferential") - v(a, "pointDifferential");
+          });
+          es.forEach(function (e, i) { if (String((e.team || {}).id) === String(f.id)) { mine = g; rank = i + 1; } });
+        });
+        if (!mine) return;
+        var ord = rank + (rank % 100 >= 11 && rank % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][rank % 10] || "th");
+        var p = page.querySelector(".favhero p");
+        if (p) p.textContent = LGNAME[f.lg] + " \u00b7 " + ord + " in " + String(mine.name).replace(/ Conference$/, "");
+      });
+    }
+    function model(f) {
+      var p;
+      if (f.k === "t") p = modelTeam(f);
+      else if (f.lg === "nba") p = modelNba(f);
+      else if (f.lg === "ufc") p = modelUfc(f);
+      else p = modelQb(f);
+      return p.catch(function () { return null; });
+    }
+
+    drawStrip();
+    window._favSync = drawStrip;
   })();
 </script>

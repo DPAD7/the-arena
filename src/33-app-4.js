@@ -1300,6 +1300,9 @@
   function nbLog(card, w) {
     var p = nbMan(card, w);
     if (!p) return;
+    /* a held face opens his favorite page, the one page every man has
+       (Dec 19, 2026); the season sheet below is the fallback */
+    if (window._favOpen && p.id) { window._favOpen({ k: "p", lg: "nba", id: String(p.id) }); return; }
     if (!NBQL) {
       NBQL = document.createElement("div"); NBQL.className = "qblog"; NBQL.hidden = true; document.body.appendChild(NBQL);
       NBQL.addEventListener("click", function (e) {
@@ -2444,7 +2447,7 @@
   /* the clips rows slide on their own, and a swipe down on a story leaves it
      (Jose, Sep 29, 2026: the row took him to the next week, and the swipe
      down out of a clip opened the search) */
-  var OWNDRAG = window.OWNDRAG = ".fturf, .fslots, .pickghost, dialog, .slipbar, .drvg, .cashfab, .cashsheet, #qsearch, input, textarea, .cliprow, .gamerow, #clipstory, #clipshow, html.pickmode .gcard button.price, #pbsheet";
+  var OWNDRAG = window.OWNDRAG = ".fturf, .fslots, .pickghost, dialog, .slipbar, .drvg, .cashfab, .cashsheet, #qsearch, input, textarea, .cliprow, .gamerow, #clipstory, #clipshow, html.pickmode .gcard button.price, #pbsheet, #favpage";
   (function () {
     var x0 = 0, y0 = 0, t0 = 0, ok = false, drag = false, dx = 0, sides = {}, primed = "", raf = 0;
     function width() { return TRACK.getBoundingClientRect().width; }
@@ -2806,7 +2809,7 @@
     page.id = "lgpage"; page.className = "lgpage"; page.hidden = true;
     page.setAttribute("role", "region"); page.setAttribute("aria-label", "Leagues");
     page.innerHTML = '<div class="lgwrap"><div class="lghead"><h2>Leagues</h2><span class="lgsay" id="lgsay"></span></div>' +
-      '<div class="lglist" id="lglist"></div><div class="lglist lgbooks" id="lgbooks"></div></div>';
+      '<div class="favstrip" id="lgfavs"></div><div class="lglist" id="lglist"></div><div class="lglist lgbooks" id="lgbooks"></div></div>';
     document.body.appendChild(page);
     /* a finger on the page is the page's: the board's day swipe never sees it */
     ["touchstart", "touchmove", "touchend"].forEach(function (k) {
