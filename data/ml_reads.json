@@ -317,7 +317,7 @@
    "home": "LAR",
    "pick": "LAR",
    "model": 56,
-   "book": 63,
+   "book": 65,
    "bookpick": "LAR",
    "agree": true,
    "won": 61,
@@ -532,6 +532,28 @@
    "kick": "2026-12-26T01:15Z"
   },
   {
+   "gid": "401873153",
+   "away": "SF",
+   "home": "KC",
+   "pick": "SF",
+   "model": 58,
+   "book": 56,
+   "bookpick": "SF",
+   "agree": true,
+   "won": 58,
+   "n": 153,
+   "call": null,
+   "rank": 9,
+   "why": [
+    "Points per game: SF 30.5, KC 24.5",
+    "Last 3 games, win %: SF 100%, KC 33%",
+    "QB play (EPA per dropback): SF +0.30, KC +0.11",
+    "Win % this season: SF 93%, KC 69%"
+   ],
+   "week": 16,
+   "kick": "2026-12-27T21:25Z"
+  },
+  {
    "gid": "401873142",
    "away": "BUF",
    "home": "DEN",
@@ -543,7 +565,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 9,
+   "rank": 10,
    "why": [
     "Points per game: BUF 30.0, DEN 23.5",
     "QB play (EPA per dropback): BUF +0.10, DEN +0.01",
@@ -552,6 +574,28 @@
    ],
    "week": 16,
    "kick": "2026-12-25T21:30Z"
+  },
+  {
+   "gid": "401873152",
+   "away": "TEN",
+   "home": "LV",
+   "pick": "TEN",
+   "model": 55,
+   "book": 57,
+   "bookpick": "LV",
+   "agree": false,
+   "won": 40,
+   "n": 149,
+   "call": null,
+   "rank": 11,
+   "why": [
+    "LV is starting a backup QB",
+    "QB play (EPA per dropback): TEN -0.02, LV -0.09",
+    "Offense success rate: TEN 46%, LV 42%",
+    "Points allowed per game: TEN 29.1, LV 29.3"
+   ],
+   "week": 16,
+   "kick": "2026-12-27T21:05Z"
   },
   {
    "gid": "401873150",
@@ -565,7 +609,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 10,
+   "rank": 12,
    "why": [
     "Last 3 games, point margin: MIA -16.0, LAC +1.7",
     "QB play (EPA per dropback): MIA +0.03, LAC -0.05",
@@ -587,7 +631,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 11,
+   "rank": 13,
    "why": [
     "Points allowed per game: CLE 19.9, BAL 27.2",
     "Last 3 games, win %: CLE 67%, BAL 0%",
@@ -609,7 +653,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 12,
+   "rank": 14,
    "why": [
     "Points per game: CAR 27.8, PIT 20.2",
     "PIT is starting a backup QB",
