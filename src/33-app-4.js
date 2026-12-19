@@ -915,6 +915,31 @@
     var G = nbG(card.dataset.nba);
     return G ? ((G.players || {})[w === "l" ? "away" : "home"] || []) : [];
   }
+  /* the rungs of one stat he has placed on a man, by id: every rung DraftKings
+     posts, not only the ones the card draws */
+  function nbMineAt(p, k) {
+    var d = (p && p.dk && p.dk[k]) || {}, at = 0, oid = "";
+    Object.keys(d).forEach(function (n) {
+      var o = d[n] && d[n][1];
+      if (o && legMine(null, o) && +n >= at) { at = +n; oid = o; }
+    });
+    return at ? [at, oid] : null;
+  }
+  function nbMine(p) {
+    return !!(p && p.dk && Object.keys(p.dk).some(function (k) { return nbMineAt(p, k); }));
+  }
+  /* the face follows the leg he placed, before the game and once it is on,
+     until he swipes to another man himself (Jose, Dec 18, 2026: "I didn't
+     take McCain") */
+  function nbFollow(card) {
+    card._nbHand = card._nbHand || {};
+    ["l", "r"].forEach(function (w) {
+      if (card._nbHand[w]) return;
+      var L = nbList(card, w), cur = L[card._nbAt[w] || 0];
+      if (!L.length || nbMine(cur)) return;
+      for (var i = 0; i < L.length; i++) if (nbMine(L[i])) { card._nbAt[w] = i; return; }
+    });
+  }
   function nbMan(card, w) {
     var L = nbList(card, w), at = (card._nbAt || {})[w] || 0;
     return L.length ? L[((at % L.length) + L.length) % L.length] : null;
@@ -950,6 +975,7 @@
       });
     }
     if (!card._nbWired) nbWire(card);
+    nbFollow(card);
     nbPaint(card);
   }
   function nbPaint(card) {
@@ -1030,6 +1056,8 @@
         c.querySelectorAll("button.price[data-nbr]").forEach(function (b) {
           if (legMine(b)) { placed = true; at = Math.max(at, +b.dataset.nbr); oid = oid || b.dataset.oid || ""; }
         });
+        var mine = nbMineAt(pl[i ? "r" : "l"], k);
+        if (mine) { placed = true; if (mine[0] > at) { at = mine[0]; oid = mine[1]; } }
         var won = placed ? (v[i] >= at ? true : over ? false : null) : null;
         c.appendChild(numChip(v[i], v[i] > v[1 - i], placed, won, oid));
       });
@@ -1096,6 +1124,7 @@
     var n = nbList(card, w).length;
     if (!n) return;
     card._nbAt[w] = (((card._nbAt[w] + d) % n) + n) % n;
+    (card._nbHand = card._nbHand || {})[w] = 1;
     nbPaint(card);
   }
   function nbWire(card) {
@@ -1209,7 +1238,7 @@
       setTimeout(function () { ov.remove(); hd.classList.remove("selopen-" + w); }, 160);
       document.removeEventListener("pointerdown", outside, true);
     }
-    function choose() { card._nbAt[w] = mod(Math.round(pos)); nbPaint(card); setTimeout(close, 140); }
+    function choose() { card._nbAt[w] = mod(Math.round(pos)); (card._nbHand = card._nbHand || {})[w] = 1; nbPaint(card); setTimeout(close, 140); }
     function outside(e) { if (!ov.contains(e.target)) { e.stopPropagation(); close(); } }
     function fling() {
       cancelAnimationFrame(raf);
