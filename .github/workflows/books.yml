@@ -1,0 +1,81 @@
+# One book's refresh, from the Leagues page's Sportsbooks.
+#
+# site/functions/bookask.js starts this when a book's refresh is tapped, with
+# that book and the slip's legs it is missing. build/books.py --book reads
+# only that book (BettingPros' links through data/book_markets.json, then
+# Oddschecker where it answers), lays what it found over site/books.json,
+# and the run keeps it on main and deploys it, so the slip's button fills in
+# (Jose, Dec 19, 2026). Its own queue: one refresh at a time, never two
+# writers of books.json side by side.
+name: books
+run-name: books ${{ inputs.key }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      book:
+        description: "fan or czr"
+        required: true
+      legs:
+        description: "DraftKings ids of the slip's legs the book is missing, comma separated"
+        required: true
+      key:
+        description: "the tap's key, which the page polls /bookask by"
+        required: true
+
+concurrency:
+  group: books-ask
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  book:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/workflows/books.yml
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: What the script needs
+        run: pip install --quiet curl_cffi
+
+      - name: Read the book, keep it, deploy
+        env:
+          BOOK: ${{ inputs.book }}
+          LEGS: ${{ inputs.legs }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          git config user.name "the arena"
+          git config user.email "185117539+DPAD7@users.noreply.github.com"
+          cp data/register.db data/qbspy.db
+          # main first, then deploy: a push that loses a race to the sweep
+          # starts again from main as it is now and reads again
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp data/register.db data/qbspy.db
+            python build/books.py --book "$BOOK" --legs "$LEGS"
+            git add site/books.json
+            if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+            git commit -q -m "books $BOOK $(date -u '+%Y-%m-%d %H:%M UTC')"
+            if git push -q origin HEAD:main; then
+              python -c "import sys; sys.path.insert(0, 'build'); import pagefile; pagefile.deployable(pagefile.read())"
+              (cd site && npx wrangler pages deploy . --project-name=the-arenasports --branch=main)
+              exit 0
+            fi
+            sleep $((i * 5))
+          done
+          exit 1

@@ -711,16 +711,97 @@
                    marketId,selectionId},...]} -- its ids read off Oddschecker US
                    by build/books.py, the link Oddschecker's own clickout builds */
   var BOOKS = { czr: {}, fan: {}, state: "md" };
-  function booksLoad() {
+  function booksLoad(now) {
     try {
-      fetch("/books.json?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" })
+      fetch("/books.json?t=" + (now ? Date.now() : Math.floor(Date.now() / 60000)), { cache: "no-store" })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) { if (d && d.czr) { BOOKS = d; payDraw(); if (window._pbRedraw) window._pbRedraw(); } })
         .catch(function () {});
     } catch (e) {}
   }
   booksLoad();
-  setInterval(booksLoad, 5 * 60 * 1000);
+  setInterval(function () { booksLoad(); }, 5 * 60 * 1000);
+  /* The Leagues page's Sportsbooks (Jose, Dec 19, 2026): each book has an
+     on/off switch and a refresh. A book switched off leaves the slip's row
+     and the others fill it. The switches are kept in his marks on the site
+     (state.js "books"), so the phone, the iPad and the desktop agree; all
+     three on until he says otherwise. */
+  var BKKEY = "arena.books";
+  var BKON = { fan: 1, czr: 1, dk: 1, at: 0 };
+  try { var bk0 = JSON.parse(localStorage.getItem(BKKEY) || "null"); if (bk0 && typeof bk0 === "object") BKON = Object.assign(BKON, bk0); } catch (e) {}
+  var bkHear = [];
+  function bkTell() {
+    bkHear.forEach(function (f) { try { f(); } catch (e) {} });
+    if (window._lgBooks) window._lgBooks();
+    payDraw(); if (window._pbRedraw) window._pbRedraw();
+  }
+  try {
+    fetch(ARENAQ(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      var b = j && j.books;
+      if (b && typeof b === "object" && (b.at || 0) > (BKON.at || 0)) {
+        BKON = Object.assign({ fan: 1, czr: 1, dk: 1 }, b);
+        try { localStorage.setItem(BKKEY, JSON.stringify(BKON)); } catch (e) {}
+        bkTell();
+      }
+    }).catch(function () {});
+  } catch (e) {}
+  window._bkOn = function (k) { return BKON[k] !== 0; };
+  window._bkHear = function (f) { bkHear.push(f); };
+  window._bkSet = function (k, on, e) {
+    if (!e || !e.isTrusted) return;
+    BKON[k] = on ? 1 : 0; BKON.at = Date.now();
+    try { localStorage.setItem(BKKEY, JSON.stringify(BKON)); } catch (e2) {}
+    try {
+      fetch(ARENAQ(), { method: "POST", headers: { "content-type": "application/json" },
+                        body: JSON.stringify({ books: BKON }) }).catch(function () {});
+    } catch (e2) {}
+    bkTell();
+  };
+  /* A book's refresh reads that book again for only the slip's legs it is
+     missing (site/functions/bookask.js -> books.yml -> build/books.py
+     --book), and the slip's button fills in when books.json brings them.
+     DraftKings' is the slip's own check: its games asked again (/ask). */
+  var BKBUSY = {};
+  window._bkBusy = function (k) { return !!BKBUSY[k]; };
+  function bkDone(k) { delete BKBUSY[k]; bkTell(); }
+  window._bkRefresh = function (k) {
+    if (BKBUSY[k] || !window._bkOn(k)) return;
+    var legs = [];
+    slipBets().forEach(function (g) { g.forEach(function (b) { if (legs.indexOf(b.id) < 0) legs.push(b.id); }); });
+    if (k === "dk") {
+      if (!legs.length) return;
+      BKBUSY.dk = 1; bkTell(); chkRun();
+      var t0 = Date.now(), w = setInterval(function () {
+        if (CHK.phase !== "checking" || Date.now() - t0 > 250000) { clearInterval(w); bkDone("dk"); }
+      }, 500);
+      return;
+    }
+    var want = legs.filter(function (id) { return !(BOOKS[k] || {})[id]; });
+    if (!want.length) { booksLoad(true); return; }
+    BKBUSY[k] = 1; bkTell();
+    var t0 = Date.now(), LIMIT = 8 * 60000, ended = 0;
+    var have = function () { return want.every(function (id) { return (BOOKS[k] || {})[id]; }); };
+    fetch("bookask", { method: "POST", headers: { "content-type": "application/json" },
+                       body: JSON.stringify({ book: k, legs: want.slice(0, 40) }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (a) {
+        if (!a || !a.key) { bkDone(k); return; }
+        var look = function () {
+          booksLoad(true);
+          if (have() || Date.now() - t0 > LIMIT || (ended && Date.now() - ended > 90000)) { bkDone(k); return; }
+          if (ended) { setTimeout(look, 6000); return; }
+          fetch("bookask?key=" + encodeURIComponent(a.key), { cache: "no-store" })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (st) {
+              if (st && (st.state === "done" || st.state === "failed")) ended = Date.now();
+              setTimeout(look, 6000);
+            })
+            .catch(function () { setTimeout(look, 6000); });
+        };
+        setTimeout(look, 6000);
+      })
+      .catch(function () { bkDone(k); });
+  };
   /* each book's own mark, from its own site (Dec 16, 2026): Fanatics' stacked
      Sportsbook logo (ctfassets, the white one inked black to match its app
      icon), Caesars' onDark wordmark (its web book's brand icons, 288x96, 3x),
@@ -769,14 +850,16 @@
       promocode: "code", destination: "/acquisition",
       bets: legs.map(function (b) { var x = (BOOKS.fan[b.id] || [])[0] || []; return { eventId: +x[0], marketId: +x[1], selectionId: +x[2] }; })
     }));
-    if (!anyFan) h += btn("fan", "https://fanatics.onelink.me/5kut", "Open Fanatics", false);
+    var on = window._bkOn || function () { return true; };
+    if (!on("fan")) {}
+    else if (!anyFan) h += btn("fan", "https://fanatics.onelink.me/5kut", "Open Fanatics", false);
     else h += btn("fan", fanUrl, fm.length ? "No " + bkLeg(fm[0]) + (fm.length > 1 ? " +" + (fm.length - 1) : "") : cm2(pay("fan")), !!fm.length);
     var cm = miss("czr");
     var czrUrl = "https://sportsbook.caesars.com/us/" + st + "/bet/betslip?selectionIds=" +
       legs.map(function (b) { return (BOOKS.czr[b.id] || [])[0]; }).join(",") + (bets.length === 1 && stake ? "&stake=" + stake : "");
-    h += btn("czr", czrUrl, cm.length ? "No " + bkLeg(cm[0]) + (cm.length > 1 ? " +" + (cm.length - 1) : "") : cm2(pay("czr")), !!cm.length);
+    if (on("czr")) h += btn("czr", czrUrl, cm.length ? "No " + bkLeg(cm[0]) + (cm.length > 1 ? " +" + (cm.length - 1) : "") : cm2(pay("czr")), !!cm.length);
     var dkUrl = "https://sportsbook.draftkings.com/?outcomes=" + legs.map(function (b) { return String(b.id).replace(/#/g, "%23"); }).join("+");
-    h += btn("dk", dkUrl, cm2(dkPay != null ? dkPay : pay(null)), false, small ? "" : "sliplink");
+    if (on("dk")) h += btn("dk", dkUrl, cm2(dkPay != null ? dkPay : pay(null)), false, small ? "" : "sliplink");
     return h;
   };
   function booksDraw(pay) {

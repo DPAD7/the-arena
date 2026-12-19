@@ -1037,6 +1037,20 @@
     nbChips(card);
   }
   function pl0(card) { return { l: nbMan(card, "l"), r: nbMan(card, "r") }; }
+  /* a count as the board writes it: threes read made/attempted off ESPN's
+     3PT ("2-6"), the attempts the made number's own size, dimmed; one too
+     wide for the chip (10/14) shrinks whole (Jose, Dec 19, 2026); every
+     other count, and a kept file with no attempts, is the number alone
+     (Dec 18, 2026). One path for the card row and the sheet; the
+     gold/green/red still read the made number. */
+  function nbCount(b, k, v) {
+    var n = v != null ? v : b ? +b[k] || 0 : null;
+    if (n == null) return "";
+    var a = k === "tpm" && b ? parseInt(b.tpa, 10) : NaN;
+    if (isNaN(a)) return String(n);
+    return '<span class="nma' + ((String(n) + a).length >= 4 ? " nma--long" : "") + '">' + n + '<small class="natt">/' + a + "</small></span>";
+  }
+  window.nbCount = nbCount;
   /* live and final: the score row and the four counts, each in the chip the
      football card wears (stateV3 draws the score and the clock between it;
      numChip each count): white for the man in front, the gold edge on a
@@ -1059,7 +1073,12 @@
         var mine = nbMineAt(pl[i ? "r" : "l"], k);
         if (mine) { placed = true; if (mine[0] > at) { at = mine[0]; oid = mine[1]; } }
         var won = placed ? (v[i] >= at ? true : over ? false : null) : null;
-        c.appendChild(numChip(v[i], v[i] > v[1 - i], placed, won, oid));
+        var ch = numChip(v[i], v[i] > v[1 - i], placed, won, oid), p = pl[i ? "r" : "l"];
+        if (k === "tpm") {
+          var tn = [].filter.call(ch.childNodes, function (x) { return x.nodeType === 3; }).pop();
+          if (tn) { var sp = document.createElement("span"); sp.className = "nval"; sp.innerHTML = nbCount(box[p.id], k, v[i]); ch.replaceChild(sp, tn); }
+        }
+        c.appendChild(ch);
       });
     });
   }
@@ -1477,7 +1496,11 @@
     if (cm) panes.push(["COMBOS", '<div class="mkt nbms">' + cm + "</div>"]);
     /* over, and no price kept: each tab's numbers off the box score */
     if (!panes.length && over && (gL("pts") != null || gR("pts") != null)) {
-      var res = function (k, mk, nm) { var x = gL(k), y = gR(k); return row(num(x, x != null && y != null && x > y), lab(nm || "", mk), num(y, x != null && y != null && y > x)); };
+      var res = function (k, mk, nm) {
+        var x = gL(k), y = gR(k), bx = nbBox(card);
+        var sh = function (p, v) { return v == null || k !== "tpm" ? v : nbCount(bx[p.id], k, v); };
+        return row(num(sh(L, x), x != null && y != null && x > y), lab(nm || "", mk), num(sh(R, y), x != null && y != null && y > x));
+      };
       panes.push(["H2H", '<div class="mkt">' + faces + ["pts", "reb", "ast", "tpm"].map(function (k) { return res(k, NBVS, NBSTATN[k]); }).join("") + "</div>"]);
       ["pts", "reb", "ast", "tpm"].forEach(function (k) {
         panes.push([NBTAB[k], '<div class="mkt nbms">' + faces + res(k, NBICO[k], NBSTATL[k]) + "</div>"]);
@@ -1689,7 +1712,7 @@
             var L = t.statistics[0].labels || t.statistics[0].names || [], s = a.stats || [];
             var g = function (n) { var i = L.indexOf(n); return i < 0 ? 0 : s[i]; };
             if (!s.length) return;
-            out[String((a.athlete || {}).id)] = { pts: +g("PTS") || 0, reb: +g("REB") || 0, ast: +g("AST") || 0, tpm: parseInt(String(g("3PT")).split("-")[0], 10) || 0,
+            out[String((a.athlete || {}).id)] = { pts: +g("PTS") || 0, reb: +g("REB") || 0, ast: +g("AST") || 0, tpm: parseInt(String(g("3PT")).split("-")[0], 10) || 0, tpa: parseInt(String(g("3PT")).split("-")[1], 10),
               s: sd, n: (a.athlete || {}).displayName || "", p: (((a.athlete || {}).position) || {}).abbreviation || "", min: parseInt(g("MIN"), 10) || 0 };
           });
         });
@@ -2783,7 +2806,7 @@
     page.id = "lgpage"; page.className = "lgpage"; page.hidden = true;
     page.setAttribute("role", "region"); page.setAttribute("aria-label", "Leagues");
     page.innerHTML = '<div class="lgwrap"><div class="lghead"><h2>Leagues</h2><span class="lgsay" id="lgsay"></span></div>' +
-      '<div class="lglist" id="lglist"></div></div>';
+      '<div class="lglist" id="lglist"></div><div class="lglist lgbooks" id="lgbooks"></div></div>';
     document.body.appendChild(page);
     /* a finger on the page is the page's: the board's day swipe never sees it */
     ["touchstart", "touchmove", "touchend"].forEach(function (k) {
@@ -3114,8 +3137,36 @@
       if (OPEN[k]) delete OPEN[k]; else OPEN[k] = 1;
       draw();
     });
+    /* Sportsbooks, under the leagues in a card of its own, folded until he
+       opens it: DraftKings, Fanatics and Caesars, each with its refresh and
+       its switch (36-app-7.js keeps both: window._bkOn/_bkSet/_bkRefresh) */
+    var bkList = page.querySelector("#lgbooks"), BKOPEN = false;
+    var BKS = [["dk", "DraftKings", "draftkings.svg"], ["fan", "Fanatics", "fanatics.svg"], ["czr", "Caesars", "caesars.webp"]];
+    var RFI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+    function bkDraw() {
+      var on = window._bkOn || function () { return true; }, busy = window._bkBusy || function () { return false; };
+      bkList.innerHTML = '<div class="lgrow lgbkhd' + (BKOPEN ? " open" : "") + '"><span class="lgname">Sportsbooks</span>' +
+        '<button type="button" class="lgchev" aria-expanded="' + BKOPEN + '" aria-label="Sportsbooks">' + CHEV + '</button></div>' +
+        (BKOPEN ? BKS.map(function (b) {
+          var k = b[0], o = on(k);
+          return '<div class="lgrow lgbk" data-bk="' + k + '"><span class="lglogo lglogo--' + k + '"><img alt="" src="/ico/books/' + b[2] + '"></span>' +
+            '<span class="lgname">' + b[1] + '</span>' +
+            '<button type="button" class="lgrf' + (busy(k) ? " busy" : "") + '" aria-label="Refresh ' + b[1] + '"' + (o ? "" : " disabled") + '>' + RFI + '</button>' +
+            '<button type="button" class="lgtg' + (o ? " on" : "") + '" role="switch" aria-checked="' + o + '" aria-label="' + b[1] + '"></button></div>';
+        }).join("") : "");
+    }
+    bkList.addEventListener("click", function (e) {
+      var bk = e.target.closest(".lgbk");
+      if (e.target.closest(".lgbkhd")) { BKOPEN = !BKOPEN; bkDraw(); return; }
+      if (!bk) return;
+      var k = bk.dataset.bk;
+      if (e.target.closest(".lgtg") && window._bkSet) { window._bkSet(k, !window._bkOn(k), e); return; }
+      if (e.target.closest(".lgrf") && window._bkRefresh) { window._bkRefresh(k); bkDraw(); }
+    });
+    window._lgBooks = function () { if (!page.hidden) bkDraw(); };
     window._lgSync = function () {
       var on = sport === "leagues";
+      if (on) bkDraw();
       if (on) readCals();
       if (on && page.hidden) draw();
       page.hidden = !on;

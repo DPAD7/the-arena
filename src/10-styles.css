@@ -695,6 +695,29 @@
   .lgstar.on svg { fill: currentColor; }
   .lgstar:active svg { transform: scale(.85); }
   .lgstar.full { opacity: .35; }
+  /* Sportsbooks: its own card under the leagues, folded until opened; each
+     book its logo, its refresh and its switch -- a rounded square, never a
+     pill (Dec 19, 2026) */
+  .lglist + .lglist { margin-top: 14px; }
+  .lgbooks .lgrow { touch-action: manipulation; }
+  .lgbooks .lgbk { padding-left: 8px; }
+  .lgbooks .lgbk .lglogo { border-radius: 10px; overflow: hidden; }
+  .lgbooks .lgbk .lglogo img { max-width: 38px; max-height: 30px; }
+  .lgbooks .lglogo--dk { background: #61b50f; }
+  .lgbooks .lglogo--fan { background: #fff; }
+  .lgbooks .lglogo--czr { background: radial-gradient(120% 140% at 50% 20%, #12453c, #072620); }
+  .lgrf { width: 40px; height: 32px; border-radius: 9px; border: 1px solid rgba(255,255,255,.16); background: #2c2c2e; color: #fff;
+    display: grid; place-items: center; padding: 0; margin-right: 10px; flex: none; cursor: pointer; }
+  .lgrf svg { width: 18px; height: 18px; }
+  .lgrf.busy { color: #e3b341; border-color: #e3b341; }
+  .lgrf.busy svg { animation: lgspin 1s linear infinite; }
+  .lgrf:disabled { opacity: .3; cursor: default; }
+  @keyframes lgspin { to { transform: rotate(360deg); } }
+  .lgtg { width: 52px; height: 32px; border-radius: 9px; background: #3a3a3c; position: relative; flex: none; border: 0; padding: 0; cursor: pointer; }
+  .lgtg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 7px; background: #fff; transition: left .15s; }
+  .lgtg.on { background: #17c257; }
+  .lgtg.on::after { left: 23px; }
+  .lgbooks .lgrow.lgbkhd .lgchev { margin-right: 4px; }
   /* each league drops down to its season: weeks, rounds, bowls, months */
   .lgchev { width: 36px; height: 44px; border-radius: 10px; border: 0; background: none; padding: 0; margin-right: -8px; cursor: pointer;
     display: grid; place-items: center; color: #8e8e93; }
@@ -4587,7 +4610,8 @@
   .nspad button:active { background: rgba(255,255,255,.08); }
   /* the three books, one row of rounded squares in each book's own colour:
      its wordmark, and under it what the slip pays there (Dec 16, 2026) */
-  .bkrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  /* the books he has switched on, side by side, filling the row */
+  .bkrow { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
   .bkrow:empty { display: none; }
   .bk { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0;
     height: 56px; padding: 0 4px; border-radius: 12px; text-decoration: none; color: #fff; -webkit-tap-highlight-color: transparent; }
@@ -5093,6 +5117,11 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .gcard--nba .nbtitle { white-space: nowrap; }
 .gcard--nba .nbml .gmk .nbper { display: none; }
 .gcard--nba .nbn { display: none; }
+/* threes made/attempted: the attempts ride smaller so the chip keeps its width */
+.gcard--v3 .pnum .nval, .nbamore .nbres { white-space: nowrap; }
+.gcard--v3 .pnum .natt, .nbamore .nbres .natt { font-size: 1em; font-weight: inherit; opacity: .7; }
+/* a made/attempts too wide for the chip (10/14) shrinks whole, both numbers alike */
+.gcard--v3 .pnum .nma--long, .nbamore .nbres .nma--long { font-size: .8em; }
 .gcard--nba.gcard--nbalive .gstack .gh2h > button.price, .gcard--nba.gcard--nbalive .gstack .gh2h > .ghost,
 .gcard--nba.gcard--nbalive .gstack .gh2h > .gml { display: none !important; }
 .gcard--nba.gcard--nbalive .nbn { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 34px;

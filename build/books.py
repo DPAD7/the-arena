@@ -830,6 +830,50 @@ def nba_caesars(cz, cards, people, oc_rows, czr, czrev, held, untied):
     return raw
 
 
+# One book's refresh from the Leagues page (site/functions/bookask.js ->
+# .github/workflows/books.yml): only that book, only the slip's legs it is
+# missing, through the same reader and market map, laid over the books.json
+# the site holds. Nothing else in the file moves.
+ASK_BOOK = sys.argv[sys.argv.index("--book") + 1] if "--book" in sys.argv else None
+ASK_LEGS = [x for x in (sys.argv[sys.argv.index("--legs") + 1] if "--legs" in sys.argv else "").split(",") if x]
+
+
+def ask_one(pr, games, fights, cards, person, pins, people):
+    if ASK_BOOK not in ("fan", "czr"):
+        print("books --book: fan or czr, not %r" % ASK_BOOK)
+        return
+    try:
+        out = json.load(open(OUT))
+    except (OSError, ValueError):
+        out = {"czr": {}, "czrev": {}, "fan": {}, "state": STATE}
+    want = [x for x in ASK_LEGS if x not in (out.get(ASK_BOOK) or {})]
+    if not want:
+        print("books --book %s: every leg asked for is already held" % ASK_BOOK)
+        return
+    bp_fan, bp_czr = bettingpros(set(want), board_games(pr, games, fights, cards, person, pins, people))
+    got = {"fan": bp_fan, "czr": bp_czr}[ASK_BOOK]
+    found = {x: got[x] for x in want if x in got}
+    if len(found) < len(want):
+        # Oddschecker answers some runners and not others: asked, never relied on
+        try:
+            oc_fan, oc_czr, _ = oddschecker(set(want))
+            oc = {"fan": oc_fan, "czr": oc_czr}[ASK_BOOK]
+            for x in want:
+                if x not in found and x in oc:
+                    found[x] = oc[x]
+        except Exception as e:
+            print("books --book: Oddschecker failed: %r" % e)
+    for x in want:
+        print("  %s %s %s" % (ASK_BOOK, "found" if x in found else "still missing", x))
+    if not found or DRY:
+        return
+    out.setdefault(ASK_BOOK, {}).update(found)
+    out["at"] = NOW.strftime("%Y-%m-%dT%H:%MZ")
+    with open(OUT, "w") as fh:
+        json.dump(out, fh, separators=(",", ":"), sort_keys=True)
+    print("wrote site/books.json: %d of %d legs found at %s" % (len(found), len(want), ASK_BOOK))
+
+
 def main():
     s = pagefile.read()
     pr = json.load(open(os.path.join(D, "site", "prices.json")))
@@ -864,6 +908,8 @@ def main():
         people = json.load(open(NBA_PEOPLE))
     except (OSError, ValueError):
         people = {}
+    if ASK_BOOK:
+        return ask_one(pr, games, fights, cards, person, pins, people)
     slug = lambda n: re.sub(r"[^a-z0-9]+", "-", whoname.key(n)).strip("-")
     fan, oc_czr, oc_nba = oddschecker(board_ids(pr) | nba_ids(cards),
                                       [OC_NBA + "%s-at-%s" % (slug(g["away"]["full"]), slug(g["home"]["full"])) for g in cards.values()])
