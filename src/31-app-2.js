@@ -781,9 +781,9 @@
   var HOLD_MS = 350, HOLD_SLOP = 8, HOLD_GO = 0.4;
   var HOLD_NOT = ".fturf, .fslots, .pickghost, dialog, .slipbar, .drvg, .cashfab, .cashsheet, " +
                  "#qsearch, input, textarea, .cliprow, .gamerow, #clipstory, #clipshow, #pbsheet, " +
-                 /* a price keeps its own hold (to mark it placed, or in pick
-                    mode to drag it onto a tray), and an NBA name its own (the
-                    room's wheel): the card's hold never starts on them */
+                 /* a price is held in pick mode to drag it onto a tray, and
+                    an NBA name has its own hold (the room's wheel): the
+                    card's hold never starts on them */
                  ".gcard button.price, .gcard--nba .h2hnm, .gcard--nba .nbasel";
   var BIN_HIDE = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" ' +
     'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
@@ -868,7 +868,7 @@
       own(true);
       mute = Infinity;                          /* no tap fires out of a hold */
       /* whatever began under the finger on pointerdown -- the carousel's
-         hold for his games, a price's hold to mark it placed -- is told the
+         hold for his games -- is told the
          pointer went away, so nothing else fires or moves out of this hold */
       try {
         if (H.tg && H.tg.isConnected)
