@@ -96,8 +96,10 @@ def club_of(c):
     return ab if pagefile.named_club(ab) else None
 
 
-def standings(season):
-    """{club: (conference, playoff seed)} off ESPN's standings."""
+def seeding(season):
+    """{ESPN's team id: (conference, playoff seed, ESPN's team record)} off
+       ESPN's standings. The seed is ESPN's own playoffSeed, tiebreaks and
+       all; nothing here works one out."""
     j = get(STAND % season) or {}
     out = {}
     for ch in j.get("children") or []:
@@ -105,8 +107,14 @@ def standings(season):
         for e in (ch.get("standings") or {}).get("entries") or []:
             st = {s.get("name"): s.get("value") for s in e.get("stats") or []}
             seed = st.get("playoffSeed")
-            out[(e.get("team") or {}).get("abbreviation")] = (conf, int(seed) if seed else None)
+            t = e.get("team") or {}
+            out[str(t.get("id"))] = (conf, int(seed) if seed else None, t)
     return out
+
+
+def standings(season):
+    """{club: (conference, playoff seed)} off ESPN's standings."""
+    return {t.get("abbreviation"): (conf, seed) for conf, seed, t in seeding(season).values()}
 
 
 def bracket_feeders(games, seeds):
