@@ -1569,7 +1569,7 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
       return "https://a.espncdn.com/i/teamlogos/" + k + ".png";
     }
     function img(srcs, cls) {
-      return '<img class="favimg ' + (cls || "") + '" alt="" src="' + esc(srcs[0]) + '" data-alt="' + esc(srcs.slice(1).join(" ")) + '">';
+      return '<img class="favimg ' + (cls || "") + '" alt="" loading="lazy" src="' + esc(srcs[0]) + '" data-alt="' + esc(srcs.slice(1).join(" ")) + '">';
     }
     document.addEventListener("error", function (e) {
       var im = e.target;
@@ -1617,7 +1617,7 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
         }).join("") + '</div><div class="favres"></div></div>';
       document.body.appendChild(dlg);
       inp = dlg.querySelector("input"); resEl = dlg.querySelector(".favres");
-      inp.addEventListener("input", function () { clearTimeout(askT); askT = setTimeout(ask, 220); });
+      inp.addEventListener("input", function () { clearTimeout(askT); askT = setTimeout(ask, 90); });
       dlg.querySelector(".favtog").addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return;
         mode = b.dataset.m;
@@ -1636,60 +1636,89 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
     function openAdd() {
       ensureSheet();
       mode = "all"; inp.value = "";
+      favIndex().catch(function () {});
       [].forEach.call(dlg.querySelectorAll(".favtog button"), function (x) { x.setAttribute("aria-selected", String(x.dataset.m === "all")); });
       ask();
       openSheet(dlg);
     }
-    /* the clubs, each from ESPN's own list, with the board's abbreviation:
-       the NFL's and the NBA's are ESPN's; a college club's is the one the
-       board writes (site/cfb_names.json) */
-    var TEAMS = null;
-    function teams() {
-      if (TEAMS) return TEAMS;
-      var one = function (lg, url) {
-        return jget(url).then(function (j) {
-          var ts = (((((j || {}).sports || [{}])[0] || {}).leagues || [{}])[0] || {}).teams || [];
-          return ts.map(function (x) { return x.team; });
+    /* every club and every rostered man, from the one file the board keeps
+       (site/favindex.json, build/fav_index.py): the sheet asks nobody else,
+       so a search works wherever the board does. Read once when the sheet
+       first opens; a read that fails is asked again the next time (Jose,
+       Dec 19, 2026: "Texas" came back "Nothing found" on his iPhone) */
+    var FIX = null;
+    function skey(t) { return norm(String(t || "").replace(/[-\/]/g, " ")).replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim(); }
+    function favIndex() {
+      if (FIX) return FIX;
+      FIX = fetch("favindex.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+        var clubs = [], men = [], abOf = {};
+        (j.clubs || []).forEach(function (c) {
+          abOf[c[0] + ":" + c[1]] = c[4];
+          clubs.push({ k: "t", lg: c[0], id: String(c[1]), n: c[2], ab: c[4], sub: LGNAME[c[0]],
+            s: skey(c[2]), s2: skey(c[3]), abs: [skey(c[4]), skey(c[5])].filter(Boolean) });
         });
-      };
-      TEAMS = Promise.all([
-        one("nfl", "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams"),
-        one("nba", "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams"),
-        one("cfb", "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams?groups=80&limit=400"),
-        jget("cfb_names.json")
-      ]).then(function (a) {
-        var names = a[3] || {}, out = [];
-        [["nfl", a[0]], ["nba", a[1]], ["cfb", a[2]]].forEach(function (p) {
-          p[1].forEach(function (t) {
-            if (!t) return;
-            var ab = t.abbreviation || "";
-            if (p[0] === "cfb") ab = names[t.displayName] || names[t.location] || names[t.shortDisplayName] || ab;
-            out.push({ k: "t", lg: p[0], id: String(t.id), n: t.displayName, ab: ab, sub: LGNAME[p[0]] });
+        ["nfl", "nba", "ufc", "cfb"].forEach(function (lg) {
+          var by = (j.men || {})[lg] || {};
+          Object.keys(by).forEach(function (cid) {
+            var ab = abOf[lg + ":" + cid] || "";
+            by[cid].forEach(function (m) {
+              men.push({ k: "p", lg: lg, id: String(m[0]), n: m[1], s: skey(m[1]),
+                sub: [LGNAME[lg], ab, m[2]].filter(Boolean).join(" \u00b7 ") });
+            });
           });
         });
-        return out;
+        if (!clubs.length) throw 0;
+        return { clubs: clubs, men: men };
       });
-      return TEAMS;
+      FIX.catch(function () { FIX = null; });
+      return FIX;
     }
-    /* the men: every passer the board holds, then ESPN's own search for the
-       rest -- an NFL or college man, a basketball man, a fighter */
+    function teams() { return favIndex().then(function (x) { return x.clubs; }); }
+    /* how well a written thing answers what he typed: 1 it starts with it,
+       2 a word of it does (or every word he typed starts one of its words),
+       3 it holds it anywhere, 4 a word is one letter off ("Texas" finds the
+       Texans); 0 is no. Smaller is nearer. */
+    function near1(a, b) {
+      if (a === b) return true;
+      var la = a.length, lb = b.length, i = 0;
+      if (Math.abs(la - lb) > 1) return false;
+      while (i < la && i < lb && a.charAt(i) === b.charAt(i)) i++;
+      if (la === lb) return a.slice(i + 1) === b.slice(i + 1);
+      return la < lb ? a.slice(i) === b.slice(i + 1) : a.slice(i + 1) === b.slice(i);
+    }
+    function hitOf(s, q, loose) {
+      var at = s.indexOf(q);
+      if (at === 0) return 1;
+      if (at > 0 && s.charAt(at - 1) === " ") return 2;
+      var ws = s.split(" ");
+      if (q.indexOf(" ") > 0 && q.split(" ").every(function (t) { return ws.some(function (w) { return w.indexOf(t) === 0; }); })) return 2;
+      if (at > 0) return 3;
+      if (loose && q.length >= 5 && q.indexOf(" ") < 0 && ws.some(function (w) {
+        return w.length >= q.length - 1 && (near1(q, w.slice(0, q.length)) || near1(q, w.slice(0, q.length + 1)) || near1(q, w.slice(0, q.length - 1)));
+      })) return 4;
+      return 0;
+    }
+    var LGORD = { nfl: 0, nba: 1, cfb: 2, ufc: 3 };
+    function findIn(x, q) {
+      var rank = function (l) {
+        return l.sort(function (a, b) { return a.h - b.h || LGORD[a.f.lg] - LGORD[b.f.lg] || (a.f.n < b.f.n ? -1 : 1); }).map(function (o) { return o.f; });
+      };
+      var ts = [], ms = [];
+      x.clubs.forEach(function (c) {
+        var h = c.abs.indexOf(q) >= 0 ? 1 : Math.min(hitOf(c.s, q, true) || 9, hitOf(c.s2, q, true) || 9);
+        if (h < 9) ts.push({ f: c, h: h });
+      });
+      x.men.forEach(function (m) { var h = hitOf(m.s, q, false); if (h) ms.push({ f: m, h: h }); });
+      if (!ms.length && !ts.length) x.men.forEach(function (m) { if (hitOf(m.s, q, true)) ms.push({ f: m, h: 4 }); });
+      return { t: rank(ts), p: rank(ms) };
+    }
+    /* the passers the board holds, for the sheet before he types */
     function qbMen(lg) {
       return QS.qbs(lg).then(function (qs) {
         return Object.keys(qs || {}).map(function (id) {
           var q = qs[id];
           return { k: "p", lg: lg, id: String(id), n: q.n, sub: q.t + " \u00b7 QB" };
         });
-      });
-    }
-    function espnMen(q) {
-      return jget("https://site.web.api.espn.com/apis/common/v3/search?type=player&limit=14&query=" + encodeURIComponent(q)).then(function (j) {
-        var out = [];
-        ((j && j.items) || []).forEach(function (it) {
-          var lg = it.league === "nfl" ? "nfl" : it.league === "college-football" ? "cfb" : it.league === "nba" ? "nba" : it.sport === "mma" ? "ufc" : "";
-          if (!lg || !it.id) return;
-          out.push({ k: "p", lg: lg, id: String(it.id), n: it.displayName, sub: LGNAME[lg] });
-        });
-        return out;
       });
     }
     function today() {
@@ -1734,7 +1763,7 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
       SHOWN = {};
       var okMode = function (f) { return mode === "all" || f.k === mode; };
       var seq = 0;
-      var draw = function (parts) {
+      var draw = function (parts, found) {
         if (n !== askN) return;
         var html = "", i = 0;
         parts.forEach(function (p) {
@@ -1742,7 +1771,7 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
           if (!rows.length) return;
           html += '<div class="favhd">' + p[0] + '</div>' + rows.map(function (f) { return row(f, i++); }).join("");
         });
-        resEl.innerHTML = html || (q ? '<p class="favnone">Nothing found</p>' : "");
+        resEl.innerHTML = html || (found ? '<p class="favnone">Nothing found</p>' : "");
       };
       if (nq.length < 2) {
         var mine = FV.list.map(function (f) { return Object.assign({ sub: f.k === "t" ? LGNAME[f.lg] : LGNAME[f.lg] }, f); });
@@ -1772,17 +1801,14 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
         });
         return;
       }
-      var local = Promise.all([teams(), qbMen("nfl"), qbMen("cfb")]).then(function (a) {
-        var ts = a[0].filter(function (t) { return norm(t.n).indexOf(nq) >= 0 || norm(t.ab) === nq; });
-        var ms = a[1].concat(a[2]).filter(function (m) { return norm(m.n).indexOf(nq) >= 0; });
-        return ts.concat(ms);
-      });
-      Promise.all([local, mode === "t" ? Promise.resolve([]) : espnMen(q)]).then(function (a) {
-        var seen = {}, out = [];
-        a[0].concat(a[1]).forEach(function (f) { var k = fkey(f); if (!seen[k]) { seen[k] = 1; out.push(f); } });
-        out.sort(function (x, y) { return (norm(y.n).indexOf(nq) === 0) - (norm(x.n).indexOf(nq) === 0); });
-        draw([["Results", out.slice(0, 40)]]);
-      });
+      /* what he typed, against the whole index, here on the phone. Until
+         the index is in, the sheet stays as it is: never "Nothing found"
+         for a list that has not been read yet */
+      var sq = skey(q);
+      favIndex().then(function (x) {
+        var got = findIn(x, sq);
+        draw([["Teams", got.t.slice(0, 40)], ["Players", got.p.slice(0, 80)]], true);
+      }).catch(function () {});
     }
 
     /* ---- the page ---- */
@@ -2131,7 +2157,7 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
             cols.map(function (c, ci) { return '<td class="ql-n">' + esc(x.s[ci]) + '</td>'; }).join("") + '</tr>',
             x: finalX(lgk, footGidByDate(lgk, e)) };
         });
-        return {
+        var own = {
           ent: { n: at.displayName || f.n }, name: at.displayName || f.n,
           sub: [team, at.position && at.position.abbreviation].filter(Boolean).join(" \u00b7 "),
           sum: [[w + "-" + l, "Record"]].concat(sums.slice(0, 3)),
@@ -2139,6 +2165,18 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
           head: "<th>Date</th><th>Result</th><th>Opp</th>" + cols.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join(""),
           rows: rows, tcls: "favt--log"
         };
+        /* a man ESPN keeps no line for (a guard, a tackle, a long snapper)
+           has played every game his club has: his page is the club's games
+           under his own name and face, not "0-0" (Dec 19, 2026) */
+        if (all.length || !at.team || !at.team.id) return own;
+        return favIndex().then(function (x) {
+          var c = x.clubs.filter(function (t) { return t.lg === f.lg && t.id === String(at.team.id); })[0];
+          return c ? modelTeam(c) : null;
+        }).then(function (m) {
+          if (!m || !m.rows.length) return own;
+          m.ent = own.ent; m.name = own.name; m.sub = own.sub; m.after = null;
+          return m;
+        }).catch(function () { return own; });
       });
     }
     function footGidByDate(lg, e) {

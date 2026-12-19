@@ -445,10 +445,13 @@ def sweeps_due(seen):
 FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "nba_final.py", "kicks.py", "news.py", "wire.py", "depth.py", "starters.py",
         "dk_sitemap.py", "dk_people.py", "ledger.py", "alt_ptd.py", "mma_year.py", "fill_week.py",
         "nba_cards.py", "dk_promos.py", "cfb_ml.py", "close_prices.py", "keep_prices.py", "fill_fights.py", "dk_kicks.py", "dk_settle.py", "books.py", "boxing.py", "posters.py",
-        "alerts.py", "lineups.py", "qbwire.py", "anim_rebuild.py", "guard.py", "qb_search.py",
+        "alerts.py", "lineups.py", "qbwire.py", "anim_rebuild.py", "guard.py", "qb_search.py", "fav_index.py",
         "qb_clips.py", "ask_fold.py", "networks.py", "birthdays.py", "faces.py", "mirror.py", "face_frame.py",
         "records_mma.py", "ufc_records.py", "bfo_odds.py", "h2h_week.py", "nfl_reads.py",
         "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_bp_prices.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "ticket.py", "log_reads.py", "covered.py")
+# fav_index.py writes site/favindex.json, every club and rostered man for the
+# Add favorites sheet; it reads ESPN once a day and does nothing on the other
+# sweeps (Dec 19, 2026)
 # (out of the list, Oct 12, 2026: score_watch.py -- SCORE_WATCH is off on the
 # page, so what it wrote was never drawn; ptd10.py -- it wrote only a picks
 # note into the gitignored notes/, against the standing no-picks order)
