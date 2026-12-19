@@ -1,5 +1,5 @@
 {
-"at": "2026-12-19T01:15Z",
+"at": "2026-12-19T02:13Z",
 "games": [
 "401910145",
 "401910146",
@@ -3142,6 +3142,30 @@ null,
 null,
 "off the report",
 ""
+],
+[
+"2026-12-19T02:13Z",
+"4433287",
+null,
+"questionable",
+"score",
+"Concussion"
+],
+[
+"2026-12-19T02:13Z",
+"3907498",
+null,
+"questionable",
+"score",
+"Undisclosed"
+],
+[
+"2026-12-19T02:13Z",
+"5106040",
+null,
+"available",
+"nba",
+""
 ]
 ],
 "men": {
@@ -3177,6 +3201,17 @@ null,
 "src": "nba",
 "st": "available",
 "why": "Injury/Illness - Right Thumb Splint"
+},
+"3907498": {
+"all": {
+"espn": "questionable",
+"score": "questionable"
+},
+"club": "LAL",
+"grp": "other",
+"src": "score",
+"st": "questionable",
+"why": "Undisclosed"
 },
 "3936099": {
 "all": {
@@ -3238,6 +3273,7 @@ null,
 },
 "4278078": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3280,6 +3316,17 @@ null,
 "src": "espn",
 "st": "out",
 "why": "Right Ankle Sprain"
+},
+"4433287": {
+"all": {
+"espn": "questionable",
+"score": "questionable"
+},
+"club": "CHA",
+"grp": "other",
+"src": "score",
+"st": "questionable",
+"why": "Concussion"
 },
 "4566434": {
 "all": {
@@ -3327,6 +3374,7 @@ null,
 },
 "4683688": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3440,6 +3488,7 @@ null,
 },
 "5095151": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3461,6 +3510,7 @@ null,
 },
 "5105806": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3470,6 +3520,16 @@ null,
 "src": "nba",
 "st": "out",
 "why": "Injury/Illness - Right Knee Sprain"
+},
+"5106040": {
+"all": {
+"dk": "questionable"
+},
+"club": "DAL",
+"grp": "ankle",
+"src": "nba",
+"st": "available",
+"why": ""
 },
 "5107251": {
 "all": {
@@ -3484,6 +3544,7 @@ null,
 },
 "5148538": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "doubtful",
 "score": "questionable"
@@ -3519,6 +3580,7 @@ null,
 },
 "5242496": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3530,6 +3592,7 @@ null,
 },
 "5279129": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "questionable",
 "score": "questionable"
@@ -3542,6 +3605,7 @@ null,
 },
 "6442": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3566,15 +3630,15 @@ null,
 }
 },
 "n": {
-"dk": 0,
-"espn": 109,
+"dk": 9,
+"espn": 117,
 "nba": 21,
-"score": 32,
+"score": 34,
 "start": 0
 },
 "rec": {},
-"report": "2026-12-18_08_15PM",
-"sig": "df22e501fd27776460294e4ed76ff1d5ec88c88b",
+"report": "2026-12-18_09_00PM",
+"sig": "d6f5f4cc363b149ffe86826ba96d1aa54648a1aa",
 "start": {},
 "untied": [
 "Aaron Wiggins|ORL",
