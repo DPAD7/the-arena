@@ -268,6 +268,44 @@ def espn_side(G, s, T, ros, pts, old, faces, t0):
         G["players"][s].append(p)
 
 
+def checked_in(gid, G, faces):
+    """A game under way: every man ESPN's box score has checked in joins his
+       side, starters first and the bench after, each with his season line and
+       whatever prices he was drawn with (none for a man DraftKings never
+       priced). A man who did not play is not added."""
+    j = get(SITE + "/summary?event=" + gid) or {}
+    ab = {G["away"]["ab"]: "away", G["home"]["ab"]: "home"}
+    box = {}
+    for t in (j.get("boxscore") or {}).get("players", []):
+        s = ab.get((t.get("team") or {}).get("abbreviation"))
+        if not s:
+            continue
+        for st in t.get("statistics", [])[:1]:
+            for a in st.get("athletes", []):
+                if a.get("didNotPlay") or not a.get("stats"):
+                    continue
+                box.setdefault(s, []).append((str(a["athlete"]["id"]), bool(a.get("starter")), a["athlete"]))
+    for s, men in box.items():
+        have = {p["id"] for p in G["players"][s]}
+        fresh = [m for m in men if m[0] not in have]
+        with ThreadPoolExecutor(8) as ex:
+            lines = dict(zip([m[0] for m in fresh], ex.map(lambda m: season(m[0]), fresh)))
+        for pid, _, a in fresh:
+            sl = lines.get(pid)
+            if not sl:
+                continue
+            nm = a.get("displayName") or ""
+            p = dict({"id": pid, "name": nm, "last": a.get("lastName") or nm.split()[-1],
+                      "pos": (a.get("position") or {}).get("abbreviation", ""), "inj": ""}, **sl)
+            p["dk"] = {}
+            f = face(pid, faces)
+            if f:
+                p["f"] = f
+            G["players"][s].append(p)
+        five = {pid for pid, st, _ in men if st}
+        G["players"][s].sort(key=lambda p: p["id"] not in five)  # stable: the bench keeps its order
+
+
 def main():
     people = json.load(open(PEOPLE)) if os.path.exists(PEOPLE) else {}
     faces = json.load(open(FACES)) if os.path.exists(FACES) else {}
@@ -295,6 +333,8 @@ def main():
         # a game under way or over keeps what it was drawn with
         if g["state"] != "pre" and g["id"] in old:
             out[g["id"]] = old[g["id"]]
+            if g["state"] == "in":
+                checked_in(g["id"], out[g["id"]], faces)
             continue
         A, H = g["away"], g["home"]
         t0 = dt.datetime.fromisoformat(g["when"].replace("Z", "+00:00"))
