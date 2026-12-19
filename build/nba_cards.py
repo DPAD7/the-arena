@@ -268,7 +268,7 @@ def espn_side(G, s, T, ros, pts, old, faces, t0):
         G["players"][s].append(p)
 
 
-def checked_in(gid, G, faces):
+def checked_in(gid, G, faces, ros):
     """A game under way: every man ESPN's box score has checked in joins his
        side, starters first and the bench after, each with his season line and
        whatever prices he was drawn with (none for a man DraftKings never
@@ -282,10 +282,22 @@ def checked_in(gid, G, faces):
             continue
         for st in t.get("statistics", [])[:1]:
             for a in st.get("athletes", []):
-                if a.get("didNotPlay") or not a.get("stats"):
+                st0 = bool(a.get("starter"))
+                try:
+                    mins = float((a.get("stats") or ["0"])[0] or 0)
+                except ValueError:
+                    mins = 0
+                # the bench shows once he has checked in: minutes on the box
+                if a.get("didNotPlay") or not (st0 or mins > 0):
                     continue
-                box.setdefault(s, []).append((str(a["athlete"]["id"]), bool(a.get("starter")), a["athlete"]))
+                box.setdefault(s, []).append((str(a["athlete"]["id"]), st0, a["athlete"]))
     for s, men in box.items():
+        on = {m[0] for m in men}
+        G["players"][s] = [p for p in G["players"][s] if p["id"] in on]
+        rid = {m["id"]: m for m in ros.get(G[s]["id"], [])}
+        for p in G["players"][s]:
+            if p["id"] in rid:
+                p.update({k: rid[p["id"]][k] for k in ("name", "last", "pos")})
         have = {p["id"] for p in G["players"][s]}
         fresh = [m for m in men if m[0] not in have]
         with ThreadPoolExecutor(8) as ex:
@@ -294,9 +306,10 @@ def checked_in(gid, G, faces):
             sl = lines.get(pid)
             if not sl:
                 continue
-            nm = a.get("displayName") or ""
-            p = dict({"id": pid, "name": nm, "last": a.get("lastName") or nm.split()[-1],
-                      "pos": (a.get("position") or {}).get("abbreviation", ""), "inj": ""}, **sl)
+            man = [m for m in ros.get(G[s]["id"], []) if m["id"] == pid]
+            if not man:
+                continue                 # his club's roster names him, never the box line
+            p = dict(man[0], inj="", **sl)
             p["dk"] = {}
             f = face(pid, faces)
             if f:
@@ -322,6 +335,11 @@ def main():
             old = {}
     out, untied = {}, []
     pts = ppg()
+    NEWS = os.path.join(D, "data", "nba_news.json")
+    try:
+        start = set(str(k) for k in (json.load(open(NEWS)).get("start") or {}))
+    except (OSError, ValueError):
+        start = set()
     teams = {}
     for g in games:
         for s in ("away", "home"):
@@ -334,7 +352,7 @@ def main():
         if g["state"] != "pre" and g["id"] in old:
             out[g["id"]] = old[g["id"]]
             if g["state"] == "in":
-                checked_in(g["id"], out[g["id"]], faces)
+                checked_in(g["id"], out[g["id"]], faces, ros)
             continue
         A, H = g["away"], g["home"]
         t0 = dt.datetime.fromisoformat(g["when"].replace("Z", "+00:00"))
@@ -458,6 +476,11 @@ def main():
             # the man with the most of DraftKings' markets on him first, his
             # points ladder reaching highest breaking a tie
             G["players"][s].sort(key=lambda p: (-len(p["dk"]), -max([int(x) for x in p["dk"].get("pts", {})] or [0]), -p["pts"]))
+            # before the tip, the starting five only: NBA.com's lineup when it
+            # is posted, else the five DraftKings prices most; the bench joins
+            # once he checks in (checked_in) (Jose, Dec 18, 2026)
+            five = [p for p in G["players"][s] if p["id"] in start]
+            G["players"][s] = five or G["players"][s][:ESPN_MEN]
             # DraftKings up with nobody priced on this side yet: ESPN's men
             if not G["players"][s]:
                 espn_side(G, s, A if s == "away" else H, ros, pts, old.get(g["id"]), faces, t0)
