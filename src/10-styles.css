@@ -4364,7 +4364,23 @@
      or been decided, whichever path marked it (Jose, Oct 13, 2026) */
   /* the ticket steps aside while the game or bout is on, and comes back
      once it is over, when the prices that paid go green (Dec 16, 2026) */
-  .gcard.live .gpick, .gcard[data-espn].locked:not(.done) .gtix { display: none !important; }
+  /* the ticket stays on while it is live too, every sport (Jose, Dec 18, 2026) */
+  /* one header order on every card, pregame and live alike: LIVE, the play
+     mark, the trend, the bars, the ticket (Jose, Dec 18, 2026). Order, not
+     DOM position, because four paths move these marks in and out of the row. */
+  .gtop > .glive, .glivebar > .glive { order: 1; }
+  .gtop > .glivebar, .gtop > .gwatch, .glivebar > .gwatch { order: 2; }
+  .gtop > .gtrend { order: 3; }
+  .gtop > .gstatsbtn { order: 4; }
+  .gtop > .gtix { order: 5; }
+  /* a full live row (LIVE and the ticket both on) is five marks: drawn a
+     little tighter so the ticket fits inside the middle column */
+  .gtop:has(> .glive):has(> .gtix) { gap: 2px !important; padding: 2px 3px !important; }
+  .gtop:has(> .glive):has(> .gtix) > .glivebar:empty { display: none; }
+  .gtop:has(> .glive):has(> .gtix) > .glive { width: 28px !important; }
+  .gtop:has(> .glive):has(> .gtix) > .gtrend { width: 22px; min-width: 0; padding: 0; }
+  .gtop:has(> .glive):has(> .gtix) > .gtrend svg { width: 20px; height: 20px; }
+  .gtop:has(> .glive):has(> .gtix) > .gtix { width: 20px !important; }
   .gtix { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 26px; padding: 0; border: 0;
     background: none; cursor: pointer; flex: none; }
   .gtix img { width: 15px; height: auto; display: block; }
@@ -5072,10 +5088,6 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .gcard--nba .gside::before, .gcard--nba .gside::after { pointer-events: none; }
 .gcard--nba .gside .h2hside, .gcard--nba .gside .gtrav { z-index: 4; }
 .gcard--nba .nbtitle { white-space: nowrap; }
-.gcard--nba .gtop .glive, .gcard--nba .gtop .gwatch { order: 1; } .gcard--nba .gtop .gtrend { order: 2; }
-.gcard--nba .gtop .gstatsbtn { order: 3; } .gcard--nba .gtop .gtix { order: 4; }
-/* the ticket is a pregame thing, as on the NFL card: gone once it tips */
-.gcard--nba.gcard--nbalive .gtop .gtix { display: none; }
 .gcard--nba .nbml .gmk .nbper { display: none; }
 .gcard--nba .nbn { display: none; }
 .gcard--nba.gcard--nbalive .gstack .gh2h > button.price, .gcard--nba.gcard--nbalive .gstack .gh2h > .ghost,
