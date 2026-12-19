@@ -53,7 +53,7 @@
    "home": "GB",
    "pick": "GB",
    "model": 85,
-   "book": 87,
+   "book": 86,
    "bookpick": "GB",
    "agree": true,
    "won": 83,
@@ -273,7 +273,7 @@
    "home": "CAR",
    "pick": "CIN",
    "model": 59,
-   "book": 63,
+   "book": 62,
    "bookpick": "CIN",
    "agree": true,
    "won": 61,
@@ -444,6 +444,94 @@
    "kick": "2026-12-25T18:00Z"
   },
   {
+   "gid": "401873148",
+   "away": "ARI",
+   "home": "NO",
+   "pick": "NO",
+   "model": 63,
+   "book": 61,
+   "bookpick": "NO",
+   "agree": true,
+   "won": 67,
+   "n": 78,
+   "call": "lean",
+   "rank": 5,
+   "why": [
+    "Points allowed per game: NO 27.8, ARI 29.8",
+    "Points per game: NO 21.5, ARI 19.0",
+    "Passing offense (EPA): NO +0.03, ARI -0.08",
+    "Last 3 games, point margin: NO -13.3, ARI -12.0"
+   ],
+   "week": 16,
+   "kick": "2026-12-27T18:00Z"
+  },
+  {
+   "gid": "401873151",
+   "away": "NE",
+   "home": "NYJ",
+   "pick": "NYJ",
+   "model": 64,
+   "book": 56,
+   "bookpick": "NYJ",
+   "agree": true,
+   "won": 66,
+   "n": 61,
+   "call": "lean",
+   "rank": 6,
+   "why": [
+    "NE is starting a backup QB",
+    "QB play (EPA per dropback): NYJ +0.04, NE -0.17",
+    "Last 3 games, point margin: NYJ +4.0, NE +8.7",
+    "Turnovers per game: NYJ 0.8, NE 1.8"
+   ],
+   "week": 16,
+   "kick": "2026-12-27T18:00Z"
+  },
+  {
+   "gid": "401873146",
+   "away": "TB",
+   "home": "ATL",
+   "pick": "TB",
+   "model": 68,
+   "book": 63,
+   "bookpick": "TB",
+   "agree": true,
+   "won": 64,
+   "n": 64,
+   "call": "lean",
+   "rank": 7,
+   "why": [
+    "ATL is starting a backup QB",
+    "Last 3 games, win %: TB 67%, ATL 0%",
+    "Points per game: TB 22.8, ATL 18.5",
+    "Points allowed per game: TB 22.4, ATL 25.6"
+   ],
+   "week": 16,
+   "kick": "2026-12-27T18:00Z"
+  },
+  {
+   "gid": "401873150",
+   "away": "LAC",
+   "home": "MIA",
+   "pick": "LAC",
+   "model": 65,
+   "book": 63,
+   "bookpick": "LAC",
+   "agree": true,
+   "won": 64,
+   "n": 64,
+   "call": "lean",
+   "rank": 8,
+   "why": [
+    "MIA is starting a backup QB",
+    "QB play (EPA per dropback): LAC -0.05, MIA -0.22",
+    "Points per game: LAC 18.0, MIA 15.5",
+    "Last 3 games, win %: LAC 33%, MIA 0%"
+   ],
+   "week": 16,
+   "kick": "2026-12-27T18:00Z"
+  },
+  {
    "gid": "401873143",
    "away": "LAR",
    "home": "SEA",
@@ -455,7 +543,7 @@
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 5,
+   "rank": 9,
    "why": [
     "Points allowed per game: SEA 16.5, LAR 18.8",
     "Last 3 games, win %: SEA 67%, LAR 33%",
@@ -477,7 +565,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 6,
+   "rank": 10,
    "why": [
     "Points per game: BUF 30.0, DEN 23.5",
     "QB play (EPA per dropback): BUF +0.10, DEN +0.01",
@@ -486,6 +574,50 @@
    ],
    "week": 16,
    "kick": "2026-12-25T21:30Z"
+  },
+  {
+   "gid": "401873149",
+   "away": "CLE",
+   "home": "BAL",
+   "pick": "CLE",
+   "model": 51,
+   "book": 54,
+   "bookpick": "BAL",
+   "agree": false,
+   "won": 40,
+   "n": 149,
+   "call": null,
+   "rank": 11,
+   "why": [
+    "Points allowed per game: CLE 19.9, BAL 27.2",
+    "Last 3 games, win %: CLE 67%, BAL 0%",
+    "Win % this season: CLE 62%, BAL 31%",
+    "Turnovers per game: CLE 1.0, BAL 1.4"
+   ],
+   "week": 16,
+   "kick": "2026-12-27T18:00Z"
+  },
+  {
+   "gid": "401873144",
+   "away": "CAR",
+   "home": "PIT",
+   "pick": "CAR",
+   "model": 50,
+   "book": 54,
+   "bookpick": "PIT",
+   "agree": false,
+   "won": 40,
+   "n": 149,
+   "call": null,
+   "rank": 12,
+   "why": [
+    "Points per game: CAR 27.8, PIT 20.2",
+    "PIT is starting a backup QB",
+    "Pass defense, EPA allowed: CAR +0.11, PIT -0.01",
+    "Defense, EPA allowed per play: CAR +0.05, PIT -0.03"
+   ],
+   "week": 16,
+   "kick": "2026-12-27T18:00Z"
   }
  ]
 }
