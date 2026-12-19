@@ -1925,41 +1925,60 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
        what the career sheet and ESPN keep -- his closing line where the record
        has one, the empty slot where it has none, settled as FINAL */
     var RHF = null;
-    function oldOdds(me, opp, ord) {
+    function oldOdds(me, opp, ord, dstr) {
       if (!RHF) RHF = jget("ufc_records.json");
-      return RHF.then(function (all) {
-        var x = all && all[me.id], out = "";
+      /* the price printed on a man's own record row against the other, by the
+         fight's date, else by how many times they have met */
+      var rowOdd = function (all, mine, his, oo, hisName) {
+        var x = all && all[mine];
         if (!x || !x.rows) return "";
-        var doc = new DOMParser().parseFromString("<div>" + x.rows + "</div>", "text/html"), n = 0;
+        var doc = new DOMParser().parseFromString("<div>" + x.rows + "</div>", "text/html"), n = 0, byDay = "", byOrd = "";
         [].forEach.call(doc.querySelectorAll(".rh-r"), function (r) {
-          var im = r.querySelector(".rh-fc"), od = r.querySelector(".rh-od");
-          if (out || !im || !od) return;
-          var m = /(\d+)\.png/.exec(im.getAttribute("src") || "");
-          if (m && m[1] === String(opp.id)) { if (n++ === ord) out = od.textContent.trim(); }
+          var im = r.querySelector(".rh-fc"), od = r.querySelector(".rh-od"), sm = r.querySelector("small");
+          if (!od) return;
+          var m = im && /(\d+)\.png/.exec(im.getAttribute("src") || "");
+          /* a man with no face file has an empty box in the row: he is known by the name */
+          var nmDiv = r.querySelector(".rh-o > div");
+          if (m ? m[1] !== String(his) : !(hisName && nmDiv && (nmDiv.textContent || "").indexOf(hisName) === 0)) return;
+          var t = oo ? (od.getAttribute("data-oo") || "") : od.textContent.trim();
+          if (sm && dstr && (sm.textContent || "").indexOf(dstr) >= 0 && !byDay) byDay = t;
+          if (n++ === ord && !byOrd) byOrd = t;
         });
+        var out = byDay || byOrd;
         return /^[+\-\u2212]\d+$/.test(out) ? out.replace("\u2212", "-") : "";
-      }).catch(function () { return ""; });
+      };
+      return RHF.then(function (all) {
+        return [rowOdd(all, me.id, opp.id, 0, opp.displayName), rowOdd(all, opp.id, me.id, 0, me.displayName || "") || rowOdd(all, me.id, opp.id, 1, opp.displayName)];
+      }).catch(function () { return ["", ""]; });
     }
     var OLDN = {};
     function oldFight(o) {
       var x = o.fx, me = o.me, op = x.opponent || {}, st = x.status || {}, res = st.result || {};
       var key = x.cid + ":" + me.id;
       var seen = 0;
-      return oldOdds(me, op, 0).then(function (odds) {
-        var rowT = ["", x.cid, x.gameDate, o.myName, String(me.id), op.displayName || "", String(op.id || ""), "", odds || "", "", "", "", "", ""];
+      var dt = new Date(x.gameDate), dstr = dt.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }) +
+        " '" + dt.toLocaleDateString("en-US", { year: "2-digit", timeZone: "America/New_York" });
+      var cfetch = jget("https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/" + x.eid + "/competitions/" + x.cid).catch(function () { return null; });
+      return Promise.all([oldOdds(me, op, 0, dstr), cfetch]).then(function (got) {
+        var odds = got[0], cj = got[1] || {};
+        var wcl = String(((cj.type || {}).text) || "").replace(/\s*title( fight)?\b/i, "").replace(/^\s*(ufc|interim)\s+/i, "").trim();
+        var rowT = ["", x.cid, x.gameDate, o.myName, String(me.id), op.displayName || "", String(op.id || ""), wcl, odds[0] || "", "", odds[1] || "", "", "", ""];
         var html = fightFrame(rowT);
         var card = nodeFor("old:" + key, html);
         card.hidden = false;
         card.dataset.event = x.eid || "";
         var host = document.createElement("div"); host.className = "favcard";
         host.appendChild(card); document.body.appendChild(host);
-        var how = /^Dec/.test(res.displayName || "") ? "Decision" : String(res.displayName || "").split(" - ")[0];
+        var rn = String(res.displayName || ""), hp = rn.split(" - ");
+        var how = /^Dec/.test(rn) ? (/unanim/i.test(rn) ? "Unanimous Decision" : /split/i.test(rn) ? "Split Decision" : /major/i.test(rn) ? "Majority Decision" : "Decision") : hp[0];
         var comp = { id: x.cid, status: { clock: 0, displayClock: st.displayClock || "", period: st.period || 0,
             type: { id: "3", name: "STATUS_FINAL", state: "post", completed: true, description: "Final", detail: "Final", shortDetail: "Final" } },
           competitors: [{ id: String(me.id), winner: x.gameResult === "W", athlete: { displayName: o.myName } },
                         { id: String(op.id || ""), winner: x.gameResult === "L", athlete: { displayName: op.displayName || "" } }],
+          format: cj.format || undefined,
           how: { type: how, round: st.period || 0, time: st.displayClock || "", scorecard: "" } };
         try {
+          paintCard(card);
           paintSides(card); lockOne(card); seatEye(card); nameUnder(card);
           settleBoutCard(card, comp);
           card.dataset.settledBout = "1";

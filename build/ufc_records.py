@@ -177,6 +177,17 @@ def page_for(name, opps):
     return best["page_url"]
 
 
+def opp_odds(me, opp, d):
+    """the other man's own closing line for the same fight, off his page"""
+    for p in BYNAME.get(nz(opp)) or []:
+        for r in FBY.get(p["page_url"], []):
+            if nz(r["opponent"]) == nz(me) and abs((date.fromisoformat(r["date"]) - date.fromisoformat(d)).days) <= 1:
+                o = num(r.get("odds"))
+                if o is not None:
+                    return "%+d" % o
+    return ""
+
+
 def lbs(div):
     m = re.match(r"(\d+)\s*lbs", div or "")
     return int(m.group(1)) if m else None
@@ -285,11 +296,13 @@ def build(name, eid, opps):
             if r["result"] == "loss" and o <= -200: up = '<span class="rh-tg rh-dn">UPSET LOSS</span>'
         if r["pr"] == "UFC":
             up += note_tags(note(r["date"], name))
+        oo = opp_odds(name, r["opponent"], r["date"])
         rd = (" R%s" % r["round"]) if (r.get("round") or "").strip() else ""
         when = datetime.fromisoformat(r["date"]).strftime("%b %-d '%y")
         rows += ('<div class="rh-r"><b class="%s">%s</b><div class="rh-o"><div>%s%s<span class="rh-tg">%s</span>%s%s</div>'
-                 '<small>%s%s%s</small></div><div class="rh-od">%s</div></div>') % (
-            cls, lt, face(r["opponent"]), esc(r["opponent"]), r["pr"], ti, up, (m + rd + t + " · ") if (m + rd + t).strip() else "", when, rk, od)
+                 '<small>%s%s%s</small></div><div class="rh-od"%s>%s</div></div>') % (
+            cls, lt, face(r["opponent"]), esc(r["opponent"]), r["pr"], ti, up, (m + rd + t + " · ") if (m + rd + t).strip() else "", when, rk,
+            (' data-oo="%s"' % oo) if oo else "", od)
 
     rec = "%d-%d" % (W, L) + ("-%d" % Dr if Dr else "") + (" (%d NC)" % NC if NC else "")
     lo = [r for r in g if r["result"] == "loss"]
