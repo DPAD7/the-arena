@@ -1,0 +1,100 @@
+{
+  "_about": [
+    "Every market the board prices, per sport: what DraftKings calls it (the board's own leg), what Fanatics and Caesars call the same bet, and how a line maps onto the board's rung.",
+    "build/books.py reads this. 'bp' lists the BettingPros markets that carry the bet for Fanatics (book 14) and Caesars (book 13); each entry's 'pick' says how a selection lands on a board leg:",
+    "  side    the selection is a club or a fighter: club by BettingPros' home/visitor, fighter by whoname within the bout's two men",
+    "  over    the offer is one man's; Over n.5 at that book's own line is the board's (n+1)+ rung (an integer line is skipped: it can push)",
+    "  yes     the offer is one man's; its Yes is the board's leg",
+    "  name    each selection is one man; the board's rung is the entry's 'rung'",
+    "  method  each selection is one fighter's way to win: 'sel' maps BettingPros' selection to the board key, the man to the side",
+    "  fight   each selection is the fight's own (no man): 'sel' maps it to the board key",
+    "The game is tied by DraftKings' event in BettingPros' DraftKings link (site/dkevents.json, nba_cards dk), else by both clubs and the hour; a bout by both men and the day. A man is tied within the game's own two sides only (whoname; college by the register's id), and where a name fits both sides neither takes it.",
+    "A new market or sport is one entry here."
+  ],
+  "nfl": {
+    "bp_sport": "NFL", "days": 9,
+    "markets": {
+      "ml":  {"dk": "Moneyline", "fan": "Moneyline", "czr": "Money Line",
+              "bp": [{"id": 1, "pick": "side"}]},
+      "ptd": {"dk": "<man> Passing Touchdowns, N+ (milestone ladder)", "fan": "Player Passing Touchdowns, Over N-0.5",
+              "czr": "<man> - Passing Touchdowns, N+ (Passing tab); Over N-0.5 (player props)",
+              "bp": [{"id": 102, "pick": "over"}]},
+      "atd": {"dk": "Anytime Touchdown Scorer (1+), 2+ Touchdowns, 3+ Touchdowns", "fan": "Anytime Touchdown Scorer",
+              "czr": "Player to Score a Touchdown / Player to Score 2+ Touchdowns / Player to Score 3+ Touchdowns",
+              "bp": [{"id": 78, "pick": "name", "rung": 1}, {"id": 334, "pick": "over"}]},
+      "h2h": {"dk": "Passer head to head (DraftKings' own pairing of the two passers)", "fan": null, "czr": null,
+              "bp": [], "note": "a pairing DraftKings builds; neither other book posts the two passers against each other"}
+    }
+  },
+  "ncaaf": {
+    "bp_sport": "NCAAF", "days": 9,
+    "markets": {
+      "ml":  {"dk": "Moneyline", "fan": "Moneyline", "czr": "Money Line",
+              "bp": [{"id": 198, "pick": "side"}]},
+      "ptd": {"dk": "<man> Passing Touchdowns, N+", "fan": "Player Passing Touchdowns, Over N-0.5",
+              "czr": "<man> - Passing Touchdowns, N+; Over N-0.5",
+              "bp": [{"id": 441, "pick": "over"}]},
+      "atd": {"dk": "Anytime Touchdown Scorer (1+), 2+, 3+", "fan": "Anytime Touchdown Scorer",
+              "czr": "Player to Score a Touchdown / 2+ / 3+",
+              "bp": [{"id": 446, "pick": "name", "rung": 1}]},
+      "h2h": {"dk": "Passer head to head", "fan": null, "czr": null, "bp": [],
+              "note": "a pairing DraftKings builds; neither other book posts it"}
+    }
+  },
+  "nba": {
+    "bp_sport": "NBA", "days": 2,
+    "markets": {
+      "ml":  {"dk": "Moneyline", "fan": "Moneyline", "czr": "Money Line", "bp": [{"id": 127, "pick": "side"}]},
+      "pts": {"dk": "<man> Points, N+", "fan": "Player Points, Over N-0.5", "czr": "<man> - Points, N+; Total Points Over N-0.5",
+              "bp": [{"id": 156, "pick": "over"}]},
+      "reb": {"dk": "<man> Rebounds, N+", "fan": "Player Rebounds, Over N-0.5", "czr": "<man> - Rebounds, N+; Total Rebounds Over N-0.5",
+              "bp": [{"id": 157, "pick": "over"}]},
+      "ast": {"dk": "<man> Assists, N+", "fan": "Player Assists, Over N-0.5", "czr": "<man> - Assists, N+; Total Assists Over N-0.5",
+              "bp": [{"id": 151, "pick": "over"}]},
+      "tpm": {"dk": "<man> Threes Made, N+", "fan": "Player Threes Made, Over N-0.5", "czr": "<man> - Threes Made, N+; Total Threes Over N-0.5",
+              "bp": [{"id": 162, "pick": "over"}]},
+      "pra": {"dk": "<man> Pts + Reb + Ast, N+", "fan": "Player Points + Rebounds + Assists, Over N-0.5", "czr": "<man> - Points + Assists + Rebounds, N+",
+              "bp": [{"id": 338, "pick": "over"}]},
+      "pr":  {"dk": "<man> Pts + Reb, N+", "fan": "Player Points + Rebounds, Over N-0.5", "czr": "<man> - Points + Rebounds, N+",
+              "bp": [{"id": 336, "pick": "over"}]},
+      "pa":  {"dk": "<man> Pts + Ast, N+", "fan": "Player Points + Assists, Over N-0.5", "czr": "<man> - Points + Assists, N+",
+              "bp": [{"id": 335, "pick": "over"}]},
+      "ra":  {"dk": "<man> Reb + Ast, N+", "fan": "Player Rebounds + Assists, Over N-0.5", "czr": "<man> - Rebounds + Assists, N+",
+              "bp": [{"id": 337, "pick": "over"}]},
+      "stl": {"dk": "<man> Steals, N+", "fan": "Player Steals, Over N-0.5", "czr": "<man> - Steals, N+", "bp": [{"id": 160, "pick": "over"}]},
+      "blk": {"dk": "<man> Blocks, N+", "fan": "Player Blocks, Over N-0.5", "czr": "<man> - Blocks, N+", "bp": [{"id": 152, "pick": "over"}]},
+      "dd":  {"dk": "<man> Double-Double, Yes", "fan": "Player To Record A Double Double, Yes", "czr": "Player to Score a Double Double",
+              "bp": [{"id": 136, "pick": "yes"}]},
+      "td":  {"dk": "<man> Triple-Double, Yes", "fan": "Player To Record A Triple Double, Yes", "czr": "Player to Score a Triple Double",
+              "bp": [], "note": "BettingPros lists no triple-double market; Caesars' own reader (nba_caesars) fills it where it answers"},
+      "h2h": {"dk": "Most Points / Rebounds / Assists / Three Pointers H2H ML (DraftKings' pairing of two men)", "fan": null, "czr": null, "bp": [],
+              "note": "a pairing DraftKings builds; BettingPros' most-points (147) is the whole game's top scorer, another bet"},
+      "combo": {"dk": "Two men's combined points, N+ (DraftKings' pairing)", "fan": null, "czr": null, "bp": [],
+                "note": "a pairing DraftKings builds"}
+    }
+  },
+  "ufc": {
+    "bp_sport": "UFC", "days": 9,
+    "markets": {
+      "ml":  {"dk": "Moneyline", "fan": "Fight Winner", "czr": "Fight Winner", "bp": [{"id": 237, "pick": "side"}]},
+      "ko":  {"dk": "<man> KO/TKO/DQ", "fan": "Method of Victory: <man> by KO/TKO/DQ", "czr": "Method of Victory: <man> KO/TKO/DQ",
+              "bp": [{"id": 239, "pick": "method", "sel": {"ko-tko-dq": "ko"}}]},
+      "sub": {"dk": "<man> Submission", "fan": "Method of Victory: <man> by Submission", "czr": "Method of Victory: <man> Submission",
+              "bp": [{"id": 239, "pick": "method", "sel": {"submission": "sub"}}]},
+      "dec": {"dk": "<man> Decision", "fan": "Method of Victory: <man> by Decision", "czr": "Method of Victory: <man> Points",
+              "bp": [{"id": 239, "pick": "method", "sel": {"points": "dec"}}]},
+      "anyko":  {"dk": "Exact Method of Victory: KO/TKO/DQ", "fan": "Fight Result Method: KO/TKO/DQ", "czr": "How Will the Fight End: KO/TKO/DQ",
+                 "bp": [{"id": 238, "pick": "fight", "sel": {"ko-tko-dq": "anyko"}}]},
+      "anysub": {"dk": "Exact Method of Victory: Submission", "fan": "Fight Result Method: Submission", "czr": "How Will the Fight End: Submission",
+                 "bp": [{"id": 238, "pick": "fight", "sel": {"submission": "anysub"}}]},
+      "anydec": {"dk": "Exact Method of Victory: Decision", "fan": "Fight Result Method: Decision", "czr": "How Will the Fight End: Points",
+                 "bp": [{"id": 238, "pick": "fight", "sel": {"points": "anydec"}}]},
+      "dist":   {"dk": "Fight to Go the Distance: Yes", "fan": "Fight to Go the Distance: Yes", "czr": "Will the Fight Go the Distance: Yes",
+                 "bp": [{"id": 240, "pick": "fight", "sel": {"yes": "dist"}}]},
+      "nodist": {"dk": "Fight to Go the Distance: No", "fan": "Fight to Go the Distance: No", "czr": "Will the Fight Go the Distance: No",
+                 "bp": [{"id": 240, "pick": "fight", "sel": {"no": "nodist"}}]},
+      "draw":   {"dk": "Draw", "fan": "Method of Victory: Draw", "czr": "Method of Victory: Draw",
+                 "bp": [{"id": 239, "pick": "fight", "sel": {"draw": "draw"}}]}
+    }
+  }
+}

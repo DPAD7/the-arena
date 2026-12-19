@@ -244,15 +244,27 @@ def oddschecker(ids, extra=()):
 # n+1 rung, the same bet at the same price. It fills what the two above miss.
 BP = "https://api.bettingpros.com/v3/"
 BP_H = {"x-api-key": "CHi8Hy5CEE4khd46XNYL23dCFX96oUdw6qOt1Dnh", "User-Agent": "Mozilla/5.0"}   # its own public site key
-BP_SPORTS = {"NBA": (2, "127:156:157:151:162:152:136:335:336:337:338:147"),
-             "NFL": (9, "1:78:102:334"), "NCAAF": (9, "198:446:441:450"), "UFC": (9, "237")}
+# Every market the board prices, and what each book calls the same bet:
+# data/book_markets.json. DraftKings' "Passing TDs 2+" is Over 1.5 at the
+# others, "Points 25+" Over 24.5; so beyond the id join above, each book's
+# own line is joined to the board's leg through that map, by the game (DK's
+# event in the link, else both clubs at the hour) and the man within it
+# (Dec 19, 2026: Darnold 2+ had no Fanatics or Caesars button though both
+# priced his Over 1.5).
+BOOK_MAP = json.load(open(os.path.join(D, "data", "book_markets.json")))
+BP_SPORTS = {}
+for _lg, _m in BOOK_MAP.items():
+    if _lg.startswith("_"):
+        continue
+    _ids = sorted({b["id"] for v in _m["markets"].values() for b in v.get("bp") or []})
+    if _ids:
+        BP_SPORTS[_m["bp_sport"]] = (_m["days"], ":".join(map(str, _ids)))
 
 
-def bettingpros(ids):
-    """{dk id: [[event, market, selection], odds]} for Fanatics and
-       {dk id: [selection, odds]} for Caesars, off BettingPros' book links."""
+def bp_fetch():
+    """Every BettingPros event in the window and every offer in the markets
+       the map names: (events by id, offers)."""
     import time
-    import urllib.parse
     from concurrent.futures import ThreadPoolExecutor
     from curl_cffi import requests as R
 
@@ -273,10 +285,11 @@ def bettingpros(ids):
     asks = [(sp, et + dt.timedelta(d)) for sp, (days, _) in BP_SPORTS.items() for d in range(days)]
     with ThreadPoolExecutor(4) as ex:
         got = list(ex.map(lambda a: (a[0], get("events?sport=%s&date=%s" % a)), asks))
-    evs = {}
+    evs, byid = {}, {}
     for sp, j in got:
         for e in j.get("events") or []:
             evs.setdefault(sp, set()).add(e["id"])
+            byid[e["id"]] = e
 
     def offers(job):
         sp, chunk = job
@@ -291,6 +304,34 @@ def bettingpros(ids):
     jobs = [(sp, sorted(e)[i:i + 10]) for sp, e in evs.items() for i in range(0, len(e), 10)]
     with ThreadPoolExecutor(4) as ex:
         offs = [o for batch in ex.map(offers, jobs) for o in batch]
+    return byid, offs
+
+
+def bp_leg(bk, line):
+    """One book's line as the slip hands it: Caesars' selection, Fanatics'
+       [event, market, selection]; None if the link holds neither."""
+    import urllib.parse
+    link = line.get("link") or ""
+    if bk == 13:
+        q = re.search(r"selectionIds=([^&]+)", link)
+        return q.group(1) if q else None
+    q = re.search(r"deep_link_sub1=([^&]+)", link)
+    if not q:
+        return None
+    try:
+        lg = json.loads(urllib.parse.unquote(q.group(1)))["legs"][0]
+        return [str(lg["eventId"]), str(lg["marketId"]), str(lg["selectionId"])]
+    except (ValueError, KeyError, IndexError, TypeError):
+        return None
+
+
+def bettingpros(ids, board=None, got=None):
+    """{dk id: [[event, market, selection], odds]} for Fanatics and
+       {dk id: [selection, odds]} for Caesars, off BettingPros' book links:
+       first by DraftKings' own id on the same line, then every other leg
+       through data/book_markets.json (bp_map below) when a board is given."""
+    import urllib.parse
+    byid, offs = got or bp_fetch()
     fan, czr = {}, {}
     for o in offs:
         for s in o.get("selections") or []:
@@ -304,20 +345,220 @@ def bettingpros(ids):
                     continue
                 h = (l.get("id") or "").split("_", 1)[-1]
                 for x in bk.get(13) or []:
-                    q = re.search(r"selectionIds=([^&]+)", x.get("link") or "")
+                    q = bp_leg(13, x)
                     if q and x.get("active", True) and (x.get("id") or "").split("_", 1)[-1] == h:
-                        czr[oid] = [q.group(1), american(x.get("cost"))]
+                        czr[oid] = [q, american(x.get("cost"))]
                 for x in bk.get(14) or []:
-                    q = re.search(r"deep_link_sub1=([^&]+)", x.get("link") or "")
+                    q = bp_leg(14, x)
                     if q and x.get("active", True) and (x.get("id") or "").split("_", 1)[-1] == h:
-                        try:
-                            lg = json.loads(urllib.parse.unquote(q.group(1)))["legs"][0]
-                            fan[oid] = [[str(lg["eventId"]), str(lg["marketId"]), str(lg["selectionId"])], american(x.get("cost"))]
-                        except (ValueError, KeyError, IndexError, TypeError):
-                            pass
-    print("BettingPros: %d events, %d offers, %d Fanatics legs, %d Caesars legs"
-          % (sum(len(e) for e in evs.values()), len(offs), len(fan), len(czr)))
+                        fan[oid] = [q, american(x.get("cost"))]
+    n_id = (len(fan), len(czr))
+    if board is not None:
+        bp_map(byid, offs, board, fan, czr)
+    print("BettingPros: %d events, %d offers, %d Fanatics legs, %d Caesars legs (%d and %d by DraftKings' id)"
+          % (len(byid), len(offs), len(fan), len(czr), n_id[0], n_id[1]))
     return fan, czr
+
+
+class BoardGame:
+    """One game or bout on the board, for the map join: its DraftKings legs
+       keyed (board market, side, rung) and how a written man is tied to a
+       side -- within this game's own two sides only."""
+
+    def __init__(self, league, when, legs, tie, clubs=None, men=None):
+        self.league, self.when, self.legs, self.tie = league, when, legs, tie
+        self.clubs, self.men = clubs, men      # (away, home) abbreviations; a bout's two men
+
+
+def board_games(pr, games, fights, cards, person, pins, people):
+    """{("dk", DraftKings event) or ("bout", id): BoardGame} for every game
+       and bout in the window."""
+    try:
+        dk2g = json.load(open(os.path.join(D, "site", "dkevents.json")))
+    except (OSError, ValueError):
+        dk2g = {}
+    g2dk = {}
+    for ev, gid in dk2g.items():
+        g2dk.setdefault(str(gid), str(ev))
+    out = {}
+    for league, g in games:
+        gid = str(g[1])
+        names, pids = [g[5], g[7]], [str(g[6]), str(g[8])]
+        legs = {}
+        ml = (pr.get("SCHED" if league == "nfl" else "CFB", {}) or {}).get(gid) or []
+        if len(ml) >= 4:
+            legs[("ml", 0, None)], legs[("ml", 1, None)] = ml[1], ml[3]
+        P = (pr.get("PROPS") or {}).get(gid) or {}
+        for kind in ("ptd", "atd"):
+            for i, ladder in enumerate((P.get(kind) or [])[:2]):
+                for k, c in enumerate(ladder or []):
+                    if c and len(c) > 1 and c[1]:
+                        legs[(kind, i, k + 1)] = c[1]
+
+        def tie(written, league=league, names=names, pids=pids):
+            w = bare(written)
+            if league == "ncaaf":
+                hit = [i for i in (0, 1) if pids[i] and (person.get(w) == pids[i] or pins.get(w) == pids[i])]
+            else:
+                hit = [i for i in (0, 1) if names[i] and whoname.same(w, names[i])]
+            return hit[0] if len(hit) == 1 else None
+        key = ("dk", g2dk[gid]) if gid in g2dk else ("game", gid)
+        out[key] = BoardGame(league, T(g[2]), legs, tie, clubs=(g[3], g[4]))
+    for gid, g in cards.items():
+        legs = {}
+        for i, side in enumerate(("away", "home")):
+            c = (g.get("ml") or {}).get(side)
+            if c and len(c) > 1 and c[1]:
+                legs[("ml", i, None)] = c[1]
+            for p in (g.get("players") or {}).get(side) or []:
+                for k, v in (p.get("dk") or {}).items():
+                    if isinstance(v, dict):
+                        for n, c in v.items():
+                            if c and len(c) > 1 and c[1]:
+                                legs[(k, p["id"], int(n))] = c[1]
+                    elif isinstance(v, list) and len(v) > 1 and v[1]:
+                        legs[(k, p["id"], None)] = v[1]
+        G = NbaGame(gid, g, people)
+
+        def tie(written, G=G):
+            p = G.man(written)
+            return p["id"] if p else None
+        key = ("dk", str(g["dk"])) if g.get("dk") else ("game", gid)
+        out[key] = BoardGame("nba", T(g["when"]), legs, tie, clubs=(g["away"]["ab"], g["home"]["ab"]))
+    for f in fights:
+        bout = str(f[1])
+        legs = {}
+        ml = (pr.get("FIGHTS") or {}).get(bout) or []
+        if len(ml) >= 4:
+            legs[("ml", 0, None)], legs[("ml", 1, None)] = ml[1], ml[3]
+        for k, v in ((pr.get("FPROPS") or {}).get(bout) or {}).items():
+            if isinstance(v, list):
+                for i, c in enumerate(v[:2]):
+                    if isinstance(c, list) and len(c) > 1 and c[1]:
+                        legs[(k, i, None)] = c[1]
+
+        def tie(written, men=(f[3], f[5])):
+            hit = [i for i in (0, 1) if men[i] and whoname.same(bare(written), men[i])]
+            return hit[0] if len(hit) == 1 else None
+        out[("bout", bout)] = BoardGame("ufc", T(f[2]), {k: v for k, v in legs.items() if v}, tie, men=(f[3], f[5]))
+    return out
+
+
+def bp_map(byid, offs, board, fan, czr, report=None):
+    """Each Fanatics and Caesars line BettingPros carries, to the board's leg
+       for the same bet: market by data/book_markets.json, game by DraftKings'
+       event in the link (else both clubs at the hour; a bout by both men),
+       the man within that game's two sides. Fills only what the id join
+       left empty."""
+    spec = {}
+    for lg, m in BOOK_MAP.items():
+        if lg.startswith("_"):
+            continue
+        for key, v in m["markets"].items():
+            for b in v.get("bp") or []:
+                spec.setdefault((m["bp_sport"], b["id"]), []).append((lg, key, b))
+    # BettingPros' event to the board's game
+    ev_dk = {}
+    for o in offs:
+        for s in o.get("selections") or []:
+            for b in s.get("books") or []:
+                if b.get("id") == 12:
+                    for l in b.get("lines") or []:
+                        m = re.search(r"draftkings\.com/event/(\d+)", l.get("link") or "")
+                        if m:
+                            ev_dk.setdefault(o["event_id"], m.group(1))
+    men_of = {}
+    for o in offs:
+        for p in o.get("participants") or []:
+            if p.get("player"):
+                men_of.setdefault(o["event_id"], {})[str(p["id"])] = p.get("name")
+    tied = {}
+
+    def game_of(eid):
+        if eid in tied:
+            return tied[eid]
+        e = byid.get(eid) or {}
+        G = board.get(("dk", ev_dk.get(eid)))
+        if not G and e:
+            try:
+                at = T(e["scheduled"].replace(" ", "T") + "Z")
+            except (KeyError, ValueError, AttributeError):
+                at = None
+            for G_ in board.values():
+                if at is None or abs((G_.when - at).total_seconds()) > (36 if G_.men else 6) * 3600:
+                    continue
+                if G_.clubs and (e.get("visitor"), e.get("home")) == tuple(G_.clubs):
+                    G = G_
+                    break
+                if G_.men:
+                    names = [n for n in (men_of.get(eid) or {}).values()]
+                    if len(names) >= 2 and all(G_.tie(n) is not None for n in names) and \
+                            {G_.tie(n) for n in names} == {0, 1}:
+                        G = G_
+                        break
+        tied[eid] = G
+        return G
+    n = 0
+    for o in offs:
+        e = byid.get(o.get("event_id")) or {}
+        for lg, key, b in spec.get((e.get("sport"), o.get("market_id")), []):
+            G = game_of(o["event_id"])
+            if not G or G.league != lg:
+                continue
+            parts = {str(p.get("id")): p.get("name") for p in o.get("participants") or []}
+            owner = (o.get("participants") or [{}])[0].get("name") if o.get("player_id") else None
+            for s in o.get("selections") or []:
+                sel = (s.get("selection") or "").lower()
+                pick = b["pick"]
+                side = rung = None
+                mk = key
+                if pick == "side":
+                    who = str(s.get("participant") or "")
+                    if G.men:
+                        side = G.tie(parts.get(who) or s.get("label"))
+                    elif who and who == e.get("visitor"):
+                        side = 0
+                    elif who and who == e.get("home"):
+                        side = 1
+                elif pick in ("over", "yes"):
+                    if pick == "yes" and sel != "yes" or pick == "over" and sel != "over" or not owner:
+                        continue
+                    side = G.tie(owner)
+                elif pick == "name":
+                    side, rung = G.tie(parts.get(str(s.get("participant"))) or s.get("label")), b.get("rung")
+                elif pick == "method":
+                    mk = (b.get("sel") or {}).get(sel)
+                    if not mk:
+                        continue
+                    side = G.tie(parts.get(str(s.get("participant"))) or "")
+                elif pick == "fight":
+                    mk = (b.get("sel") or {}).get(sel)
+                    if not mk:
+                        continue
+                    side = 0
+                if side is None:
+                    if report is not None and pick in ("over", "yes"):
+                        report.append("%s %s: %s" % (lg, key, owner))
+                    continue
+                for bkid, out in ((13, czr), (14, fan)):
+                    for l in next((x.get("lines") or [] for x in s.get("books") or [] if x.get("id") == bkid), []):
+                        if not l.get("active", True) or l.get("is_off"):
+                            continue
+                        r = rung
+                        if pick == "over":
+                            try:
+                                ln = float(l.get("line"))
+                            except (TypeError, ValueError):
+                                continue
+                            if ln * 2 % 2 != 1:
+                                continue        # a whole line can push: not the rung's bet
+                            r = int(ln + 0.5)
+                        oid = G.legs.get((mk, side, r))
+                        q = bp_leg(bkid, l) if oid else None
+                        if q and oid not in out:
+                            out[oid] = [q, american(l.get("cost"))]
+                            n += 1
+    return n
 
 
 # ------------------------------------------------------------ Caesars ----
@@ -774,7 +1015,8 @@ def main():
     for k, v in oc_czr.items():
         czr.setdefault(k, v)
     try:
-        bp_fan, bp_czr = bettingpros(board_ids(pr) | nba_ids(cards))
+        bp_fan, bp_czr = bettingpros(board_ids(pr) | nba_ids(cards),
+                                     board_games(pr, games, fights, cards, person, pins, people))
     except Exception as e:
         print("BOOKS: BettingPros reader failed: %r" % e)
         bp_fan, bp_czr = {}, {}
