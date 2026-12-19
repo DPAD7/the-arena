@@ -4375,6 +4375,9 @@
   .gtop > .gtix { order: 5; }
   /* a full live row (LIVE and the ticket both on) is five marks: drawn a
      little tighter so the ticket fits inside the middle column */
+  /* live, the header is three marks: play, LIVE, the trend (Jose, Dec 18, 2026) */
+  .gtop:has(> .glive) > .gstatsbtn, .gtop:has(> .glive) > .gtix,
+  .gtop:has(.glivebar > .glive) > .gstatsbtn, .gtop:has(.glivebar > .glive) > .gtix { display: none !important; }
   .gtop:has(> .glive):has(> .gtix) { gap: 2px !important; padding: 2px 3px !important; }
   .gtop:has(> .glive):has(> .gtix) > .glivebar:empty { display: none; }
   .gtop:has(> .glive):has(> .gtix) > .glive { width: 28px !important; }
