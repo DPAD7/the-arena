@@ -709,7 +709,8 @@
                    slip from it too, tried with three SF @ LAC legs Dec 16, 2026)
        Fanatics    fanatics.onelink.me/5kut/13o0f2is?deep_link_value={"bets":[{eventId,
                    marketId,selectionId},...]} -- its ids read off Oddschecker US
-                   by build/books.py, the link Oddschecker's own clickout builds */
+                   by build/books.py. Only "bets": promocode/destination
+                   "/acquisition" empty the slip (his iPhone, Dec 19, 2026) */
   var BOOKS = { czr: {}, fan: {}, state: "md" };
   function booksLoad(now) {
     try {
@@ -841,13 +842,14 @@
         BKMARK[key] + '<i>' + line + '</i></a>';
     }
     var h = "";
-    /* Fanatics: its own ids, read off Oddschecker, in the OneLink
-       Oddschecker's clickout builds -- every leg in one link. A board with no
+    /* Fanatics: its own ids, read off Oddschecker, in a OneLink carrying only
+       {"bets":[...]} -- every leg in one link. Verified on his iPhone Dec 19,
+       2026: promocode and destination:"/acquisition" (what Oddschecker's
+       clickout adds) open the app with an empty slip. A board with no
        Fanatics ids at all (books.json not read yet) just opens the app. */
     var fm = miss("fan");
     var anyFan = Object.keys(BOOKS.fan || {}).length > 0;
     var fanUrl = "https://fanatics.onelink.me/5kut/13o0f2is?deep_link_value=" + encodeURIComponent(JSON.stringify({
-      promocode: "code", destination: "/acquisition",
       bets: legs.map(function (b) { var x = (BOOKS.fan[b.id] || [])[0] || []; return { eventId: +x[0], marketId: +x[1], selectionId: +x[2] }; })
     }));
     var on = window._bkOn || function () { return true; };

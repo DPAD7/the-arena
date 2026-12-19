@@ -34,11 +34,12 @@
    {"eventId","marketId","selectionId"}. The row is joined to the board by
    DraftKings' id on the same row (see oddschecker()), so no name is read.
    "fan" holds [[event, market, selection], odds] per DK id. The app takes
-   the whole slip from the OneLink Oddschecker's own clickout builds:
+   the whole slip from a OneLink:
      https://fanatics.onelink.me/5kut/13o0f2is?deep_link_value=
-       {"promocode":"code","destination":"/acquisition",
-        "bets":[{"eventId":n,"marketId":n,"selectionId":n}, ...]}
-   several bets in one link (a parlay), Dec 16, 2026. Oddschecker's
+       {"bets":[{"eventId":n,"marketId":n,"selectionId":n}, ...]}
+   several bets in one link (a parlay). Verified on his iPhone Dec 19, 2026:
+   Oddschecker's extra promocode and destination "/acquisition" leave the
+   slip empty, so they are not sent. Oddschecker's
    Caesars ids (K8) fill any leg the Caesars reader below missed, and stand
    in for it whole if the headless browser fails. BettingPros' book links
    (bettingpros() below) fill every leg both of those miss -- from GitHub's
