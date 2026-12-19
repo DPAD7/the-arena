@@ -102,6 +102,16 @@ jobs:
           cp data/register.db data/qbspy.db
           mkdir -p logs cache prices
 
+      # the NBA calls' model is refit every night (refit.yml) and kept in the
+      # nba-model release, not in the repo; build/nba_calls.py uses it when it
+      # is here and the seed in data/models when it is not (Dec 19, 2026)
+      - name: The NBA calls' latest model
+        if: steps.due.outputs.due == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download nba-model -p nba_fit.pkl -D data/models --clobber || echo "no refit model yet, the seed is used"
+
       - name: Sweep
         if: steps.due.outputs.due == '1'
         env:
@@ -155,3 +165,21 @@ jobs:
             git push && break
             sleep $((i * 5))
           done
+
+      # a sweep that picked up NBA finals starts the nightly refit (refit.yml);
+      # only the three daily sweeps and the close-out, so a night's finals make
+      # one refit and the ten-minute passes make none
+      - name: Start the NBA refit when there are new finals
+        if: steps.due.outputs.due == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MOMENTS: ${{ inputs.moments }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          case "$MODE $MOMENTS" in
+            *dayend*|*sweep@*) ;;
+            *) exit 0 ;;
+          esac
+          if python3 build/nba_refit_due.py; then
+            gh workflow run refit.yml
+          fi

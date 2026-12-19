@@ -1,7 +1,8 @@
 """The NBA calls for the ticket: TAKE / LEAN / PASS on every player-prop rung
    and on the moneyline, scored on the runner from fitted models kept in the
    repo (data/models/nba_calls.pkl, fitted off-runner by
-   shfacts/model/make_runner_models.py and never refit here).
+   shfacts/model/make_runner_models.py, then refit every night by
+   build/nba_refit.py (refit.yml) into data/models/nba_fit.pkl).
 
    Props: the round-10 boosted model on the package the runner can build from
    the repo's own box scores: DK-style splits by rung (season, last 10, last
@@ -41,6 +42,14 @@ GEN = ['home', 'rest', 'gp', 'st_l5', 'min_l5', 'min_l10', 'min_szn', 'min_prev'
 RUNG_KEYS = {"pts": "pts", "reb": "reb", "ast": "ast", "tpm": "tpm", "pr": "pr", "pa": "pa", "pra": "pra"}
 
 
+def model_path():
+    """the nightly refit's model (data/models/nba_fit.pkl, fetched from the
+       nba-model release by the sweep, never committed) when there is one;
+       else the seed kept in the repo"""
+    p = os.path.join(D, "data", "models", "nba_fit.pkl")
+    return p if os.path.exists(p) else os.path.join(D, "data", "models", "nba_calls.pkl")
+
+
 def jl(*p):
     try:
         return json.load(open(os.path.join(D, *p)))
@@ -72,11 +81,11 @@ def box_x(d, m, N):
     return f
 
 
-def build_pg(tonight, outs_now):
+def build_pg(tonight, outs_now, years=(2026, 2027)):
     """the pre-game player table of shfacts/model/feats.py, from data/nba_box,
        plus a projected row for every man tonight (tonight: [(gid, tip, date, away, home)])"""
     rows, outs, games = [], [], []
-    for y in (2026, 2027):
+    for y in years:
         b = jl("data", "nba_box", "%d.json" % y)
         for gid, g in b.items():
             tip = g[0]
@@ -288,7 +297,7 @@ def run():
     if not tonight:
         print("nba_calls: no game to come")
         return {}
-    M = pickle.load(open(os.path.join(D, "data", "models", "nba_calls.pkl"), "rb"))
+    M = pickle.load(open(model_path(), "rb"))
     pg, gs = build_pg(tonight, outs_now)
     tpg = pg[pg.gid.isin(['T' + t[0] for t in tonight])]
     # every rung on the card, by man and market

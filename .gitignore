@@ -17,6 +17,9 @@ results.csv
 data/qbspy.db
 data/qbspy.db-*
 
+# the nightly refit's model: kept in the nba-model release, fetched by the sweep (build/nba_refit.py)
+data/models/nba_fit.pkl
+
 # compiled python, written by every run
 __pycache__/
 *.pyc

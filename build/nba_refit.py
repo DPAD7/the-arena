@@ -1,0 +1,418 @@
+"""The nightly refit of the NBA calls, run on the runner (refit.yml).
+
+   build/nba_calls.py scores tonight's TAKE / LEAN / PASS from fitted models.
+   They were fitted by hand on the Mac (shfacts/model/gate_r.py, ml_r.py,
+   make_runner_models.py) and frozen. This does the same fit on the runner
+   every night, from what the repo holds, so each night's finals are learned
+   from with nothing on the Mac:
+
+     data/nba_box/<season>.json   the box scores (nba_box.py, every sweep)
+     data/nba_bp/<day>.json       DraftKings' closing player lines (nba_bp_prices.py)
+     data/nba_fit/rows_seed.parquet   every rung of every ladder to 12/17
+                                  (the Mac's lad_rows_all.pkl, the columns the
+                                  runner model reads); nights after it are
+                                  rebuilt here from the two files above
+     data/nba_fit/ml_seed.parquet     the moneyline rows to 12/18, same way
+     data/nba_fit/ladder_models.pkl   prices a rung (the -.5%..99.5% window)
+     data/nba_fit/gate_months.json    the month-by-month gate of every month
+                                  already closed, so only the open month is
+                                  fitted again
+     data/models/nba_calls.pkl    the seed model; its box models (fitted once
+                                  on 2020-2026, out of sample for this season)
+                                  are carried into every refit unchanged
+
+   The settings are the Mac's: gate_r.py / wf.py (200 trees, 31 leaves,
+   leaf 200, calibrated on the latest 20%) for the seven props and ml_r.py
+   (boosted + logistic blend, leaf 40) for the moneyline. The gate is wf.py's:
+   walk forward month by month, TAKE needs 100+ calls, 65%+ and 65%+ in every
+   month with 5+ calls; LEAN 100+, 45%+ and 40%+ in every month with 20+.
+
+   The new model is written to data/models/nba_fit.pkl only if every market
+   passes both gates; otherwise nothing is replaced and the status says why.
+   data/nba_fit/status.json is the one small file committed.
+
+       python3 build/nba_refit.py            refit, gate, write
+       python3 build/nba_refit_due.py        exit 0 if a final is newer than the last fit
+"""
+import datetime as dt
+import json
+import os
+import pickle
+import re
+import sys
+import time
+import unicodedata
+
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.isotonic import IsotonicRegression
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.impute import SimpleImputer
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nba_calls as NC  # noqa: E402
+
+D = NC.D
+FIT = os.path.join(D, "data", "nba_fit")
+S = NC.S
+F = ['s_szn', 's_l10', 's_ls', 's_home', 's_opp', 's_conf', 's_div', 's_streak', 'grade', 'line', 'off', 'N', 'home', 'p', 'min_l5',
+     'min_szn', 'st_l5', 'out_pts', 'rest', 'gp']
+RUNGS = {'pts': [6, 8, 10, 12, 15, 18, 20, 25, 30, 35, 40, 45, 50], 'reb': list(range(2, 21)), 'ast': list(range(1, 16)),
+         'tpm': list(range(1, 10)), 'pr': list(range(5, 65, 5)), 'pa': list(range(5, 60, 5)), 'pra': list(range(5, 75, 5))}
+TF = ['out_pts', 'out_min', 'st5_pts', 'st5_min', 'rot_n', 'rot_pts', 'm_szn', 'w_szn', 'm_l10', 'w_l10', 'm_l3', 'gp', 'm_venue', 'w_venue',
+      'rest', 'b2b', 'g7', 'strk', 'm_prev']
+MLF = ['home'] + TF + ['o_' + c for c in TF] + ['d_' + c for c in ['m_szn', 'm_l10', 'out_pts', 'st5_pts', 'rest', 'w_venue']]
+SEED_PROPS_TO = None  # the last night in the props seed, read from the file
+T0 = time.time()
+
+
+def say(*a):
+    print("[%4ds]" % (time.time() - T0), *a, flush=True)
+
+
+def lg(p):
+    p = np.clip(p, 1e-4, 1 - 1e-4)
+    return np.log(p / (1 - p))
+
+
+def impl(o):
+    o = np.asarray(o, float)
+    return np.where(o < 0, -o / (-o + 100), 100 / (o + 100))
+
+
+def norm(n):
+    n = unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode().lower()
+    n = re.sub(r"[.\'`-]", " ", n)
+    n = re.sub(r"\b(jr|sr|ii|iii|iv|v)\b", " ", n)
+    return " ".join(n.split())
+
+
+# --------------------------------------------------------------- the nights
+def box_through():
+    """the newest night with a box score, and how many games the box holds"""
+    b = NC.jl("data", "nba_box", "2027.json")
+    days = [NC.pd.Timestamp(g[0], tz='UTC').tz_convert('US/Eastern').strftime('%Y-%m-%d') for g in b.values()]
+    return (max(days) if days else ""), len(b)
+
+
+# ------------------------------------------------------------ the prop rows
+def grades(pgh, pos):
+    """splits.py: the pre-game positional rank of the opponent (rk_*), per season and position"""
+    x = pgh[pgh['min'] >= 15].copy()
+    x['pos'] = [pos.get((g, p), 'F') for g, p in zip(x.gid, x.pid)]
+    for s in S:
+        x[s + '36'] = x[s] / x['min'] * 36
+    tg = x.groupby(['season', 'opp', 'pos', 'gid', 'tip'])[[s + '36' for s in S]].mean().reset_index().sort_values('tip').reset_index(drop=True)
+    tg['k'] = tg.opp + tg.pos + tg.season.astype(str)
+    for s in S:
+        sh = tg.groupby('k')[s + '36'].shift(1)
+        tg['pre_' + s] = sh.groupby(tg.k).expanding().mean().reset_index(level=0, drop=True)
+    tg['n'] = tg.groupby('k').cumcount()
+    tg['d'] = tg.tip.str[:10]
+    for s in S:
+        tg['rk_' + s] = np.nan
+        for (season, p), g in tg.groupby(['season', 'pos']):
+            piv = g.pivot_table(index='d', columns='opp', values='pre_' + s, aggfunc='last').ffill()
+            rk = piv.rank(axis=1, ascending=False)
+            tg.loc[g.index, 'rk_' + s] = [rk.at[d, o] if n >= 5 else np.nan for d, o, n in zip(g.d, g.opp, g.n)]
+    return tg[['gid', 'opp', 'pos'] + ['rk_' + s for s in S]]
+
+
+YEARS = tuple(range(2020, 2028))   # feats.py: the splits against an opponent reach back to 2019-20
+
+
+def new_prop_rows(pg, since, seed_gids):
+    """every rung of every DraftKings main line on a night after `since` that has its box score"""
+    full = pg.copy()
+    pgh = pg[pg.pts.notna()].sort_values('tip').reset_index(drop=True)
+    pos = {}
+    for y in YEARS:
+        for gid, g in NC.jl("data", "nba_box", "%d.json" % y).items():
+            for r in g[5]:
+                pos[(gid, r[0])] = r[2] or 'F'
+    pgh['pos'] = [pos.get((g, p), 'F') for g, p in zip(pgh.gid, pgh.pid)]
+    pgh['oconf'] = np.where(pgh.opp.isin(NC.CONFE), 'E', 'W')
+    pgh['odiv'] = pgh.opp.map(NC.DIV)
+    # the main lines (bp.py)
+    names = NC.jl("data", "nba_bp", "names.json")
+    key = {}
+    pk = pgh[pgh.season >= 2026][['date', 'pid', 'gid']].copy()
+    pk['nm'] = pk.pid.map(lambda p: norm(names.get(p, '')))
+    cnt = pk.groupby(['date', 'nm']).size()
+    for d, nm, pid, gid in zip(pk.date, pk.nm, pk.pid, pk.gid):
+        key[(d, nm)] = [pid, gid] if cnt[(d, nm)] == 1 else None
+    rows = []
+    for f in sorted(os.listdir(os.path.join(D, "data", "nba_bp"))):
+        if not re.match(r"20\d\d-\d\d-\d\d\.json$", f) or f[:10] <= since:
+            continue
+        j = NC.jl("data", "nba_bp", f)
+        for m, lst in (j.get('dk') or {}).items():
+            if m not in S:
+                continue
+            for ev, bpid, name, club, line, ov, un, upd in lst:
+                k = key.get((j['date'], norm(name)))
+                if k and ov is not None and un is not None:
+                    rows.append((j['date'], m, k[0], k[1], line, ov, un))
+    if not rows:
+        return pd.DataFrame(), 0
+    bp = pd.DataFrame(rows, columns='date mkt pid gid line over under'.split())
+    bp = bp[~bp.gid.isin(seed_gids)]
+    bp['over'] = bp.over.astype(float)
+    bp = bp[bp.over >= -200]            # splits.py: his -200..cap window on the main line
+    d = bp.merge(pgh[['pid', 'gid', 'season', 'tip', 'home', 'opp', 'oconf', 'odiv', 'pos'] + S], on=['pid', 'gid'])
+    d = d.merge(grades(pgh, pos), on=['gid', 'opp', 'pos'], how='left')
+    d = d[d.season == 2027].reset_index(drop=True)   # box models B: out of sample for this season only
+    if not len(d):
+        return pd.DataFrame(), 0
+    po, pu = impl(d.over), impl(d.under)
+    d['pm'] = po / (po + pu)
+    # rungs, priced by the ladder model, kept in the model's window
+    lm = pickle.load(open(os.path.join(FIT, "ladder_models.pkl"), "rb"))
+    R = []
+    for r in d.itertuples():
+        for N in sorted(set(RUNGS[r.mkt]) | {int(np.floor(r.line)) + 1}):
+            R.append((r.Index, float(N)))
+    R = pd.DataFrame(R, columns=['bi', 'N']).join(d[['mkt', 'line', 'pm']], on='bi')
+    R['off'] = R.N - (R.line + 0.5)
+    R['offs'] = R.off / np.sqrt(R.line + 1)
+    R['dk_imp'] = np.nan
+    for m in S:
+        ix = R.mkt == m
+        if ix.any():
+            R.loc[ix, 'dk_imp'] = 1 / (1 + np.exp(-(lg(R.loc[ix, 'pm'].values) + lm[m].predict(R.loc[ix, ['off', 'offs', 'line', 'pm']]))))
+    R = R[(R.dk_imp <= 0.995) & (R.dk_imp >= 0.005)]
+    # pre-game splits at each rung (lad_rows.py)
+    L = {p: dict(tip=g.tip.values, season=g.season.values, home=g.home.values, opp=g.opp.values, oconf=g.oconf.values, odiv=g.odiv.values,
+                 **{m: g[m].values for m in S}) for p, g in pgh.groupby('pid')}
+
+    def rate(mask, ok, minn):
+        return np.full(ok.shape[1], np.nan) if mask.sum() < minn else ok[mask].mean(0)
+    out = []
+    for bi, grp in R.groupby('bi'):
+        r = d.loc[bi]
+        m = r.mkt
+        Ns = grp.N.values
+        g = L[r.pid]
+        i = np.searchsorted(g['tip'], r.tip)
+        if i < 5:
+            continue
+        v = g[m][:i]
+        ok = (v[:, None] >= Ns[None, :]).astype(float)
+        cur = g['season'][:i] == r.season
+        st = []
+        for k in range(len(Ns)):
+            nz = np.where(ok[::-1, k] == 0)[0]
+            st.append(nz[0] if len(nz) else len(v))
+        blk = dict(s_szn=rate(cur, ok, 5), s_l10=ok[-10:].mean(0), s_ls=rate(g['season'][:i] == r.season - 1, ok, 10),
+                   s_home=rate(cur & (g['home'][:i] == r.home), ok, 5), s_opp=rate(g['opp'][:i] == r.opp, ok, 3),
+                   s_conf=rate(cur & (g['oconf'][:i] == r.oconf), ok, 5), s_div=rate(cur & (g['odiv'][:i] == r.odiv), ok, 3),
+                   s_streak=np.array(st, float), N=Ns, off=Ns - (r.line + 0.5), hit=(r[m] >= Ns).astype(float))
+        df = pd.DataFrame(blk)
+        for k2, v2 in dict(pid=r.pid, gid=r.gid, date=r.date, mkt=m, line=r.line, home=r.home, grade=r['rk_' + m]).items():
+            df[k2] = v2
+        out.append(df)
+    if not out:
+        return pd.DataFrame(), 0
+    X = pd.concat(out, ignore_index=True)
+    # the box model's chance at each rung (models B), and the context columns
+    M = pickle.load(open(os.path.join(D, "data", "models", "nba_calls.pkl"), "rb"))["props"]
+    pgf = full.set_index(['pid', 'gid'])
+    X['p'] = np.nan
+    for m in S:
+        ix = X.index[X.mkt == m]
+        if len(ix):
+            ctx = pgf.loc[list(zip(X.loc[ix, 'pid'], X.loc[ix, 'gid']))].reset_index()
+            X.loc[ix, 'p'] = M[m]['box'].predict_proba(NC.box_x(ctx, m, X.loc[ix, 'N'].values))[:, 1]
+    ctxc = ['min_l5', 'min_szn', 'st_l5', 'out_pts', 'rest', 'gp']
+    X = X.merge(full[['pid', 'gid'] + ctxc], on=['pid', 'gid'], how='left')
+    for f in F + ['hit']:
+        X[f] = X[f].astype('float32')
+    return X[F + ['hit', 'date', 'mkt', 'pid', 'gid']], X.gid.nunique()
+
+
+# --------------------------------------------------------- the moneyline rows
+def new_ml_rows(pg, seed_gids, since):
+    g = NC.team_table(pg)
+    S_ = g[['gid', 'team', 'opp', 'season', 'date', 'home', 'win'] + NC.ML_TF]
+    X = S_.merge(S_[['gid', 'team'] + NC.ML_TF].rename(columns={'team': 'opp', **{c: 'o_' + c for c in NC.ML_TF}}), on=['gid', 'opp'])
+    for c in ['m_szn', 'm_l10', 'out_pts', 'st5_pts', 'rest', 'w_venue']:
+        X['d_' + c] = X[c] - X['o_' + c]
+    X = X[~X.gid.isin(seed_gids) & (X.date > since) & X.win.notna() & (X.gp >= 3) & (X.o_gp >= 3)].copy()
+    X['price'] = np.nan
+    return X[['gid', 'team', 'opp', 'season', 'date', 'win', 'price'] + MLF]
+
+
+# ---------------------------------------------------------------- the models
+call = lambda q: np.where(q >= .65, 'TAKE', np.where(q >= .45, 'LEAN', 'PASS'))  # noqa: E731
+
+
+class Ens:
+    """ml_r.py's blend: boosted + logistic"""
+    def __init__(s, leaf):
+        s.h = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.04, max_leaf_nodes=31, min_samples_leaf=leaf, l2_regularization=2.0, random_state=0)
+        s.l = make_pipeline(SimpleImputer(strategy='median'), StandardScaler(), LogisticRegression(C=0.05, max_iter=400))
+
+    def fit(s, X, y):
+        s.h.fit(X, y)
+        s.l.fit(X, y)
+        return s
+
+    def predict_proba(s, X):
+        p = (s.h.predict_proba(X)[:, 1] + s.l.predict_proba(X)[:, 1]) / 2
+        return np.c_[1 - p, p]
+
+
+def mk_prop(leaf):
+    return HistGradientBoostingClassifier(max_iter=200, learning_rate=0.06, max_leaf_nodes=31, min_samples_leaf=leaf, l2_regularization=1.0, random_state=0)
+
+
+def split_fit(tr, Fs, y, mk, leaf):
+    """wf.fit: fitted on the earlier 80% of nights, calibrated on the latest 20%"""
+    tr = tr.sort_values('date')
+    cut = tr.date.iloc[int(len(tr) * .8)]
+    a1, a2 = tr[tr.date < cut], tr[tr.date >= cut]
+    Fm = [f for f in Fs if a1[f].nunique() > 1]
+    c = mk(leaf).fit(a1[Fm].astype(float), a1[y])
+    iso = IsotonicRegression(out_of_bounds='clip').fit(c.predict_proba(a2[Fm].astype(float))[:, 1], a2[y])
+    return c, iso, Fm
+
+
+def walk_month(D_, Fs, y, mk, leaf, m, minrows):
+    """wf.walk for one month: a model fitted only on the nights before it"""
+    tr = D_[D_.date < m + '-01']
+    te = D_[D_.month == m]
+    if len(tr) < minrows or not len(te):
+        return None
+    c, iso, Fm = split_fit(tr, Fs, y, mk, leaf)
+    q = iso.predict(c.predict_proba(te[Fm].astype(float))[:, 1])
+    return pd.DataFrame(dict(month=m, call=call(q), hit=te[y].values, date=te.date.values))
+
+
+def months_to(day):
+    return [m for m in pd.period_range('2025-11', day[:7], freq='M').astype(str) if int(m[5:]) not in (5, 6, 7, 8, 9)]
+
+
+def aggregate(W):
+    return W.groupby(['month', 'call']).agg(n=('hit', 'size'), h=('hit', 'sum'), maxdate=('date', 'max')).reset_index()
+
+
+def gate(name, agg):
+    """wf.gate, from the per-month counts"""
+    rows, ok_all = {}, True
+    for k, (minm, floor, lo) in {'TAKE': (5, .65, .65), 'LEAN': (20, .40, .45)}.items():
+        s = agg[agg.call == k]
+        n, h = int(s.n.sum()), float(s.h.sum())
+        bym = s[s.n >= minm]
+        bad = bym[bym.h / bym.n < floor]
+        ok = n >= 100 and h / max(n, 1) >= lo and not len(bad)
+        rows[k] = dict(ok=bool(ok), n=n, hit=round(h / n, 3) if n else None,
+                       worst=(lambda b: "%s %.0f%% (%d)" % (b.loc[(b.h / b.n).idxmin(), 'month'], 100 * (b.h / b.n).min(), b.loc[(b.h / b.n).idxmin(), 'n']) if len(b) else '-')(s[s.n >= 5]),
+                       bad_months=list(bad.month))
+        ok_all &= ok
+    return ok_all, rows
+
+
+def gated(name, D_, Fs, y, mk, leaf, minrows, seedagg, day, closed):
+    """month-by-month gate of one market; closed months come from the kept counts when the data in them has not moved"""
+    D_ = D_[D_[y].notna()].copy()
+    D_['month'] = D_.date.str[:7]
+    parts = []
+    for m in months_to(day):
+        te = D_[D_.month == m]
+        if not len(te):
+            continue
+        kept = [r for r in seedagg.get(name, []) if r['month'] == m]
+        if kept and max(r['maxdate'] for r in kept) == te.date.max() and m in closed:
+            parts.append(pd.DataFrame(kept))
+            continue
+        W = walk_month(D_, Fs, y, mk, leaf, m, minrows)
+        if W is not None:
+            a = aggregate(W)
+            parts.append(a)
+            say(name, m, 'walked', len(W))
+    agg = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=['month', 'call', 'n', 'h', 'maxdate'])
+    return agg
+
+
+def run():
+    st = {"at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
+    day, ngames = box_through()
+    seed = pd.read_parquet(os.path.join(FIT, "rows_seed.parquet"))
+    seed['mkt'] = seed.mkt.astype(str)
+    mlseed = pd.read_parquet(os.path.join(FIT, "ml_seed.parquet"))
+    since = seed.date.max()
+    say('box through', day, ngames, 'games; props seed through', since, len(seed), 'rows')
+    pg, _ = NC.build_pg([], set(), years=YEARS)
+    say('player table', len(pg))
+    new, ng = new_prop_rows(pg, since, set(seed.gid))
+    say('new prop rows', len(new), 'from', ng, 'games')
+    rows = pd.concat([seed[F + ['hit', 'date', 'mkt', 'pid', 'gid']], new], ignore_index=True) if len(new) else seed
+    mnew = new_ml_rows(pg, set(mlseed.gid), mlseed.date.max())
+    say('new ml rows', len(mnew))
+    mlrows = pd.concat([mlseed, mnew], ignore_index=True)
+    last = max(rows.date.max(), mlrows.date.max())
+    st.update(through=last, games=ngames, rows=int(len(rows)), new_games=int(ng))
+    seedagg = json.load(open(os.path.join(FIT, "gate_months.json")))
+    thisday = last
+    closed = {m for m in months_to(thisday) if m < thisday[:7]}   # an earlier month: only its counts are kept
+    aggs, verdict, ok_all = {}, {}, True
+    models = {}
+    for m in S:
+        d = rows[rows.mkt == m].reset_index(drop=True)
+        agg = gated(m, d, F, 'hit', mk_prop, 200, 2300, seedagg, thisday, closed)
+        aggs[m] = agg
+        ok, v = gate(m, agg)
+        verdict[m] = v
+        ok_all &= ok
+        say(m, 'gate', 'PASS' if ok else 'FAIL', {k: (x['hit'], x['n']) for k, x in v.items()})
+        models[m] = split_fit(d, F, 'hit', mk_prop, 200)
+    # the moneyline
+    ml = mlrows[mlrows.win.notna()].sort_values('date').reset_index(drop=True)
+    agg = gated('moneyline', ml, MLF, 'win', lambda leaf: Ens(leaf), 40, 300, seedagg, thisday, closed)
+    aggs['moneyline'] = agg
+    ok, v = gate('moneyline', agg)
+    verdict['moneyline'] = v
+    ok_all &= ok
+    say('moneyline gate', 'PASS' if ok else 'FAIL', {k: (x['hit'], x['n']) for k, x in v.items()})
+    H = ml[ml.date <= thisday]
+    cut = H.date.iloc[int(len(H) * .8)]
+    a1, a2 = H[H.date < cut], H[H.date >= cut]
+    Fm = [f for f in MLF if a1[f].nunique() > 1]
+    e = Ens(40).fit(a1[Fm].astype(float), a1.win)
+    iso = IsotonicRegression(out_of_bounds='clip').fit(e.predict_proba(a2[Fm].astype(float))[:, 1], a2.win)
+    mlmodel = dict(hgb=e.h, lr=e.l, iso=iso, feats=Fm)
+    st['gate'] = verdict
+    st['passed'] = bool(ok_all)
+    # the closed months' counts are kept; the open month is always fitted again
+    keep = {}
+    for k, a in aggs.items():
+        keep[k] = [r for r in a.to_dict('records') if r['month'] in closed]
+        keep[k] = [dict(month=r['month'], call=r['call'], n=int(r['n']), h=float(r['h']), maxdate=r['maxdate']) for r in keep[k]]
+    return st, ok_all, models, mlmodel, keep
+
+
+def main():
+    st, ok, models, mlmodel, keep = run()
+    out = os.path.join(D, "data", "models", "nba_fit.pkl")
+    if ok:
+        old = pickle.load(open(os.path.join(D, "data", "models", "nba_calls.pkl"), "rb"))
+        P = {m: {'model': models[m], 'box': old['props'][m]['box']} for m in S}
+        pickle.dump({'props': P, 'ml': mlmodel, 'fit': {'through': st['through'], 'at': st['at']}}, open(out, 'wb'), protocol=4)
+        st['model'] = 'replaced: fitted through %s' % st['through']
+        say('model written', os.path.getsize(out) // 1000, 'KB')
+    else:
+        st['model'] = 'kept: the new fit failed the gate'
+        say('gate failed: the model is not replaced')
+    json.dump(st, open(os.path.join(FIT, "status.json"), "w"), indent=1)
+    # the closed months' counts, only when a month has closed since the file was written
+    old = json.load(open(os.path.join(FIT, "gate_months.json")))
+    if any(len(keep[k]) != len(old.get(k, [])) for k in keep):
+        json.dump(keep, open(os.path.join(FIT, "gate_months.json"), "w"), separators=(',', ':'))
+    sys.exit(0 if ok else 3)
+
+
+if __name__ == "__main__":
+    main()
