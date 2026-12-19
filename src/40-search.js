@@ -1742,14 +1742,33 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
           if (!rows.length) return;
           html += '<div class="favhd">' + p[0] + '</div>' + rows.map(function (f) { return row(f, i++); }).join("");
         });
-        resEl.innerHTML = html || '<p class="favnone">' + (q ? "Nothing found" : "Nothing on the board today") + '</p>';
+        resEl.innerHTML = html || (q ? '<p class="favnone">Nothing found</p>' : "");
       };
       if (nq.length < 2) {
         var mine = FV.list.map(function (f) { return Object.assign({ sub: f.k === "t" ? LGNAME[f.lg] : LGNAME[f.lg] }, f); });
         draw([["Your favorites", mine]]);
-        today().then(function (t) {
+        var ok = function (pr) { return Promise.resolve(pr).catch(function () { return []; }); };
+        Promise.all([ok(today()), ok(teams()), ok(qbMen("nfl")), ok(qbMen("cfb"))]).then(function (a) {
           var gone = {}; FV.list.forEach(function (f) { gone[fkey(f)] = 1; });
-          draw([["Your favorites", mine], ["On the board today", t.filter(function (f) { return !gone[fkey(f)]; }).slice(0, 40)]]);
+          var free = function (l) { return l.filter(function (f) { return !gone[fkey(f)]; }); };
+          var byN = function (l) { return l.sort(function (x, y) { return x.n < y.n ? -1 : 1; }); };
+          var parts = [["Your favorites", mine]];
+          if (mode === "t") {
+            ["nfl", "cfb", "nba"].forEach(function (lg) {
+              parts.push([LGNAME[lg], byN(free(a[1].filter(function (t) { return t.lg === lg; })))]);
+            });
+          } else {
+            var td = free(a[0]), seen = {};
+            td.forEach(function (f) { seen[fkey(f)] = 1; });
+            parts.push(["On the board today", td.slice(0, 60)]);
+            var pass = function (l) { return byN(free(l).filter(function (f) { return !seen[fkey(f)]; })).slice(0, 60); };
+            parts.push(["NFL passers", pass(a[2])]);
+            parts.push(["College passers", pass(a[3])]);
+            if (mode === "all") ["nfl", "cfb", "nba"].forEach(function (lg) {
+              parts.push([LGNAME[lg] + " clubs", byN(free(a[1].filter(function (t) { return t.lg === lg; })))]);
+            });
+          }
+          draw(parts);
         });
         return;
       }
@@ -1882,10 +1901,11 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
       if (P.open === i) { closeRow(); return; }
       closeRow();
       /* the file is there or the row stays as it is: no blank card */
-      fetch(r.x.file, { cache: "force-cache" }).then(function (res) {
+      var got = r.x.old ? oldFight(r.x.old) : fetch(r.x.file, { cache: "force-cache" }).then(function (res) {
         if (!res.ok || !/json/.test(res.headers.get("content-type") || "")) return null;
         return buildCard(r.x.lg, r.x.id, null);
-      }).then(function (c) {
+      });
+      got.then(function (c) {
         if (!c || !P || !tr.isConnected) return;
         closeRow();
         P.open = i;
@@ -1898,6 +1918,54 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
         tr.classList.add("on"); tr.closest(".favt").classList.add("favt--open");
         var rt = tr.getBoundingClientRect();
         if (rt.top < 60) page.scrollTop += rt.top - 70;
+      });
+    }
+
+    /* a fight from before the board held it: the same bout card, built from
+       what the career sheet and ESPN keep -- his closing line where the record
+       has one, the empty slot where it has none, settled as FINAL */
+    var RHF = null;
+    function oldOdds(me, opp, ord) {
+      if (!RHF) RHF = jget("ufc_records.json");
+      return RHF.then(function (all) {
+        var x = all && all[me.id], out = "";
+        if (!x || !x.rows) return "";
+        var doc = new DOMParser().parseFromString("<div>" + x.rows + "</div>", "text/html"), n = 0;
+        [].forEach.call(doc.querySelectorAll(".rh-r"), function (r) {
+          var im = r.querySelector(".rh-fc"), od = r.querySelector(".rh-od");
+          if (out || !im || !od) return;
+          var m = /(\d+)\.png/.exec(im.getAttribute("src") || "");
+          if (m && m[1] === String(opp.id)) { if (n++ === ord) out = od.textContent.trim(); }
+        });
+        return /^[+\-\u2212]\d+$/.test(out) ? out.replace("\u2212", "-") : "";
+      }).catch(function () { return ""; });
+    }
+    var OLDN = {};
+    function oldFight(o) {
+      var x = o.fx, me = o.me, op = x.opponent || {}, st = x.status || {}, res = st.result || {};
+      var key = x.cid + ":" + me.id;
+      var seen = 0;
+      return oldOdds(me, op, 0).then(function (odds) {
+        var rowT = ["", x.cid, x.gameDate, o.myName, String(me.id), op.displayName || "", String(op.id || ""), "", odds || "", "", "", "", "", ""];
+        var html = fightFrame(rowT);
+        var card = nodeFor("old:" + key, html);
+        card.hidden = false;
+        card.dataset.event = x.eid || "";
+        var host = document.createElement("div"); host.className = "favcard";
+        host.appendChild(card); document.body.appendChild(host);
+        var how = /^Dec/.test(res.displayName || "") ? "Decision" : String(res.displayName || "").split(" - ")[0];
+        var comp = { id: x.cid, status: { clock: 0, displayClock: st.displayClock || "", period: st.period || 0,
+            type: { id: "3", name: "STATUS_FINAL", state: "post", completed: true, description: "Final", detail: "Final", shortDetail: "Final" } },
+          competitors: [{ id: String(me.id), winner: x.gameResult === "W", athlete: { displayName: o.myName } },
+                        { id: String(op.id || ""), winner: x.gameResult === "L", athlete: { displayName: op.displayName || "" } }],
+          how: { type: how, round: st.period || 0, time: st.displayClock || "", scorecard: "" } };
+        try {
+          paintSides(card); lockOne(card); seatEye(card); nameUnder(card);
+          settleBoutCard(card, comp);
+          card.dataset.settledBout = "1";
+        } catch (e) {}
+        host.remove();
+        return card;
       });
     }
 
@@ -2129,7 +2197,7 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
           return { html: '<tr><td class="ql-d">' + etMD(x.gameDate, true) + '</td><td><span class="ql-wl ' + (wl === "W" ? "w" : wl === "L" ? "l" : "d") + '">' + esc(wl) + '</span></td>' +
             '<td class="favopp"><div>' + img(faceSrcs("ufc", op.id || "0"), "favof") + '<b>' + esc(op.displayName || "") + '</b></div></td>' +
             '<td class="favmeth">' + esc(meth) + '</td><td class="ql-n favrd">' + rd + '<i>' + esc((x.status || {}).displayClock || "") + '</i></td></tr>',
-            x: inBoard[x.cid] ? { lg: "ufc", id: x.cid, file: "final/mma-" + (inBoard[x.cid] || x.eid) + ".json" } : null };
+            x: inBoard[x.cid] ? { lg: "ufc", id: x.cid, file: "final/mma-" + (inBoard[x.cid] || x.eid) + ".json" } : { lg: "ufc", id: x.cid, old: { fx: x, me: f, myName: at.displayName || f.n } } };
         });
         return {
           ent: { n: at.displayName || f.n }, name: at.displayName || f.n, sub: (at.weightClass && at.weightClass.text) || "",

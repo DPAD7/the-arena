@@ -272,6 +272,16 @@
     var sideL = !!btn.closest(".ptdside--l, .h2hside--l, .gside--l");
     var qb = sideR ? card.dataset.rqbid : sideL ? card.dataset.lqbid : "";
     var qbName = sideR ? card.dataset.rqb : sideL ? card.dataset.lqb : "";
+    /* a leg drawn outside the card's own sides (the H2H price, the ticket)
+       is the passer its label names -- by the game's two passers only, so a
+       leg never wears the other club's news */
+    if (!sideL && !sideR && /PTD|H2H/.test(lab) && !/ATD/.test(lab)) {
+      var lastOf = function (n) { var w = String(n || "").replace(/\s+(Jr|Sr|II|III|IV)\.?$/i, "").trim().split(/\s+/); return (w[w.length - 1] || "").toLowerCase(); };
+      var first = String(lab).split(/\s+(?:\d|H2H|ML|O\/U)/)[0].trim().toLowerCase();
+      var isL = lastOf(card.dataset.lqb) && first.slice(-lastOf(card.dataset.lqb).length) === lastOf(card.dataset.lqb);
+      var isR = lastOf(card.dataset.rqb) && first.slice(-lastOf(card.dataset.rqb).length) === lastOf(card.dataset.rqb);
+      if (isL !== isR) { sideL = !!isL; sideR = !!isR; qb = sideR ? card.dataset.rqbid : card.dataset.lqbid; qbName = sideR ? card.dataset.rqb : card.dataset.lqb; }
+    }
     /* 1. weather, outdoors only */
     var w = a.wx || {};
     /* rain from 50%, the line the wire and the phone alert use (Jose, Nov 1,
@@ -320,6 +330,7 @@
     (a.out || []).forEach(function (x) {
       if (x.id === String(qb) || x.pos === "QB") return;
       if (team && x.team !== team) return;
+      if (!team && passing) return;      /* whose passer is unknown: no club's news is his */
       /* only a man whose absence can sink this leg: on a passing leg, 15% of
          the targets or a quarter of the touchdown catches; on any other, 15%
          of the targets and carries (Jose, Sep 29, 2026: "not just saying it
