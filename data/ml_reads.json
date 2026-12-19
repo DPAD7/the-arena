@@ -136,28 +136,6 @@
    "kick": "2026-12-20T21:25Z"
   },
   {
-   "gid": "401873132",
-   "away": "JAX",
-   "home": "HOU",
-   "pick": "HOU",
-   "model": 61,
-   "book": 65,
-   "bookpick": "HOU",
-   "agree": true,
-   "won": 67,
-   "n": 78,
-   "call": "take",
-   "rank": 7,
-   "why": [
-    "JAX is starting a backup QB",
-    "QB play (EPA per dropback): HOU +0.10, JAX -0.02",
-    "Last 3 games, point margin: HOU -1.0, JAX +5.7",
-    "Defense, EPA allowed per play: HOU +0.01, JAX -0.09"
-   ],
-   "week": 15,
-   "kick": "2026-12-20T18:00Z"
-  },
-  {
    "gid": "401873135",
    "away": "NYJ",
    "home": "ARI",
@@ -169,7 +147,7 @@
    "won": 64,
    "n": 64,
    "call": "take",
-   "rank": 8,
+   "rank": 7,
    "why": [
     "Points allowed per game: NYJ 24.2, ARI 29.8",
     "ARI is starting a backup QB",
@@ -191,12 +169,34 @@
    "won": 62,
    "n": 26,
    "call": "take",
-   "rank": 9,
+   "rank": 8,
    "why": [
     "ATL is starting a backup QB",
     "Last 3 games, win %: WSH 67%, ATL 0%",
     "Points per game: WSH 22.1, ATL 18.5",
     "Points allowed per game: WSH 23.5, ATL 25.6"
+   ],
+   "week": 15,
+   "kick": "2026-12-20T18:00Z"
+  },
+  {
+   "gid": "401873132",
+   "away": "JAX",
+   "home": "HOU",
+   "pick": "HOU",
+   "model": 61,
+   "book": 64,
+   "bookpick": "HOU",
+   "agree": true,
+   "won": 67,
+   "n": 78,
+   "call": "lean",
+   "rank": 9,
+   "why": [
+    "JAX is starting a backup QB",
+    "QB play (EPA per dropback): HOU +0.10, JAX -0.02",
+    "Last 3 games, point margin: HOU -1.0, JAX +5.7",
+    "Defense, EPA allowed per play: HOU +0.01, JAX -0.09"
    ],
    "week": 15,
    "kick": "2026-12-20T18:00Z"
@@ -295,7 +295,7 @@
    "home": "BUF",
    "pick": "BUF",
    "model": 58,
-   "book": 62,
+   "book": 61,
    "bookpick": "BUF",
    "agree": true,
    "won": 61,
