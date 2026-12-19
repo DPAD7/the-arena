@@ -305,9 +305,20 @@ def prop_call(p, o, mk, k=None):
     return word_of(p, b)
 
 
+CALLED = ("pts", "reb", "ast", "tpm", "pr", "pa", "pra")
+CALLS = {}
+
+
+def word_q(q):
+    """the boosted model's own cut: 65%+ TAKE, 45%+ LEAN (shfacts round 10)"""
+    return "take" if q >= 65 else "lean" if q >= 45 else "pass"
+
+
 def nba_props(gid, G):
     """every NBA player price on the card, each with its call"""
     import nba_props as NP
+    global CALLS
+    CALLS = ((load("data", "nba_calls.json").get("games") or {}).get(gid) or {}).get("props") or {}
     R = load("data", "nba_props", "%s.json" % gid)
     men = R.get("men") or {}
     rows = []
@@ -324,7 +335,11 @@ def nba_props(gid, G):
                     mn = (me or {}).get("main") or {}
                     p = mn.get("%s%s" % (k, v), NP.p_at(me["sf"][k], int(v))) if me else None
                     p = NP.cal(p, (slot or [None])[0], k)       # the hit map at -200 to +200 (nba_props.py cal())
-                    rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, prop_call(p, (slot or [None])[0], k, int(v)),
+                    q = ((CALLS.get(pid) or {}).get(k) or {}).get(str(v))       # build/nba_calls.py: every rung, every price
+                    if q is not None:
+                        rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, word_q(q), q) + [pid])
+                        continue
+                    rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, "pass" if k in CALLED else prop_call(p, (slot or [None])[0], k, int(v)),
                                     None if p is None else round(100 * p, 1)) + [pid])
             for k in ("dd", "td"):
                 slot = dk.get(k)
@@ -374,7 +389,19 @@ def nba(P):
             rd = R.get(gid) or {}
             side = rd.get("side")
             rows = []
+            mq = (((load("data", "nba_calls.json").get("games") or {}).get(gid) or {}).get("ml") or {}) if True else {}
+            if len(mq) == 2:
+                # the blended team model (build/nba_calls.py), the NFL's rule: its side is TAKE at 80%+ with the
+                # book's own price implying 85%+, else LEAN; the other side PASS
+                ms = "away" if mq["away"] >= mq["home"] else "home"
+                for i, (w, t) in enumerate((("away", a), ("home", h))):
+                    b = implied(t[4])
+                    call = "pass" if w != ms else "take" if (mq[w] >= 80 and (b or 0) >= 0.85) else "lean"
+                    rows.append(row("ML", w, t[0], [t[4], t[5]], call, mq[w] if w == ms else round(100 - mq[ms], 1)))
+                side = ms
             for i, (w, t) in enumerate((("away", a), ("home", h))):
+                if len(mq) == 2:
+                    break
                 # the model's side always gets at least LEAN, TAKE where its
                 # blind band won 90%+; the other side PASS (Jose, Dec 17, 2026)
                 call = "none" if not side else (("take" if nba_ml_call(rd["p"]) == "take" else "lean") if w == side else "pass")
@@ -382,7 +409,7 @@ def nba(P):
                 rows.append(row("ML", w, t[0], [t[4], t[5]], call, p))
             if gid in C:
                 rows += nba_props(gid, C[gid])
-            out[gid] = {"sp": "nba", "kick": kick, "away": a[0], "home": h[0], "mlp": rd.get("p"), "rows": rows,
+            out[gid] = {"sp": "nba", "kick": kick, "away": a[0], "home": h[0], "mlp": (max(mq.values()) if len(mq) == 2 else rd.get("p")), "rows": rows,
                         "why": rd.get("why") or [],
                         "_cand": spot_cands(gid, rows)}
     return out

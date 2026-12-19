@@ -448,7 +448,7 @@ FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "nb
         "alerts.py", "lineups.py", "qbwire.py", "anim_rebuild.py", "guard.py", "qb_search.py",
         "qb_clips.py", "ask_fold.py", "networks.py", "birthdays.py", "faces.py", "mirror.py", "face_frame.py",
         "records_mma.py", "ufc_records.py", "bfo_odds.py", "h2h_week.py", "nfl_reads.py",
-        "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_bp_prices.py", "nba_props_grade.py", "nba_props.py", "ticket.py", "log_reads.py", "covered.py")
+        "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_bp_prices.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "ticket.py", "log_reads.py", "covered.py")
 # (out of the list, Oct 12, 2026: score_watch.py -- SCORE_WATCH is off on the
 # page, so what it wrote was never drawn; ptd10.py -- it wrote only a picks
 # note into the gitignored notes/, against the standing no-picks order)
@@ -458,7 +458,7 @@ FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "nb
 # order as FULL.
 PREGAME = ("nba.py", "nba_final.py", "news.py", "wire.py", "depth.py", "starters.py", "dk_people.py", "fill_week.py", "nba_cards.py", "close_prices.py",
            "fill_fights.py", "dk_kicks.py", "dk_settle.py", "books.py", "alerts.py", "lineups.py", "guard.py", "h2h_week.py", "nfl_reads.py",
-           "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_props_grade.py", "nba_props.py", "ticket.py", "log_reads.py")
+           "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "ticket.py", "log_reads.py")
 # nba_news.py reads the NBA's game-day news first (the league's injury
 # report, ESPN, the DraftKings hub, theScore, NBA.com's starting fives) into
 # data/nba_news.json, which nba_reads.py and nba_props.py read (Dec 17, 2026);

@@ -1,0 +1,340 @@
+"""The NBA calls for the ticket: TAKE / LEAN / PASS on every player-prop rung
+   and on the moneyline, scored on the runner from fitted models kept in the
+   repo (data/models/nba_calls.pkl, fitted off-runner by
+   shfacts/model/make_runner_models.py and never refit here).
+
+   Props: the round-10 boosted model on the package the runner can build from
+   the repo's own box scores: DK-style splits by rung (season, last 10, last
+   season, home/road, opponent, conference, division, streak), the matchup
+   grade, minutes and starter context, teammates out, rest, and the box
+   model's chance. Each rung is scored at its own number; price is never an
+   input. q >= .65 TAKE, q >= .45 LEAN, else PASS.
+
+   Moneyline: the blended (boosted + logistic) team model; the model's side
+   is TAKE where the model says 80%+ and DraftKings' own price implies 85%+
+   (the NFL rule), LEAN otherwise, the other side PASS.
+
+   Writes data/nba_calls.json:
+     {gid: {"ml": {"away": q, "home": q}, "props": {pid: {mkt: {rung: q}}}}}
+   q in percent. The model's tests never appear on the page.
+
+       python3 build/nba_calls.py
+"""
+import json
+import os
+import pickle
+import re
+import sys
+import unicodedata
+import datetime as dt
+
+import numpy as np
+import pandas as pd
+
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+S = ["pts", "reb", "ast", "tpm", "pr", "pa", "pra"]
+CONFE = ["ATL", "BKN", "BOS", "CHA", "CHI", "CLE", "DET", "IND", "MIA", "MIL", "NY", "ORL", "PHI", "TOR", "WSH"]
+DIV = {'ATL': 'SE', 'CHA': 'SE', 'MIA': 'SE', 'ORL': 'SE', 'WSH': 'SE', 'BOS': 'AT', 'BKN': 'AT', 'NY': 'AT', 'PHI': 'AT', 'TOR': 'AT',
+       'CHI': 'C', 'CLE': 'C', 'DET': 'C', 'IND': 'C', 'MIL': 'C', 'DEN': 'NW', 'MIN': 'NW', 'OKC': 'NW', 'POR': 'NW', 'UTAH': 'NW',
+       'GS': 'P', 'LAC': 'P', 'LAL': 'P', 'PHX': 'P', 'SAC': 'P', 'DAL': 'SW', 'HOU': 'SW', 'MEM': 'SW', 'NO': 'SW', 'SA': 'SW'}
+GEN = ['home', 'rest', 'gp', 'st_l5', 'min_l5', 'min_l10', 'min_szn', 'min_prev', 'out_pts', 'out_min']
+RUNG_KEYS = {"pts": "pts", "reb": "reb", "ast": "ast", "tpm": "tpm", "pr": "pr", "pa": "pa", "pra": "pra"}
+
+
+def jl(*p):
+    try:
+        return json.load(open(os.path.join(D, *p)))
+    except (OSError, ValueError):
+        return {}
+
+
+def imp(o):
+    o = float(o)
+    return -o / (-o + 100) if o < 0 else 100 / (o + 100)
+
+
+def box_x(d, m, N):
+    """the box model's inputs (shfacts/model/train.py X)"""
+    f = pd.DataFrame({'N': N}, index=d.index)
+    for c in GEN:
+        f[c] = d[c].values
+    for k in ['l5', 'l10', 'szn', 'prev']:
+        mu = d['%s_%s' % (m, k)].values
+        f['mu_' + k] = mu
+        f['r_' + k] = N / np.maximum(mu, 0.3)
+    sd = d['%s_sd' % m].values
+    f['sd'] = sd
+    f['z'] = (N - d['%s_szn' % m].values) / np.maximum(sd, 0.5)
+    dall = {'pts': ['dall_pts'], 'reb': ['dall_reb'], 'ast': ['dall_ast'], 'tpm': ['dall_tpm'], 'pr': ['dall_pts', 'dall_reb'],
+            'pa': ['dall_pts', 'dall_ast'], 'pra': ['dall_pts', 'dall_reb', 'dall_ast']}[m]
+    for i, c in enumerate(dall):
+        f['dall%d' % i] = d[c].values
+    return f
+
+
+def build_pg(tonight, outs_now):
+    """the pre-game player table of shfacts/model/feats.py, from data/nba_box,
+       plus a projected row for every man tonight (tonight: [(gid, tip, date, away, home)])"""
+    rows, outs, games = [], [], []
+    for y in (2026, 2027):
+        b = jl("data", "nba_box", "%d.json" % y)
+        for gid, g in b.items():
+            tip = g[0]
+            away, home = g[1], g[2]
+            t = pd.Timestamp(tip, tz='UTC').tz_convert('US/Eastern')
+            d = t.strftime('%Y-%m-%d')
+            games.append((y, gid, d, tip, away, home))
+            for r in g[5]:
+                side = r[1]
+                team = away if side == 'away' else home
+                opp = home if side == 'away' else away
+                rows.append((y, gid, d, tip, r[0], team, opp, int(side == 'home'), r[3], r[4], r[5], r[6], r[7], r[8]))
+            for r in (g[6] if len(g) > 6 else []):
+                outs.append((gid, r[0], team if False else (away if r[1] == 'away' else home), r[3]))
+    tmp = pd.DataFrame(rows, columns='season gid date tip pid team opp home starter min pts reb ast tpm'.split())
+    t27 = tmp[tmp.season == 2027].sort_values('tip')
+    have = set(tmp.gid)
+    for k, (gid0, tip, date, away, home) in enumerate(tonight):
+        if gid0 in have:
+            continue
+        gid = 'T' + gid0
+        games.append((2027, gid, date, tip, away, home))
+        for team, opp, h in ((away, home, 0), (home, away, 1)):
+            last = t27[t27.team == team].gid.drop_duplicates().tolist()[-10:]
+            men = t27[(t27.gid.isin(last)) & (t27.team == team)].pid.unique()
+            for p in men:
+                if p in outs_now:
+                    outs.append((gid, p, team, 'Out'))
+                    continue
+                rows.append((2027, gid, date, tip, p, team, opp, h, None, None, None, None, None, None))
+    df = pd.DataFrame(rows, columns='season gid date tip pid team opp home starter min pts reb ast tpm'.split())
+    df[['starter', 'min', 'pts', 'reb', 'ast', 'tpm']] = df[['starter', 'min', 'pts', 'reb', 'ast', 'tpm']].astype(float)
+    df['pr'] = df.pts + df.reb
+    df['pa'] = df.pts + df.ast
+    df['pra'] = df.pts + df.reb + df.ast
+    df['dd'] = ((df[['pts', 'reb', 'ast']] >= 10).sum(axis=1) >= 2).astype(float).where(df.pts.notna())
+    df = df.sort_values(['pid', 'tip']).reset_index(drop=True)
+    SS = S + ['min']
+    df['_k'] = df.pid + '_' + df.season.astype(str)
+    for s in SS:
+        sh = df.groupby('_k')[s].shift(1)
+        gk = sh.groupby(df._k)
+        df[s + '_l5'] = gk.rolling(5, 1).mean().reset_index(level=0, drop=True)
+        df[s + '_l10'] = gk.rolling(10, 1).mean().reset_index(level=0, drop=True)
+        df[s + '_szn'] = gk.expanding().mean().reset_index(level=0, drop=True)
+        df[s + '_sd'] = gk.expanding().std().reset_index(level=0, drop=True)
+    ps = df.groupby(['pid', 'season'])[SS].mean().reset_index()
+    ps['season'] += 1
+    df = df.merge(ps.rename(columns={s: s + '_prev' for s in SS}), on=['pid', 'season'], how='left')
+    df['gp'] = df.groupby(['pid', 'season']).cumcount()
+    _d = df.groupby('_k')['starter'].shift(1)
+    df['st_l5'] = _d.groupby(df._k).rolling(5, 1).mean().reset_index(level=0, drop=True)
+    df['tipts'] = pd.to_datetime(df.tip, utc=True)
+    df['rest'] = (df.groupby(['pid', 'season'])['tipts'].diff().dt.total_seconds() / 86400).clip(upper=7)
+    tg = df.groupby(['season', 'gid', 'opp', 'tip'])[['pts', 'reb', 'ast', 'tpm']].sum(min_count=1).reset_index().sort_values('tip').reset_index(drop=True)
+    for s in ['pts', 'reb', 'ast', 'tpm']:
+        tg['_o'] = tg.opp + tg.season.astype(str)
+        _d = tg.groupby('_o')[s].shift(1)
+        tg['dall_' + s] = _d.groupby(tg._o).expanding().mean().reset_index(level=0, drop=True)
+        lg = tg.groupby('season')[s].transform('mean')
+        tg['dall_' + s] = tg['dall_' + s] / lg
+    df = df.merge(tg[['season', 'gid', 'opp'] + ['dall_' + s for s in ['pts', 'reb', 'ast', 'tpm']]], on=['season', 'gid', 'opp'], how='left')
+    o = pd.DataFrame(outs, columns=['gid', 'pid', 'team', 'reason'])
+    sm = df.groupby(['pid', 'season'])[['pts', 'min']].mean().reset_index()
+    gs = pd.DataFrame(games, columns='season gid date tip away home'.split())
+    o = o.merge(gs[['gid', 'season']], on='gid').merge(sm, on=['pid', 'season'], how='left').fillna(0)
+    oo = o.groupby(['gid', 'team'])[['pts', 'min']].sum().reset_index().rename(columns={'pts': 'out_pts', 'min': 'out_min'})
+    df = df.merge(oo, on=['gid', 'team'], how='left')
+    df[['out_pts', 'out_min']] = df[['out_pts', 'out_min']].fillna(0)
+    return df, gs
+
+
+def mainline(pts):
+    pts = sorted(pts)
+    N = np.array([p[0] for p in pts], float)
+    q = np.log(np.clip([p[1] for p in pts], 1e-4, 1 - 1e-4) / (1 - np.clip([p[1] for p in pts], 1e-4, 1 - 1e-4)))
+    if len(N) < 2:
+        return N[0] - 0.5 if q[0] < 0 else N[0] + 0.5
+    a, b = np.polyfit(N, q, 1)
+    return float(-b / a) - 0.5
+
+
+def rate(mask, ok, minn):
+    return np.full(ok.shape[1], np.nan) if mask.sum() < minn else ok[mask].mean(0)
+
+
+def prop_rows(pg, tonight_pg, ladders, M):
+    """one feature row per (man, market, rung) tonight"""
+    hist = pg[pg.pts.notna()].sort_values('tip')
+    hist = hist.assign(oconf=np.where(hist.opp.isin(CONFE), 'E', 'W'), odiv=hist.opp.map(DIV))
+    logs = {p: g for p, g in hist.groupby('pid')}
+    pos = {}
+    for y in (2026, 2027):
+        for gid, g in jl("data", "nba_box", "%d.json" % y).items():
+            for r in g[5]:
+                pos[r[0]] = r[2] or 'F'
+    x = hist[(hist.season == 2027) & (hist['min'] >= 15)].copy()
+    x['pos'] = x.pid.map(lambda p: pos.get(p, 'F'))
+    for s in S:
+        x[s] = x[s] / x['min'] * 36
+    al = x.groupby(['opp', 'pos'])[S].mean()
+    RK = {s: al[s].groupby(level='pos').rank(ascending=False) for s in S}
+    tn = tonight_pg.set_index('pid')
+    out = []
+    for (pid, m), lad in ladders.items():
+        if pid not in tn.index or pid not in logs or m not in M:
+            continue
+        r = tn.loc[pid]
+        if isinstance(r, pd.DataFrame):
+            r = r.iloc[0]
+        g = logs[pid]
+        i = int(np.searchsorted(g.tip.values, r.tip))
+        if i < 5:
+            continue
+        Ns = np.array(sorted(lad), float)
+        line = mainline([(n, p) for n, p in lad.items()])
+        v = g[m].values[:i]
+        ok = (v[:, None] >= Ns[None, :]).astype(float)
+        cur = g.season.values[:i] == r.season
+        st = []
+        for k in range(len(Ns)):
+            nz = np.where(ok[::-1, k] == 0)[0]
+            st.append(nz[0] if len(nz) else len(v))
+        opp = r.opp
+        oc = 'E' if opp in CONFE else 'W'
+        df = pd.DataFrame(dict(
+            s_szn=rate(cur, ok, 5), s_l10=ok[-10:].mean(0), s_ls=rate(g.season.values[:i] == r.season - 1, ok, 10),
+            s_home=rate(cur & (g.home.values[:i] == r.home), ok, 5), s_opp=rate(g.opp.values[:i] == opp, ok, 3),
+            s_conf=rate(cur & (g.oconf.values[:i] == oc), ok, 5), s_div=rate(cur & (g.odiv.values[:i] == DIV.get(opp)), ok, 3),
+            s_streak=np.array(st, float), N=Ns, off=Ns - (line + 0.5)))
+        df['line'] = line
+        df['home'] = r.home
+        df['grade'] = RK[m].get((opp, pos.get(pid, 'F')), np.nan)
+        for c in ['min_l5', 'min_szn', 'st_l5', 'out_pts', 'rest', 'gp']:
+            df[c] = r[c]
+        ctx = pd.DataFrame([r] * len(Ns)).reset_index(drop=True)
+        ctx.index = df.index
+        df['p'] = M[m]['box'].predict_proba(box_x(ctx, m, Ns))[:, 1]
+        df['pid'] = pid
+        df['mkt'] = m
+        out.append(df)
+    return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
+
+
+def team_table(pg):
+    """the team-game table of shfacts/model/ml.py, the box-only columns"""
+    g = pg.groupby(['gid', 'team']).agg(season=('season', 'first'), date=('date', 'first'), tip=('tip', 'first'), opp=('opp', 'first'),
+                                        home=('home', 'first'), pts=('pts', lambda x: x.sum(min_count=1)), out_pts=('out_pts', 'max'),
+                                        out_min=('out_min', 'max')).reset_index()
+    top5 = pg.sort_values('min_l5', ascending=False).groupby(['gid', 'team']).head(5).groupby(['gid', 'team']).agg(st5_pts=('pts_szn', 'sum'), st5_min=('min_l5', 'sum'))
+    dep = pg[pg.min_l5 >= 10].groupby(['gid', 'team']).agg(rot_n=('pid', 'size'), rot_pts=('pts_szn', 'sum'))
+    g = g.join(top5, on=['gid', 'team']).join(dep, on=['gid', 'team'])
+    o = g[['gid', 'team', 'pts']].rename(columns={'team': 'opp', 'pts': 'opts'})
+    g = g.merge(o, on=['gid', 'opp'], how='left')
+    g['mar'] = g.pts - g.opts
+    g['win'] = (g.mar > 0).astype(float)
+    g.loc[g.pts.isna(), ['mar', 'win']] = np.nan
+    g = g.sort_values('tip').reset_index(drop=True)
+    k = g.team + g.season.astype(str)
+    g['m_szn'] = g.groupby(k).mar.transform(lambda x: x.shift(1).expanding().mean())
+    g['w_szn'] = g.groupby(k).win.transform(lambda x: x.shift(1).expanding().mean())
+    g['m_l10'] = g.groupby(k).mar.transform(lambda x: x.shift(1).rolling(10, min_periods=3).mean())
+    g['w_l10'] = g.groupby(k).win.transform(lambda x: x.shift(1).rolling(10, min_periods=3).mean())
+    g['m_l3'] = g.groupby(k).mar.transform(lambda x: x.shift(1).rolling(3, min_periods=1).mean())
+    g['gp'] = g.groupby(k).cumcount()
+    kh = k + g.home.astype(str)
+    g['m_venue'] = g.groupby(kh).mar.transform(lambda x: x.shift(1).expanding().mean())
+    g['w_venue'] = g.groupby(kh).win.transform(lambda x: x.shift(1).expanding().mean())
+    t = pd.to_datetime(g.tip, utc=True)
+    g['rest'] = (t - t.groupby(k).shift(1)).dt.total_seconds() / 86400
+    g['b2b'] = (g.rest < 1.6).astype(float)
+    g['g7'] = [((t[(k == kk)] > (tt - pd.Timedelta(days=7))) & (t[(k == kk)] < tt)).sum() for kk, tt in zip(k, t)]
+    g['strk'] = g.groupby(k).win.transform(lambda x: x.shift(1).rolling(5, min_periods=1).sum())
+    g['m_prev'] = g.team.map(g[g.season == 2026].groupby('team').mar.mean())
+    return g
+
+
+ML_TF = ['out_pts', 'out_min', 'st5_pts', 'st5_min', 'rot_n', 'rot_pts', 'm_szn', 'w_szn', 'm_l10', 'w_l10', 'm_l3', 'gp', 'm_venue', 'w_venue',
+         'rest', 'b2b', 'g7', 'strk', 'm_prev']
+
+
+def ml_rows(g, tonight_gids):
+    S_ = g[['gid', 'team', 'opp', 'season', 'date', 'home'] + ML_TF]
+    X = S_.merge(S_[['gid', 'team'] + ML_TF].rename(columns={'team': 'opp', **{c: 'o_' + c for c in ML_TF}}), on=['gid', 'opp'])
+    for c in ['m_szn', 'm_l10', 'out_pts', 'st5_pts', 'rest', 'w_venue']:
+        X['d_' + c] = X[c] - X['o_' + c]
+    return X[X.gid.isin(tonight_gids)]
+
+
+def word(q, lo=45, hi=65):
+    return "take" if q >= hi else "lean" if q >= lo else "pass"
+
+
+def run():
+    cards = (jl("site", "nba_cards.json").get("games") or {})
+    news = (jl("data", "nba_news.json").get("men") or {})
+    outs_now = {p for p, v in news.items() if v.get("st") == "out"}
+    now = dt.datetime.now(dt.timezone.utc)
+    tonight = []
+    for gid, G in cards.items():
+        w = G.get("when")
+        if not w:
+            continue
+        t = pd.Timestamp(w)
+        if not (now - pd.Timedelta(hours=1) < t < now + pd.Timedelta(days=3)):
+            continue
+        date = t.tz_convert('US/Eastern').strftime('%Y-%m-%d')
+        tonight.append((str(gid), w, date, G["away"]["ab"], G["home"]["ab"]))
+    if not tonight:
+        print("nba_calls: no game to come")
+        return {}
+    M = pickle.load(open(os.path.join(D, "data", "models", "nba_calls.pkl"), "rb"))
+    pg, gs = build_pg(tonight, outs_now)
+    tpg = pg[pg.gid.isin(['T' + t[0] for t in tonight])]
+    # every rung on the card, by man and market
+    lads, owner = {}, {}
+    for gid, *_ in tonight:
+        for side in ("away", "home"):
+            for pl in (cards[gid].get("players") or {}).get(side, []):
+                for k in S:
+                    dk = (pl.get("dk") or {}).get(k) or {}
+                    lad = {int(v): imp(s[0]) for v, s in dk.items() if s and s[0]}
+                    if lad:
+                        lads[(str(pl["id"]), k)] = lad
+                        owner[str(pl["id"])] = gid
+    R = prop_rows(pg, tpg, lads, M["props"])
+    out = {gid: {"ml": {}, "props": {}} for gid, *_ in tonight}
+    if len(R):
+        for m in S:
+            r = R[R.mkt == m]
+            if not len(r):
+                continue
+            c, iso, Fm = M["props"][m]["model"]
+            q = iso.predict(c.predict_proba(r[Fm].astype(float))[:, 1])
+            for pid, n, qq in zip(r.pid, r.N, q):
+                out[owner[pid]]["props"].setdefault(pid, {}).setdefault(m, {})[str(int(n))] = round(100 * float(qq), 1)
+    # moneyline
+    g = team_table(pg)
+    X = ml_rows(g, ['T' + t[0] for t in tonight])
+    X = X.assign(game=X.gid.str[1:])
+    mh = M["ml"]
+    Fm = mh["feats"]
+    for gid, grp in X.groupby("game"):
+        qs = {}
+        for _, r in grp.iterrows():
+            if r.gp < 3 or r.o_gp < 3:
+                continue
+            x = pd.DataFrame([r]).reindex(columns=Fm).astype(float)
+            q = (mh["hgb"].predict_proba(x)[:, 1] + mh["lr"].predict_proba(x)[:, 1]) / 2
+            q = float(mh["iso"].predict(q)[0])
+            qs["home" if r.home == 1 else "away"] = round(100 * q, 1)
+        out[gid]["ml"] = qs
+    return {"at": now.strftime("%Y-%m-%dT%H:%MZ"), "games": out}
+
+
+if __name__ == "__main__":
+    res = run()
+    if res:
+        json.dump(res, open(os.path.join(D, "data", "nba_calls.json"), "w"), separators=(",", ":"))
+        n = sum(len(v["props"]) for v in res["games"].values())
+        print("nba_calls: %d games, %d men, ml %d" % (len(res["games"]), n, sum(1 for v in res["games"].values() if v["ml"])))
