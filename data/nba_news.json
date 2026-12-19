@@ -1,5 +1,5 @@
 {
-"at": "2026-12-19T20:07Z",
+"at": "2026-12-19T20:15Z",
 "games": [
 "401910145",
 "401910146",
@@ -17,62 +17,6 @@
 "401910158"
 ],
 "log": [
-[
-"2026-12-17T18:15Z",
-"4873090",
-"questionable",
-"probable",
-"nba",
-"Injury/Illness - Illness"
-],
-[
-"2026-12-17T18:15Z",
-"6442",
-"questionable",
-"out",
-"nba",
-"Injury/Illness - Left Knee Injury Management"
-],
-[
-"2026-12-17T18:15Z",
-"5105806",
-"questionable",
-"out",
-"nba",
-"Injury/Illness - Right Knee Sprain"
-],
-[
-"2026-12-17T18:15Z",
-"4411057",
-null,
-"questionable",
-"score",
-"Hamstring"
-],
-[
-"2026-12-17T18:15Z",
-"5279129",
-"questionable",
-"doubtful",
-"nba",
-"Injury/Illness - Right Knee Sprain"
-],
-[
-"2026-12-17T18:15Z",
-"5214640",
-"questionable",
-null,
-"off the report",
-""
-],
-[
-"2026-12-17T19:15Z",
-"4397689",
-null,
-"out",
-"nba",
-"G League - On Assignment"
-],
 [
 "2026-12-17T19:15Z",
 "5242496",
@@ -3497,7 +3441,8 @@ null,
 },
 "3945274": {
 "all": {
-"nba": "out"
+"nba": "out",
+"score": "out"
 },
 "club": "LAL",
 "grp": "soft",
@@ -4756,7 +4701,7 @@ null,
 "dk": 28,
 "espn": 118,
 "nba": 57,
-"score": 104,
+"score": 105,
 "start": 40
 },
 "rec": {
@@ -5203,12 +5148,12 @@ null,
 0,
 24
 ],
-"Under 12.5 Points": [
-17,
+"Under 1.5 3-Pointers": [
+14,
 24
 ],
-"Under 2.5 3-Pointers": [
-20,
+"Under 12.5 Points": [
+17,
 24
 ],
 "Under 3.5 Rebounds": [
@@ -5281,8 +5226,16 @@ null,
 0,
 27
 ],
+"Under 1.5 Assists": [
+15,
+27
+],
 "Under 13.5 Points": [
 14,
+27
+],
+"Under 20.5 Points, Rebounds & Assists": [
+16,
 27
 ],
 "Under 4.5 Rebounds": [
@@ -5351,12 +5304,16 @@ null,
 3,
 23
 ],
-"Over 9.5 Points": [
-14,
+"Over 20.5 Points, Rebounds & Assists": [
+15,
 23
 ],
-"Over 9.5 Rebounds": [
-12,
+"Over 8.5 Points": [
+15,
+23
+],
+"Over 8.5 Rebounds": [
+16,
 23
 ],
 "To Record A Double Double": [
@@ -5665,6 +5622,10 @@ null,
 ]
 },
 "5081727": {
+"Over 11.5 Points, Rebounds & Assists": [
+17,
+27
+],
 "Over 3.5 Rebounds": [
 16,
 27
@@ -5765,8 +5726,8 @@ null,
 ]
 }
 },
-"report": "2026-12-19_03_00PM",
-"sig": "f68a139c388f27dc5bd8c978ccaf09f1847c2781",
+"report": "2026-12-19_03_15PM",
+"sig": "cf02a6e52ee33530e9524d2bfc8604d811545295",
 "start": {
 "2595516": "Expected",
 "3112335": "Expected",
@@ -5776,9 +5737,9 @@ null,
 "3907498": "Expected",
 "3936099": "Expected",
 "3936299": "Expected",
-"3945274": "Expected",
 "4066320": "Expected",
 "4066457": "Expected",
+"4277811": "Expected",
 "4277847": "Expected",
 "4278039": "Expected",
 "4278049": "Expected",
