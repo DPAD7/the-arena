@@ -16,6 +16,11 @@
           flag) belongs to the row whose matchup id that is. The side is the
           one open side; with both open it is the side GAME_FEEDERS holds
           for that feeder, and with neither answer it is left alone
+       3. the board's own bracket: the NFL's core record carries no
+          tournamentMatchup (asked for every 2025 playoff game, Dec 19, 2026),
+          so there a side GAME_FEEDERS holds takes the winner of the game it
+          names. nfl_post.py writes that map only where the NFL's reseeding
+          leaves one game that can fill the side
 
    Nothing is decided from memory or by a name: a club is ESPN's team record
    put through the board's recorded spellings (kicks.board_club), and the
@@ -155,6 +160,11 @@ def one_pass():
                 came = [f for f in into | set(waits.values()) if f in by and club in (by[f][3], by[f][4])]
                 if any(winner(f) != club for f in came):
                     continue
+                # nor, where no bracket ties the two games, a club with an
+                # earlier bracket game on the board that is not over yet
+                if any(str(r[1]) in titled and str(r[1]) != gid and r[2] < g[2]
+                       and club in (r[3], r[4]) and not winner(str(r[1])) for r in rows):
+                    continue
                 put(ha, club, "ESPN names the side")
             # 2. the bracket: a finished feeder's winner
             for f in sorted(into):
@@ -169,12 +179,19 @@ def one_pass():
                 else:
                     owed.append((gid, f, club))
             # a side the board's map says waits on a game that is over, and
-            # nothing above could name
+            # nothing above could name. Where ESPN's record carries no bracket
+            # at all (the NFL: no tournamentMatchup on any playoff game) the
+            # map is the bracket: it holds a side only where one game can
+            # fill it, so that game's winner, by ESPN's own flag, is the side
             for ha, f in list((feeders.get(gid) or {}).items()):
                 f = str(f)
-                if ha in still() and f not in into and (winner(f) or
-                        os.path.exists(os.path.join(D, "site", "final", "%s.json" % f))):
-                    owed.append((gid, f, winner(f) or "?"))
+                if ha not in still() or f in into:
+                    continue
+                club = winner(f)
+                if club and club not in (g[3], g[4]):
+                    put(ha, club, "won %s, by the board's bracket" % f)
+                elif club or os.path.exists(os.path.join(D, "site", "final", "%s.json" % f)):
+                    owed.append((gid, f, club or "?"))
         s = (s[:m.start()] + "  var %s = %s;\n" % (var, json.dumps(rows, separators=(",", ":"))) + s[m.end():])
 
     if filled and fm:

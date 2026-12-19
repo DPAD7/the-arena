@@ -266,6 +266,7 @@ def main():
         espn_id = str(g[1])
         if only and espn_id != only:
             continue
+        near = True
         if not only:
             # a week further out than the horizon is not settled: today's
             # letter says nothing about a man ten days from now, and rewriting
@@ -274,12 +275,20 @@ def main():
                 kick = datetime.datetime.fromisoformat(g[2].replace("Z", "+00:00"))
             except ValueError:
                 continue
-            if not (now - datetime.timedelta(hours=6) < kick
-                    <= now + datetime.timedelta(days=HORIZON_DAYS)):
+            near = (now - datetime.timedelta(hours=6) < kick
+                    <= now + datetime.timedelta(days=HORIZON_DAYS))
+            # past the horizon a drawn man is left alone, but a named club
+            # with no man at all is not: a conference champion goes on the
+            # Super Bowl's card fourteen days out, the way a college bracket
+            # side does below. Only its blank sides are named.
+            if not near and not (kick > now and any(
+                    pagefile.named_club(cl) and not g[j + 1] for j, cl in ((5, g[3]), (7, g[4])))):
                 continue
         seen += 1
         # the away side is drawn on the left and is index 0 everywhere
         for side, (i, club) in enumerate(((5, g[3]), (7, g[4]))):
+            if not near and (g[i + 1] or not pagefile.named_club(club)):
+                continue
             if not pagefile.named_club(club):
                 if g[i] or g[i + 1]:
                     swaps.append("%-4s %-20s -> %-20s (no club yet)" % (club, g[i], "(none)"))
