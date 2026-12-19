@@ -12,7 +12,8 @@
    board does not hold yet as an ordinary college row -- the same card, the
    same prices, the same passers as any week. From there the rest of the
    sweep treats it like every other row: kicks.py moves its kickoff and names
-   a "TBD" side once the bracket fills it, starters.py names the passers,
+   a "TBD" side once the bracket fills it (advance.py, the moment the feeding
+   game is final), starters.py names the passers,
    fill_week.py and cfb_ml.py price it, settle.py settles it.
 
    The weeks run on from 16, Sunday to Saturday Eastern, a week with no game

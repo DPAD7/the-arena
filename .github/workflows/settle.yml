@@ -92,9 +92,13 @@ jobs:
           GAMES: ${{ steps.new.outputs.games }}
         run: |
           echo "told final, no result yet: $GAMES"
-          for job in settle played_qb starters ledger alt_ptd ticket log_reads nfl_clips build_nflindex club_clips x_clips qb_search qb_clips; do
-            if [ -f "build/$job.py" ]; then
-              echo "== $job"; python "build/$job.py" 2>&1 | tail -4 || true
+          # advance puts a finished bracket game's winner on the next round's
+          # row, and asks ESPN again for a few minutes if it cannot yet
+          # (Dec 19, 2026); starters, straight after, names his passer
+          for job in settle played_qb "advance --wait" starters ledger alt_ptd ticket log_reads nfl_clips build_nflindex club_clips x_clips qb_search qb_clips; do
+            set -- $job
+            if [ -f "build/$1.py" ]; then
+              echo "== $job"; python "build/$1.py" ${2:-} 2>&1 | tail -4 || true
             fi
           done
           python -c "import sys; sys.path.insert(0, 'build'); import pagefile; pagefile.deployable(pagefile.read())"

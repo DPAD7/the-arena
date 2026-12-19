@@ -442,7 +442,7 @@ def sweeps_due(seen):
 
 # ------------------------------------------------------------ the passes ---
 # The three daily sweeps (and the day's close-out) run every job.
-FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "nba_final.py", "kicks.py", "news.py", "wire.py", "depth.py", "starters.py",
+FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "nba_final.py", "kicks.py", "advance.py", "news.py", "wire.py", "depth.py", "starters.py",
         "dk_sitemap.py", "dk_people.py", "ledger.py", "alt_ptd.py", "mma_year.py", "fill_week.py",
         "nba_cards.py", "dk_promos.py", "cfb_ml.py", "close_prices.py", "keep_prices.py", "fill_fights.py", "dk_kicks.py", "dk_settle.py", "books.py", "boxing.py", "posters.py",
         "alerts.py", "lineups.py", "qbwire.py", "anim_rebuild.py", "guard.py", "qb_search.py", "fav_index.py",
@@ -482,7 +482,7 @@ PREGAME = ("nba.py", "nba_final.py", "news.py", "wire.py", "depth.py", "starters
 # model held against the close, Dec 16, 2026), and ticket.py calls from it
 # after the whistle, the clips; the rest of what settle_late used to run is
 # in FULL already, and runs once
-CLIPS = ("settle.py", "played_qb.py", "starters.py", "ledger.py", "alt_ptd.py",
+CLIPS = ("settle.py", "played_qb.py", "advance.py", "starters.py", "ledger.py", "alt_ptd.py",
          "nfl_clips.py", "build_nflindex.py", "club_clips.py", "x_clips.py", "qb_clips.py")
 CARD_DONE = ("mma_year.py", "bfo_odds.py", "ufc_records.py", "ufc_market.py")
 

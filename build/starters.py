@@ -405,11 +405,19 @@ def main():
             kick = datetime.datetime.fromisoformat(g[2].replace("Z", "+00:00"))
         except ValueError:
             continue
-        if not only and not (now - datetime.timedelta(hours=6) < kick
-                             <= now + datetime.timedelta(days=HORIZON_DAYS)):
+        # past the horizon a drawn man is left alone, but a named club with
+        # no man at all is not: a bracket side filled thirteen days out (BYU
+        # at Georgia, Jan 1) sat blank through two full sweeps because the
+        # row was never read (Dec 19, 2026). Only its blank sides are named.
+        near = bool(only) or (now - datetime.timedelta(hours=6) < kick
+                              <= now + datetime.timedelta(days=HORIZON_DAYS))
+        if not near and not (kick > now and any(
+                pagefile.named_club(cl) and not g[j + 1] for j, cl in ((5, g[3]), (7, g[4])))):
             continue
         seen += 1
         for side, (i, club) in enumerate(((5, g[3]), (7, g[4]))):
+            if not near and (g[i + 1] or not pagefile.named_club(club)):
+                continue
             # a side ESPN has not named yet ("TBD") has no passer: no last
             # start, no book, no default man. It stays blank until kicks.py
             # reads the club off ESPN (Dec 4, 2026)
