@@ -4365,11 +4365,11 @@
   /* the ticket steps aside while the game or bout is on, and comes back
      once it is over, when the prices that paid go green (Dec 16, 2026) */
   /* the ticket stays on while it is live too, every sport (Jose, Dec 18, 2026) */
-  /* one header order on every card, pregame and live alike: LIVE, the play
-     mark, the trend, the bars, the ticket (Jose, Dec 18, 2026). Order, not
-     DOM position, because four paths move these marks in and out of the row. */
-  .gtop > .glive, .glivebar > .glive { order: 1; }
-  .gtop > .glivebar, .gtop > .gwatch, .glivebar > .gwatch { order: 2; }
+  /* one header order on every card, pregame and live alike: the play mark,
+     LIVE in the middle, the green trend, the bars, the ticket (Jose, Dec 18,
+     2026). Order, not DOM position, because four paths move these marks. */
+  .gtop > .glivebar, .gtop > .gwatch, .glivebar > .gwatch { order: 1; }
+  .gtop > .glive, .glivebar > .glive { order: 2; }
   .gtop > .gtrend { order: 3; }
   .gtop > .gstatsbtn { order: 4; }
   .gtop > .gtix { order: 5; }
