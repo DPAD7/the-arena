@@ -361,7 +361,7 @@
    "home": "IND",
    "pick": "CIN",
    "model": 79,
-   "book": 79,
+   "book": 75,
    "bookpick": "CIN",
    "agree": true,
    "won": 84,
@@ -405,7 +405,7 @@
    "home": "CHI",
    "pick": "CHI",
    "model": 65,
-   "book": 67,
+   "book": 65,
    "bookpick": "CHI",
    "agree": true,
    "won": 64,
@@ -427,7 +427,7 @@
    "home": "PHI",
    "pick": "HOU",
    "model": 63,
-   "book": 76,
+   "book": 77,
    "bookpick": "HOU",
    "agree": true,
    "won": 64,
@@ -493,11 +493,11 @@
    "home": "ATL",
    "pick": "TB",
    "model": 68,
-   "book": 63,
+   "book": 58,
    "bookpick": "TB",
    "agree": true,
-   "won": 64,
-   "n": 64,
+   "won": 52,
+   "n": 25,
    "call": "lean",
    "rank": 8,
    "why": [
@@ -532,6 +532,28 @@
    "kick": "2026-12-28T01:20Z"
   },
   {
+   "gid": "401873142",
+   "away": "BUF",
+   "home": "DEN",
+   "pick": "BUF",
+   "model": 55,
+   "book": 60,
+   "bookpick": "BUF",
+   "agree": true,
+   "won": 61,
+   "n": 119,
+   "call": null,
+   "rank": 10,
+   "why": [
+    "Points per game: BUF 30.3, DEN 23.5",
+    "QB play (EPA per dropback): BUF +0.10, DEN +0.01",
+    "Offense success rate: BUF 49%, DEN 42%",
+    "Win % this season: BUF 86%, DEN 77%"
+   ],
+   "week": 16,
+   "kick": "2026-12-25T21:30Z"
+  },
+  {
    "gid": "401873153",
    "away": "SF",
    "home": "KC",
@@ -543,7 +565,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 10,
+   "rank": 11,
    "why": [
     "Points per game: SF 30.5, KC 24.5",
     "Last 3 games, win %: SF 100%, KC 33%",
@@ -554,26 +576,26 @@
    "kick": "2026-12-27T21:25Z"
   },
   {
-   "gid": "401873142",
-   "away": "BUF",
-   "home": "DEN",
-   "pick": "BUF",
-   "model": 55,
-   "book": 58,
-   "bookpick": "BUF",
+   "gid": "401873144",
+   "away": "CAR",
+   "home": "PIT",
+   "pick": "CAR",
+   "model": 50,
+   "book": 53,
+   "bookpick": "CAR",
    "agree": true,
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 11,
+   "rank": 12,
    "why": [
-    "Points per game: BUF 30.3, DEN 23.5",
-    "QB play (EPA per dropback): BUF +0.10, DEN +0.01",
-    "Offense success rate: BUF 49%, DEN 42%",
-    "Win % this season: BUF 86%, DEN 77%"
+    "Points per game: CAR 27.8, PIT 20.2",
+    "PIT is starting a backup QB",
+    "Pass defense, EPA allowed: CAR +0.11, PIT -0.01",
+    "Defense, EPA allowed per play: CAR +0.05, PIT -0.03"
    ],
    "week": 16,
-   "kick": "2026-12-25T21:30Z"
+   "kick": "2026-12-27T18:00Z"
   },
   {
    "gid": "401873152",
@@ -587,7 +609,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 12,
+   "rank": 13,
    "why": [
     "LV is starting a backup QB",
     "QB play (EPA per dropback): TEN -0.02, LV -0.09",
@@ -609,7 +631,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 13,
+   "rank": 14,
    "why": [
     "Last 3 games, point margin: MIA -16.0, LAC +1.7",
     "QB play (EPA per dropback): MIA +0.03, LAC -0.05",
@@ -625,40 +647,18 @@
    "home": "BAL",
    "pick": "CLE",
    "model": 51,
-   "book": 54,
+   "book": 52,
    "bookpick": "BAL",
-   "agree": false,
-   "won": 40,
-   "n": 149,
-   "call": null,
-   "rank": 14,
-   "why": [
-    "Points allowed per game: CLE 19.9, BAL 27.2",
-    "Last 3 games, win %: CLE 67%, BAL 0%",
-    "Win % this season: CLE 62%, BAL 31%",
-    "Turnovers per game: CLE 1.0, BAL 1.4"
-   ],
-   "week": 16,
-   "kick": "2026-12-27T18:00Z"
-  },
-  {
-   "gid": "401873144",
-   "away": "CAR",
-   "home": "PIT",
-   "pick": "CAR",
-   "model": 50,
-   "book": 54,
-   "bookpick": "PIT",
    "agree": false,
    "won": 40,
    "n": 149,
    "call": null,
    "rank": 15,
    "why": [
-    "Points per game: CAR 27.8, PIT 20.2",
-    "PIT is starting a backup QB",
-    "Pass defense, EPA allowed: CAR +0.11, PIT -0.01",
-    "Defense, EPA allowed per play: CAR +0.05, PIT -0.03"
+    "Points allowed per game: CLE 19.9, BAL 27.2",
+    "Last 3 games, win %: CLE 67%, BAL 0%",
+    "Win % this season: CLE 62%, BAL 31%",
+    "Turnovers per game: CLE 1.0, BAL 1.4"
    ],
    "week": 16,
    "kick": "2026-12-27T18:00Z"
