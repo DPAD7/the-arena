@@ -1,34 +1,6 @@
 {
- "at": "2026-12-20T01:16Z",
+ "at": "2026-12-20T01:33Z",
  "games": {
-  "401873126": {
-   "lg": "nfl",
-   "kick": "2026-12-20T01:20Z",
-   "men": {
-    "3918298": {
-     "name": "Josh Allen",
-     "side": "home",
-     "p": 0.5138,
-     "starts": 16,
-     "why": [
-      "6.8 carries a game, 1.4 from inside the 5 (48% of his club's there), last 16 starts",
-      "BUF implied 29.8 points",
-      "CHI allow 0.94 rushing TDs a game"
-     ]
-    },
-    "4431611": {
-     "name": "Caleb Williams",
-     "side": "away",
-     "p": 0.1111,
-     "starts": 16,
-     "why": [
-      "3.4 carries a game, 0.1 from inside the 5 (6% of his club's there), last 16 starts",
-      "CHI implied 26.8 points",
-      "BUF allow 0.62 rushing TDs a game"
-     ]
-    }
-   }
-  },
   "401873127": {
    "lg": "nfl",
    "kick": "2026-12-20T18:00Z",
@@ -426,10 +398,10 @@
     "4431611": {
      "name": "Caleb Williams",
      "side": "home",
-     "p": 0.1385,
-     "starts": 15,
+     "p": 0.1352,
+     "starts": 16,
      "why": [
-      "3.5 carries a game, 0.1 from inside the 5 (6% of his club's there), last 15 starts",
+      "3.4 carries a game, 0.1 from inside the 5 (6% of his club's there), last 16 starts",
       "CHI implied 27.0 points",
       "GB allow 1.20 rushing TDs a game"
      ]
@@ -437,12 +409,12 @@
     "4036378": {
      "name": "Jordan Love",
      "side": "away",
-     "p": 0.1011,
+     "p": 0.1014,
      "starts": 15,
      "why": [
       "0.9 carries a game, 0.3 from inside the 5 (19% of his club's there), last 15 starts",
       "GB implied 22.5 points",
-      "CHI allow 1.00 rushing TDs a game"
+      "CHI allow 0.94 rushing TDs a game"
      ]
     }
    }
@@ -454,10 +426,10 @@
     "3918298": {
      "name": "Josh Allen",
      "side": "away",
-     "p": 0.4291,
-     "starts": 15,
+     "p": 0.4559,
+     "starts": 16,
      "why": [
-      "6.8 carries a game, 1.3 from inside the 5 (46% of his club's there), last 15 starts",
+      "6.8 carries a game, 1.4 from inside the 5 (48% of his club's there), last 16 starts",
       "BUF implied 25.5 points",
       "DEN allow 0.47 rushing TDs a game"
      ]
@@ -465,12 +437,12 @@
     "4426338": {
      "name": "Bo Nix",
      "side": "home",
-     "p": 0.1607,
+     "p": 0.158,
      "starts": 15,
      "why": [
       "3.5 carries a game, 0.4 from inside the 5 (21% of his club's there), last 15 starts",
       "DEN implied 23.0 points",
-      "BUF allow 0.67 rushing TDs a game"
+      "BUF allow 0.62 rushing TDs a game"
      ]
     }
    }
@@ -796,13 +768,13 @@
       "JAX allow 0.67 rushing TDs a game"
      ]
     },
-    "4360310": {
-     "name": "Trevor Lawrence",
+    "4889929": {
+     "name": "Quinn Ewers",
      "side": "away",
-     "p": 0.1468,
-     "starts": 16,
+     "p": 0.1142,
+     "starts": 3,
      "why": [
-      "3.1 carries a game, 0.2 from inside the 5 (12% of his club's there), last 16 starts",
+      "1.7 carries a game, 0.0 from inside the 5 (0% of his club's there), last 3 starts",
       "JAX implied 29.0 points",
       "DAL allow 1.53 rushing TDs a game"
      ]
@@ -1337,6 +1309,34 @@
       "2.1 carries a game, 0.2 from inside the 5 (11% of his club's there), last 16 starts",
       "DUKE implied 23.0 points",
       "ARIZ allow 1.62 rushing TDs a game"
+     ]
+    }
+   }
+  },
+  "401873126": {
+   "lg": "nfl",
+   "kick": "2026-12-20T01:20Z",
+   "men": {
+    "3918298": {
+     "name": "Josh Allen",
+     "side": "home",
+     "p": 0.5138,
+     "starts": 16,
+     "why": [
+      "6.8 carries a game, 1.4 from inside the 5 (48% of his club's there), last 16 starts",
+      "BUF implied 29.8 points",
+      "CHI allow 0.94 rushing TDs a game"
+     ]
+    },
+    "4431611": {
+     "name": "Caleb Williams",
+     "side": "away",
+     "p": 0.1111,
+     "starts": 16,
+     "why": [
+      "3.4 carries a game, 0.1 from inside the 5 (6% of his club's there), last 16 starts",
+      "CHI implied 26.8 points",
+      "BUF allow 0.62 rushing TDs a game"
      ]
     }
    }

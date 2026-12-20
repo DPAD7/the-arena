@@ -229,11 +229,11 @@
    "home": "TEN",
    "pick": "TEN",
    "model": 65,
-   "book": 52,
-   "bookpick": "IND",
-   "agree": false,
-   "won": 33,
-   "n": 12,
+   "book": 50,
+   "bookpick": "TEN",
+   "agree": true,
+   "won": 52,
+   "n": 25,
    "call": "lean",
    "rank": 11,
    "why": [
@@ -317,7 +317,7 @@
    "home": "MIN",
    "pick": "DET",
    "model": 56,
-   "book": 65,
+   "book": 64,
    "bookpick": "MIN",
    "agree": false,
    "won": 40,
@@ -488,6 +488,28 @@
    "kick": "2026-12-27T18:00Z"
   },
   {
+   "gid": "401873154",
+   "away": "JAX",
+   "home": "DAL",
+   "pick": "DAL",
+   "model": 61,
+   "book": 62,
+   "bookpick": "JAX",
+   "agree": false,
+   "won": 30,
+   "n": 23,
+   "call": "lean",
+   "rank": 8,
+   "why": [
+    "JAX is starting a backup QB",
+    "QB play (EPA per dropback): DAL +0.18, JAX -0.02",
+    "Pass defense, EPA allowed: DAL +0.24, JAX -0.06",
+    "Points per game: DAL 29.6, JAX 27.7"
+   ],
+   "week": 16,
+   "kick": "2026-12-28T01:20Z"
+  },
+  {
    "gid": "401873143",
    "away": "LAR",
    "home": "SEA",
@@ -499,7 +521,7 @@
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 8,
+   "rank": 9,
    "why": [
     "Points allowed per game: SEA 16.5, LAR 18.8",
     "Last 3 games, win %: SEA 67%, LAR 33%",
@@ -521,7 +543,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 9,
+   "rank": 10,
    "why": [
     "Points per game: SF 30.5, KC 24.5",
     "Last 3 games, win %: SF 100%, KC 33%",
@@ -543,7 +565,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 10,
+   "rank": 11,
    "why": [
     "Points per game: BUF 30.0, DEN 23.5",
     "QB play (EPA per dropback): BUF +0.10, DEN +0.01",
@@ -565,7 +587,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 11,
+   "rank": 12,
    "why": [
     "LV is starting a backup QB",
     "QB play (EPA per dropback): TEN -0.02, LV -0.09",
@@ -587,7 +609,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 12,
+   "rank": 13,
    "why": [
     "Last 3 games, point margin: MIA -16.0, LAC +1.7",
     "QB play (EPA per dropback): MIA +0.03, LAC -0.05",
@@ -609,7 +631,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 13,
+   "rank": 14,
    "why": [
     "Points allowed per game: CLE 19.9, BAL 27.2",
     "Last 3 games, win %: CLE 67%, BAL 0%",
@@ -631,7 +653,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 14,
+   "rank": 15,
    "why": [
     "Points per game: CAR 27.8, PIT 20.2",
     "PIT is starting a backup QB",
