@@ -1,5 +1,5 @@
 {
- "at": "2026-12-20T21:54:48Z",
+ "at": "2026-12-20T22:04:53Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -262,7 +262,7 @@
     "pick": "Roman Gagliano",
     "pick_id": "5194626",
     "team": "MTSU",
-    "p": 0.568899,
+    "p": 0.568901,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -320,7 +320,7 @@
     "pick": "Brad Jackson",
     "pick_id": "5148803",
     "team": "TXST",
-    "p": 0.766813,
+    "p": 0.766817,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -378,7 +378,7 @@
     "pick": "Nick Minicucci",
     "pick_id": "5153846",
     "team": "DEL",
-    "p": 0.771299,
+    "p": 0.771308,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -436,7 +436,7 @@
     "pick": "Max Johnson",
     "pick_id": "4685740",
     "team": "GASO",
-    "p": 0.766986,
+    "p": 0.766988,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -494,7 +494,7 @@
     "pick": "Demond Williams Jr.",
     "pick_id": "5079653",
     "team": "WASH",
-    "p": 0.712331,
+    "p": 0.712334,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -552,7 +552,7 @@
     "pick": "Caden Creel",
     "pick_id": "5122157",
     "team": "JVST",
-    "p": 0.643382,
+    "p": 0.643385,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -610,7 +610,7 @@
     "pick": "Owen McCown",
     "pick_id": "4775136",
     "team": "UTSA",
-    "p": 0.803697,
+    "p": 0.803702,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -668,7 +668,7 @@
     "pick": "Maalik Murphy",
     "pick_id": "4685497",
     "team": "ORST",
-    "p": 0.723961,
+    "p": 0.723968,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -725,7 +725,7 @@
     "pick": "Luke Moga",
     "pick_id": "5122887",
     "team": "UNM",
-    "p": 0.563734,
+    "p": 0.563735,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -782,7 +782,7 @@
     "pick": "Trace Johnson",
     "pick_id": "5291713",
     "team": "TULN",
-    "p": 0.597164,
+    "p": 0.597162,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -840,7 +840,7 @@
     "pick": "Jackson Arnold",
     "pick_id": "4870607",
     "team": "UNLV",
-    "p": 0.638727,
+    "p": 0.638734,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -956,7 +956,7 @@
     "pick": "JC Evans",
     "pick_id": "5172036",
     "team": "JMU",
-    "p": 0.61222,
+    "p": 0.612223,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1014,7 +1014,7 @@
     "pick": "Travis Burgess",
     "pick_id": "5199937",
     "team": "UNC",
-    "p": 0.72612,
+    "p": 0.726119,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1072,7 +1072,7 @@
     "pick": "Carlos Del Rio-Wilson",
     "pick_id": "4432691",
     "team": "MRSH",
-    "p": 0.526845,
+    "p": 0.526843,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1130,7 +1130,7 @@
     "pick": "Alonza Barnett III",
     "pick_id": "4911929",
     "team": "UCF",
-    "p": 0.553022,
+    "p": 0.55302,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1188,7 +1188,7 @@
     "pick": "Ethan Grunkemeyer",
     "pick_id": "5144078",
     "team": "VT",
-    "p": 0.905429,
+    "p": 0.905434,
     "call": "take",
     "has_line": true,
     "qbs": [
@@ -1218,6 +1218,64 @@
      "p1": 0.46017,
      "take1": false,
      "p2": 0.184316,
+     "take2": false,
+     "has_line": true
+    }
+   }
+  },
+  "401915453": {
+   "away": "DUKE",
+   "home": "ARIZ",
+   "kick": "2026-12-28T22:00Z",
+   "ml": {
+    "pick": "ARIZ",
+    "p": 0.754921,
+    "call": "take",
+    "why": [
+     "Margin rating: ARIZ +10.4, DUKE +5.3",
+     "Points per game: ARIZ 35.4, DUKE 25.2",
+     "Last 3 games, average margin: ARIZ +9.0, DUKE -15.0",
+     "AP rank: ARIZ #16, DUKE unranked"
+    ],
+    "qbs": [
+     "Walker Eget",
+     "Noah Fifita"
+    ]
+   },
+   "h2h": {
+    "pick": "Noah Fifita",
+    "pick_id": "4801717",
+    "team": "ARIZ",
+    "p": 0.756614,
+    "call": null,
+    "has_line": true,
+    "qbs": [
+     [
+      "4694149",
+      "Walker Eget"
+     ],
+     [
+      "4801717",
+      "Noah Fifita"
+     ]
+    ]
+   },
+   "ptd": {
+    "4801717": {
+     "name": "Noah Fifita",
+     "team": "ARIZ",
+     "p1": 0.869036,
+     "take1": false,
+     "p2": 0.642236,
+     "take2": false,
+     "has_line": true
+    },
+    "4694149": {
+     "name": "Walker Eget",
+     "team": "DUKE",
+     "p1": 0.668035,
+     "take1": false,
+     "p2": 0.33451,
      "take2": false,
      "has_line": true
     }
