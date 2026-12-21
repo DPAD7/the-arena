@@ -405,7 +405,7 @@
    "home": "MIN",
    "pick": "MIN",
    "model": 66,
-   "book": 73,
+   "book": 74,
    "bookpick": "MIN",
    "agree": true,
    "won": 75,
@@ -427,7 +427,7 @@
    "home": "CHI",
    "pick": "CHI",
    "model": 62,
-   "book": 63,
+   "book": 62,
    "bookpick": "CHI",
    "agree": true,
    "won": 67,
@@ -510,28 +510,6 @@
    "kick": "2026-12-28T01:20Z"
   },
   {
-   "gid": "401873144",
-   "away": "CAR",
-   "home": "PIT",
-   "pick": "CAR",
-   "model": 59,
-   "book": 60,
-   "bookpick": "CAR",
-   "agree": true,
-   "won": 61,
-   "n": 119,
-   "call": null,
-   "rank": 10,
-   "why": [
-    "Points per game: CAR 29.0, PIT 19.7",
-    "PIT is starting a backup QB",
-    "Last 3 games, win %: CAR 67%, PIT 50%",
-    "Pass defense, EPA allowed: CAR +0.11, PIT -0.02"
-   ],
-   "week": 16,
-   "kick": "2026-12-27T18:00Z"
-  },
-  {
    "gid": "401873143",
    "away": "LAR",
    "home": "SEA",
@@ -543,7 +521,7 @@
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 11,
+   "rank": 10,
    "why": [
     "Last 3 games, win %: SEA 100%, LAR 33%",
     "Points allowed per game: SEA 16.6, LAR 19.1",
@@ -565,7 +543,7 @@
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 12,
+   "rank": 11,
    "why": [
     "Points per game: BUF 30.3, DEN 24.1",
     "Last 3 games, point margin: BUF +2.3, DEN +11.3",
@@ -574,6 +552,28 @@
    ],
    "week": 16,
    "kick": "2026-12-25T21:30Z"
+  },
+  {
+   "gid": "401873144",
+   "away": "CAR",
+   "home": "PIT",
+   "pick": "CAR",
+   "model": 59,
+   "book": 58,
+   "bookpick": "CAR",
+   "agree": true,
+   "won": 58,
+   "n": 153,
+   "call": null,
+   "rank": 12,
+   "why": [
+    "Points per game: CAR 29.0, PIT 19.7",
+    "PIT is starting a backup QB",
+    "Last 3 games, win %: CAR 67%, PIT 50%",
+    "Pass defense, EPA allowed: CAR +0.11, PIT -0.02"
+   ],
+   "week": 16,
+   "kick": "2026-12-27T18:00Z"
   },
   {
    "gid": "401873153",
@@ -603,7 +603,7 @@
    "home": "BAL",
    "pick": "BAL",
    "model": 50,
-   "book": 56,
+   "book": 57,
    "bookpick": "BAL",
    "agree": true,
    "won": 58,
