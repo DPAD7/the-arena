@@ -1,7 +1,6 @@
 {
-"at": "2026-12-21T02:54Z",
+"at": "2026-12-21T03:12Z",
 "games": [
-"401910158",
 "401910159",
 "401910160",
 "401910161",
@@ -14,22 +13,6 @@
 "401910168"
 ],
 "log": [
-[
-"2026-12-19T12:38Z",
-"2991350",
-null,
-"questionable",
-"score",
-"Left Ankle Sprain"
-],
-[
-"2026-12-19T12:38Z",
-"2490149",
-"available",
-"out",
-"nba",
-"Injury/Illness - Left Calf Strain"
-],
 [
 "2026-12-19T12:38Z",
 "4596528",
@@ -3229,6 +3212,46 @@ null,
 "available",
 "nba",
 "Injury/Illness - Head Contusion"
+],
+[
+"2026-12-21T03:12Z",
+"5108024",
+"available",
+"out",
+"espn",
+"Right Toe"
+],
+[
+"2026-12-21T03:12Z",
+"4396818",
+"available",
+"out",
+"score",
+"Left Shoulder Surgery"
+],
+[
+"2026-12-21T03:12Z",
+"3913176",
+"available",
+null,
+"off the report",
+""
+],
+[
+"2026-12-21T03:12Z",
+"4432170",
+"available",
+null,
+"off the report",
+""
+],
+[
+"2026-12-21T03:12Z",
+"5157066",
+"available",
+null,
+"off the report",
+""
 ]
 ],
 "men": {
@@ -3282,16 +3305,14 @@ null,
 },
 "3064290": {
 "all": {
-"dk": "out",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "LAC",
-"grp": "none",
-"src": "nba",
+"grp": "other",
+"src": "score",
 "st": "out",
-"why": "Return to Competition Reconditioning"
+"why": "Not Injury Related"
 },
 "3133628": {
 "all": {
@@ -3336,17 +3357,6 @@ null,
 "src": "nba",
 "st": "questionable",
 "why": "Injury/Illness - Right Knee Contusion / Bone Bruise"
-},
-"3913176": {
-"all": {
-"dk": "questionable",
-"nba": "available"
-},
-"club": "LAC",
-"grp": "other",
-"src": "nba",
-"st": "available",
-"why": "Injury/Illness - Head Contusion"
 },
 "3914044": {
 "all": {
@@ -3490,28 +3500,25 @@ null,
 },
 "4396818": {
 "all": {
-"dk": "out",
 "espn": "out",
 "score": "out"
 },
 "club": "LAC",
 "grp": "other",
-"src": "nba",
-"st": "available",
-"why": ""
+"src": "score",
+"st": "out",
+"why": "Left Shoulder Surgery"
 },
 "4396993": {
 "all": {
-"dk": "out",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "IND",
 "grp": "soft",
-"src": "nba",
+"src": "score",
 "st": "out",
-"why": "Injury/Illness - Left Hamstring Strain"
+"why": "Left Hamstring Strain"
 },
 "4397014": {
 "all": {
@@ -3570,17 +3577,6 @@ null,
 "st": "out",
 "why": "Injury/Illness - Left Athletic Pubalgia"
 },
-"4432170": {
-"all": {
-"dk": "questionable",
-"nba": "available"
-},
-"club": "LAC",
-"grp": "other",
-"src": "nba",
-"st": "available",
-"why": "Injury/Illness - Head Contusion"
-},
 "4432446": {
 "all": {
 "dk": "questionable"
@@ -3627,16 +3623,14 @@ null,
 },
 "4433076": {
 "all": {
-"dk": "out",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "IND",
 "grp": "knee",
-"src": "nba",
+"src": "espn",
 "st": "out",
-"why": "Injury/Illness - Left Meniscus Surgery"
+"why": "Left Knee"
 },
 "4433144": {
 "all": {
@@ -3705,16 +3699,14 @@ null,
 },
 "4592829": {
 "all": {
-"dk": "out",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "IND",
 "grp": "ankle",
-"src": "nba",
+"src": "score",
 "st": "out",
-"why": "Injury/Illness - Left 5th Metatarsal Fracture (Jones Fracture)"
+"why": "Foot Fracture"
 },
 "4593016": {
 "all": {
@@ -4018,16 +4010,14 @@ null,
 },
 "5105854": {
 "all": {
-"dk": "questionable",
-"espn": "questionable",
-"nba": "out",
-"score": "questionable"
+"espn": "out",
+"score": "out"
 },
 "club": "IND",
-"grp": "none",
-"src": "nba",
+"grp": "other",
+"src": "score",
 "st": "out",
-"why": "G League - Two-Way"
+"why": "Right Shoulder Strain"
 },
 "5106268": {
 "all": {
@@ -4054,26 +4044,14 @@ null,
 },
 "5108024": {
 "all": {
-"dk": "out",
 "espn": "out",
 "score": "out"
 },
 "club": "LAC",
 "grp": "ankle",
-"src": "nba",
-"st": "available",
-"why": ""
-},
-"5157066": {
-"all": {
-"dk": "questionable",
-"nba": "available"
-},
-"club": "IND",
-"grp": "none",
-"src": "nba",
-"st": "available",
-"why": "Return to Competition Reconditioning"
+"src": "espn",
+"st": "out",
+"why": "Right Toe"
 },
 "5164559": {
 "all": {
@@ -4192,16 +4170,14 @@ null,
 },
 "6580": {
 "all": {
-"dk": "out",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "LAC",
 "grp": "knee",
-"src": "nba",
+"src": "score",
 "st": "out",
-"why": "Injury/Illness - Right Knee Injury Management"
+"why": "Right Knee Inflammation"
 },
 "6606": {
 "all": {
@@ -4217,79 +4193,21 @@ null,
 }
 },
 "n": {
-"dk": 24,
+"dk": 13,
 "espn": 109,
-"nba": 52,
+"nba": 43,
 "score": 64,
-"start": 55
+"start": 0
 },
 "rec": {},
-"report": "2026-12-20_09_45PM",
-"sig": "c1a8cc1f6e19d6b1bc970a9167ae4fa02c50c446",
-"start": {
-"3032977": "Confirmed",
-"3064440": "Confirmed",
-"3064514": "Confirmed",
-"3134907": "Confirmed",
-"3136193": "Confirmed",
-"3149673": "Confirmed",
-"3155942": "Confirmed",
-"3448": "Confirmed",
-"3907497": "Confirmed",
-"3908809": "Confirmed",
-"3913176": "Confirmed",
-"3992": "Confirmed",
-"4017837": "Confirmed",
-"4065732": "Confirmed",
-"4066261": "Confirmed",
-"4066328": "Confirmed",
-"4066383": "Confirmed",
-"4066757": "Confirmed",
-"4278053": "Confirmed",
-"4278104": "Confirmed",
-"4395628": "Confirmed",
-"4395630": "Confirmed",
-"4395712": "Confirmed",
-"4396907": "Confirmed",
-"4396909": "Confirmed",
-"4397475": "Confirmed",
-"4397688": "Confirmed",
-"4398207": "Confirmed",
-"4431679": "Confirmed",
-"4432158": "Confirmed",
-"4432194": "Confirmed",
-"4433083": "Confirmed",
-"4437244": "Confirmed",
-"4591725": "Confirmed",
-"4592479": "Confirmed",
-"4594326": "Confirmed",
-"4600663": "Confirmed",
-"4601025": "Confirmed",
-"4702352": "Confirmed",
-"4845367": "Confirmed",
-"4888725": "Confirmed",
-"4903027": "Confirmed",
-"5037871": "Confirmed",
-"5061589": "Confirmed",
-"5075626": "Confirmed",
-"5082206": "Confirmed",
-"5101761": "Confirmed",
-"5104157": "Confirmed",
-"5105623": "Confirmed",
-"5107173": "Confirmed",
-"5112087": "Confirmed",
-"5142620": "Confirmed",
-"5144091": "Confirmed",
-"5203685": "Confirmed",
-"6475": "Confirmed"
-},
+"report": "2026-12-20_10_00PM",
+"sig": "2648d59d9843c35cc3629bc911d29758c93f9dea",
+"start": {},
 "untied": [
 "Bones Hyland|PHX",
 "Hannes Steinbach|PHI",
 "Isaiah Evans|PHX",
-"Jordan Miller|IND",
 "Liam McNeeley|PHI",
-"Terrence Shannon Jr|PHX",
-"Yanic Konan Niederhauser|IND"
+"Terrence Shannon Jr|PHX"
 ]
 }
