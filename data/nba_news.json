@@ -1,5 +1,5 @@
 {
-"at": "2026-12-21T01:05Z",
+"at": "2026-12-21T01:16Z",
 "games": [
 "401910158",
 "401910159",
@@ -14,62 +14,6 @@
 "401910168"
 ],
 "log": [
-[
-"2026-12-19T12:38Z",
-"4066259",
-null,
-"out",
-"score",
-"Right Hamstring Strain"
-],
-[
-"2026-12-19T12:38Z",
-"5279130",
-null,
-"out",
-"espn",
-"Right Hamstring Strain"
-],
-[
-"2026-12-19T12:38Z",
-"4431893",
-null,
-"questionable",
-"score",
-"Back Soreness"
-],
-[
-"2026-12-19T12:38Z",
-"5101845",
-null,
-"out",
-"score",
-"Right Knee Surgery"
-],
-[
-"2026-12-19T12:38Z",
-"5231919",
-null,
-"out",
-"score",
-"Right Hamstring Strain"
-],
-[
-"2026-12-19T12:38Z",
-"3907387",
-null,
-"out",
-"espn",
-"Right Achilles Surgery"
-],
-[
-"2026-12-19T12:38Z",
-"3134908",
-null,
-"questionable",
-"score",
-"Right Oblique Strain"
-],
 [
 "2026-12-19T12:38Z",
 "5242496",
@@ -3269,6 +3213,46 @@ null,
 null,
 "off the report",
 ""
+],
+[
+"2026-12-21T01:16Z",
+"4683774",
+"questionable",
+"available",
+"nba",
+""
+],
+[
+"2026-12-21T01:16Z",
+"3945274",
+"questionable",
+"available",
+"nba",
+""
+],
+[
+"2026-12-21T01:16Z",
+"3995",
+null,
+"questionable",
+"nba",
+"Injury/Illness - Left Shoulder Inflammation / Soreness"
+],
+[
+"2026-12-21T01:16Z",
+"4397014",
+null,
+"available",
+"nba",
+"Injury/Illness - Right Finger Splint"
+],
+[
+"2026-12-21T01:16Z",
+"5061585",
+"out",
+null,
+"off the report",
+""
 ]
 ],
 "men": {
@@ -3367,13 +3351,14 @@ null,
 "3907498": {
 "all": {
 "espn": "questionable",
+"nba": "questionable",
 "score": "questionable"
 },
 "club": "LAL",
 "grp": "knee",
-"src": "score",
+"src": "nba",
 "st": "questionable",
-"why": "Right Knee Bruise"
+"why": "Injury/Illness - Right Knee Contusion / Bone Bruise"
 },
 "3913176": {
 "all": {
@@ -3431,9 +3416,19 @@ null,
 },
 "club": "LAL",
 "grp": "soft",
-"src": "score",
+"src": "nba",
+"st": "available",
+"why": ""
+},
+"3995": {
+"all": {
+"nba": "questionable"
+},
+"club": "POR",
+"grp": "other",
+"src": "nba",
 "st": "questionable",
-"why": "Right Calf Bruise"
+"why": "Injury/Illness - Left Shoulder Inflammation / Soreness"
 },
 "4065654": {
 "all": {
@@ -3549,6 +3544,16 @@ null,
 "src": "nba",
 "st": "out",
 "why": "Injury/Illness - Left Hamstring Strain"
+},
+"4397014": {
+"all": {
+"nba": "available"
+},
+"club": "LAL",
+"grp": "other",
+"src": "nba",
+"st": "available",
+"why": "Injury/Illness - Right Finger Splint"
 },
 "4397189": {
 "all": {
@@ -3774,7 +3779,7 @@ null,
 "grp": "knee",
 "src": "nba",
 "st": "out",
-"why": "Injury/Illness - Right Knee Arthroscopy"
+"why": "Injury/Illness - Right Knee"
 },
 "4594327": {
 "all": {
@@ -3815,9 +3820,9 @@ null,
 },
 "club": "LAL",
 "grp": "illness",
-"src": "score",
-"st": "questionable",
-"why": "Illness"
+"src": "nba",
+"st": "available",
+"why": ""
 },
 "4684269": {
 "all": {
@@ -3833,7 +3838,7 @@ null,
 "all": {
 "espn": "questionable",
 "nba": "out",
-"score": "questionable"
+"score": "out"
 },
 "club": "DEN",
 "grp": "other",
@@ -3954,13 +3959,14 @@ null,
 "5060631": {
 "all": {
 "espn": "questionable",
+"nba": "questionable",
 "score": "questionable"
 },
 "club": "LAL",
 "grp": "other",
-"src": "score",
+"src": "nba",
 "st": "questionable",
-"why": "Face"
+"why": "Injury/Illness - Left Orbital Contusion"
 },
 "5061575": {
 "all": {
@@ -3974,16 +3980,6 @@ null,
 "src": "nba",
 "st": "out",
 "why": "Injury/Illness - Left Hamstring Strain"
-},
-"5061585": {
-"all": {
-"nba": "out"
-},
-"club": "MIN",
-"grp": "none",
-"src": "nba",
-"st": "out",
-"why": "G League - On Assignment"
 },
 "5095151": {
 "all": {
@@ -4264,13 +4260,13 @@ null,
 "n": {
 "dk": 15,
 "espn": 113,
-"nba": 49,
+"nba": 52,
 "score": 68,
 "start": 55
 },
 "rec": {},
-"report": "2026-12-20_08_00PM",
-"sig": "bb89e2bfe849a88130769ccb306a6a6a7b5bb70e",
+"report": "2026-12-20_08_15PM",
+"sig": "3e49544e22f9826588603606a04563fcee2aaeaa",
 "start": {
 "3032977": "Confirmed",
 "3064440": "Confirmed",
@@ -4331,6 +4327,7 @@ null,
 "untied": [
 "Bones Hyland|PHX",
 "Hannes Steinbach|PHI",
+"Isaiah Evans|PHX",
 "Jordan Miller|IND",
 "Liam McNeeley|PHI",
 "Terrence Shannon Jr|PHX",
