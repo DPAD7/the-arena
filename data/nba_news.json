@@ -1,5 +1,5 @@
 {
-"at": "2026-12-21T01:36Z",
+"at": "2026-12-21T02:11Z",
 "games": [
 "401910158",
 "401910159",
@@ -14,22 +14,6 @@
 "401910168"
 ],
 "log": [
-[
-"2026-12-19T12:38Z",
-"4997538",
-null,
-"out",
-"score",
-"Left Achilles Soreness"
-],
-[
-"2026-12-19T12:38Z",
-"4576086",
-null,
-"questionable",
-"score",
-"Illness"
-],
 [
 "2026-12-19T12:38Z",
 "5061603",
@@ -3229,11 +3213,28 @@ null,
 null,
 "off the report",
 ""
+],
+[
+"2026-12-21T02:11Z",
+"5105854",
+"questionable",
+"out",
+"nba",
+"G League - Two-Way"
+],
+[
+"2026-12-21T02:11Z",
+"5157066",
+"questionable",
+"available",
+"nba",
+"Return to Competition Reconditioning"
 ]
 ],
 "men": {
 "2528426": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3349,6 +3350,7 @@ null,
 },
 "3914044": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3361,6 +3363,7 @@ null,
 },
 "3934672": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3385,7 +3388,9 @@ null,
 },
 "3995": {
 "all": {
-"nba": "questionable"
+"espn": "questionable",
+"nba": "questionable",
+"score": "questionable"
 },
 "club": "POR",
 "grp": "other",
@@ -3553,6 +3558,7 @@ null,
 },
 "4431823": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4012,17 +4018,18 @@ null,
 "all": {
 "dk": "questionable",
 "espn": "questionable",
-"nba": "questionable",
+"nba": "out",
 "score": "questionable"
 },
 "club": "IND",
-"grp": "other",
+"grp": "none",
 "src": "nba",
-"st": "questionable",
-"why": "Injury/Illness - Right Shoulder Strain"
+"st": "out",
+"why": "G League - Two-Way"
 },
 "5106268": {
 "all": {
+"dk": "out",
 "espn": "out"
 },
 "club": "CLE",
@@ -4058,14 +4065,12 @@ null,
 "5157066": {
 "all": {
 "dk": "questionable",
-"espn": "out",
-"nba": "questionable",
-"score": "questionable"
+"nba": "available"
 },
 "club": "IND",
 "grp": "none",
 "src": "nba",
-"st": "questionable",
+"st": "available",
 "why": "Return to Competition Reconditioning"
 },
 "5164559": {
@@ -4160,6 +4165,7 @@ null,
 },
 "5289900": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4208,7 +4214,7 @@ null,
 }
 },
 "n": {
-"dk": 15,
+"dk": 21,
 "espn": 109,
 "nba": 52,
 "score": 64,
@@ -4224,8 +4230,12 @@ null,
 8,
 14
 ],
-"Under 4.5 Assists": [
-7,
+"Under 2.5 Rebounds": [
+8,
+14
+],
+"Under 5.5 Assists": [
+9,
 14
 ],
 "Under 7.5 Points": [
@@ -4338,10 +4348,6 @@ null,
 13,
 23
 ],
-"Over 7.5 Assists": [
-12,
-23
-],
 "To Record A Double Double": [
 5,
 23
@@ -4358,8 +4364,12 @@ null,
 14,
 23
 ],
-"Under 24.5 Points, Rebounds & Assists": [
+"Under 25.5 Points, Rebounds & Assists": [
 15,
+23
+],
+"Under 8.5 Assists": [
+14,
 23
 ]
 },
@@ -4388,14 +4398,14 @@ null,
 16,
 24
 ],
-"Under 4.5 Rebounds": [
-17,
+"Under 3.5 Rebounds": [
+13,
 24
 ]
 }
 },
-"report": "2026-12-20_08_30PM",
-"sig": "40729ec9b0709d11e4e3eb7804774183f4557a26",
+"report": "2026-12-20_09_00PM",
+"sig": "3c7d6d317994463c49c05ab68953e98b57e70106",
 "start": {
 "3032977": "Confirmed",
 "3064440": "Confirmed",
