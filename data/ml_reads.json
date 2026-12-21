@@ -1,5 +1,5 @@
 {
- "at": "2026-12-20",
+ "at": "2026-12-21",
  "week": 15,
  "note": "rank by call then won-before within each week; TAKE = model 75+ or model 60+ with the book 65+ on the same team; LEAN = model 60-74; book = sportsbook implied %, shown as information",
  "reads": [
@@ -317,7 +317,7 @@
    "home": "MIN",
    "pick": "DET",
    "model": 56,
-   "book": 62,
+   "book": 63,
    "bookpick": "MIN",
    "agree": false,
    "won": 40,
@@ -378,28 +378,6 @@
    "kick": "2026-12-26T21:30Z"
   },
   {
-   "gid": "401873140",
-   "away": "HOU",
-   "home": "PHI",
-   "pick": "HOU",
-   "model": 72,
-   "book": 77,
-   "bookpick": "HOU",
-   "agree": true,
-   "won": 77,
-   "n": 47,
-   "call": "take",
-   "rank": 3,
-   "why": [
-    "PHI is starting a backup QB",
-    "Points allowed per game: HOU 21.5, PHI 26.1",
-    "Points per game: HOU 24.2, PHI 18.6",
-    "QB play (EPA per dropback): HOU +0.10, PHI -0.08"
-   ],
-   "week": 16,
-   "kick": "2026-12-25T01:15Z"
-  },
-  {
    "gid": "401873143",
    "away": "LAR",
    "home": "SEA",
@@ -411,7 +389,7 @@
    "won": 67,
    "n": 78,
    "call": "take",
-   "rank": 4,
+   "rank": 3,
    "why": [
     "Last 3 games, win %: SEA 100%, LAR 33%",
     "Points allowed per game: SEA 16.6, LAR 18.8",
@@ -433,7 +411,7 @@
    "won": 64,
    "n": 64,
    "call": "take",
-   "rank": 5,
+   "rank": 4,
    "why": [
     "Points allowed per game: NO 27.8, ARI 29.8",
     "Points per game: NO 21.5, ARI 19.0",
@@ -455,7 +433,7 @@
    "won": 64,
    "n": 64,
    "call": "take",
-   "rank": 6,
+   "rank": 5,
    "why": [
     "Points per game: CHI 27.5, GB 23.8",
     "Points allowed per game: CHI 21.3, GB 23.6",
@@ -464,6 +442,28 @@
    ],
    "week": 16,
    "kick": "2026-12-25T18:00Z"
+  },
+  {
+   "gid": "401873140",
+   "away": "HOU",
+   "home": "PHI",
+   "pick": "HOU",
+   "model": 63,
+   "book": 76,
+   "bookpick": "HOU",
+   "agree": true,
+   "won": 64,
+   "n": 11,
+   "call": "take",
+   "rank": 6,
+   "why": [
+    "Points allowed per game: HOU 21.5, PHI 26.1",
+    "Points per game: HOU 24.2, PHI 18.6",
+    "QB play (EPA per dropback): HOU +0.10, PHI -0.05",
+    "Last 3 games, win %: HOU 33%, PHI 0%"
+   ],
+   "week": 16,
+   "kick": "2026-12-25T01:15Z"
   },
   {
    "gid": "401873151",
@@ -537,7 +537,7 @@
    "home": "DEN",
    "pick": "BUF",
    "model": 55,
-   "book": 60,
+   "book": 61,
    "bookpick": "BUF",
    "agree": true,
    "won": 61,
