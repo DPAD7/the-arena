@@ -1,5 +1,5 @@
 {
- "at": "2026-12-21T15:33:13Z",
+ "at": "2026-12-21T15:53:10Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -186,25 +186,24 @@
    "home": "MTSU",
    "kick": "2026-12-21T16:00Z",
    "ml": {
-    "pick": "MTSU",
-    "p": 0.568101,
+    "pick": "APP",
+    "p": 0.567619,
     "call": null,
     "why": [
-     "Points per game: MTSU 27.9, APP 21.1",
-     "Margin rating: MTSU -5.7, APP -7.2",
-     "QB INT rate: MTSU 1.8%, APP 2.9%",
-     "Last 3 games, average margin: MTSU +4.0, APP -0.7"
+     "MTSU's QB has no FBS start yet",
+     "Points allowed per game: APP 24.5, MTSU 32.4",
+     "Rushing yards allowed per game: APP 153, MTSU 199"
     ],
     "qbs": [
      "Malachi Singleton",
-     "Roman Gagliano"
+     "Peter Costelli"
     ]
    },
    "h2h": {
-    "pick": "Roman Gagliano",
-    "pick_id": "5194626",
+    "pick": "Peter Costelli",
+    "pick_id": "4565180",
     "team": "MTSU",
-    "p": 0.568901,
+    "p": 0.552601,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -213,8 +212,8 @@
       "Malachi Singleton"
      ],
      [
-      "5194626",
-      "Roman Gagliano"
+      "4565180",
+      "Peter Costelli"
      ]
     ]
    },
@@ -228,12 +227,12 @@
      "take2": false,
      "has_line": true
     },
-    "5194626": {
-     "name": "Roman Gagliano",
+    "4565180": {
+     "name": "Peter Costelli",
      "team": "MTSU",
-     "p1": 0.772901,
+     "p1": 0.66447,
      "take1": false,
-     "p2": 0.489385,
+     "p2": 0.370427,
      "take2": false,
      "has_line": true
     }
@@ -956,7 +955,7 @@
     "pick": "Travis Burgess",
     "pick_id": "5199937",
     "team": "UNC",
-    "p": 0.726131,
+    "p": 0.726136,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1072,7 +1071,7 @@
     "pick": "Alonza Barnett III",
     "pick_id": "4911929",
     "team": "UCF",
-    "p": 0.568256,
+    "p": 0.568264,
     "call": null,
     "has_line": true,
     "qbs": [
