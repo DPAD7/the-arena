@@ -1,5 +1,5 @@
 {
-"at": "2026-12-21T03:12Z",
+"at": "2026-12-21T04:33Z",
 "games": [
 "401910159",
 "401910160",
@@ -13,46 +13,6 @@
 "401910168"
 ],
 "log": [
-[
-"2026-12-19T12:38Z",
-"4596528",
-null,
-"questionable",
-"espn",
-"Right Toe Sprain"
-],
-[
-"2026-12-19T12:38Z",
-"4701232",
-null,
-"out",
-"score",
-"Left Shoulder Surgery"
-],
-[
-"2026-12-19T12:38Z",
-"4683692",
-null,
-"out",
-"score",
-"Left Shoulder Surgery"
-],
-[
-"2026-12-19T12:38Z",
-"5105592",
-null,
-"out",
-"nba",
-"G League - Two-Way"
-],
-[
-"2026-12-19T12:38Z",
-"3913174",
-null,
-"out",
-"espn",
-"Back Sprain"
-],
 [
 "2026-12-19T12:38Z",
 "4433255",
@@ -3252,6 +3212,54 @@ null,
 null,
 "off the report",
 ""
+],
+[
+"2026-12-21T04:33Z",
+"4432170",
+null,
+"questionable",
+"dk",
+"Head"
+],
+[
+"2026-12-21T04:33Z",
+"3945274",
+null,
+"available",
+"nba",
+""
+],
+[
+"2026-12-21T04:33Z",
+"5157066",
+null,
+"questionable",
+"dk",
+"Knee"
+],
+[
+"2026-12-21T04:33Z",
+"3913176",
+null,
+"questionable",
+"dk",
+"Head"
+],
+[
+"2026-12-21T04:33Z",
+"4683774",
+null,
+"available",
+"nba",
+""
+],
+[
+"2026-12-21T04:33Z",
+"6440",
+"out",
+null,
+"off the report",
+""
 ]
 ],
 "men": {
@@ -3305,6 +3313,7 @@ null,
 },
 "3064290": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3327,6 +3336,7 @@ null,
 },
 "3155526": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3338,6 +3348,7 @@ null,
 },
 "3907387": {
 "all": {
+"dk": "out",
 "espn": "out"
 },
 "club": "SAC",
@@ -3348,6 +3359,7 @@ null,
 },
 "3907498": {
 "all": {
+"dk": "questionable",
 "espn": "questionable",
 "nba": "questionable",
 "score": "questionable"
@@ -3357,6 +3369,16 @@ null,
 "src": "nba",
 "st": "questionable",
 "why": "Injury/Illness - Right Knee Contusion / Bone Bruise"
+},
+"3913176": {
+"all": {
+"dk": "questionable"
+},
+"club": "LAC",
+"grp": "other",
+"src": "dk",
+"st": "questionable",
+"why": "Head"
 },
 "3914044": {
 "all": {
@@ -3386,6 +3408,7 @@ null,
 },
 "3934673": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3395,6 +3418,16 @@ null,
 "src": "nba",
 "st": "out",
 "why": "Injury/Illness - Right Achilles Tendon Repair / Surgery"
+},
+"3945274": {
+"all": {
+"dk": "questionable"
+},
+"club": "LAL",
+"grp": "soft",
+"src": "nba",
+"st": "available",
+"why": ""
 },
 "3995": {
 "all": {
@@ -3410,6 +3443,7 @@ null,
 },
 "4065654": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3422,6 +3456,7 @@ null,
 },
 "4065733": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3456,6 +3491,7 @@ null,
 },
 "4278585": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3467,6 +3503,7 @@ null,
 },
 "4348700": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "out"
 },
@@ -3500,6 +3537,7 @@ null,
 },
 "4396818": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3511,6 +3549,7 @@ null,
 },
 "4396993": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3555,6 +3594,7 @@ null,
 },
 "4431675": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3577,6 +3617,16 @@ null,
 "st": "out",
 "why": "Injury/Illness - Left Athletic Pubalgia"
 },
+"4432170": {
+"all": {
+"dk": "questionable"
+},
+"club": "LAC",
+"grp": "other",
+"src": "dk",
+"st": "questionable",
+"why": "Head"
+},
 "4432446": {
 "all": {
 "dk": "questionable"
@@ -3589,6 +3639,7 @@ null,
 },
 "4432573": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3601,6 +3652,7 @@ null,
 },
 "4432847": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "score": "questionable"
 },
@@ -3623,6 +3675,7 @@ null,
 },
 "4433076": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3664,6 +3717,7 @@ null,
 },
 "4566434": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3676,6 +3730,7 @@ null,
 },
 "4578893": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3699,6 +3754,7 @@ null,
 },
 "4592829": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3710,6 +3766,7 @@ null,
 },
 "4593016": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3731,6 +3788,7 @@ null,
 },
 "4594268": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3743,6 +3801,7 @@ null,
 },
 "4594327": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3764,6 +3823,7 @@ null,
 },
 "4683634": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3772,6 +3832,16 @@ null,
 "src": "espn",
 "st": "out",
 "why": "Left Foot Plantar Fasciitis"
+},
+"4683774": {
+"all": {
+"dk": "questionable"
+},
+"club": "LAL",
+"grp": "illness",
+"src": "nba",
+"st": "available",
+"why": ""
 },
 "4684269": {
 "all": {
@@ -3785,6 +3855,7 @@ null,
 },
 "4698719": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3807,6 +3878,7 @@ null,
 },
 "4701232": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3862,6 +3934,7 @@ null,
 },
 "4914336": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3874,6 +3947,7 @@ null,
 },
 "4997538": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3885,6 +3959,7 @@ null,
 },
 "5041935": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3896,6 +3971,7 @@ null,
 },
 "5041953": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -3907,6 +3983,7 @@ null,
 },
 "5060631": {
 "all": {
+"dk": "questionable",
 "espn": "questionable",
 "nba": "questionable",
 "score": "questionable"
@@ -4010,6 +4087,7 @@ null,
 },
 "5105854": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "score": "out"
 },
@@ -4032,6 +4110,7 @@ null,
 },
 "5107251": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4044,6 +4123,7 @@ null,
 },
 "5108024": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -4052,6 +4132,16 @@ null,
 "src": "espn",
 "st": "out",
 "why": "Right Toe"
+},
+"5157066": {
+"all": {
+"dk": "questionable"
+},
+"club": "IND",
+"grp": "knee",
+"src": "dk",
+"st": "questionable",
+"why": "Knee"
 },
 "5164559": {
 "all": {
@@ -4087,6 +4177,7 @@ null,
 },
 "5214637": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4099,6 +4190,7 @@ null,
 },
 "5231919": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -4123,6 +4215,7 @@ null,
 },
 "5279130": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -4134,6 +4227,7 @@ null,
 },
 "5279133": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4157,19 +4251,9 @@ null,
 "st": "out",
 "why": "Injury/Illness - Left Calf Strain"
 },
-"6440": {
-"all": {
-"espn": "out",
-"score": "out"
-},
-"club": "SA",
-"grp": "soft",
-"src": "score",
-"st": "out",
-"why": "Left Calf"
-},
 "6580": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
@@ -4181,6 +4265,7 @@ null,
 },
 "6606": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4193,18 +4278,19 @@ null,
 }
 },
 "n": {
-"dk": 13,
-"espn": 109,
+"dk": 56,
+"espn": 108,
 "nba": 43,
-"score": 64,
+"score": 63,
 "start": 0
 },
 "rec": {},
-"report": "2026-12-20_10_00PM",
-"sig": "2648d59d9843c35cc3629bc911d29758c93f9dea",
+"report": "2026-12-20_11_30PM",
+"sig": "499754ec075a408aa7d540149c1de481dfeeeb2e",
 "start": {},
 "untied": [
 "Bones Hyland|PHX",
+"Gregory Jackson II|MEM",
 "Hannes Steinbach|PHI",
 "Isaiah Evans|PHX",
 "Liam McNeeley|PHI",
