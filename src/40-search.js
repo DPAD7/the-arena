@@ -1115,10 +1115,17 @@
      still taken; the color only says so. The side is the half of the card
      the price sits on: left is the away club or the left fighter. */
   (function () {
-    var CLUBS = { FLA: "Florida", DAL: "Cowboys", VT: "Virginia Tech", PSU: "Penn State", MICH: "Michigan", NO: "Saints", LAC: "Chargers",
-                  CLEM: "Clemson", "TA&M": "Texas A&M", SMU: "SMU", FSU: "Florida State", GB: "Packers",
-                  KSU: "Kansas State", TLSA: "Tulsa", PHI: "Eagles", PIT: "Steelers",
-                  SC: "South Carolina" };   /* Nov 14, 2026: Woods started for Sellers at -310 */
+    /* by league: an abbreviation is not a club. PHI is the Eagles and it is
+       the 76ers, DAL the Cowboys and the Mavericks, PIT the Steelers and
+       Pitt; one list for every card turned the 76ers red (Jose, Dec 21,
+       2026: "Are you confusing that with the eagles"). A league with no
+       list of its own, the NBA among them, marks no club. */
+    var CLUBS = {
+      "nfl": { DAL: "Cowboys", NO: "Saints", LAC: "Chargers", GB: "Packers", PHI: "Eagles", PIT: "Steelers" },
+      "college-football": { FLA: "Florida", VT: "Virginia Tech", PSU: "Penn State", MICH: "Michigan", CLEM: "Clemson",
+                            "TA&M": "Texas A&M", SMU: "SMU", FSU: "Florida State", KSU: "Kansas State", TLSA: "Tulsa",
+                            SC: "South Carolina" }   /* Nov 14, 2026: Woods started for Sellers at -310 */
+    };
     /* passers, by ESPN id: his touchdown rungs and head to heads, not his
        club's moneyline (Jose, Oct 18, 2026: "Winston is on the black list") */
     var QBS = { "2969939": "Jameis Winston" };
@@ -1141,14 +1148,14 @@
         var man = String(card.dataset[s === "l" ? "lf" : "rf"] || "").toLowerCase();
         return MEN.some(function (m) { return man.indexOf(m) >= 0; });
       }
-      return !!CLUBS[clubOn(card, s)];
+      return !!(CLUBS[card.dataset.lg] || {})[clubOn(card, s)];
     }
     function mark() {
       [].forEach.call(document.querySelectorAll(".gcard"), function (card) {
         if (!card.offsetParent) return;
         var l = isMine(card, "l"), r = isMine(card, "r");
         var ql = !!QBS[card.dataset.lqbid], qr = !!QBS[card.dataset.rqbid];
-        if (!l && !r && !ql && !qr) return;
+        if (!l && !r && !ql && !qr && !card.querySelector("button.price.dnbp")) return;
         [].forEach.call(card.querySelectorAll("button.price"), function (b) {
           var s = sideOf(card, b), ml = /^0ML/.test(b.dataset.oid || "");
           b.classList.toggle("dnbp", (s === "l" ? l : r) || (!ml && (s === "l" ? ql : qr)));
