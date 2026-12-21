@@ -1,5 +1,5 @@
 {
-"at": "2026-12-21T00:06Z",
+"at": "2026-12-21T00:18Z",
 "games": [
 "401910156",
 "401910157",
@@ -16,78 +16,6 @@
 "401910168"
 ],
 "log": [
-[
-"2026-12-19T12:38Z",
-"5105571",
-"available",
-"out",
-"nba",
-"Injury/Illness - Right ACL Repair / Surgery"
-],
-[
-"2026-12-19T12:38Z",
-"3155526",
-null,
-"questionable",
-"score",
-"Left Knee"
-],
-[
-"2026-12-19T12:38Z",
-"5041955",
-null,
-"out",
-"espn",
-"Right Groin Strain"
-],
-[
-"2026-12-19T12:38Z",
-"4277847",
-"out",
-"questionable",
-"score",
-"Left Ankle Sprain"
-],
-[
-"2026-12-19T12:38Z",
-"4900671",
-null,
-"questionable",
-"score",
-"Left Knee"
-],
-[
-"2026-12-19T12:38Z",
-"4593016",
-null,
-"questionable",
-"score",
-"Left Ankle Sprain"
-],
-[
-"2026-12-19T12:38Z",
-"4395723",
-null,
-"out",
-"espn",
-"Right Hamstring Strain"
-],
-[
-"2026-12-19T12:38Z",
-"4606840",
-null,
-"out",
-"score",
-"Left Knee Surgery"
-],
-[
-"2026-12-19T12:38Z",
-"4683634",
-null,
-"out",
-"score",
-"Left Foot Plantar Fasciitis"
-],
 [
 "2026-12-19T12:38Z",
 "5175643",
@@ -3287,6 +3215,30 @@ null,
 null,
 "off the report",
 ""
+],
+[
+"2026-12-21T00:18Z",
+"3975",
+"questionable",
+"available",
+"nba",
+"Injury/Illness - Right Elbow Injury Management"
+],
+[
+"2026-12-21T00:18Z",
+"4066436",
+"questionable",
+"out",
+"nba",
+"Injury/Illness - Left Knee Injury Management"
+],
+[
+"2026-12-21T00:18Z",
+"4997536",
+"probable",
+"available",
+"nba",
+"Injury/Illness - Right Pelvic Contusion"
 ]
 ],
 "men": {
@@ -3305,9 +3257,7 @@ null,
 "2596112": {
 "all": {
 "dk": "questionable",
-"espn": "out",
-"nba": "available",
-"score": "questionable"
+"nba": "available"
 },
 "club": "DET",
 "grp": "soft",
@@ -3495,13 +3445,13 @@ null,
 "3975": {
 "all": {
 "espn": "questionable",
-"nba": "questionable",
+"nba": "available",
 "score": "questionable"
 },
 "club": "GS",
 "grp": "rest",
 "src": "nba",
-"st": "questionable",
+"st": "available",
 "why": "Injury/Illness - Right Elbow Injury Management"
 },
 "4065654": {
@@ -3541,13 +3491,13 @@ null,
 "4066436": {
 "all": {
 "espn": "questionable",
-"nba": "questionable",
+"nba": "out",
 "score": "questionable"
 },
 "club": "GS",
 "grp": "knee",
 "src": "nba",
-"st": "questionable",
+"st": "out",
 "why": "Injury/Illness - Left Knee Injury Management"
 },
 "4278067": {
@@ -3565,9 +3515,7 @@ null,
 "4278562": {
 "all": {
 "dk": "questionable",
-"espn": "out",
-"nba": "available",
-"score": "questionable"
+"nba": "available"
 },
 "club": "DET",
 "grp": "ankle",
@@ -3610,9 +3558,9 @@ null,
 },
 "4395725": {
 "all": {
-"espn": "questionable",
+"espn": "out",
 "nba": "out",
-"score": "questionable"
+"score": "out"
 },
 "club": "MIL",
 "grp": "back",
@@ -4066,13 +4014,13 @@ null,
 "4997536": {
 "all": {
 "espn": "questionable",
-"nba": "probable",
+"nba": "available",
 "score": "questionable"
 },
 "club": "GS",
 "grp": "other",
 "src": "nba",
-"st": "probable",
+"st": "available",
 "why": "Injury/Illness - Right Pelvic Contusion"
 },
 "4997538": {
@@ -4474,9 +4422,9 @@ null,
 },
 "n": {
 "dk": 17,
-"espn": 117,
+"espn": 115,
 "nba": 70,
-"score": 81,
+"score": 79,
 "start": 70
 },
 "rec": {
@@ -4585,6 +4533,10 @@ null,
 2,
 20
 ],
+"Over 1.5 Assists": [
+17,
+20
+],
 "Over 2.5 3-Pointers": [
 13,
 20
@@ -4597,12 +4549,8 @@ null,
 10,
 20
 ],
-"Under 18.5 Points, Rebounds & Assists": [
+"Under 17.5 Points, Rebounds & Assists": [
 10,
-20
-],
-"Under 2.5 Assists": [
-15,
 20
 ],
 "Under 2.5 Rebounds": [
@@ -4692,6 +4640,12 @@ null,
 26
 ]
 },
+"4065804": {
+"Over 5.5 Points": [
+22,
+29
+]
+},
 "4066354": {
 "Over 1.5 3-Pointers": [
 17,
@@ -4715,6 +4669,24 @@ null,
 ],
 "Under 20.5 Points, Rebounds & Assists": [
 14,
+26
+]
+},
+"4066372": {
+"Under 1.5 3-Pointers": [
+17,
+26
+],
+"Under 2.5 Rebounds": [
+13,
+26
+],
+"Under 3.5 Assists": [
+19,
+26
+],
+"Under 9.5 Points": [
+15,
 26
 ]
 },
@@ -4795,6 +4767,10 @@ null,
 1,
 16
 ],
+"Over 2.5 3-Pointers": [
+10,
+16
+],
 "Under 14.5 Points": [
 8,
 16
@@ -4809,10 +4785,6 @@ null,
 ],
 "Under 20.5 Points, Rebounds & Assists": [
 8,
-16
-],
-"Under 3.5 3-Pointers": [
-10,
 16
 ]
 },
@@ -4965,8 +4937,8 @@ null,
 ]
 }
 },
-"report": "2026-12-20_07_00PM",
-"sig": "f97e9407559312016310d7d9c1b2b75e4024f5a4",
+"report": "2026-12-20_07_15PM",
+"sig": "d0c773577d6bfcdf4beca98dc9f57f391a782584",
 "start": {
 "3032977": "Confirmed",
 "3064440": "Confirmed",
@@ -4999,7 +4971,6 @@ null,
 "4395630": "Confirmed",
 "4395702": "Expected",
 "4395712": "Expected",
-"4395725": "Expected",
 "4396907": "Expected",
 "4396909": "Expected",
 "4397688": "Confirmed",
@@ -5026,6 +4997,7 @@ null,
 "4997536": "Expected",
 "5037871": "Confirmed",
 "5061589": "Confirmed",
+"5082206": "Expected",
 "5101761": "Confirmed",
 "5104157": "Confirmed",
 "5105623": "Expected",
