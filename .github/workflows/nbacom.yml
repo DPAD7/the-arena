@@ -1,0 +1,50 @@
+# Can the runner read NBA.com on its own? (Dec 22, 2026)
+#
+# build/nba_com_probe.py asks stats.nba.com and cdn.nba.com with a browser's
+# ordinary headers and writes what came back to data/nba_com_probe.json. The
+# board keeps nothing a server cannot read alone, so this is the test before
+# any NBA.com number is used. Runs when the probe itself changes, or by hand:
+#   gh workflow run nbacom.yml
+#
+# It writes one file no other run writes, so it has its own concurrency group.
+name: nbacom
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [build/nba_com_probe.py]
+
+concurrency:
+  group: nbacom
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Ask
+        run: python3 build/nba_com_probe.py
+
+      - name: Keep the answer
+        run: |
+          git config user.name "the arena"
+          git config user.email "185117539+DPAD7@users.noreply.github.com"
+          git add data/nba_com_probe.json
+          if git diff --cached --quiet; then
+            echo "nothing moved"
+            exit 0
+          fi
+          git commit -m "nba.com probe $(date -u '+%Y-%m-%d %H:%M UTC')"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash || { git rebase --abort; git pull --rebase --autostash -X theirs; }
+            git push && break
+            sleep $((i * 5))
+          done
