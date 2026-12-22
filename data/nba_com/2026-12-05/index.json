@@ -178,6 +178,34 @@
      "bytes": 41430
     }
    ]
+  },
+  {
+   "at": "2026-12-22T23:04Z",
+   "from": "github",
+   "said": {
+    "BOS@DET": "kept",
+    "MEM@POR": "whole"
+   },
+   "reads": [
+    {
+     "what": "MEM@POR scoring box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 685345
+    },
+    {
+     "what": "MEM@POR blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 335108
+    },
+    {
+     "what": "MEM@POR blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 488781
+    }
+   ]
   }
  ]
 }

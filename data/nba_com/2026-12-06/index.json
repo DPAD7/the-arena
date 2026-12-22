@@ -825,6 +825,93 @@
      "bytes": 40247
     }
    ]
+  },
+  {
+   "at": "2026-12-22T23:05Z",
+   "from": "github",
+   "said": {
+    "PHX@HOU": "whole",
+    "MIL@UTA": "whole",
+    "ORL@CLE": "kept",
+    "WAS@NYK": "kept",
+    "LAC@MIN": "whole",
+    "LAL@OKC": "kept",
+    "SAC@DEN": "whole"
+   },
+   "reads": [
+    {
+     "what": "PHX@HOU scoring box",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 674135
+    },
+    {
+     "what": "PHX@HOU blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 328705
+    },
+    {
+     "what": "PHX@HOU blueprint postgame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 484162
+    },
+    {
+     "what": "MIL@UTA tracking box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 708440
+    },
+    {
+     "what": "MIL@UTA blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 330877
+    },
+    {
+     "what": "MIL@UTA blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 516137
+    },
+    {
+     "what": "LAC@MIN defense box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 651519
+    },
+    {
+     "what": "LAC@MIN blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 334566
+    },
+    {
+     "what": "LAC@MIN blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 460587
+    },
+    {
+     "what": "SAC@DEN advanced box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 661934
+    },
+    {
+     "what": "SAC@DEN blueprint pregame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 329961
+    },
+    {
+     "what": "SAC@DEN blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 484964
+    }
+   ]
   }
  ]
 }

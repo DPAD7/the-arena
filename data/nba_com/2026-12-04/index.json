@@ -202,6 +202,64 @@
      "bytes": 40465
     }
    ]
+  },
+  {
+   "at": "2026-12-22T23:04Z",
+   "from": "github",
+   "said": {
+    "PHI@ATL": "whole",
+    "SAS@DAL": "whole"
+   },
+   "reads": [
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 7765195
+    },
+    {
+     "what": "PHI@ATL scoring box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 669793
+    },
+    {
+     "what": "PHI@ATL tracking box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 671471
+    },
+    {
+     "what": "PHI@ATL blueprint pregame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 333646
+    },
+    {
+     "what": "PHI@ATL blueprint postgame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 488022
+    },
+    {
+     "what": "SAS@DAL hustle box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 671601
+    },
+    {
+     "what": "SAS@DAL blueprint pregame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 332906
+    },
+    {
+     "what": "SAS@DAL blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 466169
+    }
+   ]
   }
  ]
 }
