@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22T01:34:05Z",
+ "at": "2026-12-22T02:09:11Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -145,7 +145,7 @@
     "pick": "Nick Minicucci",
     "pick_id": "5153846",
     "team": "DEL",
-    "p": 0.77131,
+    "p": 0.771297,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -203,7 +203,7 @@
     "pick": "Max Johnson",
     "pick_id": "4685740",
     "team": "GASO",
-    "p": 0.766988,
+    "p": 0.766986,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -261,7 +261,7 @@
     "pick": "Demond Williams Jr.",
     "pick_id": "5079653",
     "team": "WASH",
-    "p": 0.719674,
+    "p": 0.71967,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -319,7 +319,7 @@
     "pick": "Caden Creel",
     "pick_id": "5122157",
     "team": "JVST",
-    "p": 0.643386,
+    "p": 0.643381,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -377,7 +377,7 @@
     "pick": "Owen McCown",
     "pick_id": "4775136",
     "team": "UTSA",
-    "p": 0.803703,
+    "p": 0.803697,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -435,7 +435,7 @@
     "pick": "Maalik Murphy",
     "pick_id": "4685497",
     "team": "ORST",
-    "p": 0.72397,
+    "p": 0.72396,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -492,7 +492,7 @@
     "pick": "Luke Moga",
     "pick_id": "5122887",
     "team": "UNM",
-    "p": 0.559291,
+    "p": 0.55929,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -549,7 +549,7 @@
     "pick": "Trace Johnson",
     "pick_id": "5291713",
     "team": "TULN",
-    "p": 0.605814,
+    "p": 0.605816,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -607,7 +607,7 @@
     "pick": "Jackson Arnold",
     "pick_id": "4870607",
     "team": "UNLV",
-    "p": 0.638736,
+    "p": 0.638726,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -723,7 +723,7 @@
     "pick": "JC Evans",
     "pick_id": "5172036",
     "team": "JMU",
-    "p": 0.60362,
+    "p": 0.603616,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -781,7 +781,7 @@
     "pick": "Travis Burgess",
     "pick_id": "5199937",
     "team": "UNC",
-    "p": 0.726133,
+    "p": 0.726124,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -839,7 +839,7 @@
     "pick": "Carlos Del Rio-Wilson",
     "pick_id": "4432691",
     "team": "MRSH",
-    "p": 0.526842,
+    "p": 0.526846,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -897,7 +897,7 @@
     "pick": "Alonza Barnett III",
     "pick_id": "4911929",
     "team": "UCF",
-    "p": 0.568256,
+    "p": 0.568265,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -955,7 +955,7 @@
     "pick": "Ethan Grunkemeyer",
     "pick_id": "5144078",
     "team": "VT",
-    "p": 0.905435,
+    "p": 0.905428,
     "call": "take",
     "has_line": true,
     "qbs": [
@@ -1013,7 +1013,7 @@
     "pick": "Noah Fifita",
     "pick_id": "4801717",
     "team": "ARIZ",
-    "p": 0.756615,
+    "p": 0.756608,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1071,7 +1071,7 @@
     "pick": "LaNorris Sellers",
     "pick_id": "4875127",
     "team": "SC",
-    "p": 0.740829,
+    "p": 0.740827,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1128,7 +1128,7 @@
     "pick": "Drew Mestemaker",
     "pick_id": "5219834",
     "team": "OKST",
-    "p": 0.637883,
+    "p": 0.637873,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1158,6 +1158,64 @@
      "p1": 0.663418,
      "take1": false,
      "p2": 0.354636,
+     "take2": false,
+     "has_line": true
+    }
+   }
+  },
+  "401874426": {
+   "away": "HOU",
+   "home": "ORE",
+   "kick": "2026-12-30T02:00Z",
+   "ml": {
+    "pick": "ORE",
+    "p": 0.751521,
+    "call": "take",
+    "why": [
+     "Margin rating: ORE +11.1, HOU +7.5",
+     "Last 3 games, average margin: ORE +15.3, HOU -1.3",
+     "Points allowed per game: ORE 22.4, HOU 26.0",
+     "Rushing yards allowed per game: ORE 136, HOU 159"
+    ],
+    "qbs": [
+     "Keisean Henderson",
+     "Dylan Raiola"
+    ]
+   },
+   "h2h": {
+    "pick": "Dylan Raiola",
+    "pick_id": "5079572",
+    "team": "ORE",
+    "p": 0.69094,
+    "call": null,
+    "has_line": true,
+    "qbs": [
+     [
+      "5159035",
+      "Keisean Henderson"
+     ],
+     [
+      "5079572",
+      "Dylan Raiola"
+     ]
+    ]
+   },
+   "ptd": {
+    "5159035": {
+     "name": "Keisean Henderson",
+     "team": "HOU",
+     "p1": 0.75084,
+     "take1": false,
+     "p2": 0.470882,
+     "take2": false,
+     "has_line": true
+    },
+    "5079572": {
+     "name": "Dylan Raiola",
+     "team": "ORE",
+     "p1": 0.813899,
+     "take1": false,
+     "p2": 0.546411,
      "take2": false,
      "has_line": true
     }
