@@ -30,6 +30,8 @@
                          "boxscore":   cdn.nba.com's box score}
      players.json.gz    NBA.com's player index that night: height, weight,
                         position, college, country, draft, first and last year
+     rosters.json.gz    {teamId: roster} for the day's clubs, off each club's
+                        page: birth date, age, years of experience
      stats.json.gz      {name: stats.nba.com's raw answer} -- only where
                         stats.nba.com answers
      index.json         every read: what, status, seconds, bytes
@@ -64,7 +66,8 @@ SCHEDULE = "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
 PAGE = "https://www.nba.com/game/%s/box-score?type=%s"
 PBP = "https://cdn.nba.com/static/json/liveData/playbyplay/playbyplay_%s.json"
 BOX = "https://cdn.nba.com/static/json/liveData/boxscore/boxscore_%s.json"
-PLAYERS = "https://www.nba.com/players"
+PLAYERS = "https://cdn.nba.com/static/json/staticData/playerIndex.json"
+TEAM = "https://www.nba.com/team/%s"
 # every box NBA.com's game page draws
 TYPES = ("traditional", "advanced", "misc", "scoring", "usage", "fourfactors",
          "tracking", "hustle", "defense", "matchups")
@@ -149,14 +152,17 @@ def finals(days):
     return out
 
 
+def filled(game):
+    """A box with men in it. NBA.com's page now and then answers 200 with the
+       box empty -- two of ten games' matchup, tracking or defense boxes on
+       the runner's first pull, Dec 22, 2026 -- and the league fills the
+       tracking boxes a while after the horn."""
+    men = ((game or {}).get("homeTeam") or {}).get("players", []) + ((game or {}).get("awayTeam") or {}).get("players", [])
+    return any(p.get("statistics") or p.get("matchups") for p in men)
+
+
 def whole(box):
-    """The boxes the league fills late are in: somebody has a matchup, and
-       somebody ran."""
-    def men(t):
-        g = (box.get(t) or {})
-        return (g.get("homeTeam") or {}).get("players", []) + (g.get("awayTeam") or {}).get("players", [])
-    return (len(box) == len(TYPES) and any(p.get("matchups") for p in men("matchups"))
-            and any((p.get("statistics") or {}).get("distance") for p in men("tracking")))
+    return all(filled(box.get(t)) for t in TYPES)
 
 
 def read_game(day, gid, name):
@@ -164,27 +170,71 @@ def read_game(day, gid, name):
     old = kept(path)
     if old and old.get("complete"):
         return "kept"
-    box = {}
+    # a box already kept with men in it is not asked for again
+    box = {t: g for t, g in ((old or {}).get("box") or {}).items() if filled(g)}
     for t in TYPES:
-        pp = page_props(PAGE % (gid, t), "%s %s box" % (name, t))
-        if not pp:
-            continue
-        # a type the page does not know is answered with the traditional box
-        want = '"resource":"%s"' % t
-        if want not in ((pp.get("boxscoreParams") or {}).get("initialBoxscoreCacheKey") or ""):
-            continue
-        box[t] = pp.get("game")
-    pbp = get(PBP % gid, name + " play-by-play")
-    bs = get(BOX % gid, name + " cdn box")
+        for _try in range(3):
+            if filled(box.get(t)) or out_of_time():
+                break
+            pp = page_props(PAGE % (gid, t), "%s %s box" % (name, t))
+            if not pp:
+                continue
+            # a type the page does not know is answered with the traditional box
+            want = '"resource":"%s"' % t
+            if want not in ((pp.get("boxscoreParams") or {}).get("initialBoxscoreCacheKey") or ""):
+                break
+            if filled(pp.get("game")) or t not in box:
+                box[t] = pp.get("game")
+    def cdn(u, what, key):
+        if (old or {}).get(key):
+            return old[key]
+        b = get(u, what)
+        try:
+            return json.loads(b).get("game") if b else None
+        except ValueError:
+            return None
+    pbp = cdn(PBP % gid, name + " play-by-play", "playbyplay")
+    bs = cdn(BOX % gid, name + " cdn box", "boxscore")
     if not box and not pbp:
         return "no answer"
     rec = {"gameId": gid, "game": name, "read": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
-           "complete": bool(whole(box) and pbp and bs), "box": box,
-           "playbyplay": (json.loads(pbp).get("game") if pbp else None),
-           "boxscore": (json.loads(bs).get("game") if bs else None)}
+           "complete": bool(whole(box) and pbp and bs), "box": box, "playbyplay": pbp, "boxscore": bs}
     keep(path, rec)
-    return "whole" if rec["complete"] else "partial (%d of %d boxes%s)" % (
-        len(box), len(TYPES), "" if whole(box) else ", matchups or tracking not in yet")
+    empty = [t for t in TYPES if not filled(box.get(t))]
+    return "whole" if rec["complete"] else "partial (empty: %s)" % ", ".join(
+        empty + ([] if pbp else ["play-by-play"]) + ([] if bs else ["cdn box"]))
+
+
+def read_men(day, teams):
+    """The player index (height, weight, position, college, country, draft,
+       first and last year) and each of the day's clubs' rosters (birth date,
+       age, years of experience, how he was acquired), as of that night."""
+    ddir = os.path.join(OUT, day.isoformat())
+    said = []
+    f = os.path.join(ddir, "players.json.gz")
+    if not os.path.exists(f):
+        b = get(PLAYERS, "players")
+        try:
+            j = json.loads(b) if b else None
+        except ValueError:
+            j = None
+        if j:
+            keep(f, j)
+        said.append("index" if j else "no index")
+    f = os.path.join(ddir, "rosters.json.gz")
+    have = kept(f) or {}
+    n = len(have)
+    for t in teams:
+        if str(t) in have or out_of_time():
+            continue
+        pp = page_props(TEAM % t, "roster %s" % t)
+        ro = ((pp or {}).get("team") or {}).get("roster")
+        if ro:
+            have[str(t)] = ro
+    if len(have) > n:
+        keep(f, have)
+    said.append("%d of %d rosters" % (len(have), len(teams)))
+    return ", ".join(said)
 
 
 # ------------------------------------------------- stats.nba.com, if ever ---
@@ -307,12 +357,10 @@ def main():
             for gid, name, _a, _h in mine:
                 said[name] = "out of time" if out_of_time() else read_game(day, gid, name)
             new = [n for n, w in said.items() if w != "kept"]
-            if new and not os.path.exists(os.path.join(ddir, "players.json.gz")):
-                pp = page_props(PLAYERS, "players")
-                if pp and pp.get("players"):
-                    keep(os.path.join(ddir, "players.json.gz"), pp["players"])
-            if new:
-                said["stats"] = read_stats(day, sorted({t for g in mine for t in g[2:]}))
+            teams = sorted({t for g in mine for t in g[2:]})
+            if new or not os.path.exists(os.path.join(ddir, "rosters.json.gz")):
+                said["men"] = read_men(day, teams)
+                said["stats"] = read_stats(day, teams)
         else:
             said["stats"] = read_stats(day, sorted({t for g in mine for t in g[2:]}))
         fresh = {k: v for k, v in said.items() if v != "kept"}
