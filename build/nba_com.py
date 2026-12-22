@@ -43,6 +43,9 @@
        python3 build/nba_com.py                 yesterday's and today's finals
        python3 build/nba_com.py 2026-12-21      that day's
        python3 build/nba_com.py --stats-only 2026-12-21
+       python3 build/nba_com.py --games-only 2026-10-20 2026-10-21 ...
+                                 the backfill: those days' games and nothing
+                                 else (NBA_COM_BUDGET=seconds lifts the clock)
 """
 import datetime as dt
 import gzip
@@ -59,7 +62,7 @@ OUT = os.environ.get("NBA_COM_OUT") or os.path.join(D, "data", "nba_com")      #
 ET = ZoneInfo("America/New_York")
 DRY = "--dry" in sys.argv
 PACE = 0.8                 # seconds between reads
-BUDGET = 6 * 60            # a run stops asking after this long; the next one goes on
+BUDGET = int(os.environ.get("NBA_COM_BUDGET") or 6 * 60)   # a run stops asking after this long; the next one goes on
 T0 = time.time()
 
 SCHEDULE = "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
@@ -353,7 +356,13 @@ def main():
             continue
         ddir = os.path.join(OUT, day.isoformat())
         said = {}
-        if "--stats-only" not in sys.argv:
+        if "--games-only" in sys.argv:
+            # the season backfill (Dec 22, 2026): the games alone. The player
+            # index and the rosters are as of the night they are read, so a
+            # past day is not given today's.
+            for gid, name, _a, _h in mine:
+                said[name] = "out of time" if out_of_time() else read_game(day, gid, name)
+        elif "--stats-only" not in sys.argv:
             for gid, name, _a, _h in mine:
                 said[name] = "out of time" if out_of_time() else read_game(day, gid, name)
             new = [n for n, w in said.items() if w != "kept"]

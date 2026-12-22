@@ -18,7 +18,7 @@ on:
         default: ""
   push:
     branches: [main]
-    paths: [build/nba_com_probe.py, build/nba_com.py]
+    paths: [build/nba_com_probe.py, build/nba_com.py, data/nba_com/backfill.txt]
 
 concurrency:
   group: nbacom
@@ -27,7 +27,7 @@ concurrency:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 340          # ten minutes on an ordinary night; the season backfill is the long one
     permissions:
       contents: write
     steps:
@@ -49,6 +49,35 @@ jobs:
       # read is on the record (data/nba_com/<date>/index.json)
       - name: Pull
         run: python3 build/nba_com.py ${{ inputs.day }}
+
+      # the season backfill (Dec 22, 2026): data/nba_com/backfill.txt holds
+      # "first-day last-day". Five days at a time, each kept and pushed before
+      # the next is asked for, so a run that dies loses five days at most and
+      # the next one goes on from there (a game kept whole is not read twice).
+      - name: Backfill
+        run: |
+          [ -s data/nba_com/backfill.txt ] || exit 0
+          read FROM TO < data/nba_com/backfill.txt
+          git config user.name "the arena"
+          git config user.email "185117539+DPAD7@users.noreply.github.com"
+          python3 - "$FROM" "$TO" > /tmp/chunks <<'PY'
+          import datetime as dt, os, sys
+          a, b = (dt.date.fromisoformat(x) for x in sys.argv[1:3])
+          days = [a + dt.timedelta(days=i) for i in range((b - a).days + 1)]
+          for i in range(0, len(days), 5):
+              print(" ".join(d.isoformat() for d in days[i:i + 5]))
+          PY
+          while read DAYS; do
+            NBA_COM_BUDGET=3000 python3 build/nba_com.py --games-only $DAYS
+            git add data/nba_com
+            git diff --cached --quiet && continue
+            git commit -q -m "nba.com backfill $(echo $DAYS | cut -d' ' -f1)"
+            for i in 1 2 3 4 5; do
+              git pull --rebase --autostash || { git rebase --abort; git pull --rebase --autostash -X theirs; }
+              git push && break
+              sleep $((i * 5))
+            done
+          done < /tmp/chunks
 
       - name: Keep the answer
         run: |
