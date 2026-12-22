@@ -519,7 +519,7 @@ def nba(P):
             lw = loop_words(gid) or {}
             rsn = {r[4]: lw[r[4]][2] for r in rows if r[4] in lw and r[5] in ("take", "lean") and lw[r[4]][2]}
             out[gid] = {"sp": "nba", "kick": kick, "away": a[0], "home": h[0], "mlp": (max(mq.values()) if len(mq) == 2 else rd.get("p")), "rows": rows,
-                        "why": rd.get("why") or [], "rsn": rsn,
+                        "why": (nm.get("why") if nm and nm.get("side") in ("away", "home") else rd.get("why")) or [], "rsn": rsn,
                         "_cand": spot_cands(gid, rows)}
     return out
 

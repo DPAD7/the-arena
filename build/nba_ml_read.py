@@ -21,7 +21,8 @@
    80 to 84 on its own was 30-9 (77) in 2022-23, so the TAKE starts at 85.
 
      data/nba_ml_reads.json   {"made", "games": {gid: {"side": away | home, "p": the
-                         side's number out of 100, "call": take | lean | pass}}}
+                         side's number out of 100, "call": take | lean | pass,
+                         "why": what it saw, both clubs side by side}}}
 
    ticket.py reads it for the NBA ML rows, the way the NFL's reads data/ml_reads.json.
 
@@ -133,6 +134,22 @@ def call(q):
     return "take" if q >= TAKE else "lean" if q >= LEAN else "pass"
 
 
+def why(a, h):
+    """what the read saw, both clubs side by side, away first: the lines the sheet lists under the ML read"""
+    out = []
+    def line(label, c, fmt, scale=1.0):
+        if pd.notna(a[c]) and pd.notna(h[c]):
+            out.append("%s: %s %s, %s %s" % (label, a.team, fmt % (scale * a[c]), h.team, fmt % (scale * h[c])))
+    line("Scoring margin", "t_mar", "%+.1f")
+    line("Last 10, margin", "t_mar10", "%+.1f")
+    line("Win %", "t_win", "%.0f%%", 100)
+    if pd.notna(a.t_venue) and pd.notna(h.t_venue):
+        out.append("Win %% on the road %s %.0f%%, at home %s %.0f%%" % (a.team, 100 * a.t_venue, h.team, 100 * h.t_venue))
+    line("Days of rest", "t_rest", "%.0f")
+    line("Last season, margin", "t_prev", "%+.1f")
+    return out
+
+
 def ready(T):
     return T[(T.t_gp >= MIN_GP) & (T.xt_gp >= MIN_GP)]
 
@@ -204,7 +221,8 @@ def main():
             if len(g) != 2:
                 continue
             b = g.sort_values(["q", "home"]).iloc[-1]
-            games_out[gid] = {"side": "home" if b.home else "away", "club": b.team, "p": round(100 * float(b.q), 1), "call": call(float(b.q))}
+            games_out[gid] = {"side": "home" if b.home else "away", "club": b.team, "p": round(100 * float(b.q), 1), "call": call(float(b.q)),
+                              "why": why(g[g.home == 0].iloc[0], g[g.home == 1].iloc[0])}
     json.dump({"made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "games": games_out}, open(os.path.join(D, "data", "nba_ml_reads.json"), "w"), indent=0, sort_keys=True)
     print("nba_ml_read: %d games worded: %s" % (len(games_out), ", ".join("%s %s %s" % (v["club"], v["p"], v["call"]) for v in games_out.values())))
 
