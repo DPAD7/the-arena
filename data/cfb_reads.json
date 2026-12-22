@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22T16:32:33Z",
+ "at": "2026-12-22T17:34:17Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -145,7 +145,7 @@
     "pick": "Nick Minicucci",
     "pick_id": "5153846",
     "team": "DEL",
-    "p": 0.77446,
+    "p": 0.777597,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -163,18 +163,18 @@
     "5280838": {
      "name": "Drew Bellisari",
      "team": "M-OH",
-     "p1": 0.637005,
+     "p1": 0.640598,
      "take1": false,
-     "p2": 0.326429,
+     "p2": 0.330419,
      "take2": false,
      "has_line": true
     },
     "5153846": {
      "name": "Nick Minicucci",
      "team": "DEL",
-     "p1": 0.88251,
+     "p1": 0.887756,
      "take1": false,
-     "p2": 0.680973,
+     "p2": 0.692106,
      "take2": false,
      "has_line": true
     }
@@ -186,16 +186,16 @@
    "kick": "2026-12-22T22:00Z",
    "ml": {
     "pick": "GASO",
-    "p": 0.726973,
-    "call": null,
+    "p": 0.824453,
+    "call": "take",
     "why": [
      "Margin rating: GASO +5.7, TOL +1.0",
+     "TOL's QB has no FBS start yet",
      "Last 3 games, average margin: GASO +26.7, TOL +7.7",
-     "Points allowed per game: GASO 18.4, TOL 21.4",
-     "Points per game: GASO 30.8, TOL 29.2"
+     "Points allowed per game: GASO 18.4, TOL 21.4"
     ],
     "qbs": [
-     "John Alan Richter",
+     "Khamoni Robinson",
      "Max Johnson"
     ]
    },
@@ -203,13 +203,13 @@
     "pick": "Max Johnson",
     "pick_id": "4685740",
     "team": "GASO",
-    "p": 0.766985,
+    "p": 0.762992,
     "call": null,
     "has_line": true,
     "qbs": [
      [
-      "5082330",
-      "John Alan Richter"
+      "5394415",
+      "Khamoni Robinson"
      ],
      [
       "4685740",
@@ -218,12 +218,12 @@
     ]
    },
    "ptd": {
-    "5082330": {
-     "name": "John Alan Richter",
+    "5394415": {
+     "name": "Khamoni Robinson",
      "team": "TOL",
-     "p1": 0.696641,
+     "p1": 0.596012,
      "take1": false,
-     "p2": 0.381001,
+     "p2": 0.292482,
      "take2": false,
      "has_line": true
     },
@@ -821,25 +821,24 @@
    "home": "CMU",
    "kick": "2026-12-26T22:30Z",
    "ml": {
-    "pick": "CMU",
-    "p": 0.571393,
+    "pick": "MRSH",
+    "p": 0.526819,
     "call": null,
     "why": [
-     "Margin rating: CMU -4.3, MRSH -7.0",
-     "Points allowed per game: CMU 23.7, MRSH 28.7",
-     "Passing yards allowed per game: CMU 162, MRSH 232",
-     "Rushing yards per game: CMU 195, MRSH 182"
+     "CMU's QB has no FBS start yet",
+     "Average margin: MRSH -5.0, CMU -0.5",
+     "QB INT rate: MRSH 1.1%, CMU 2.4%"
     ],
     "qbs": [
      "Carlos Del Rio-Wilson",
-     "Jadyn Glasser"
+     "Marcus Beamon"
     ]
    },
    "h2h": {
     "pick": "Carlos Del Rio-Wilson",
     "pick_id": "4432691",
     "team": "MRSH",
-    "p": 0.526847,
+    "p": 0.528395,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -848,18 +847,18 @@
       "Carlos Del Rio-Wilson"
      ],
      [
-      "5149056",
-      "Jadyn Glasser"
+      "5295480",
+      "Marcus Beamon"
      ]
     ]
    },
    "ptd": {
-    "5149056": {
-     "name": "Jadyn Glasser",
+    "5295480": {
+     "name": "Marcus Beamon",
      "team": "CMU",
-     "p1": 0.578089,
+     "p1": 0.570624,
      "take1": false,
-     "p2": 0.271954,
+     "p2": 0.275688,
      "take2": false,
      "has_line": true
     },
@@ -897,7 +896,7 @@
     "pick": "Alonza Barnett III",
     "pick_id": "4911929",
     "team": "UCF",
-    "p": 0.56825,
+    "p": 0.568249,
     "call": null,
     "has_line": true,
     "qbs": [
