@@ -523,6 +523,121 @@
      "bytes": 40141
     }
    ]
+  },
+  {
+   "at": "2026-12-22T22:54Z",
+   "from": "github",
+   "said": {
+    "DEN@NOP": "whole",
+    "DAL@CLE": "whole",
+    "DET@MIA": "blueprint +1",
+    "BKN@MEM": "whole",
+    "CHI@MIN": "blueprint +1"
+   },
+   "reads": [
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 7765195
+    },
+    {
+     "what": "DEN@NOP fourfactors box",
+     "status": 503,
+     "secs": 10.3,
+     "bytes": 4652
+    },
+    {
+     "what": "DEN@NOP fourfactors box",
+     "status": 200,
+     "secs": 9.3,
+     "bytes": 665302
+    },
+    {
+     "what": "DEN@NOP blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "DEN@NOP blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 455974
+    },
+    {
+     "what": "DAL@CLE tracking box",
+     "status": 200,
+     "secs": 1.6,
+     "bytes": 668366
+    },
+    {
+     "what": "DAL@CLE hustle box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 661400
+    },
+    {
+     "what": "DAL@CLE blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "DAL@CLE blueprint postgame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 473755
+    },
+    {
+     "what": "DET@MIA blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "DET@MIA blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 463985
+    },
+    {
+     "what": "BKN@MEM fourfactors box",
+     "status": 200,
+     "secs": 6.9,
+     "bytes": 665576
+    },
+    {
+     "what": "BKN@MEM hustle box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 664723
+    },
+    {
+     "what": "BKN@MEM blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "BKN@MEM blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 469533
+    },
+    {
+     "what": "CHI@MIN blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "CHI@MIN blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 463017
+    }
+   ]
   }
  ]
 }

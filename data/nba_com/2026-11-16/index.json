@@ -640,6 +640,142 @@
      "bytes": 39021
     }
    ]
+  },
+  {
+   "at": "2026-12-22T22:55Z",
+   "from": "github",
+   "said": {
+    "ORL@BOS": "blueprint +1",
+    "CHI@CLE": "blueprint +1",
+    "MEM@WAS": "whole",
+    "PHI@BKN": "whole",
+    "HOU@MIA": "whole",
+    "POR@MIN": "blueprint +1",
+    "GSW@NOP": "whole",
+    "PHX@DEN": "blueprint +1"
+   },
+   "reads": [
+    {
+     "what": "ORL@BOS blueprint pregame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 300945
+    },
+    {
+     "what": "ORL@BOS blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 454985
+    },
+    {
+     "what": "CHI@CLE blueprint pregame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 300945
+    },
+    {
+     "what": "CHI@CLE blueprint postgame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 476253
+    },
+    {
+     "what": "MEM@WAS tracking box",
+     "status": 200,
+     "secs": 1.6,
+     "bytes": 671687
+    },
+    {
+     "what": "MEM@WAS blueprint pregame",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 300945
+    },
+    {
+     "what": "MEM@WAS blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 466918
+    },
+    {
+     "what": "PHI@BKN tracking box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 677000
+    },
+    {
+     "what": "PHI@BKN blueprint pregame",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 300945
+    },
+    {
+     "what": "PHI@BKN blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 463358
+    },
+    {
+     "what": "HOU@MIA tracking box",
+     "status": 200,
+     "secs": 2.4,
+     "bytes": 674209
+    },
+    {
+     "what": "HOU@MIA blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "HOU@MIA blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 471635
+    },
+    {
+     "what": "POR@MIN blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "POR@MIN blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 469218
+    },
+    {
+     "what": "GSW@NOP tracking box",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 683073
+    },
+    {
+     "what": "GSW@NOP blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "GSW@NOP blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 466566
+    },
+    {
+     "what": "PHX@DEN blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 300945
+    },
+    {
+     "what": "PHX@DEN blueprint postgame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 457839
+    }
+   ]
   }
  ]
 }

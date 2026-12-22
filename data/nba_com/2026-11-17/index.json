@@ -535,6 +535,145 @@
      "bytes": 41466
     }
    ]
+  },
+  {
+   "at": "2026-12-22T22:56Z",
+   "from": "github",
+   "said": {
+    "NYK@TOR": "blueprint +1",
+    "POR@MIN": "whole",
+    "DET@SAS": "whole",
+    "CHA@LAL": "whole",
+    "UTA@LAC": "whole"
+   },
+   "reads": [
+    {
+     "what": "NYK@TOR blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 300945
+    },
+    {
+     "what": "NYK@TOR blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 447108
+    },
+    {
+     "what": "POR@MIN fourfactors box",
+     "status": 503,
+     "secs": 10.3,
+     "bytes": 4652
+    },
+    {
+     "what": "POR@MIN fourfactors box",
+     "status": 503,
+     "secs": 0.3,
+     "bytes": 4652
+    },
+    {
+     "what": "POR@MIN fourfactors box",
+     "status": 200,
+     "secs": 9.8,
+     "bytes": 679872
+    },
+    {
+     "what": "POR@MIN blueprint pregame",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 300945
+    },
+    {
+     "what": "POR@MIN blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 475199
+    },
+    {
+     "what": "DET@SAS fourfactors box",
+     "status": 503,
+     "secs": 10.4,
+     "bytes": 4652
+    },
+    {
+     "what": "DET@SAS fourfactors box",
+     "status": 200,
+     "secs": 2.1,
+     "bytes": 655040
+    },
+    {
+     "what": "DET@SAS tracking box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 661328
+    },
+    {
+     "what": "DET@SAS blueprint pregame",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 300945
+    },
+    {
+     "what": "DET@SAS blueprint postgame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 465556
+    },
+    {
+     "what": "CHA@LAL misc box",
+     "status": 200,
+     "secs": 1.8,
+     "bytes": 702139
+    },
+    {
+     "what": "CHA@LAL scoring box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 708080
+    },
+    {
+     "what": "CHA@LAL tracking box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 709935
+    },
+    {
+     "what": "CHA@LAL blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "CHA@LAL blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 473128
+    },
+    {
+     "what": "UTA@LAC scoring box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 638564
+    },
+    {
+     "what": "UTA@LAC hustle box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 633049
+    },
+    {
+     "what": "UTA@LAC blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 300945
+    },
+    {
+     "what": "UTA@LAC blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 452411
+    }
+   ]
   }
  ]
 }
