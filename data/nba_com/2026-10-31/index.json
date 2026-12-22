@@ -633,6 +633,105 @@
      "bytes": 31069
     }
    ]
+  },
+  {
+   "at": "2026-12-22T22:35Z",
+   "from": "github",
+   "said": {
+    "POR@UTA": "blueprint +1",
+    "PHI@CHA": "blueprint +1",
+    "ATL@NOP": "blueprint +1",
+    "SAC@MEM": "blueprint +1",
+    "CLE@MIL": "blueprint +1",
+    "MIN@SAS": "blueprint +1",
+    "OKC@HOU": "blueprint +1"
+   },
+   "reads": [
+    {
+     "what": "POR@UTA blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "POR@UTA blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 441855
+    },
+    {
+     "what": "PHI@CHA blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "PHI@CHA blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 454583
+    },
+    {
+     "what": "ATL@NOP blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 300945
+    },
+    {
+     "what": "ATL@NOP blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 451539
+    },
+    {
+     "what": "SAC@MEM blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 300945
+    },
+    {
+     "what": "SAC@MEM blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 459866
+    },
+    {
+     "what": "CLE@MIL blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 300945
+    },
+    {
+     "what": "CLE@MIL blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 486695
+    },
+    {
+     "what": "MIN@SAS blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "MIN@SAS blueprint postgame",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 442996
+    },
+    {
+     "what": "OKC@HOU blueprint pregame",
+     "status": 200,
+     "secs": 3.3,
+     "bytes": 300945
+    },
+    {
+     "what": "OKC@HOU blueprint postgame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 461622
+    }
+   ]
   }
  ]
 }

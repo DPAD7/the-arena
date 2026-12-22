@@ -930,6 +930,210 @@
      "bytes": 32001
     }
    ]
+  },
+  {
+   "at": "2026-12-22T22:34Z",
+   "from": "github",
+   "said": {
+    "CHA@WAS": "blueprint +1",
+    "CHI@BOS": "blueprint +1",
+    "DET@BKN": "blueprint +1",
+    "NYK@PHI": "partial (empty: fourfactors)",
+    "ORL@TOR": "blueprint +1",
+    "IND@MIA": "blueprint +1",
+    "HOU@DAL": "partial (empty: fourfactors)",
+    "LAC@MIN": "partial (empty: fourfactors)",
+    "LAL@GSW": "blueprint +1",
+    "DEN@PHX": "blueprint +1"
+   },
+   "reads": [
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 7765195
+    },
+    {
+     "what": "CHA@WAS blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "CHA@WAS blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 473554
+    },
+    {
+     "what": "CHI@BOS blueprint pregame",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 300945
+    },
+    {
+     "what": "CHI@BOS blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 466529
+    },
+    {
+     "what": "DET@BKN blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 300945
+    },
+    {
+     "what": "DET@BKN blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 458274
+    },
+    {
+     "what": "NYK@PHI fourfactors box",
+     "status": 503,
+     "secs": 10.2,
+     "bytes": 4652
+    },
+    {
+     "what": "NYK@PHI fourfactors box",
+     "status": 503,
+     "secs": 10.3,
+     "bytes": 4652
+    },
+    {
+     "what": "NYK@PHI fourfactors box",
+     "status": 200,
+     "secs": 9.4,
+     "bytes": 623026
+    },
+    {
+     "what": "NYK@PHI fourfactors box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 623026
+    },
+    {
+     "what": "ORL@TOR blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 300945
+    },
+    {
+     "what": "ORL@TOR blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 447936
+    },
+    {
+     "what": "IND@MIA blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "IND@MIA blueprint postgame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 467099
+    },
+    {
+     "what": "HOU@DAL fourfactors box",
+     "status": 503,
+     "secs": 10.2,
+     "bytes": 4652
+    },
+    {
+     "what": "HOU@DAL fourfactors box",
+     "status": 503,
+     "secs": 0.1,
+     "bytes": 4652
+    },
+    {
+     "what": "HOU@DAL fourfactors box",
+     "status": 503,
+     "secs": 0.2,
+     "bytes": 4652
+    },
+    {
+     "what": "HOU@DAL fourfactors box",
+     "status": 503,
+     "secs": 10.2,
+     "bytes": 4652
+    },
+    {
+     "what": "HOU@DAL fourfactors box",
+     "status": 503,
+     "secs": 10.2,
+     "bytes": 4652
+    },
+    {
+     "what": "HOU@DAL fourfactors box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 671725
+    },
+    {
+     "what": "LAC@MIN fourfactors box",
+     "status": 503,
+     "secs": 10.2,
+     "bytes": 4652
+    },
+    {
+     "what": "LAC@MIN fourfactors box",
+     "status": 503,
+     "secs": 10.3,
+     "bytes": 4652
+    },
+    {
+     "what": "LAC@MIN fourfactors box",
+     "status": 503,
+     "secs": 0.3,
+     "bytes": 4652
+    },
+    {
+     "what": "LAC@MIN fourfactors box",
+     "status": 503,
+     "secs": 0.5,
+     "bytes": 4652
+    },
+    {
+     "what": "LAC@MIN fourfactors box",
+     "status": 503,
+     "secs": 0.1,
+     "bytes": 4652
+    },
+    {
+     "what": "LAC@MIN fourfactors box",
+     "status": 503,
+     "secs": 0.1,
+     "bytes": 4652
+    },
+    {
+     "what": "LAL@GSW blueprint pregame",
+     "status": 200,
+     "secs": 4.6,
+     "bytes": 300945
+    },
+    {
+     "what": "LAL@GSW blueprint postgame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 456262
+    },
+    {
+     "what": "DEN@PHX blueprint pregame",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 300945
+    },
+    {
+     "what": "DEN@PHX blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 458066
+    }
+   ]
   }
  ]
 }
