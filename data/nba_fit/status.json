@@ -1,21 +1,21 @@
 {
- "at": "2026-12-21T14:16Z",
- "through": "2026-12-20",
- "games": 425,
+ "at": "2026-12-22T04:41Z",
+ "through": "2026-12-21",
+ "games": 433,
  "rows": 1754601,
  "new_games": 26,
  "gate": {
   "pts": {
    "TAKE": {
     "ok": true,
-    "n": 58581,
+    "n": 58582,
     "hit": 0.843,
     "worst": "2026-02 81% (7455)",
     "bad_months": []
    },
    "LEAN": {
     "ok": true,
-    "n": 32634,
+    "n": 32635,
     "hit": 0.543,
     "worst": "2026-11 52% (4225)",
     "bad_months": []
@@ -31,7 +31,7 @@
    },
    "LEAN": {
     "ok": true,
-    "n": 25418,
+    "n": 25422,
     "hit": 0.554,
     "worst": "2026-01 53% (4031)",
     "bad_months": []
@@ -40,7 +40,7 @@
   "ast": {
    "TAKE": {
     "ok": true,
-    "n": 39541,
+    "n": 39543,
     "hit": 0.872,
     "worst": "2026-02 86% (4515)",
     "bad_months": []
@@ -63,7 +63,7 @@
    },
    "LEAN": {
     "ok": true,
-    "n": 11133,
+    "n": 11134,
     "hit": 0.538,
     "worst": "2026-11 52% (1321)",
     "bad_months": []
@@ -72,14 +72,14 @@
   "pr": {
    "TAKE": {
     "ok": true,
-    "n": 51210,
+    "n": 51211,
     "hit": 0.895,
     "worst": "2026-10 87% (2797)",
     "bad_months": []
    },
    "LEAN": {
     "ok": true,
-    "n": 28251,
+    "n": 28252,
     "hit": 0.526,
     "worst": "2026-11 51% (3647)",
     "bad_months": []
@@ -88,14 +88,14 @@
   "pa": {
    "TAKE": {
     "ok": true,
-    "n": 40526,
+    "n": 40527,
     "hit": 0.892,
     "worst": "2026-10 87% (2180)",
     "bad_months": []
    },
    "LEAN": {
     "ok": true,
-    "n": 20135,
+    "n": 20134,
     "hit": 0.53,
     "worst": "2026-10 45% (1154)",
     "bad_months": []
@@ -104,15 +104,15 @@
   "pra": {
    "TAKE": {
     "ok": true,
-    "n": 57282,
+    "n": 57283,
     "hit": 0.899,
     "worst": "2025-12 88% (7582)",
     "bad_months": []
    },
    "LEAN": {
     "ok": true,
-    "n": 20132,
-    "hit": 0.528,
+    "n": 20133,
+    "hit": 0.527,
     "worst": "2026-10 49% (1023)",
     "bad_months": []
    }
@@ -120,14 +120,14 @@
   "moneyline": {
    "TAKE": {
     "ok": true,
-    "n": 575,
-    "hit": 0.765,
+    "n": 577,
+    "hit": 0.766,
     "worst": "2026-11 68% (160)",
     "bad_months": []
    },
    "LEAN": {
     "ok": true,
-    "n": 805,
+    "n": 814,
     "hit": 0.523,
     "worst": "2026-10 44% (9)",
     "bad_months": []
@@ -135,5 +135,5 @@
   }
  },
  "passed": true,
- "model": "replaced: fitted through 2026-12-20"
+ "model": "replaced: fitted through 2026-12-21"
 }
