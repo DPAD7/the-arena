@@ -479,7 +479,17 @@ def nba(P):
             rows = []
             cg = (load("data", "nba_calls.json").get("games") or {}).get(gid) or {}
             mq = cg.get("ml") or {}
-            if len(mq) == 2:
+            # the stats-only club-wins read (build/nba_ml_read.py, data/nba_ml_reads.json; Dec 22, 2026), the way the
+            # NFL's ML reads data/ml_reads.json: its club is a TAKE or a LEAN where its number sits in a band that held
+            # in every blind season, else a PASS; the other club a PASS. The price does not move the word. A game it
+            # has not worded falls to the older lines below
+            nm = (load("data", "nba_ml_reads.json").get("games") or {}).get(gid)
+            if nm and nm.get("side") in ("away", "home"):
+                for w, t in (("away", a), ("home", h)):
+                    mine = w == nm["side"]
+                    rows.append(row("ML", w, t[0], [t[4], t[5]], nm.get("call", "pass") if mine else "pass", nm["p"] if mine else round(100 - nm["p"], 1)))
+                side, mq = nm["side"], {nm["side"]: nm["p"], ("home" if nm["side"] == "away" else "away"): round(100 - nm["p"], 1)}
+            elif len(mq) == 2:
                 # the blended team model (build/nba_calls.py), the NFL's rule: its side is TAKE at 80%+ with the
                 # book's own price implying 85%+, else LEAN; the other side PASS. The two numbers add to 100
                 # (nba_calls.ml_pair), so the side is never one shown under 50; the 80% test reads the

@@ -448,7 +448,7 @@ FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "nb
         "alerts.py", "lineups.py", "qbwire.py", "anim_rebuild.py", "guard.py", "qb_search.py", "fav_index.py",
         "qb_clips.py", "ask_fold.py", "networks.py", "birthdays.py", "faces.py", "mirror.py", "face_frame.py",
         "records_mma.py", "ufc_records.py", "bfo_odds.py", "h2h_week.py", "nfl_reads.py",
-        "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_com.py", "nba_sql.py", "nba_match.py", "nba_bp_prices.py", "nba_dk_fold.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "nba_loop.py", "nba_learn.py", "ticket.py", "log_reads.py", "covered.py")
+        "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_com.py", "nba_sql.py", "nba_match.py", "nba_bp_prices.py", "nba_dk_fold.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "nba_loop.py", "nba_learn.py", "nba_ml_read.py", "ticket.py", "log_reads.py", "covered.py")
 # fav_index.py writes site/favindex.json, every club and rostered man for the
 # Add favorites sheet; it reads ESPN once a day and does nothing on the other
 # sweeps (Dec 19, 2026)
@@ -461,7 +461,7 @@ FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "nb
 # order as FULL.
 PREGAME = ("nba.py", "nba_final.py", "news.py", "wire.py", "depth.py", "starters.py", "dk_people.py", "fill_week.py", "nba_cards.py", "close_prices.py",
            "fill_fights.py", "dk_kicks.py", "dk_settle.py", "books.py", "alerts.py", "lineups.py", "guard.py", "h2h_week.py", "nfl_reads.py",
-           "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "nba_loop.py", "nba_learn.py", "ticket.py", "log_reads.py")
+           "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "nba_loop.py", "nba_learn.py", "nba_ml_read.py", "ticket.py", "log_reads.py")
 # nba_sql.py and nba_match.py (FULL only, Dec 22, 2026), behind nba_com.py: every
 # file NBA.com gave becomes one SQLite database (data/nba_com.db, rebuilt each
 # run and not in the repo), and who is likely to guard each of tonight's men is
@@ -473,6 +473,10 @@ PREGAME = ("nba.py", "nba_final.py", "news.py", "wire.py", "depth.py", "starters
 # from it -- TAKE the surest 1 in 100, LEAN the surest 1 in 10 at each kind of
 # price, each with its reason -- into data/nba_loop/words.json, which ticket.py
 # reads for a game still to tip.
+# nba_ml_read.py (Dec 22, 2026), ahead of ticket.py: the NBA moneyline's word
+# from the box scores alone (data/nba_ml_reads.json) -- a fit on every game
+# before today, no price and nothing about who sits; ticket.py words the ML
+# rows from it.
 # nba_learn.py (Dec 22, 2026) grades the NBA calls the last ticket.py left
 # graded, keeps each finished night in data/nba_record/, and moves a market's
 # TAKE and LEAN lines where that record asks and the move held out of sample
