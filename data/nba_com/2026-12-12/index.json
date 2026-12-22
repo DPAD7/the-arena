@@ -838,6 +838,58 @@
      "bytes": 489735
     }
    ]
+  },
+  {
+   "at": "2026-12-22T23:06Z",
+   "from": "github",
+   "said": {
+    "MIL@MEM": "kept",
+    "CHA@WAS": "kept",
+    "ORL@PHI": "kept",
+    "GSW@CLE": "kept",
+    "NYK@MIA": "kept",
+    "MIN@PHX": "whole",
+    "DEN@UTA": "partial (empty: fourfactors)",
+    "ATL@POR": "kept"
+   },
+   "reads": [
+    {
+     "what": "MIN@PHX misc box",
+     "status": 200,
+     "secs": 1.9,
+     "bytes": 657630
+    },
+    {
+     "what": "MIN@PHX blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 334269
+    },
+    {
+     "what": "MIN@PHX blueprint postgame",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 474625
+    },
+    {
+     "what": "DEN@UTA fourfactors box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 680613
+    },
+    {
+     "what": "DEN@UTA fourfactors box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 680613
+    },
+    {
+     "what": "DEN@UTA fourfactors box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 680613
+    }
+   ]
   }
  ]
 }

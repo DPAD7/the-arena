@@ -1485,6 +1485,129 @@
      "bytes": 478478
     }
    ]
+  },
+  {
+   "at": "2026-12-22T23:05Z",
+   "from": "github",
+   "said": {
+    "NYK@CHA": "kept",
+    "CHI@ORL": "kept",
+    "IND@WAS": "kept",
+    "NOP@BKN": "kept",
+    "CLE@MIA": "kept",
+    "TOR@MIL": "whole",
+    "OKC@PHX": "whole",
+    "DEN@GSW": "whole",
+    "UTA@LAL": "whole",
+    "MIN@SAC": "kept",
+    "HOU@LAC": "kept",
+    "DET@PHI": "kept",
+    "POR@DAL": "kept"
+   },
+   "reads": [
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 7765194
+    },
+    {
+     "what": "TOR@MIL scoring box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 656596
+    },
+    {
+     "what": "TOR@MIL fourfactors box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 651366
+    },
+    {
+     "what": "TOR@MIL blueprint pregame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 331574
+    },
+    {
+     "what": "TOR@MIL blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 462907
+    },
+    {
+     "what": "OKC@PHX misc box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 686724
+    },
+    {
+     "what": "OKC@PHX blueprint pregame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 333296
+    },
+    {
+     "what": "OKC@PHX blueprint postgame",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 505122
+    },
+    {
+     "what": "DEN@GSW misc box",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 679535
+    },
+    {
+     "what": "DEN@GSW scoring box",
+     "status": 200,
+     "secs": 5.5,
+     "bytes": 685790
+    },
+    {
+     "what": "DEN@GSW fourfactors box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 680393
+    },
+    {
+     "what": "DEN@GSW tracking box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 687619
+    },
+    {
+     "what": "DEN@GSW blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 333720
+    },
+    {
+     "what": "DEN@GSW blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 490173
+    },
+    {
+     "what": "UTA@LAL tracking box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 697904
+    },
+    {
+     "what": "UTA@LAL blueprint pregame",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 331826
+    },
+    {
+     "what": "UTA@LAL blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 486849
+    }
+   ]
   }
  ]
 }

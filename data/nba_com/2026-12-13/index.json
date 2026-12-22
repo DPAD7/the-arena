@@ -584,6 +584,38 @@
      "bytes": 479612
     }
    ]
+  },
+  {
+   "at": "2026-12-22T23:06Z",
+   "from": "github",
+   "said": {
+    "BOS@BKN": "kept",
+    "TOR@OKC": "whole",
+    "DET@IND": "kept",
+    "HOU@CHI": "kept",
+    "LAC@SAS": "kept",
+    "NOP@SAC": "kept"
+   },
+   "reads": [
+    {
+     "what": "TOR@OKC fourfactors box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 700844
+    },
+    {
+     "what": "TOR@OKC blueprint pregame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 332825
+    },
+    {
+     "what": "TOR@OKC blueprint postgame",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 494543
+    }
+   ]
   }
  ]
 }

@@ -81,6 +81,87 @@
      "bytes": 38965
     }
    ]
+  },
+  {
+   "at": "2026-12-22T23:06Z",
+   "from": "github",
+   "said": {
+    "SAS@BOS": "partial (empty: traditional, advanced, misc, scoring, usage, fourfactors, tracking, hustle, defense, matchups)"
+   },
+   "reads": [
+    {
+     "what": "SAS@BOS traditional box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 815406
+    },
+    {
+     "what": "SAS@BOS advanced box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 815400
+    },
+    {
+     "what": "SAS@BOS misc box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 815392
+    },
+    {
+     "what": "SAS@BOS scoring box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 815398
+    },
+    {
+     "what": "SAS@BOS usage box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 815394
+    },
+    {
+     "what": "SAS@BOS fourfactors box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 815406
+    },
+    {
+     "what": "SAS@BOS tracking box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 815400
+    },
+    {
+     "what": "SAS@BOS hustle box",
+     "status": 200,
+     "secs": 5.8,
+     "bytes": 814961
+    },
+    {
+     "what": "SAS@BOS defense box",
+     "status": 503,
+     "secs": 10.2,
+     "bytes": 4652
+    },
+    {
+     "what": "SAS@BOS defense box",
+     "status": 503,
+     "secs": 0.1,
+     "bytes": 4652
+    },
+    {
+     "what": "SAS@BOS defense box",
+     "status": 200,
+     "secs": 1.6,
+     "bytes": 815398
+    },
+    {
+     "what": "SAS@BOS matchups box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 815400
+    }
+   ]
   }
  ]
 }
