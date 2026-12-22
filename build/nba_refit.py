@@ -83,6 +83,17 @@ SEED_PROPS_TO = None  # the last night in the props seed, read from the file
 # PTS, REB, 3PM and PRA.
 WHO = {'pts': NC.ROLE + NC.OPP, 'reb': NC.ROLE, 'ast': NC.ROLE + NC.OPP + NC.LIST, 'tpm': NC.ROLE + NC.OPP,
        'pr': NC.OPP, 'pa': NC.ROLE + NC.OPP + NC.LIST, 'pra': NC.OPP}
+# The injury remembered and the play types (nba_calls.inj_detail, play_types), the same test on top of WHO
+# (Dec 22, 2026; "before" is the market with its WHO set, right = TAKEs and LEANs that won + PASSes that lost):
+#   PTS      + the types out             log loss 0.30444 -> 0.30419, right 239,711 -> 239,796
+#   PTS+REB  + injury + the types out    0.25092 -> 0.25010, 212,549 -> 212,946
+#   PTS+AST  + his own type              0.26787 -> 0.26771, 150,908 -> 150,985
+#   PRA      + his own type + types out  0.23921 -> 0.23889, 201,605 -> 201,632
+# Not kept (the gate passed but the chances were no sharper, or fewer calls were right): the injury columns
+# on PTS, REB, AST, 3PM, PTS+AST and PRA; any type column on REB, AST and 3PM.
+XTRA = {'pts': NC.TY_OUT, 'pr': NC.INJ + NC.TY_OUT, 'pa': NC.TY_OWN, 'pra': NC.TY_OWN + NC.TY_OUT}
+for _m, _x in XTRA.items():
+    WHO[_m] = WHO[_m] + _x
 T0 = time.time()
 
 
@@ -437,6 +448,13 @@ def run():
     mlseed = pd.read_parquet(os.path.join(FIT, "ml_seed.parquet"))
     since = seed.date.max()
     say('box through', day, ngames, 'games; props seed through', since, len(seed), 'rows')
+    # the league's report for the nights since the last fit (build/nba_inj.py hist): who was listed, how and
+    # with what, beside each box score. It was filled by hand through Dec 17, 2026 and then stood still
+    try:
+        import nba_inj
+        nba_inj.hist(YEARS[-1])
+    except Exception as e:
+        say('report history not read:', type(e).__name__, str(e)[:120])
     pg, _ = NC.build_pg([], set(), years=YEARS)
     say('player table', len(pg))
     new, ng = new_prop_rows(pg, since, set(seed.gid))
@@ -459,7 +477,7 @@ def run():
     for m in S:
         d = rows[rows.mkt == m].reset_index(drop=True)
         Fw = F + WHO.get(m, [])
-        key = m + ('+who' if WHO.get(m) else '')       # its closed months are counted again under the new columns
+        key = m + ('+who' if WHO.get(m) else '') + ('+ty' if XTRA.get(m) else '')       # its closed months are counted again under the new columns
         agg = gated(key, d, Fw, 'hit', mk_prop, 200, 2300, seedagg, thisday, closed)
         aggs[key] = agg
         ok, v = gate(m, agg)

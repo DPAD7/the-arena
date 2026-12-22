@@ -16,8 +16,9 @@
 #    a daily commit of it would add ~4 GB of history a year. The sweep fetches
 #    it into data/models/nba_fit.pkl (gitignored); build/nba_calls.py uses it,
 #    and falls back to the seed data/models/nba_calls.pkl when there is none.
-#  * data/nba_fit/status.json (the fit date, the gate, kept or replaced) and
-#    gate_months.json (counts of closed months) are the only commits, ~2 KB.
+#  * data/nba_fit/status.json (the fit date, the gate, kept or replaced),
+#    gate_months.json (counts of closed months) and the night's injury
+#    report in data/nba_inj_hist/ are the only commits.
 #
 # It writes none of the files a sweep writes, so it has its own concurrency
 # group and does not hold up the sweep or the settles.
@@ -48,7 +49,8 @@ jobs:
           cache-dependency-path: .github/workflows/refit.yml
 
       - name: What the fit needs
-        run: pip install --quiet pandas numpy pyarrow scikit-learn==1.9.0
+        # pdfplumber reads the NBA's injury report (build/nba_inj.py), kept beside the box scores each night
+        run: pip install --quiet pandas numpy pyarrow scikit-learn==1.9.0 pdfplumber curl_cffi
 
       - name: Refit, and gate
         id: fit
@@ -72,7 +74,7 @@ jobs:
         run: |
           git config user.name "the arena"
           git config user.email "185117539+DPAD7@users.noreply.github.com"
-          git add data/nba_fit/status.json data/nba_fit/gate_months.json
+          git add data/nba_fit/status.json data/nba_fit/gate_months.json data/nba_inj_hist
           if git diff --cached --quiet; then
             echo "nothing moved"
             exit 0

@@ -349,7 +349,84 @@ def merge(G, R, off, clean, es, hb, sc):
         grp = next((nba_inj.group(x) for x in kinds if x and nba_inj.group(x) not in ("other",)), nba_inj.group(why))
         men[pid] = {"st": st, "why": why, "grp": grp, "src": src, "club": ab,
                     "all": {k: v[0] for k, v in srcs.items() if v}}
+        # every source's own words, for the grade (the league's report almost never gives one)
+        said = {k: v[1] for k, v in srcs.items() if v and v[1]}
+        if said:
+            men[pid]["said"] = said
     return men
+
+
+# ------------------------------------------------- the injury, remembered ---
+# data/nba_inj_men.json: one record a man, carried from day to day (Dec 22,
+# 2026): {pid: {"club", "grp" (nba_inj.group), "part" ("Left Hamstring"),
+# "kind" ("Strain"), "grade" (1-3, or null: once a source says it, it stays
+# for that injury), "st", "first" and "last" (the days he was first and last
+# listed with it), "days" (how many days listed), "back" (the day he came off
+# the report or was listed available), "was" (his injuries before this one)}}.
+# A man 45 days off the report is dropped. Nothing here is drawn.
+MEN = os.path.join(D, "data", "nba_inj_men.json")
+GRADE = re.compile(r"\bgrade[\s-]*(1|2|3|one|two|three|iii|ii|i)\b", re.I)
+GNUM = {"1": 1, "2": 2, "3": 3, "one": 1, "two": 2, "three": 3, "i": 1, "ii": 2, "iii": 3}
+SIDES = r"(?:left|right|bilateral|low(?:er)?|upper|mid)"
+
+
+def grade_of(texts):
+    for t in texts:
+        m = GRADE.search(t or "")
+        if m:
+            return GNUM[m.group(1).lower()]
+    return None
+
+
+def part_of(why):
+    """("Left Hamstring", "Strain") from the league's "Injury/Illness - Left Hamstring; Strain" """
+    w = re.sub(r"^\s*injury/illness\s*-\s*", "", why or "", flags=re.I).strip()
+    if not w or nba_inj.group(why) in ("none",):
+        return "", ""
+    if ";" in w:
+        a, b = w.split(";", 1)
+        return a.strip(), b.strip()
+    m = re.match(r"((?:%s\s+)*\S+)\s*(.*)$" % SIDES, w, re.I)
+    return (m.group(1).strip(), m.group(2).strip()) if m else (w, "")
+
+
+def remember(J, was=None):
+    try:
+        R = json.load(open(MEN)) if was is None else was
+    except (OSError, ValueError):
+        R = {}
+    day = NOW.astimezone(ET).strftime("%Y-%m-%d")
+    clubs = {v.get("club") for v in J["men"].values()}
+    for pid, v in J["men"].items():
+        r = R.get(pid)
+        hurt = v["st"] in ("out", "doubtful", "questionable", "probable") and v.get("grp") not in (None, "none")
+        if not hurt:
+            if r and not r.get("back") and v["st"] == "available":
+                r["back"], r["st"] = day, "available"
+            continue
+        texts = [v.get("why") or ""] + list((v.get("said") or {}).values())
+        part, kind = part_of(v.get("why") or "")
+        if not part:
+            part, kind = next(((a, b) for a, b in map(part_of, texts[1:]) if a), ("", ""))
+        if r and (r.get("grp") != v["grp"] or (r.get("back") and r["back"] < day)):
+            # another injury, or the same part again after he was back: the old one is history
+            old = {k: r.get(k) for k in ("grp", "part", "kind", "grade", "first", "last", "days", "back")}
+            r = {"was": ([old] + (r.get("was") or []))[:3]}
+        if not r or "first" not in r:
+            r = dict(r or {}, first=day, days=0, grade=None)
+        if r.get("last") != day:
+            r["days"] += 1
+        r.update(club=v.get("club"), grp=v["grp"], st=v["st"], last=day, back=None)
+        r["part"], r["kind"] = part or r.get("part") or "", kind or r.get("kind") or ""
+        r["grade"] = grade_of(texts) or r.get("grade")
+        R[pid] = r
+    for pid, r in list(R.items()):
+        # off the report of a club that filed: he is back
+        if pid not in J["men"] and r.get("club") in clubs and not r.get("back"):
+            r["back"], r["st"] = day, "available"
+        if (r.get("back") or r.get("last") or day) < (NOW - dt.timedelta(days=45)).astimezone(ET).strftime("%Y-%m-%d"):
+            del R[pid]
+    return R
 
 
 def read():
@@ -400,6 +477,14 @@ def main():
     if DRY:
         print(json.dumps({p: v for p, v in list(J["men"].items())[:12]}, indent=0)[:3000])
         return 0
+    # the per-man record moves with the day even when no status does
+    R = remember(J)
+    try:
+        same = json.load(open(MEN)) == R
+    except (OSError, ValueError):
+        same = False
+    if not same:
+        json.dump(R, open(MEN, "w"), indent=0, sort_keys=True)
     if not moved:
         # nothing new: the file keeps its last time, so the commit is quiet
         print("nba news: nothing new")

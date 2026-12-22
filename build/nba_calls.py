@@ -102,12 +102,13 @@ def build_pg(tonight, outs_now, years=(2026, 2027), status_now=None):
                 side = r[1]
                 team = away if side == 'away' else home
                 opp = home if side == 'away' else away
-                rows.append((y, gid, d, tip, r[0], team, opp, int(side == 'home'), r[3], r[4], r[5], r[6], r[7], r[8]))
+                rows.append((y, gid, d, tip, r[0], team, opp, int(side == 'home'), r[3], r[4], r[5], r[6], r[7], r[8]) + tuple((list(r[9:15]) + [None] * 6)[:6]))
                 pos[r[0]] = r[2] or pos.get(r[0]) or 'F'
             for r in (g[6] if len(g) > 6 else []):
                 outs.append((gid, r[0], team if False else (away if r[1] == 'away' else home), r[3]))
                 pos.setdefault(r[0], r[2] or 'F')
-    tmp = pd.DataFrame(rows, columns='season gid date tip pid team opp home starter min pts reb ast tpm'.split())
+    COLS = 'season gid date tip pid team opp home starter min pts reb ast tpm fga fta tov oreb blk tpa'.split()
+    tmp = pd.DataFrame(rows, columns=COLS)
     t27 = tmp[tmp.season == 2027].sort_values('tip')
     have = set(tmp.gid)
     for k, (gid0, tip, date, away, home) in enumerate(tonight):
@@ -122,9 +123,9 @@ def build_pg(tonight, outs_now, years=(2026, 2027), status_now=None):
                 if p in outs_now:
                     outs.append((gid, p, team, 'Out'))
                     continue
-                rows.append((2027, gid, date, tip, p, team, opp, h, None, None, None, None, None, None))
-    df = pd.DataFrame(rows, columns='season gid date tip pid team opp home starter min pts reb ast tpm'.split())
-    df[['starter', 'min', 'pts', 'reb', 'ast', 'tpm']] = df[['starter', 'min', 'pts', 'reb', 'ast', 'tpm']].astype(float)
+                rows.append((2027, gid, date, tip, p, team, opp, h) + (None,) * 12)
+    df = pd.DataFrame(rows, columns=COLS)
+    df[COLS[8:]] = df[COLS[8:]].astype(float)
     df['pr'] = df.pts + df.reb
     df['pa'] = df.pts + df.ast
     df['pra'] = df.pts + df.reb + df.ast
@@ -166,9 +167,138 @@ def build_pg(tonight, outs_now, years=(2026, 2027), status_now=None):
     for y in years:
         inj.update(jl("data", "nba_inj_hist", "%d.json" % y))
     for gid0, *_ in tonight:
-        inj['T' + gid0] = {p: [str(st).capitalize(), ""] for p, st in (status_now or {}).items()}
-    df = who_out(df, pd.DataFrame(outs, columns=['gid', 'pid', 'team', 'reason']), gs, inj, pos)
+        # tonight's listing: the status, or (status, the report's reason)
+        inj['T' + gid0] = {p: [str(st[0] if isinstance(st, (list, tuple)) else st).capitalize(), (st[1] if isinstance(st, (list, tuple)) else "") or ""]
+                           for p, st in (status_now or {}).items()}
+    df, sat = who_out(df, pd.DataFrame(outs, columns=['gid', 'pid', 'team', 'reason']), gs, inj, pos)
+    df = play_types(df, sat)
+    df = inj_detail(df, gs, inj)
     return df, gs
+
+
+# what kind of player a man is, and what kind is missing (Dec 22, 2026).
+# NBA.com's play types and tracking cannot be read by a server: from the
+# GitHub runner stats.nba.com never answers and cdn.nba.com says 403
+# (build/nba_com_probe.py, data/nba_com_probe.json). So the type is worked
+# out from the box scores the repo keeps, over the man's last 500 days
+# before the game:
+#   ty_use   the possessions he uses a minute (shots, free-throw trips, turnovers)
+#   ty_3r    the share of his shots that are threes        (the spot-up man)
+#   ty_ast   his assists a minute                          (the handler)
+#   ty_oreb  his offensive rebounds a minute               (the big at the rim)
+#   ty_ftr   his free throws a shot                        (the driver)
+#   ty_blk   his blocks a minute
+# and, of the men out tonight (who_out's absences):
+#   to_use   the possessions a game that went with them
+#   to_hand, to_shoot, to_big   their minutes, by type (TYPES below)
+#   to_sim   their minutes weighted by how alike each is to this man
+#   to_simuse  the same weight on their possessions
+#   to_rk_ast, to_rk_use   where this man now stands among the men left,
+#            by assists and by possessions a game (0 = first)
+TY_OWN = ['ty_use', 'ty_3r', 'ty_ast', 'ty_oreb', 'ty_ftr', 'ty_blk']
+TY_OUT = ['to_use', 'to_hand', 'to_shoot', 'to_big', 'to_sim', 'to_simuse', 'to_rk_ast', 'to_rk_use']
+TY_RAW = ['fga', 'fta', 'tov', 'ast', 'oreb', 'blk', 'tpa', 'min']
+# the spread of each rate across the league's regulars, for the likeness weight
+TY_SD = {'ty_use': 0.14, 'ty_3r': 0.20, 'ty_ast': 0.055, 'ty_oreb': 0.03}
+TYPES = {'hand': lambda t: t.ty_ast >= 0.15, 'shoot': lambda t: (t.ty_3r >= 0.5) & (t.ty_ast < 0.15),
+         'big': lambda t: (t.ty_oreb >= 0.06) & (t.ty_3r < 0.3)}
+
+
+def ty_rates(x):
+    m = x['min'].clip(lower=1)
+    f = x.fga.clip(lower=1)
+    ok = x['min'] >= 100
+    return pd.DataFrame({'ty_use': ((x.fga + 0.44 * x.fta + x.tov) / m).where(ok), 'ty_3r': (x.tpa / f).where(ok & (x.fga >= 30)),
+                         'ty_ast': (x.ast / m).where(ok), 'ty_oreb': (x.oreb / m).where(ok), 'ty_ftr': (x.fta / f).where(ok & (x.fga >= 30)),
+                         'ty_blk': (x.blk / m).where(ok)}, index=x.index)
+
+
+def play_types(df, sat):
+    df = df.sort_values(['pid', 'tipts']).reset_index(drop=True).copy()
+    h = df[df.pts.notna()].set_index('tipts')
+    pre = h.groupby('pid')[TY_RAW].rolling('500D', closed='left').sum().reset_index()
+    post = pre.copy()
+    post[TY_RAW] = post[TY_RAW].fillna(0).values + h.reset_index().sort_values(['pid', 'tipts'])[TY_RAW].values
+    # tonight's men have no line yet: theirs is the sum as of their last game
+    own = pd.merge_asof(df[['pid', 'tipts', 'gid']].sort_values('tipts'), post.sort_values('tipts'), on='tipts', by='pid', allow_exact_matches=False)
+    R = pd.concat([own[['pid', 'gid']], ty_rates(own)], axis=1)
+    df = df.merge(R, on=['pid', 'gid'], how='left')
+    # the men out, by what they do
+    a = pd.merge_asof(sat.sort_values('tipts'), post.sort_values('tipts'), on='tipts', by='pid', allow_exact_matches=False)
+    a = pd.concat([a[['gid', 'pid', 'team', 'c_min']], ty_rates(a)], axis=1)
+    a['use'] = a.c_min * a.ty_use
+    A = pd.DataFrame({'to_use': a.groupby(['gid', 'team']).use.sum()})
+    for k, f in TYPES.items():
+        A['to_' + k] = a[f(a)].groupby(['gid', 'team']).c_min.sum()
+    df = df.merge(A.fillna(0.0).reset_index(), on=['gid', 'team'], how='left')
+    # how alike each man out is to this one
+    pr = df[['gid', 'team', 'pid'] + list(TY_SD)].merge(a[['gid', 'team', 'c_min', 'use'] + list(TY_SD)], on=['gid', 'team'], suffixes=('', '_o'))
+    d2 = sum(((pr[c] - pr[c + '_o']) / sd) ** 2 for c, sd in TY_SD.items())
+    w = np.exp(-d2 / 2).fillna(0.0)
+    pr['to_sim'], pr['to_simuse'] = w * pr.c_min, w * pr.use
+    df = df.merge(pr.groupby(['gid', 'pid'])[['to_sim', 'to_simuse']].sum().reset_index(), on=['gid', 'pid'], how='left')
+    # where he stands among the men in the game
+    df['to_rk_ast'] = (df.ty_ast * df.min_szn).groupby([df.gid, df.team]).rank(ascending=False, method='first') - 1
+    df['to_rk_use'] = (df.ty_use * df.min_szn).groupby([df.gid, df.team]).rank(ascending=False, method='first') - 1
+    df[TY_OUT[:6]] = df[TY_OUT[:6]].fillna(0.0)
+    return df
+
+
+# the injury, remembered (Dec 22, 2026). The report's reason names the part;
+# the box scores say what men did with it (2019-20 to now, men of 10+ minutes
+# a game): the first game back after missing three or more is 81-90% of his
+# season's minutes (soft tissue 83%, knee and back 84%, illness 88%, ankle
+# 90%), the second about 95%, the third his own again; a man listed
+# Questionable with a soft-tissue or knee reason who plays gets 94-95%. What
+# he does a minute barely moves. So the model is told:
+#   i_grp    the part he is listed with tonight (GC; 0 when not listed)
+#   i_run    how many of his games in a row he has carried that listing
+#   b_n      his games back since he last missed one (1 = the first; 0 = none missed)
+#   b_miss, b_days   how many of the club's games, and days, that absence was
+#   b_grp    the part that kept him out (his listing while out, else at his return)
+#   min_l1r  his minutes last game against his season's
+GC = {"soft": 1, "ankle": 2, "knee": 3, "back": 4, "illness": 5, "rest": 6, "other": 7}
+INJ = ['i_grp', 'i_run', 'b_n', 'b_miss', 'b_days', 'b_grp', 'min_l1r']
+
+
+def inj_detail(df, gs, inj):
+    import nba_inj
+    df = df.sort_values(['pid', 'tipts']).reset_index(drop=True).copy()
+    L = pd.DataFrame([(gid, p, v[0], (GC.get(v[1]) or GC.get(nba_inj.group(v[1]), 0)) if (v[1] or "").strip() else 0)
+                      for gid, m in inj.items() for p, v in m.items() if v], columns=['gid', 'pid', 'l_st', 'l_grp'])
+    L = L.drop_duplicates(['gid', 'pid'])
+    df = df.merge(L, on=['gid', 'pid'], how='left')
+    listed = df.l_st.isin(["Probable", "Questionable", "Doubtful"])
+    df['i_grp'] = np.where(listed, df.l_grp.fillna(0), 0.0)
+    k = df.pid + '_' + df.season.astype(str)
+    run = (df.i_grp != df.groupby(k).i_grp.shift(1)).astype(int).groupby(k).cumsum()
+    df['i_run'] = np.where(df.i_grp > 0, df.groupby([k, run]).cumcount() + 1, 0.0)
+    # the club's game number, to count the games he missed
+    tg = pd.concat([gs.assign(team=gs.away), gs.assign(team=gs.home)])[['gid', 'season', 'team', 'tip']]
+    tg['tt'] = pd.to_datetime(tg.tip, utc=True)
+    tg = tg.sort_values('tt')
+    tg['tgn'] = tg.groupby(['team', 'season']).cumcount()
+    df = df.merge(tg[['gid', 'team', 'tgn']], on=['gid', 'team'], how='left')
+    pk = df.pid + '_' + df.season.astype(str) + '_' + df.team
+    miss = (df.tgn - df.groupby(pk).tgn.shift(1) - 1).clip(lower=0).fillna(0)
+    days = (df.tipts - df.groupby(pk).tipts.shift(1)).dt.total_seconds() / 86400
+    ret = miss >= 1
+    rid = ret.astype(int).groupby(pk).cumsum()
+    has = rid > 0
+    df['b_n'] = np.where(has, (df.groupby([pk, rid]).cumcount() + 1).clip(upper=10), 0.0)
+    df['b_miss'] = np.where(has, miss.where(ret).groupby(pk).ffill(), 0.0)
+    df['b_days'] = np.where(has, days.where(ret).groupby(pk).ffill(), 0.0)
+    A = L[L.l_grp > 0].merge(tg[['gid', 'team', 'season', 'tgn']], on='gid')
+    r = df[ret][['pid', 'season', 'team', 'tgn', 'gid']].rename(columns={'tgn': 'r_tgn', 'gid': 'r_gid'})
+    r['lo'] = r.r_tgn - miss[ret].values - 1
+    A = A.merge(r, on=['pid', 'season', 'team'])
+    A = A[(A.tgn >= A.lo) & (A.tgn <= A.r_tgn)].sort_values('tgn').drop_duplicates(['pid', 'r_gid'], keep='last')
+    df = df.merge(A[['pid', 'r_gid', 'l_grp']].rename(columns={'r_gid': 'gid', 'l_grp': '_bg'}), on=['pid', 'gid'], how='left')
+    bg = df._bg.where(ret.values, np.nan)
+    bg = bg.where(~(ret.values & bg.isna()), 0.0)
+    df['b_grp'] = np.where(has, bg.groupby(pk).ffill(), 0.0)
+    df['min_l1r'] = (df.groupby(k)['min'].shift(1) / df.min_szn).clip(upper=3)
+    return df.drop(columns=['_bg', 'l_st', 'l_grp', 'tgn'])
 
 
 # who is out, not just how much (Dec 22, 2026). Three sets of columns, each
@@ -259,7 +389,7 @@ def who_out(df, o, gs, inj, pos):
     own = lst.assign(own_st=lst.st.map(OWN).fillna(0.0))[['gid', 'pid', 'own_st']]
     df = df.merge(own, on=['gid', 'pid'], how='left')
     df[ROLE + OPP + LIST] = df[ROLE + OPP + LIST].fillna(0.0)
-    return df
+    return df, S[['gid', 'pid', 'team', 'tipts', 'c_min']]
 
 
 def mainline(pts):
@@ -323,7 +453,7 @@ def prop_rows(pg, tonight_pg, ladders, M):
         df['line'] = line
         df['home'] = r.home
         df['grade'] = RK[m].get((opp, pos.get(pid, 'F')), np.nan)
-        for c in ['min_l5', 'min_szn', 'st_l5', 'out_pts', 'rest', 'gp'] + ROLE + OPP + LIST:
+        for c in ['min_l5', 'min_szn', 'st_l5', 'out_pts', 'rest', 'gp'] + ROLE + OPP + LIST + TY_OWN + TY_OUT + INJ:
             df[c] = r[c]
         ctx = pd.DataFrame([r] * len(Ns)).reset_index(drop=True)
         ctx.index = df.index
@@ -419,7 +549,8 @@ def run():
         print("nba_calls: no game to come")
         return {}
     M = pickle.load(open(model_path(), "rb"))
-    pg, gs = build_pg(tonight, outs_now, status_now={p: v.get("st") for p, v in news.items()})
+    # each man's listing with the part it names (the news' own group; inj_detail reads either that or the report's words)
+    pg, gs = build_pg(tonight, outs_now, status_now={p: (v.get("st"), v.get("grp") if v.get("grp") not in (None, "none") else "") for p, v in news.items()})
     tpg = pg[pg.gid.isin(['T' + t[0] for t in tonight])]
     # every rung on the card, by man and market
     lads, owner = {}, {}
