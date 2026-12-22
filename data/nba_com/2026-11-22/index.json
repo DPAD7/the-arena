@@ -519,6 +519,105 @@
      "bytes": 40110
     }
    ]
+  },
+  {
+   "at": "2026-12-22T23:00Z",
+   "from": "github",
+   "said": {
+    "DET@ATL": "blueprint +1",
+    "OKC@MIA": "blueprint +1",
+    "ORL@WAS": "blueprint +1",
+    "DEN@CHI": "blueprint +1",
+    "DAL@UTA": "blueprint +1",
+    "IND@NYK": "blueprint +1",
+    "BOS@GSW": "blueprint +1"
+   },
+   "reads": [
+    {
+     "what": "DET@ATL blueprint pregame",
+     "status": 200,
+     "secs": 1.8,
+     "bytes": 300945
+    },
+    {
+     "what": "DET@ATL blueprint postgame",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 466356
+    },
+    {
+     "what": "OKC@MIA blueprint pregame",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 300945
+    },
+    {
+     "what": "OKC@MIA blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 464121
+    },
+    {
+     "what": "ORL@WAS blueprint pregame",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 300945
+    },
+    {
+     "what": "ORL@WAS blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 459617
+    },
+    {
+     "what": "DEN@CHI blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "DEN@CHI blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 478724
+    },
+    {
+     "what": "DAL@UTA blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "DAL@UTA blueprint postgame",
+     "status": 200,
+     "secs": 1.6,
+     "bytes": 452329
+    },
+    {
+     "what": "IND@NYK blueprint pregame",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 300945
+    },
+    {
+     "what": "IND@NYK blueprint postgame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 459385
+    },
+    {
+     "what": "BOS@GSW blueprint pregame",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 300945
+    },
+    {
+     "what": "BOS@GSW blueprint postgame",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 455722
+    }
+   ]
   }
  ]
 }

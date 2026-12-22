@@ -318,6 +318,78 @@
      "bytes": 40326
     }
    ]
+  },
+  {
+   "at": "2026-12-22T22:58Z",
+   "from": "github",
+   "said": {
+    "GSW@MEM": "blueprint +1",
+    "POR@MIL": "blueprint +1",
+    "NYK@MIN": "blueprint +1",
+    "LAC@SAS": "partial (empty: hustle)"
+   },
+   "reads": [
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 7765195
+    },
+    {
+     "what": "GSW@MEM blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "GSW@MEM blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 457607
+    },
+    {
+     "what": "POR@MIL blueprint pregame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 300945
+    },
+    {
+     "what": "POR@MIL blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 449198
+    },
+    {
+     "what": "NYK@MIN blueprint pregame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 300945
+    },
+    {
+     "what": "NYK@MIN blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 456374
+    },
+    {
+     "what": "LAC@SAS hustle box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 604121
+    },
+    {
+     "what": "LAC@SAS hustle box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 604121
+    },
+    {
+     "what": "LAC@SAS hustle box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 604121
+    }
+   ]
   }
  ]
 }

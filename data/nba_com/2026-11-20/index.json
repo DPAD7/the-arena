@@ -749,6 +749,143 @@
      "bytes": 40191
     }
    ]
+  },
+  {
+   "at": "2026-12-22T22:58Z",
+   "from": "github",
+   "said": {
+    "CHA@ATL": "blueprint +1",
+    "ORL@BKN": "blueprint +1",
+    "IND@CLE": "blueprint +1",
+    "TOR@DET": "blueprint +1",
+    "WAS@CHI": "whole",
+    "NOP@OKC": "whole",
+    "PHX@UTA": "blueprint +1",
+    "HOU@DEN": "blueprint +1",
+    "SAC@LAL": "blueprint +1"
+   },
+   "reads": [
+    {
+     "what": "CHA@ATL blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "CHA@ATL blueprint postgame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 460600
+    },
+    {
+     "what": "ORL@BKN blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "ORL@BKN blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 452818
+    },
+    {
+     "what": "IND@CLE blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "IND@CLE blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 468217
+    },
+    {
+     "what": "TOR@DET blueprint pregame",
+     "status": 200,
+     "secs": 2.3,
+     "bytes": 300945
+    },
+    {
+     "what": "TOR@DET blueprint postgame",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 444354
+    },
+    {
+     "what": "WAS@CHI fourfactors box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 658386
+    },
+    {
+     "what": "WAS@CHI blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 300945
+    },
+    {
+     "what": "WAS@CHI blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 457586
+    },
+    {
+     "what": "NOP@OKC fourfactors box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 666509
+    },
+    {
+     "what": "NOP@OKC blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 300945
+    },
+    {
+     "what": "NOP@OKC blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 468654
+    },
+    {
+     "what": "PHX@UTA blueprint pregame",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 300945
+    },
+    {
+     "what": "PHX@UTA blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 461246
+    },
+    {
+     "what": "HOU@DEN blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "HOU@DEN blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 460010
+    },
+    {
+     "what": "SAC@LAL blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "SAC@LAL blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 458574
+    }
+   ]
   }
  ]
 }
