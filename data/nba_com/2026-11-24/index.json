@@ -1,0 +1,352 @@
+{
+ "day": "2026-11-24",
+ "runs": [
+  {
+   "at": "2026-12-22T20:07Z",
+   "from": "github",
+   "said": {
+    "DET@ORL": "partial (empty: advanced, fourfactors)",
+    "BOS@WAS": "partial (empty: fourfactors)",
+    "DAL@DEN": "partial (empty: misc)"
+   },
+   "reads": [
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 7765196
+    },
+    {
+     "what": "DET@ORL traditional box",
+     "status": 200,
+     "secs": 1.9,
+     "bytes": 638787
+    },
+    {
+     "what": "DET@ORL advanced box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 625727
+    },
+    {
+     "what": "DET@ORL advanced box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 625727
+    },
+    {
+     "what": "DET@ORL advanced box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 625727
+    },
+    {
+     "what": "DET@ORL misc box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 633589
+    },
+    {
+     "what": "DET@ORL scoring box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 639170
+    },
+    {
+     "what": "DET@ORL usage box",
+     "status": 200,
+     "secs": 2.4,
+     "bytes": 641296
+    },
+    {
+     "what": "DET@ORL fourfactors box",
+     "status": 503,
+     "secs": 10.2,
+     "bytes": 4652
+    },
+    {
+     "what": "DET@ORL fourfactors box",
+     "status": 503,
+     "secs": 0.1,
+     "bytes": 4652
+    },
+    {
+     "what": "DET@ORL fourfactors box",
+     "status": 503,
+     "secs": 0.1,
+     "bytes": 4652
+    },
+    {
+     "what": "DET@ORL fourfactors box",
+     "status": 503,
+     "secs": 10.2,
+     "bytes": 4652
+    },
+    {
+     "what": "DET@ORL fourfactors box",
+     "status": 503,
+     "secs": 0.1,
+     "bytes": 4652
+    },
+    {
+     "what": "DET@ORL fourfactors box",
+     "status": 503,
+     "secs": 0.2,
+     "bytes": 4652
+    },
+    {
+     "what": "DET@ORL tracking box",
+     "status": 200,
+     "secs": 1.8,
+     "bytes": 640853
+    },
+    {
+     "what": "DET@ORL hustle box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 632668
+    },
+    {
+     "what": "DET@ORL defense box",
+     "status": 200,
+     "secs": 1.8,
+     "bytes": 633825
+    },
+    {
+     "what": "DET@ORL matchups box",
+     "status": 200,
+     "secs": 2.2,
+     "bytes": 759615
+    },
+    {
+     "what": "DET@ORL play-by-play",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 384368
+    },
+    {
+     "what": "DET@ORL cdn box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 40400
+    },
+    {
+     "what": "BOS@WAS traditional box",
+     "status": 200,
+     "secs": 2.3,
+     "bytes": 695725
+    },
+    {
+     "what": "BOS@WAS advanced box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 698379
+    },
+    {
+     "what": "BOS@WAS misc box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 690235
+    },
+    {
+     "what": "BOS@WAS scoring box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 696221
+    },
+    {
+     "what": "BOS@WAS usage box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 698543
+    },
+    {
+     "what": "BOS@WAS fourfactors box",
+     "status": 503,
+     "secs": 10.2,
+     "bytes": 4652
+    },
+    {
+     "what": "BOS@WAS fourfactors box",
+     "status": 503,
+     "secs": 10.2,
+     "bytes": 4652
+    },
+    {
+     "what": "BOS@WAS fourfactors box",
+     "status": 503,
+     "secs": 0.1,
+     "bytes": 4652
+    },
+    {
+     "what": "BOS@WAS fourfactors box",
+     "status": 503,
+     "secs": 0.1,
+     "bytes": 4652
+    },
+    {
+     "what": "BOS@WAS fourfactors box",
+     "status": 503,
+     "secs": 0.2,
+     "bytes": 4652
+    },
+    {
+     "what": "BOS@WAS fourfactors box",
+     "status": 503,
+     "secs": 0.2,
+     "bytes": 4652
+    },
+    {
+     "what": "BOS@WAS tracking box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 698047
+    },
+    {
+     "what": "BOS@WAS hustle box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 691192
+    },
+    {
+     "what": "BOS@WAS defense box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 691235
+    },
+    {
+     "what": "BOS@WAS matchups box",
+     "status": 200,
+     "secs": 2.1,
+     "bytes": 865275
+    },
+    {
+     "what": "BOS@WAS play-by-play",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 439482
+    },
+    {
+     "what": "BOS@WAS cdn box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 40230
+    },
+    {
+     "what": "DAL@DEN traditional box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 685093
+    },
+    {
+     "what": "DAL@DEN advanced box",
+     "status": 200,
+     "secs": 3.1,
+     "bytes": 688001
+    },
+    {
+     "what": "DAL@DEN misc box",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 670246
+    },
+    {
+     "what": "DAL@DEN misc box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 670246
+    },
+    {
+     "what": "DAL@DEN misc box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 670246
+    },
+    {
+     "what": "DAL@DEN scoring box",
+     "status": 200,
+     "secs": 1.8,
+     "bytes": 685805
+    },
+    {
+     "what": "DAL@DEN usage box",
+     "status": 200,
+     "secs": 3.1,
+     "bytes": 688262
+    },
+    {
+     "what": "DAL@DEN fourfactors box",
+     "status": 503,
+     "secs": 10.3,
+     "bytes": 4652
+    },
+    {
+     "what": "DAL@DEN fourfactors box",
+     "status": 503,
+     "secs": 10.3,
+     "bytes": 4652
+    },
+    {
+     "what": "DAL@DEN fourfactors box",
+     "status": 503,
+     "secs": 10.4,
+     "bytes": 4652
+    },
+    {
+     "what": "DAL@DEN fourfactors box",
+     "status": 503,
+     "secs": 0.2,
+     "bytes": 4652
+    },
+    {
+     "what": "DAL@DEN fourfactors box",
+     "status": 503,
+     "secs": 0.1,
+     "bytes": 4652
+    },
+    {
+     "what": "DAL@DEN fourfactors box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 680225
+    },
+    {
+     "what": "DAL@DEN tracking box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 687724
+    },
+    {
+     "what": "DAL@DEN hustle box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 680477
+    },
+    {
+     "what": "DAL@DEN defense box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 679963
+    },
+    {
+     "what": "DAL@DEN matchups box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 873935
+    },
+    {
+     "what": "DAL@DEN play-by-play",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 413905
+    },
+    {
+     "what": "DAL@DEN cdn box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 40036
+    }
+   ]
+  }
+ ]
+}
