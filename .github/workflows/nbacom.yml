@@ -30,6 +30,13 @@ jobs:
         with:
           ref: main
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Chrome's handshake
+        run: pip install --quiet curl_cffi
+
       - name: Ask
         run: python3 build/nba_com_probe.py
 
