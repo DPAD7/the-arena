@@ -160,9 +160,8 @@
        text's stroke glyph by glyph, so the 0's edge covered the 1 of a 10
        (Jose's iPhone, Dec 16, 2026: the assists mark read "0") */
     var t = function (x, y, fs) {
-      /* no rung handed over: the mark alone, its lines whole (a finished NBA
-         card, where the 2 beside a man's 6/10 read as a two-pointer; Jose,
-         Dec 22, 2026) */
+      /* no rung handed over: the mark alone, its lines whole (an NBA card
+         once it tips; Jose, Dec 22, 2026) */
       if (n == null) return "";
       var a = '" x="' + x + '" y="' + y + '" font-size="' + fs + '" text-anchor="middle">' + n + "</text>";
       return '<text class="gnum gnum--edge' + a + '<text class="gnum' + a;
