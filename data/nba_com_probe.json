@@ -1,20 +1,20 @@
 {
- "at": "2026-12-22T16:25Z",
+ "at": "2026-12-22T22:17Z",
  "from": "github",
  "reads": [
   {
    "url": "https://stats.nba.com/stats/synergyplaytypes?LeagueID=00&PerMode=PerGame&PlayType=PRBallHandler&PlayerOrTeam=P&SeasonType=Regular%20Season&SeasonYear=2026-27&TypeGrouping=offensive",
    "status": 0,
    "bytes": 0,
-   "secs": 25.2,
-   "note": "chrome, Timeout: Failed to perform, curl: (28) Operation timed out after 25000 milliseconds with 0 bytes received. See h"
+   "secs": 25.4,
+   "note": "chrome, Timeout: Failed to perform, curl: (28) Operation timed out after 25001 milliseconds with 0 bytes received. See h"
   },
   {
    "url": "https://stats.nba.com/stats/leaguedashptstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PerMode=PerGame&PlayerExperience=&PlayerOrTeam=Player&PlayerPosition=&PtMeasureType=Passing&Season=2026-27&SeasonSegment=&SeasonType=Regular%20Season&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight=",
    "status": 0,
    "bytes": 0,
    "secs": 25.0,
-   "note": "chrome, Timeout: Failed to perform, curl: (28) Operation timed out after 25001 milliseconds with 0 bytes received. See h"
+   "note": "chrome, Timeout: Failed to perform, curl: (28) Operation timed out after 25000 milliseconds with 0 bytes received. See h"
   },
   {
    "url": "https://stats.nba.com/stats/leaguedashplayerstats?LastNGames=0&LeagueID=00&MeasureType=Usage&Month=0&OpponentTeamID=0&PORound=0&PaceAdjust=N&PerMode=PerGame&Period=0&PlusMinus=N&Rank=N&Season=2026-27&SeasonType=Regular%20Season&TeamID=0",
@@ -47,22 +47,22 @@
   {
    "url": "https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json",
    "status": 200,
-   "bytes": 31630,
+   "bytes": 9610,
    "secs": 0.1,
    "note": "chrome, json"
   },
   {
    "url": "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json",
    "status": 200,
-   "bytes": 7765194,
-   "secs": 0.1,
+   "bytes": 7765195,
+   "secs": 0.8,
    "note": "chrome, json"
   },
   {
    "url": "https://www.nba.com/stats/players/ball-handler",
    "status": 200,
-   "bytes": 245900,
-   "secs": 0.6,
+   "bytes": 246030,
+   "secs": 0.5,
    "note": "chrome"
   },
   {
