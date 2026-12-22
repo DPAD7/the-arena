@@ -11,9 +11,14 @@ name: nbacom
 
 on:
   workflow_dispatch:
+    inputs:
+      day:
+        description: "a day for build/nba_com.py to pull, 2026-12-21 (none: yesterday and today)"
+        required: false
+        default: ""
   push:
     branches: [main]
-    paths: [build/nba_com_probe.py]
+    paths: [build/nba_com_probe.py, build/nba_com.py]
 
 concurrency:
   group: nbacom
@@ -40,11 +45,16 @@ jobs:
       - name: Ask
         run: python3 build/nba_com_probe.py
 
+      # the nightly pull itself, from here, so what the runner can and cannot
+      # read is on the record (data/nba_com/<date>/index.json)
+      - name: Pull
+        run: python3 build/nba_com.py ${{ inputs.day }}
+
       - name: Keep the answer
         run: |
           git config user.name "the arena"
           git config user.email "185117539+DPAD7@users.noreply.github.com"
-          git add data/nba_com_probe.json
+          git add data/nba_com_probe.json data/nba_com
           if git diff --cached --quiet; then
             echo "nothing moved"
             exit 0
