@@ -333,7 +333,10 @@ def walk_month(D_, Fs, y, mk, leaf, m, minrows, by=None):
         return None
     c, iso, Fm = split_fit(tr, Fs, y, mk, leaf, by)
     q = NC.cal_q(iso, c.predict_proba(te[Fm].astype(float))[:, 1], te[by].values if by else None)
-    return pd.DataFrame(dict(month=m, call=call(q), hit=te[y].values, date=te.date.values, q=q))
+    W = pd.DataFrame(dict(month=m, call=call(q), hit=te[y].values, date=te.date.values, q=q))
+    if 'N' in te and 'pid' in te:      # the ladders: which rung of whose, so the replay can be held against its price
+        W['pid'], W['gid'], W['N'] = te.pid.values, te.gid.values, te.N.values
+    return W
 
 
 # The replay (Dec 22, 2026): what the model as it is now would have said on every night of the gate's
@@ -351,6 +354,32 @@ def replay_load(m):
         return {}
 
 
+# The replay at its price (Dec 22, 2026). data/nba_dk/<season>.csv.gz holds DraftKings' real price of every
+# rung it listed, night by night (Action Network's ladders and main lines and BettingPros' main lines, Oct 20
+# to Dec 21, 2026). Beside each night's counts by the model's percent the replay keeps the same rungs split
+# by what DraftKings asked, under "$px": {market key: {night: {percent band: {price band: [won, lost, units]}}}}.
+# It is a breakdown of the hit record for build/nba_learn.py to print. No word and no line reads it.
+PX_FROM = '2026-10'            # the first month with kept prices
+_DK = {}
+
+
+def dk_prices():
+    if not _DK:
+        _DK[None] = None
+        dd = os.path.join(NC.D, "data", "nba_dk")
+        for f in sorted(os.listdir(dd)) if os.path.isdir(dd) else []:
+            if f.endswith(".csv.gz"):
+                t = pd.read_csv(os.path.join(dd, f), dtype=str)
+                t = t[t.k == 'r']
+                _DK.update({(g, p, m, int(n)): int(x) for g, p, m, n, x in zip(t.gid, t.pid, t.mkt, t.N, t.price)})
+    return _DK
+
+
+def price_band(o):
+    """his groups (heavy split in two): past -300, -300 to -201, -200 to -101, even to +200, +201 to +500, longer"""
+    return 'h2' if o < -300 else 'h1' if o < -200 else 'fav' if o < 100 else 'short' if o <= 200 else 'mid' if o <= 500 else 'long'
+
+
 def replay_keep(name, m, W):
     J = replay_load(m)
     b = (np.clip(W.q.values * 100, 0, 99.9) // 5 * 5).astype(int)
@@ -358,9 +387,24 @@ def replay_keep(name, m, W):
     out = {}
     for (d, bb), r in t.iterrows():
         out.setdefault(d, {})[str(int(bb))] = [int(r['sum']), int(r['size'] - r['sum'])]
-    if J.get(name) != out:
-        J = {k: v for k, v in J.items() if k.split('+')[0] != name.split('+')[0]}   # one key a market: the columns it has now
+    px, priced = {}, m >= PX_FROM and 'pid' in W and len(dk_prices()) > 1
+    if priced:
+        P, mk = dk_prices(), name.split('+')[0]
+        for d, bb, h, pid, gid, N in zip(W.date.values, b, W.hit.values, W.pid.values, W.gid.values, W.N.values):
+            o = P.get((str(gid), str(pid), mk, int(N)))
+            if o is None or o == 0:
+                continue
+            x = px.setdefault(d, {}).setdefault(str(int(bb)), {}).setdefault(price_band(o), [0, 0, 0.0])
+            x[0 if h else 1] += 1
+            x[2] = round(x[2] + ((o / 100.0 if o > 0 else 100.0 / -o) if h else -1.0), 2)
+    if J.get(name) != out or (priced and (J.get('$px') or {}).get(name) != px):
+        allpx = {k: v for k, v in (J.get('$px') or {}).items() if k.split('+')[0] != name.split('+')[0]}
+        J = {k: v for k, v in J.items() if k.split('+')[0] != name.split('+')[0] and k != '$px'}   # one key a market: the columns it has now
         J[name] = out
+        if priced:
+            allpx[name] = px
+        if allpx:
+            J['$px'] = allpx
         os.makedirs(REPLAY, exist_ok=True)
         json.dump(J, open(os.path.join(REPLAY, "%s.json" % m), "w"), separators=(",", ":"), sort_keys=True)
 
@@ -399,7 +443,8 @@ def gated(name, D_, Fs, y, mk, leaf, minrows, seedagg, day, closed, by=None, rep
         if not len(te):
             continue
         kept = [r for r in seedagg.get(name, []) if r['month'] == m]
-        if kept and max(r['maxdate'] for r in kept) == te.date.max() and m in closed and (not replay or name in replay_load(m)):
+        if kept and max(r['maxdate'] for r in kept) == te.date.max() and m in closed and (not replay or (
+                name in replay_load(m) and (m < PX_FROM or name in (replay_load(m).get('$px') or {}) or len(dk_prices()) < 2))):
             parts.append(pd.DataFrame(kept))
             continue
         W = walk_month(D_, Fs, y, mk, leaf, m, minrows, by)

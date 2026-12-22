@@ -31,6 +31,17 @@
       It is kept to learn whether a gap wins more or pays more. No word
       reads it.
 
+      "pb" is the hit record by price (Dec 22, 2026): the same rows by the
+      model's band and then by what DraftKings asked, {model band: {price
+      band: [W, L, units]}}. The price bands are his groups, the heavy side
+      split in two: h2 past -300, h1 -300 to -201, fav -200 to -101, short
+      even to +200, mid +201 to +500, long past that. A live night's prices
+      are the ticket's own; a replayed night's are DraftKings' real prices
+      of that night (data/nba_dk/<season>.csv.gz, Oct 20 to Dec 21, 2026,
+      kept by build/nba_refit.py beside the replay as "$px"). It is a
+      breakdown to read, so he can lay his own filter over the hit record:
+      won, lost, and units last. No line moves on it and no word reads it.
+
    2. The lines. For each of the seven ladders (the markets whose word is a
       cut on the model's number), from every night the model has a number
       for. That is the whole season and the one before, not only the nights
@@ -60,12 +71,16 @@
 
    Writes data/nba_lines.json, which build/ticket.py reads:
      {"lines": {market: {"take": 65 | null, "lean": 45}},
-      "check": {market: the fixed and the moved record on the test nights}}
+      "check": {market: the fixed and the moved record on the test nights,
+                and "priced": the same two records by price band},
+      "priced": {market: {word: {price band: [W, L, units]}}} -- the calls
+                under the lines in use, on every night with a kept price}
    None of this is ever drawn: the page shows TAKE, LEAN or PASS and nothing else.
 
        python3 build/nba_learn.py            record, pick, check, write
        python3 build/nba_learn.py --dry      say what it would write
        python3 build/nba_learn.py --record   print the record by market
+       python3 build/nba_learn.py --priced   print the hit record by price band
 """
 import datetime as dt
 import json
@@ -123,6 +138,21 @@ def pay(o):
     return None if n == 0 else (n / 100.0 if n > 0 else 100.0 / -n)
 
 
+PB = ("h2", "h1", "fav", "short", "mid", "long")
+PB_NAME = {"h2": "past -300", "h1": "-300 to -201", "fav": "-200 to -101", "short": "even to +200", "mid": "+201 to +500", "long": "+501 and up"}
+
+
+def price_band(o):
+    """an American price -> his group (build/nba_refit.py price_band, the same cuts)"""
+    try:
+        o = int(str(o).replace("\u2212", "-").replace("+", ""))
+    except (TypeError, ValueError):
+        return None
+    if o == 0:
+        return None
+    return "h2" if o < -300 else "h1" if o < -200 else "fav" if o < 100 else "short" if o <= 200 else "mid" if o <= 500 else "long"
+
+
 def gap_band(g):
     return str(int(min(max(g, -30), 30) // 5 * 5))
 
@@ -147,10 +177,15 @@ def grade(T):
                 m = M.setdefault(k, {"take": [0, 0], "lean": [0, 0], "pass": [0, 0], "b": {}})
                 i = 0 if r[7] == "W" else 1
                 m[r[5]][i] += 1
+                x, w = (px[n] if n < len(px) else None), pay(r[3])
                 if r[6] is not None:
                     b = str(int(min(max(r[6], 0), 99.9) // 5 * 5))
                     m["b"].setdefault(b, [0, 0])[i] += 1
-                x, w = (px[n] if n < len(px) else None), pay(r[3])
+                    pb = price_band(r[3])
+                    if pb and w is not None:
+                        y = m.setdefault("pb", {}).setdefault(b, {}).setdefault(pb, [0, 0, 0])
+                        y[i] += 1
+                        y[2] = round(y[2] + (w if i == 0 else -1), 2)
                 if x and w is not None:
                     g = m.setdefault("g", {"in": {}, "out": {}})["in" if w >= 0.5 else "out"].setdefault(gap_band(x[1]), [0, 0, 0])
                     g[i] += 1
@@ -198,7 +233,12 @@ def replay():
             k = key.split("+")[0]
             if k in SEVEN:
                 for night, b in nights.items():
-                    out.setdefault(night, {})[k] = {"b": b}
+                    out.setdefault(night, {}).setdefault(k, {})["b"] = b
+        for key, nights in (load("data", "nba_replay", f).get("$px") or {}).items():
+            k = key.split("+")[0]
+            if k in SEVEN:
+                for night, pb in nights.items():
+                    out.setdefault(night, {}).setdefault(k, {})["pb"] = pb
     return out
 
 
@@ -219,6 +259,32 @@ def bands(nights, k):
             x[0] += w
             x[1] += l
     return B
+
+
+def pbands(nights, k):
+    """a market's rows with a price, added over some nights: {model band: {price band: [W, L, units]}}"""
+    B = {}
+    for n in nights:
+        for b, d in ((n["m"].get(k) or {}).get("pb") or {}).items():
+            for p, (w, l, u) in d.items():
+                x = B.setdefault(int(b), {}).setdefault(p, [0, 0, 0])
+                x[0] += w
+                x[1] += l
+                x[2] = round(x[2] + u, 2)
+    return B
+
+
+def ptally(B, take, lean, out=None):
+    """priced rows under a pair of lines: {word: {price band: [W, L, units]}}"""
+    out = out if out is not None else {}
+    for b, d in B.items():
+        t = out.setdefault(word(b, take, lean), {})
+        for p, (w, l, u) in d.items():
+            x = t.setdefault(p, [0, 0, 0])
+            x[0] += w
+            x[1] += l
+            x[2] = round(x[2] + u, 2)
+    return out
 
 
 def rate(B, b):
@@ -265,6 +331,7 @@ def check(nights, k, take, lean):
     moved = [b for b in range(0, 100, 5) if word(b, take, lean) != word(b, TAKE0, LEAN0)]
     fixed, new = {"take": [0, 0], "lean": [0, 0], "pass": [0, 0]}, {"take": [0, 0], "lean": [0, 0], "pass": [0, 0]}
     seen = {b: [0, 0] for b in moved}
+    pf, pn = {}, {}             # the same test nights by price band, where a price was kept
     run = {}
     for i in range(1, len(nights)):
         for b, (w, l) in bands(nights[i - 1:i], k).items():
@@ -279,6 +346,9 @@ def check(nights, k, take, lean):
         for w, x in tally(Bn, t0, l0).items():
             new[w][0] += x[0]
             new[w][1] += x[1]
+        Pn = pbands(nights[i:i + 1], k)
+        ptally(Pn, TAKE0, LEAN0, pf)
+        ptally(Pn, t0, l0, pn)
         for b in moved:
             # the nights before this one had already made this band's move
             if word(b, t0, l0) == word(b, take, lean) and b in Bn:
@@ -292,7 +362,7 @@ def check(nights, k, take, lean):
         good = (w + l >= MINN) and ((r >= TAKE_BAR) if to == "take" else (r < TAKE_BAR) if was == "take" else (r >= LEAN_BAR) if to == "lean" else (r < LEAN_BAR))
         why.append({"band": b, "was": was, "to": to, "w": w, "l": l, "ok": bool(good)})
         ok &= bool(good)
-    return ok, {"fixed": fixed, "moved": new, "bands": why}
+    return ok, {"fixed": fixed, "moved": new, "bands": why, "priced": {"fixed": pf, "moved": pn}}
 
 
 def main():
@@ -312,6 +382,21 @@ def main():
             print("  %-8s TAKE %d-%d  LEAN %d-%d  PASS %d won, %d lost" % (k, t["take"][0], t["take"][1], t["lean"][0], t["lean"][1], t["pass"][0], t["pass"][1]))
         return
     N = units(R)
+    if "--priced" in sys.argv:
+        L = load("data", "nba_lines.json").get("lines") or {}
+        pn = [n for n in N if any((m.get("pb")) for m in n["m"].values())]
+        print("hit record by price band, the calls under the lines in use: %d nights with a kept price, %s to %s" % (
+            len(pn), pn[0]["night"] if pn else "-", pn[-1]["night"] if pn else "-"))
+        for k in SEVEN:
+            ln = L.get(k) or {"take": TAKE0, "lean": LEAN0}
+            t = ptally(pbands(N, k), ln["take"], ln["lean"])
+            print("  %s (TAKE %s+, LEAN %s+)" % (k, ln["take"], ln["lean"]))
+            for w in ("take", "lean", "pass"):
+                for p in PB:
+                    if p in t.get(w, {}):
+                        a, b, u = t[w][p]
+                        print("    %-4s %-13s %5d-%-5d %3.0f of 100   (units %+.1f)" % (w.upper(), PB_NAME[p], a, b, 100.0 * a / (a + b), u))
+        return
     lines, chk = {}, {}
     for k in SEVEN:
         take, lean = pick(bands(N, k))
@@ -324,11 +409,13 @@ def main():
         lines[k] = {"take": take, "lean": lean} if ok else {"take": TAKE0, "lean": LEAN0}
     nl = sum(1 for n in N if n.get("live"))
     said = {k: {str(b): v for b, v in sorted(bands(N, k).items())} for k in SEVEN}
+    priced = {k: ptally(pbands(N, k), lines[k]["take"], lines[k]["lean"]) for k in SEVEN}
+    priced = {k: v for k, v in priced.items() if v}
     out = {"at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
            "nights": {"live": nl, "replayed": len(N) - nl, "first": N[0]["night"] if N else None, "last": N[-1]["night"] if N else None},
-           "lines": lines, "check": chk, "bands": said}
+           "lines": lines, "check": chk, "bands": said, "priced": priced}
     old = load("data", "nba_lines.json")
-    same = old.get("lines") == lines and old.get("check") == chk and old.get("nights") == out["nights"] and old.get("bands") == said
+    same = old.get("lines") == lines and old.get("check") == chk and old.get("nights") == out["nights"] and old.get("bands") == said and (old.get("priced") or {}) == priced
     if not DRY and not same:
         json.dump(out, open(OUT, "w"), indent=1, sort_keys=True)
     moved = {k: v for k, v in lines.items() if (v["take"], v["lean"]) != (TAKE0, LEAN0)}
