@@ -35,7 +35,7 @@
    on the ticket, and never holds the rest back.
 
    The new model is written to data/models/nba_fit.pkl only if every ladder
-   and the moneyline pass both gates; otherwise nothing is replaced and the
+   passes the gate (the moneyline has its own, and a failed moneyline fit keeps the last one, Dec 22, 2026); otherwise nothing is replaced and the
    status says why.
    data/nba_fit/status.json is the one small file committed.
 
@@ -624,7 +624,7 @@ def run():
     seedagg = json.load(open(os.path.join(FIT, "gate_months.json")))
     thisday = last
     closed = {m for m in months_to(thisday) if m < thisday[:7]}   # an earlier month: only its counts are kept
-    aggs, verdict, ok_all = {}, {}, True
+    aggs, verdict, ok_all = {}, {}, True     # ok_all: the seven ladders; the moneyline stands or falls beside them (ok_ml)
     models = {}
     for m in S:
         d = rows[rows.mkt == m].reset_index(drop=True)
@@ -651,7 +651,7 @@ def run():
     aggs['moneyline+hist'] = agg
     ok, v = gate('moneyline', agg)
     verdict['moneyline'] = v
-    ok_all &= ok
+    ok_ml = bool(ok)
     say('moneyline gate', 'PASS' if ok else 'FAIL', {k: (x['hit'], x['n']) for k, x in v.items()})
     H = ml[ml.date <= thisday]
     cut = H.date.iloc[int(len(H) * .8)]
@@ -666,12 +666,13 @@ def run():
     st['more'] = sorted(['h2h_' + s for s in more["h2h"]] + (['tog'] if more["tog"] else []))
     st['gate'] = verdict
     st['passed'] = bool(ok_all)
+    st['passed_moneyline'] = ok_ml
     # the closed months' counts are kept; the open month is always fitted again
     keep = {}
     for k, a in aggs.items():
         keep[k] = [r for r in a.to_dict('records') if r['month'] in closed]
         keep[k] = [dict(month=r['month'], call=r['call'], n=int(r['n']), h=float(r['h']), maxdate=r['maxdate']) for r in keep[k]]
-    return st, ok_all, models, mlmodel, keep, more
+    return st, ok_all, models, (mlmodel if ok_ml else None), keep, more
 
 
 def main():
@@ -680,8 +681,17 @@ def main():
     if ok:
         old = pickle.load(open(os.path.join(D, "data", "models", "nba_calls.pkl"), "rb"))
         P = {m: {'model': models[m], 'box': old['props'][m]['box']} for m in S}
-        pickle.dump({'props': P, 'ml': mlmodel, 'more': more, 'fit': {'through': st['through'], 'at': st['at']}}, open(out, 'wb'), protocol=4)
+        # The moneyline does not hold the ladders back (Dec 22, 2026: all seven ladders passed with the main
+        # line's lean and the moneyline failed one month, so nothing was replaced). A moneyline fit that fails
+        # its own gate is left out and the last one that passed stays.
         st['model'] = 'replaced: fitted through %s' % st['through']
+        if mlmodel is None:
+            try:
+                mlmodel = pickle.load(open(out, 'rb'))['ml']
+            except (OSError, KeyError, pickle.UnpicklingError, EOFError):
+                mlmodel = old['ml']
+            st['model'] += '; the moneyline kept (its new fit failed its gate)'
+        pickle.dump({'props': P, 'ml': mlmodel, 'more': more, 'fit': {'through': st['through'], 'at': st['at']}}, open(out, 'wb'), protocol=4)
         say('model written', os.path.getsize(out) // 1000, 'KB')
     else:
         st['model'] = 'kept: the new fit failed the gate'
