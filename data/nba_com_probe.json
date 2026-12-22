@@ -1,12 +1,12 @@
 {
- "at": "2026-12-22T15:57Z",
+ "at": "2026-12-22T16:13Z",
  "from": "github",
  "reads": [
   {
    "url": "https://stats.nba.com/stats/synergyplaytypes?LeagueID=00&PerMode=PerGame&PlayType=PRBallHandler&PlayerOrTeam=P&SeasonType=Regular%20Season&SeasonYear=2026-27&TypeGrouping=offensive",
    "status": 0,
    "bytes": 0,
-   "secs": 25.3,
+   "secs": 25.1,
    "note": "chrome, Timeout: Failed to perform, curl: (28) Operation timed out after 25001 milliseconds with 0 bytes received. See h"
   },
   {
@@ -41,35 +41,35 @@
    "url": "https://cdn.nba.com/static/json/liveData/playbyplay/playbyplay_0022600411.json",
    "status": 200,
    "bytes": 369786,
-   "secs": 1.3,
+   "secs": 0.1,
    "note": "chrome, json"
   },
   {
    "url": "https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json",
    "status": 200,
-   "bytes": 31630,
+   "bytes": 31631,
    "secs": 0.1,
    "note": "chrome, json"
   },
   {
    "url": "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json",
    "status": 200,
-   "bytes": 7765196,
+   "bytes": 7765195,
    "secs": 0.2,
    "note": "chrome, json"
   },
   {
    "url": "https://www.nba.com/stats/players/ball-handler",
    "status": 200,
-   "bytes": 246022,
-   "secs": 0.7,
+   "bytes": 245909,
+   "secs": 0.5,
    "note": "chrome"
   },
   {
    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-21_05_00PM.pdf",
    "status": 200,
    "bytes": 101997,
-   "secs": 0.1,
+   "secs": 0.9,
    "note": "chrome"
   }
  ]
