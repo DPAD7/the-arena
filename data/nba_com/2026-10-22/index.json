@@ -1,0 +1,183 @@
+{
+ "day": "2026-10-22",
+ "runs": [
+  {
+   "at": "2026-12-22T16:51Z",
+   "from": "github",
+   "said": {
+    "CLE@PHI": "partial (empty: fourfactors)",
+    "DEN@OKC": "whole"
+   },
+   "reads": [
+    {
+     "what": "CLE@PHI traditional box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 683107
+    },
+    {
+     "what": "CLE@PHI advanced box",
+     "status": 200,
+     "secs": 5.7,
+     "bytes": 679871
+    },
+    {
+     "what": "CLE@PHI misc box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 677508
+    },
+    {
+     "what": "CLE@PHI scoring box",
+     "status": 200,
+     "secs": 2.1,
+     "bytes": 683682
+    },
+    {
+     "what": "CLE@PHI usage box",
+     "status": 200,
+     "secs": 3.0,
+     "bytes": 686032
+    },
+    {
+     "what": "CLE@PHI fourfactors box",
+     "status": 503,
+     "secs": 10.2,
+     "bytes": 4652
+    },
+    {
+     "what": "CLE@PHI fourfactors box",
+     "status": 503,
+     "secs": 10.2,
+     "bytes": 4652
+    },
+    {
+     "what": "CLE@PHI fourfactors box",
+     "status": 503,
+     "secs": 0.2,
+     "bytes": 4652
+    },
+    {
+     "what": "CLE@PHI fourfactors box",
+     "status": 200,
+     "secs": 8.2,
+     "bytes": 668645
+    },
+    {
+     "what": "CLE@PHI fourfactors box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 668645
+    },
+    {
+     "what": "CLE@PHI tracking box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 685577
+    },
+    {
+     "what": "CLE@PHI hustle box",
+     "status": 200,
+     "secs": 1.9,
+     "bytes": 675742
+    },
+    {
+     "what": "CLE@PHI defense box",
+     "status": 200,
+     "secs": 3.3,
+     "bytes": 675319
+    },
+    {
+     "what": "CLE@PHI matchups box",
+     "status": 200,
+     "secs": 9.4,
+     "bytes": 804415
+    },
+    {
+     "what": "CLE@PHI play-by-play",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 424345
+    },
+    {
+     "what": "CLE@PHI cdn box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 32844
+    },
+    {
+     "what": "DEN@OKC traditional box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 682589
+    },
+    {
+     "what": "DEN@OKC advanced box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 685385
+    },
+    {
+     "what": "DEN@OKC misc box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 676956
+    },
+    {
+     "what": "DEN@OKC scoring box",
+     "status": 200,
+     "secs": 4.4,
+     "bytes": 683147
+    },
+    {
+     "what": "DEN@OKC usage box",
+     "status": 200,
+     "secs": 2.4,
+     "bytes": 685599
+    },
+    {
+     "what": "DEN@OKC fourfactors box",
+     "status": 200,
+     "secs": 3.1,
+     "bytes": 677794
+    },
+    {
+     "what": "DEN@OKC tracking box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 685091
+    },
+    {
+     "what": "DEN@OKC hustle box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 676934
+    },
+    {
+     "what": "DEN@OKC defense box",
+     "status": 200,
+     "secs": 3.9,
+     "bytes": 678555
+    },
+    {
+     "what": "DEN@OKC matchups box",
+     "status": 200,
+     "secs": 3.0,
+     "bytes": 845767
+    },
+    {
+     "what": "DEN@OKC play-by-play",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 428828
+    },
+    {
+     "what": "DEN@OKC cdn box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 32041
+    }
+   ]
+  }
+ ]
+}

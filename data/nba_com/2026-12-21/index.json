@@ -945,6 +945,56 @@
      "bytes": 0
     }
    ]
+  },
+  {
+   "at": "2026-12-22T16:39Z",
+   "from": "github",
+   "said": {
+    "PHI@CHA": "kept",
+    "NYK@CLE": "kept",
+    "SAC@ORL": "kept",
+    "POR@BKN": "kept",
+    "CHI@MIA": "kept",
+    "PHX@MIN": "partial (empty: defense)",
+    "MEM@NOP": "kept",
+    "MIL@SAS": "kept",
+    "IND@LAL": "kept",
+    "DEN@LAC": "kept",
+    "men": "20 of 20 rosters",
+    "stats": "stats.nba.com did not answer"
+   },
+   "reads": [
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 7765196
+    },
+    {
+     "what": "PHX@MIN defense box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 675039
+    },
+    {
+     "what": "PHX@MIN defense box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 675039
+    },
+    {
+     "what": "PHX@MIN defense box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 675039
+    },
+    {
+     "what": "stats ptstats Drives Player",
+     "status": 0,
+     "secs": 8.0,
+     "bytes": 0
+    }
+   ]
   }
  ]
 }
