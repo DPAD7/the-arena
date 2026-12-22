@@ -1,5 +1,5 @@
 {
-"at": "2026-12-22T00:36Z",
+"at": "2026-12-22T00:50Z",
 "games": [
 "401910164",
 "401910165",
@@ -11,22 +11,6 @@
 "401910171"
 ],
 "log": [
-[
-"2026-12-20T00:04Z",
-"4702745",
-null,
-"questionable",
-"nba",
-"G League - Two-Way"
-],
-[
-"2026-12-20T00:04Z",
-"4432848",
-"out",
-"available",
-"nba",
-""
-],
 [
 "2026-12-20T00:04Z",
 "5106283",
@@ -3461,7 +3445,9 @@ null,
 },
 "4278594": {
 "all": {
-"nba": "questionable"
+"espn": "questionable",
+"nba": "questionable",
+"score": "questionable"
 },
 "club": "DAL",
 "grp": "other",
@@ -4138,7 +4124,7 @@ null,
 "all": {
 "espn": "out",
 "nba": "out",
-"score": "questionable"
+"score": "out"
 },
 "club": "DAL",
 "grp": "knee",
@@ -4357,9 +4343,9 @@ null,
 },
 "n": {
 "dk": 41,
-"espn": 108,
+"espn": 109,
 "nba": 83,
-"score": 68,
+"score": 69,
 "start": 50
 },
 "rec": {
@@ -4546,8 +4532,8 @@ null,
 17,
 28
 ],
-"Under 37.5 Points, Rebounds & Assists": [
-19,
+"Under 36.5 Points, Rebounds & Assists": [
+18,
 28
 ]
 },
@@ -4750,7 +4736,7 @@ null,
 6,
 23
 ],
-"Over 33.5 Points": [
+"Over 34.5 Points": [
 13,
 23
 ],
@@ -4824,8 +4810,8 @@ null,
 15,
 28
 ],
-"Over 24.5 Points, Rebounds & Assists": [
-15,
+"Over 23.5 Points, Rebounds & Assists": [
+16,
 28
 ],
 "To Record A Double Double": [
@@ -4915,12 +4901,6 @@ null,
 27
 ]
 },
-"4277843": {
-"First Basket": [
-0,
-13
-]
-},
 "4278104": {
 "First Basket": [
 3,
@@ -4994,8 +4974,8 @@ null,
 14,
 24
 ],
-"Under 7.5 Points": [
-12,
+"Under 8.5 Points": [
+13,
 24
 ]
 },
@@ -5154,7 +5134,7 @@ null,
 13,
 26
 ],
-"Under 11.5 Points": [
+"Under 10.5 Points": [
 13,
 26
 ],
@@ -5177,13 +5157,23 @@ null,
 30
 ]
 },
+"4397233": {
+"First Basket": [
+0,
+13
+]
+},
 "4397475": {
+"First Basket": [
+0,
+29
+],
 "Under 2.5 3-Pointers": [
 19,
 29
 ],
-"Under 7.5 Points": [
-17,
+"Under 8.5 Points": [
+18,
 29
 ]
 },
@@ -5408,8 +5398,8 @@ null,
 15,
 28
 ],
-"Over 2.5 Assists": [
-15,
+"Over 1.5 Assists": [
+19,
 28
 ],
 "Over 22.5 Points, Rebounds & Assists": [
@@ -5472,12 +5462,12 @@ null,
 0,
 28
 ],
-"Under 16.5 Points": [
-22,
+"Under 1.5 3-Pointers": [
+14,
 28
 ],
-"Under 2.5 3-Pointers": [
-21,
+"Under 16.5 Points": [
+22,
 28
 ],
 "Under 26.5 Points, Rebounds & Assists": [
@@ -5702,8 +5692,8 @@ null,
 14,
 20
 ],
-"Under 15.5 Points, Rebounds & Assists": [
-15,
+"Under 14.5 Points, Rebounds & Assists": [
+14,
 20
 ],
 "Under 3.5 Assists": [
@@ -5736,7 +5726,7 @@ null,
 17,
 24
 ],
-"Under 24.5 Points": [
+"Under 23.5 Points": [
 19,
 24
 ],
@@ -5826,6 +5816,14 @@ null,
 1,
 18
 ],
+"Under 1.5 Assists": [
+13,
+18
+],
+"Under 12.5 Points, Rebounds & Assists": [
+10,
+18
+],
 "Under 4.5 Points": [
 9,
 18
@@ -5878,12 +5876,12 @@ null,
 21,
 30
 ],
-"Under 15.5 Points": [
-22,
+"Under 16.5 Points": [
+23,
 30
 ],
-"Under 27.5 Points, Rebounds & Assists": [
-21,
+"Under 28.5 Points, Rebounds & Assists": [
+22,
 30
 ],
 "Under 9.5 Rebounds": [
@@ -5956,24 +5954,12 @@ null,
 ]
 },
 "5164559": {
-"First Basket": [
-1,
-25
-],
-"To Record A Double Double": [
-0,
-25
-],
-"Under 0.5 3-Pointers": [
-13,
-25
-],
 "Under 3.5 Rebounds": [
 14,
 25
 ],
-"Under 9.5 Points": [
-19,
+"Under 8.5 Points": [
+17,
 25
 ]
 },
@@ -6040,8 +6026,8 @@ null,
 ]
 }
 },
-"report": "2026-12-21_07_30PM",
-"sig": "1021c48f69f68bd8fdd0a4b6be29d25a201f69fb",
+"report": "2026-12-21_07_45PM",
+"sig": "cdc6efd7eb162b9a34a3bf39f03cff10103d5ecb",
 "start": {
 "3032976": "Confirmed",
 "3064290": "Expected",
@@ -6065,8 +6051,8 @@ null,
 "4395712": "Expected",
 "4396909": "Expected",
 "4397002": "Confirmed",
-"4397233": "Expected",
-"4397475": "Expected",
+"4397233": "Confirmed",
+"4397475": "Confirmed",
 "4398207": "Expected",
 "4431671": "Confirmed",
 "4431767": "Expected",
@@ -6075,7 +6061,7 @@ null,
 "4433136": "Expected",
 "4433247": "Confirmed",
 "4437244": "Confirmed",
-"4591725": "Expected",
+"4591725": "Confirmed",
 "4592479": "Confirmed",
 "4592691": "Expected",
 "4594326": "Confirmed",
@@ -6087,8 +6073,8 @@ null,
 "5037871": "Confirmed",
 "5061568": "Confirmed",
 "5061589": "Confirmed",
-"5082206": "Expected",
-"5105623": "Expected",
+"5082206": "Confirmed",
+"5105623": "Confirmed",
 "5112087": "Confirmed",
 "5144091": "Confirmed",
 "5203685": "Confirmed",
