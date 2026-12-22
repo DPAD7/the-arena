@@ -389,14 +389,18 @@ def nba(P):
             rd = R.get(gid) or {}
             side = rd.get("side")
             rows = []
-            mq = (((load("data", "nba_calls.json").get("games") or {}).get(gid) or {}).get("ml") or {}) if True else {}
+            cg = (load("data", "nba_calls.json").get("games") or {}).get(gid) or {}
+            mq = cg.get("ml") or {}
             if len(mq) == 2:
                 # the blended team model (build/nba_calls.py), the NFL's rule: its side is TAKE at 80%+ with the
-                # book's own price implying 85%+, else LEAN; the other side PASS
-                ms = "away" if mq["away"] >= mq["home"] else "home"
+                # book's own price implying 85%+, else LEAN; the other side PASS. The two numbers add to 100
+                # (nba_calls.ml_pair), so the side is never one shown under 50; the 80% test reads the
+                # calibrated number ("mlc") where the file has it, as it always did
+                ms = "home" if mq["home"] > mq["away"] else "away"
+                tq = (cg.get("mlc") or mq).get(ms, mq[ms])
                 for i, (w, t) in enumerate((("away", a), ("home", h))):
                     b = implied(t[4])
-                    call = "pass" if w != ms else "take" if (mq[w] >= 80 and (b or 0) >= 0.85) else "lean"
+                    call = "pass" if w != ms else "take" if (tq >= 80 and (b or 0) >= 0.85) else "lean"
                     rows.append(row("ML", w, t[0], [t[4], t[5]], call, mq[w] if w == ms else round(100 - mq[ms], 1)))
                 side = ms
             for i, (w, t) in enumerate((("away", a), ("home", h))):

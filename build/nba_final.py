@@ -174,6 +174,11 @@ def box(gid):
                     "st": 1 if a.get("starter") else 0, "min": num("MIN"),
                     "pts": num("PTS"), "reb": num("REB"), "ast": num("AST"),
                     "tpm": int(str(g("3PT")).split("-")[0] or 0) if str(g("3PT")).split("-")[0].isdigit() else 0}
+                # the attempts half of "2-6": the page writes a three as made/attempted (nbCount)
+                # and a kept file without it fell back to the made number alone (Dec 22, 2026)
+                att = str(g("3PT")).split("-")[1:2]
+                if att and att[0].isdigit():
+                    out[str(ath.get("id"))]["tpa"] = int(att[0])
             break
     return {"box": out, "clubs": colors} if out else None
 

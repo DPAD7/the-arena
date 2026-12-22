@@ -13,10 +13,12 @@
 
    Moneyline: the blended (boosted + logistic) team model; the model's side
    is TAKE where the model says 80%+ and DraftKings' own price implies 85%+
-   (the NFL rule), LEAN otherwise, the other side PASS.
+   (the NFL rule), LEAN otherwise, the other side PASS. The side and its
+   number are the two reads of the game averaged (ml_pair), adding to 100.
 
    Writes data/nba_calls.json:
-     {gid: {"ml": {"away": q, "home": q}, "props": {pid: {mkt: {rung: q}}}}}
+     {gid: {"ml": {"away": q, "home": q}, "mlc": {"away": q, "home": q},
+            "props": {pid: {mkt: {rung: q}}}}}
    q in percent. The model's tests never appear on the page.
 
        python3 build/nba_calls.py
@@ -275,6 +277,23 @@ def ml_rows(g, tonight_gids):
     return X[X.gid.isin(tonight_gids)]
 
 
+def ml_pair(raw):
+    """one game's two chances from the model's two reads of it (the home
+       row and the away row, each scored on its own). The calibration step
+       is a staircase fitted on a few hundred games: it flattened most
+       games onto the same step (57.8 / 42.2 on eight of eleven, Dec 21,
+       2026) and put both clubs on one step in 143 of 1,109 walked games,
+       where the old tie rule (the road club) won 64 and the model's own
+       uncalibrated order 77. So the side and the number come from the two
+       reads before that step, averaged, and they add to 100. The stepped
+       numbers stay beside them ("mlc") for the TAKE test only."""
+    if len(raw) != 2:
+        return {w: round(100 * q, 1) for w, q in raw.items()}
+    h = (raw["home"] + 1 - raw["away"]) / 2
+    h = round(100 * h, 1)
+    return {"away": round(100 - h, 1), "home": h}
+
+
 def word(q, lo=45, hi=65):
     return "take" if q >= hi else "lean" if q >= lo else "pass"
 
@@ -329,15 +348,18 @@ def run():
     mh = M["ml"]
     Fm = mh["feats"]
     for gid, grp in X.groupby("game"):
-        qs = {}
+        raw, cal = {}, {}
         for _, r in grp.iterrows():
             if r.gp < 3 or r.o_gp < 3:
                 continue
             x = pd.DataFrame([r]).reindex(columns=Fm).astype(float)
-            q = (mh["hgb"].predict_proba(x)[:, 1] + mh["lr"].predict_proba(x)[:, 1]) / 2
-            q = float(mh["iso"].predict(q)[0])
-            qs["home" if r.home == 1 else "away"] = round(100 * q, 1)
-        out[gid]["ml"] = qs
+            q = float(((mh["hgb"].predict_proba(x)[:, 1] + mh["lr"].predict_proba(x)[:, 1]) / 2)[0])
+            w = "home" if r.home == 1 else "away"
+            raw[w] = q
+            cal[w] = round(100 * float(mh["iso"].predict([q])[0]), 1)
+        out[gid]["ml"] = ml_pair(raw)
+        if len(cal) == 2:
+            out[gid]["mlc"] = cal
     return {"at": now.strftime("%Y-%m-%dT%H:%MZ"), "games": out}
 
 
