@@ -33,7 +33,7 @@ concurrency:
 jobs:
   refit:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     permissions:
       contents: write
     steps:

@@ -330,7 +330,9 @@ def nba_props(gid, G):
     """every NBA player price on the card, each with its call"""
     import nba_props as NP
     global CALLS
-    CALLS = ((load("data", "nba_calls.json").get("games") or {}).get(gid) or {}).get("props") or {}
+    CG = (load("data", "nba_calls.json").get("games") or {}).get(gid) or {}
+    CALLS = CG.get("props") or {}
+    HQ, TQ = CG.get("h2h") or {}, CG.get("tog") or {}      # build/nba_more.py, the markets whose gate passed
     R = load("data", "nba_props", "%s.json" % gid)
     men = R.get("men") or {}
     rows = []
@@ -370,6 +372,12 @@ def nba_props(gid, G):
             o = two[1 - i]
             nm, sd = name.get(str(h["pid"]), ("", None))
             on = name.get(str(o["pid"]), ("", None))[0]
+            q, qo = HQ.get(h["sel"]), HQ.get(o["sel"])
+            if q is not None and qo is not None:
+                # the boosted pair model: the likelier man TAKE at 65%+, LEAN under it, the other man PASS
+                rows.append(row("H2H " + H2HN.get(k, k.upper()), sd or "", "%s (v %s)" % (nm or h["pid"], (on.split() or ["?"])[-1]), [h.get("odds"), h["sel"]],
+                                "pass" if q <= qo else "take" if q >= 65 else "lean", q) + ["%s|%s" % (h["pid"], o["pid"])])
+                continue
             p = (R.get("h2h") or {}).get(h["sel"])
             rows.append(row("H2H " + H2HN.get(k, k.upper()), sd or "", "%s (v %s)" % (nm or h["pid"], (on.split() or ["?"])[-1]), [h.get("odds"), h["sel"]],
                             prop_call(p, h.get("odds"), "h2h_" + k), None if p is None else round(100 * p, 1)) + ["%s|%s" % (h["pid"], o["pid"])])
@@ -381,6 +389,10 @@ def nba_props(gid, G):
         both = (R.get("both") or {}).get("%s|%s" % (a, b)) or {}
         who = "%s + %s" % (name.get(a, (a,))[0], name.get(b, (b,))[0])
         for v, slot in sorted((c.get("ln") or {}).items(), key=lambda x: int(x[0])):
+            q = (TQ.get("%s|%s" % (a, b)) or {}).get(str(v))
+            if q is not None:
+                rows.append(row("PTS TOG %s+" % v, "", who, slot, word_q(q, "tog"), q) + ["%s|%s" % (a, b)])
+                continue
             p = both.get(v)
             rows.append(row("PTS TOG %s+" % v, "", who, slot, prop_call(p, (slot or [None])[0], "together"), None if p is None else round(100 * p, 1)) + ["%s|%s" % (a, b)])
     return rows

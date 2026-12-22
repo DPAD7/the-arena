@@ -27,8 +27,16 @@
    walk forward month by month, TAKE needs 100+ calls, 65%+ and 65%+ in every
    month with 5+ calls; LEAN 100+, 45%+ and 40%+ in every month with 20+.
 
-   The new model is written to data/models/nba_fit.pkl only if every market
-   passes both gates; otherwise nothing is replaced and the status says why.
+   The moneyline's call as the board makes it (one a game, the side the two
+   reads averaged pick; ml_pairs) is graded and written to the status as
+   moneyline_pair, beside the per-row gate that still decides. Head to head and points together
+   (build/nba_more.py) are fitted and gated here too (more_fit), each on its
+   own: one that fails is left out of the model file and keeps the old rule
+   on the ticket, and never holds the rest back.
+
+   The new model is written to data/models/nba_fit.pkl only if every ladder
+   and the moneyline pass both gates; otherwise nothing is replaced and the
+   status says why.
    data/nba_fit/status.json is the one small file committed.
 
        python3 build/nba_refit.py            refit, gate, write
@@ -54,6 +62,7 @@ from sklearn.impute import SimpleImputer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nba_calls as NC  # noqa: E402
+import nba_more as NM  # noqa: E402
 
 D = NC.D
 FIT = os.path.join(D, "data", "nba_fit")
@@ -337,6 +346,81 @@ def gated(name, D_, Fs, y, mk, leaf, minrows, seedagg, day, closed):
     return agg
 
 
+def ml_pairs(D_, day):
+    """the moneyline gate on what the board calls (Dec 22, 2026): one call a
+       game, the side build/nba_calls.py ml_pair() picks from the two reads
+       averaged, TAKE where that number is 65+ and LEAN under it (the per-row
+       gate grades each club's stepped number on its own, which is not a call
+       the board makes)."""
+    D_ = D_.copy()
+    D_['month'] = D_.date.str[:7]
+    out = []
+    for m in months_to(day):
+        tr, te = D_[D_.date < m + '-01'].sort_values('date'), D_[D_.month == m]
+        if len(tr) < 300 or not len(te):
+            continue
+        a1 = tr[tr.date < tr.date.iloc[int(len(tr) * .8)]]
+        Fm = [f for f in MLF if a1[f].nunique() > 1]
+        e = Ens(40).fit(a1[Fm].astype(float), a1.win)
+        te = te.assign(raw=e.predict_proba(te[Fm].astype(float))[:, 1])
+        h, a = te[te.home == 1].set_index('gid'), te[te.home == 0].set_index('gid')
+        g = h.join(a[['raw']], rsuffix='_a', how='inner')
+        q = (g.raw + 1 - g.raw_a) / 2
+        fav = np.where(q >= .5, q, 1 - q)
+        out.append(pd.DataFrame(dict(month=m, call=np.where(fav >= .65, 'TAKE', 'LEAN'), hit=np.where(q >= .5, g.win, 1 - g.win), date=g.date.values)))
+    return aggregate(pd.concat(out)) if out else pd.DataFrame(columns=['month', 'call', 'n', 'h', 'maxdate'])
+
+
+def more_fit(pg, day):
+    """head to head and points together (build/nba_more.py): each market's
+       month-by-month gate and, where it passes, its model fitted on every
+       night to date. A pair counts in the gate only where both men have the
+       games NM.NEED asks, the way the board reads it."""
+    hh, tg = NM.train_rows(pg)
+    say('more rows: h2h', len(hh), 'together', len(tg))
+    months = months_to(day)
+    out = {"h2h": {}, "tog": None, "gate": {}}
+    hh['month'] = hh.date.str[:7]
+    for s in NM.H2H:
+        D_ = hh[hh.mkt == s]
+        parts = []
+        for m in months:
+            tr, te = D_[(D_.date < m + '-01') & (D_.push == 0)], D_[D_.month == m]
+            if len(tr) < 2300 or not len(te):
+                continue
+            Fm = [f for f in NM.F_H2H if tr[f].nunique() > 1]
+            c = mk_prop(200).fit(tr[Fm].astype(float), tr.win)
+            A, B = te.iloc[0::2], te.iloc[1::2]
+            q = NM.sym(c, pd.concat([A, B]), Fm)
+            keep = (A.push.values == 0) & (np.minimum(A.a_gp.values, A.b_gp.values) >= NM.NEED[s])
+            parts.append(pd.DataFrame(dict(month=m, call=np.where(np.maximum(q, 1 - q) >= .65, 'TAKE', 'LEAN'),
+                                           hit=np.where(q >= .5, A.win.values, B.win.values), date=A.date.values))[keep])
+        ok, v = gate('h2h_' + s, aggregate(pd.concat(parts)) if parts else pd.DataFrame(columns=['month', 'call', 'n', 'h', 'maxdate']))
+        out["gate"]['h2h_' + s] = v
+        say('h2h', s, 'gate', 'PASS' if ok else 'FAIL', {k: (x['hit'], x['n']) for k, x in v.items()})
+        if ok:
+            tr = D_[D_.push == 0]
+            Fm = [f for f in NM.F_H2H if tr[f].nunique() > 1]
+            out["h2h"][s] = (mk_prop(200).fit(tr[Fm].astype(float), tr.win), Fm)
+    tg['month'] = tg.date.str[:7]
+    parts = []
+    for m in months:
+        tr = tg[tg.date < m + '-01']
+        te = tg[(tg.month == m) & (np.minimum(tg.a_gp, tg.b_gp) >= NM.NEED["tog"])]
+        if len(tr) < 2300 or not len(te):
+            continue
+        c, iso, Fm = split_fit(tr, NM.F_TOG, 'hit', mk_prop, 200)
+        q = iso.predict(c.predict_proba(te[Fm].astype(float))[:, 1])
+        W = pd.DataFrame(dict(month=m, call=call(q), hit=te.hit.values, date=te.date.values))
+        parts.append(W[W.call != 'PASS'])
+    ok, v = gate('tog', aggregate(pd.concat(parts)) if parts else pd.DataFrame(columns=['month', 'call', 'n', 'h', 'maxdate']))
+    out["gate"]['tog'] = v
+    say('together gate', 'PASS' if ok else 'FAIL', {k: (x['hit'], x['n']) for k, x in v.items()})
+    if ok:
+        out["tog"] = split_fit(tg, NM.F_TOG, 'hit', mk_prop, 200)
+    return out
+
+
 def run():
     st = {"at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
     day, ngames = box_through()
@@ -371,6 +455,12 @@ def run():
         models[m] = split_fit(d, F, 'hit', mk_prop, 200)
     # the moneyline
     ml = mlrows[mlrows.win.notna()].sort_values('date').reset_index(drop=True)
+    # the call the board makes, one a game (ml_pairs), graded beside the old per-row gate and written to
+    # the status as moneyline_pair. It does not decide yet: on Dec 22, 2026 it failed on one closed month
+    # (January 2026, 73 of 114 TAKEs, 64.0% against 65%), which would have stopped every later refit.
+    pok, pv = gate('moneyline_pair', ml_pairs(ml, thisday))
+    verdict['moneyline_pair'] = pv
+    say('moneyline, paired pick', 'PASS' if pok else 'FAIL', {k: (x['hit'], x['n']) for k, x in pv.items()})
     agg = gated('moneyline', ml, MLF, 'win', lambda leaf: Ens(leaf), 40, 300, seedagg, thisday, closed)
     aggs['moneyline'] = agg
     ok, v = gate('moneyline', agg)
@@ -384,6 +474,10 @@ def run():
     e = Ens(40).fit(a1[Fm].astype(float), a1.win)
     iso = IsotonicRegression(out_of_bounds='clip').fit(e.predict_proba(a2[Fm].astype(float))[:, 1], a2.win)
     mlmodel = dict(hgb=e.h, lr=e.l, iso=iso, feats=Fm)
+    # the markets beside the ladders: each on its own gate, none of them holds the ladders' model back
+    more = more_fit(pg, thisday)
+    verdict.update(more["gate"])
+    st['more'] = sorted(['h2h_' + s for s in more["h2h"]] + (['tog'] if more["tog"] else []))
     st['gate'] = verdict
     st['passed'] = bool(ok_all)
     # the closed months' counts are kept; the open month is always fitted again
@@ -391,16 +485,16 @@ def run():
     for k, a in aggs.items():
         keep[k] = [r for r in a.to_dict('records') if r['month'] in closed]
         keep[k] = [dict(month=r['month'], call=r['call'], n=int(r['n']), h=float(r['h']), maxdate=r['maxdate']) for r in keep[k]]
-    return st, ok_all, models, mlmodel, keep
+    return st, ok_all, models, mlmodel, keep, more
 
 
 def main():
-    st, ok, models, mlmodel, keep = run()
+    st, ok, models, mlmodel, keep, more = run()
     out = os.path.join(D, "data", "models", "nba_fit.pkl")
     if ok:
         old = pickle.load(open(os.path.join(D, "data", "models", "nba_calls.pkl"), "rb"))
         P = {m: {'model': models[m], 'box': old['props'][m]['box']} for m in S}
-        pickle.dump({'props': P, 'ml': mlmodel, 'fit': {'through': st['through'], 'at': st['at']}}, open(out, 'wb'), protocol=4)
+        pickle.dump({'props': P, 'ml': mlmodel, 'more': more, 'fit': {'through': st['through'], 'at': st['at']}}, open(out, 'wb'), protocol=4)
         st['model'] = 'replaced: fitted through %s' % st['through']
         say('model written', os.path.getsize(out) // 1000, 'KB')
     else:

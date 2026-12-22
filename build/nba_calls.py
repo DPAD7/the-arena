@@ -18,7 +18,9 @@
 
    Writes data/nba_calls.json:
      {gid: {"ml": {"away": q, "home": q}, "mlc": {"away": q, "home": q},
-            "props": {pid: {mkt: {rung: q}}}}}
+            "props": {pid: {mkt: {rung: q}}},
+            "h2h": {selection: q}, "tog": {"a|b": {rung: q}}}}
+   (the last two from build/nba_more.py, for the markets whose gate passed)
    q in percent. The model's tests never appear on the page.
 
        python3 build/nba_calls.py
@@ -360,7 +362,63 @@ def run():
         out[gid]["ml"] = ml_pair(raw)
         if len(cal) == 2:
             out[gid]["mlc"] = cal
+    more = M.get("more")
+    if more is None:
+        try:
+            more = pickle.load(open(os.path.join(D, "data", "models", "nba_more.pkl"), "rb"))
+        except OSError:
+            more = None
+    if more:
+        score_more(out, cards, tonight, pg, tpg, more)
     return {"at": now.strftime("%Y-%m-%dT%H:%MZ"), "games": out}
+
+
+def score_more(out, cards, tonight, pg, tpg, more):
+    """head to head and points together (build/nba_more.py), for the markets
+       whose gate passed at the last fit: {"h2h": {selection: q}} with a
+       pair's two numbers adding to 100, {"tog": {"a|b": {rung: q}}}. A pair
+       with a man out, unseen, or short of NM.NEED games gets no number and
+       keeps the old rule on the ticket."""
+    import nba_more as NM
+    L = NM.logs_of(pg)
+    T = {(r.gid, r.pid): r for r in NM.rows_of(tpg)}
+
+    def man(gid, pid, need):
+        r = T.get(('T' + gid, str(pid)))
+        return r if r is not None and str(pid) in L and r.gp >= need else None
+    A, B, who = {}, {}, {}
+    tog = more.get("tog")
+    for gid, *_ in tonight:
+        G = cards[gid]
+        pairs = {}
+        for h in G.get("h2h") or []:
+            pairs.setdefault(h["m"], []).append(h)
+        for two in pairs.values():
+            k = NM.kind(two[0].get("type")) if len(two) == 2 else None
+            if k not in (more.get("h2h") or {}):
+                continue
+            ra, rb = man(gid, two[0]["pid"], NM.NEED[k]), man(gid, two[1]["pid"], NM.NEED[k])
+            if ra is None or rb is None:
+                continue
+            A.setdefault(k, []).append(NM.h2h_row(ra, rb, L[ra.pid], L[rb.pid], k))
+            B.setdefault(k, []).append(NM.h2h_row(rb, ra, L[rb.pid], L[ra.pid], k))
+            who.setdefault(k, []).append((gid, two[0]["sel"], two[1]["sel"]))
+        for cb in (G.get("combo") or []) if tog else []:
+            if cb.get("k") != "pts" or not cb.get("ln"):
+                continue
+            ra, rb = man(gid, cb["a"], NM.NEED["tog"]), man(gid, cb["b"], NM.NEED["tog"])
+            if ra is None or rb is None:
+                continue
+            Ns = sorted(int(v) for v in cb["ln"])
+            c, iso, Fm = tog
+            q = iso.predict(c.predict_proba(NM.stack([NM.tog_rows(ra, rb, L[ra.pid], L[rb.pid], Ns)])[Fm].astype(float))[:, 1])
+            out[gid].setdefault("tog", {})["%s|%s" % (cb["a"], cb["b"])] = {str(n): round(100 * float(x), 1) for n, x in zip(Ns, q)}
+    for k, rows in A.items():
+        c, Fm = more["h2h"][k]
+        q = NM.sym(c, pd.DataFrame(rows + B[k]), Fm)
+        for (gid, sa, sb), x in zip(who[k], q):
+            x = round(100 * float(x), 1)
+            out[gid].setdefault("h2h", {}).update({sa: x, sb: round(100 - x, 1)})
 
 
 if __name__ == "__main__":
@@ -368,4 +426,6 @@ if __name__ == "__main__":
     if res:
         json.dump(res, open(os.path.join(D, "data", "nba_calls.json"), "w"), separators=(",", ":"))
         n = sum(len(v["props"]) for v in res["games"].values())
-        print("nba_calls: %d games, %d men, ml %d" % (len(res["games"]), n, sum(1 for v in res["games"].values() if v["ml"])))
+        print("nba_calls: %d games, %d men, ml %d, h2h sides %d, together pairs %d" % (
+            len(res["games"]), n, sum(1 for v in res["games"].values() if v["ml"]),
+            sum(len(v.get("h2h") or {}) for v in res["games"].values()), sum(len(v.get("tog") or {}) for v in res["games"].values())))
