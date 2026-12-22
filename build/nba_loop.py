@@ -11,19 +11,29 @@
                   calls have hit clearly more or less often than the model said
                   (only while doing so has made the number sharper on the
                   nights already played; the state says whether it is on)
-     the word     TAKE is rare and near certain: the calls whose number is in
-                  the top 1 in 100 of every call made so far. LEAN is the next
-                  tier, made inside every price group: the surest 1 in 10
-                  of that group's calls, so a long shot can be a LEAN among
-                  long shots. (Ranking a group by how far the model sits over
-                  the price was tried on the same nights and hit less often in
-                  every group.) Everything else is PASS. Only a rung with a
-                  real price is worded; every rung is learned from. The cuts
-                  are learned from the nights before and move every night.
+     the word     made inside every price group, each against that group's
+                  own bar. A group's calls are ranked by the model's number:
+                  the surest 1 in 100 are its TAKE slice, the surest 1 in 10
+                  its LEAN slice. A slice only carries its word while the
+                  calls that sat in it on the nights already played have hit
+                  like the word: a TAKE at least 78 of 100, a LEAN at least 60
+                  of 100, and either at least 5 of 100 more than the rest of
+                  its group. A market answers for its own slice record, drawn
+                  toward the group's while it has few calls. A TAKE slice
+                  short of the TAKE bar is a LEAN if it clears that one; a
+                  slice that clears neither is PASS, so a group with nothing
+                  that hits like a lean has no LEAN that night. (Until Dec 22,
+                  2026 TAKE was the top 1 in 100 of every call on one ranking,
+                  which gave every TAKE to the heavy group, and LEAN was a
+                  group's surest tenth whatever it hit: 12 of 100 among long
+                  shots.) Only a rung with a real price is worded; every rung
+                  is learned from. Cuts and records move every night.
      the reason   each TAKE and LEAN carries the situations that lifted it,
-                  each with the season record of calls like it.
+                  said from his own situation: who guards him, who is out and
+                  where that leaves him, home or away, rest; then the season
+                  record of the calls that sat in the same setup.
 
-   The price group is context beside the word and never changes it. HEAVY is
+   The price group is context beside the word; the word is earned inside it. HEAVY is
    the board's own (-300 or worse, src/35-app-6.js); the rest complete the set
    in his words: FAVORITE -299 to -201, SHORT FAVORITE -200 to -101, SHORT
    PLUS even to +200, MID +201 to +500, LONG SHOT +501 and up.
@@ -56,6 +66,9 @@ D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(D, "data", "nba_loop")
 GROUPS = ("heavy", "favorite", "short favorite", "short plus", "mid", "long shot")
 TAKE_SHARE, LEAN_SHARE = 0.01, 0.10
+TAKE_BAR, LEAN_BAR, CLEAR = 0.78, 0.60, 0.05      # what a slice's own record must show; and by how much over the rest of its group
+MIN_SLICE = {"take": 40, "lean": 150}             # calls a group's slice needs before it can carry its word
+SHRINK = 50                                       # a market's own slice record counts beside this many calls at the group's rate
 NB = 4                        # bands a column is cut into
 MIN_EDGE = 3000               # values a column needs before its bands are set
 N0 = 300                      # a band's record is trusted as if this many calls said the model was right
@@ -93,8 +106,8 @@ def rung_group(off):
 
 
 def new_state():
-    return {"edges": {}, "rec": {}, "base": {}, "qh": [0] * QB, "lh": {g: [0] * QB for g in GROUPS}, "nights": 0, "last": "",
-            "adj": {"on": False, "ll0": 0.0, "ll1": 0.0, "n": 0}, "cuts": {"take": None, "lean": {}}, "tier": {}}
+    return {"edges": {}, "rec": {}, "base": {}, "lh": {g: [0] * QB for g in GROUPS}, "nights": 0, "last": "",
+            "adj": {"on": False, "ll0": 0.0, "ll1": 0.0, "n": 0}, "cuts": {"take": {}, "lean": {}}, "tier": {}, "sl": {}}
 
 
 def load_state():
@@ -201,16 +214,40 @@ def word(S, T):
     ct, cl = S["cuts"]["take"], S["cuts"]["lean"]
     qb = qbin(T.qa.values)
     sel = T.sel.values.astype(bool) if "sel" in T else np.ones(len(T), bool)
-    w = np.full(len(T), "pass", object)
-    for i, g in enumerate(T.grp.values):
-        if not sel[i]:
+    w, sl, ok = np.full(len(T), "pass", object), np.full(len(T), "", object), {}
+    for i, (g, m) in enumerate(zip(T.grp.values, T.mkt.values)):
+        if not sel[i] or g not in GROUPS:
             continue
-        if ct is not None and qb[i] >= ct:
-            w[i] = "take"
-        elif cl.get(g) is not None and qb[i] >= cl[g]:
-            w[i] = "lean"
-    T["word"] = w
+        # the slice he sits in among his price group's calls, and whether that slice has earned its word
+        sl[i] = "take" if ct.get(g) is not None and qb[i] >= ct[g] else "lean" if cl.get(g) is not None and qb[i] >= cl[g] else "rest"
+        if sl[i] == "rest":
+            continue
+        if (g, m) not in ok:
+            ok[(g, m)] = earned(S, g, m)
+        w[i] = "take" if sl[i] == "take" and ok[(g, m)][0] else "lean" if ok[(g, m)][1] else "pass"
+    T["slice"], T["word"] = sl, w
     return T, B, movers
+
+
+def slice_rate(S, s, g, m=None):
+    """how often the calls in a group's slice have hit: the market's own record beside SHRINK calls at the group's rate"""
+    G = S["sl"].get("%s|%s" % (s, g))
+    if not G or G[0] < MIN_SLICE[s]:
+        return None
+    if m is None:
+        return G[1] / G[0]
+    M = S["sl"].get("%s|%s|%s" % (s, g, m)) or [0, 0]
+    return (M[1] + SHRINK * G[1] / G[0]) / (M[0] + SHRINK)
+
+
+def earned(S, g, m=None):
+    """(the TAKE slice of this group hits like a TAKE, its LEAN slice like a LEAN), on the nights so far"""
+    r = S["sl"].get("rest|%s" % g)
+    if not r or not r[0]:
+        return False, False
+    r0 = r[1] / r[0]
+    t, ln = slice_rate(S, "take", g, m), slice_rate(S, "lean", g, m)
+    return bool(t is not None and t >= max(TAKE_BAR, r0 + CLEAR)), bool(ln is not None and ln >= max(LEAN_BAR, r0 + CLEAR))
 
 
 def learn(S, T, B):
@@ -242,12 +279,16 @@ def learn(S, T, B):
     a["on"] = bool(a["n"] >= 20000 and a["ll1"] < a["ll0"] - 0.0002 * a["n"])
     sel = T.sel.values.astype(bool) if "sel" in T else np.ones(len(T), bool)
     qb = qbin(T.qa.values)
-    for i, g in enumerate(T.grp.values):
-        if sel[i]:
-            S["qh"][qb[i]] += 1
-            if g in S["lh"]:
-                S["lh"][g][qb[i]] += 1
-    S["cuts"]["take"] = cut_from(S["qh"], TAKE_SHARE)
+    # each slice's own record, whatever word it carried: by group, and by market inside the group. The LEAN slice
+    # is the whole surest tenth, the TAKE slice included.
+    for i, (g, m, s) in enumerate(zip(T.grp.values, T.mkt.values, T["slice"].values)):
+        if sel[i] and g in S["lh"]:
+            S["lh"][g][qb[i]] += 1
+            for k in ((("take|%s" % g, "take|%s|%s" % (g, m)) if s == "take" else ()) + (("lean|%s" % g, "lean|%s|%s" % (g, m)) if s in ("take", "lean") else ("rest|%s" % g,))):
+                x = S["sl"].setdefault(k, [0, 0])
+                x[0] += 1
+                x[1] += int(hit[i])
+    S["cuts"]["take"] = {g: cut_from(h, TAKE_SHARE) for g, h in S["lh"].items()}
     S["cuts"]["lean"] = {g: cut_from(h, LEAN_SHARE) for g, h in S["lh"].items()}
     S["nights"] += 1
     S["last"] = max(S.get("last") or "", str(T.date.max()))
@@ -275,15 +316,16 @@ def ledger(S, T, movers, night, before):
                 x[0 if T.hit.values[i] else 1] += 1
     top = sorted(drove.items(), key=lambda kv: -(kv[1][0] + kv[1][1]))[:12]
     L["drove"] = [{"s": k, "hit": v[0], "miss": v[1]} for k, v in top]
-    L["cuts"] = {"take_from": None if S["cuts"]["take"] is None else round(S["cuts"]["take"] / QB * 100, 2),
-                 "lean_from": {g: None if c is None else round(c / QB * 100, 2) for g, c in S["cuts"]["lean"].items()}}
-    L["moved"] = {"take_from_was": before.get("take"), "number_moved_by_situations": bool(S["adj"]["on"])}
+    L["cuts"] = {k + "_from": {g: None if c is None else round(c / QB * 100, 2) for g, c in S["cuts"][k].items()} for k in ("take", "lean")}
+    # each group's slices after this night: their records, and whether each has earned its word for the next
+    L["slices"] = {g: {"take": S["sl"].get("take|" + g), "lean": S["sl"].get("lean|" + g), "rest": S["sl"].get("rest|" + g), "earned": list(earned(S, g))} for g in GROUPS}
+    L["moved"] = {"earned_was": before, "number_moved_by_situations": bool(S["adj"]["on"])}
     return L
 
 
 def step(S, T, night):
     """one night, in order: worded from what was known, graded, learned from. Returns (the worded rows, its ledger)."""
-    before = {"take": None if S["cuts"]["take"] is None else round(S["cuts"]["take"] / QB * 100, 2)}
+    before = {g: list(earned(S, g)) for g in GROUPS}
     bands(S, T, learn=True)                      # a column seen often enough gets its bands, from the nights so far
     W, B, movers = word(S, T)
     adj, _ = adjust(S, W, B)
@@ -349,6 +391,11 @@ def _who(r):
         return {}
 
 
+def _outs(r):
+    v = r.get("out_pts")
+    return "%s points a game" % _n(v) if v == v and v is not None and v >= 8 else "men"
+
+
 def _more(v):
     return "%s in 100 more" % _n(100 * v)
 
@@ -356,7 +403,7 @@ def _more(v):
 # who guards him (build/nba_match.py, from NBA.com's matchup record)
 SAY.update({
     "mu_top_soft": lambda v, r: ("%s, the man likeliest to guard him, gives up %s points per 100 possessions (the league gives up %s)" % (
-        _who(r)["name"], _n(_who(r)["per100"]), _n(_who(r)["lg100"])) if v >= 0.04 and _who(r).get("name") and _who(r).get("poss", 0) >= 300 else None),
+        _who(r)["name"], _n(_who(r)["per100"]), _n(_who(r)["lg100"])) if v >= 0.02 and _who(r).get("name") and _who(r).get("poss", 0) >= 300 else None),
     "mu_soft_pts": lambda v, r: "the men likely to guard him give up %s points than the league does" % _more(v) if v >= 0.03 else None,
     "mu_soft_tpm": lambda v, r: "the men likely to guard him give up %s made threes than the league does" % _more(v) if v >= 0.04 else None,
     "mu_soft_tpa": lambda v, r: "the men likely to guard him give up %s three-point tries than the league does" % _more(v) if v >= 0.04 else None,
@@ -370,7 +417,15 @@ SAY.update({
     "sq_q": lambda v, r: "the shots he has been getting are ones the league makes %s of 100 times" % _n(100 * v) if v >= 0.50 else None,
     "sq_n": lambda v, r: "he is taking %s shots a game over his last ten" % _n(v) if v >= 14 else None,
 })
-FAMILY = {"sq_over": "sq", "sq_q": "sq", "sq_n": "sqn", "mu_top_soft": "mu", "mu_soft_pts": "mu", "mu_soft_tpm": "mu3", "mu_soft_tpa": "mu3", "mu_soft_ast": "mua", "mu_h_pts": "muh",
+# where the men out leave him (build/nba_calls.py's to_ columns: 0 = first among the men left)
+SAY.update({
+    "to_rk_use": lambda v, r: ("with %s out, no one left on %s has the ball more than he does" % (_outs(r), r.get("club") or "his club")
+                               if v < 0.5 and (r.get("to_use") or 0) >= 8 else None),
+    "to_rk_ast": lambda v, r: ("with %s out, he is the lead passer among the men left" % _outs(r)
+                               if v < 0.5 and (r.get("to_use") or 0) >= 8 and r.get("mkt") in ("ast", "pa", "pra") else None),
+    "to_use": lambda v, r: "the men out for %s leave %s possessions a game to the men left" % (r.get("club") or "his club", _n(v)) if v >= 12 else None,
+})
+FAMILY = {"to_rk_use": "role", "to_rk_ast": "role", "to_use": "out", "sq_over": "sq", "sq_q": "sq", "sq_n": "sqn", "mu_top_soft": "mu", "mu_soft_pts": "mu", "mu_soft_tpm": "mu3", "mu_soft_tpa": "mu3", "mu_soft_ast": "mua", "mu_h_pts": "muh",
           "min_l5": "min", "min_szn": "min", "min_l1r": "min", "out_pts": "out", "o_st": "out", "o_min_same": "out", "o_ast": "out", "o_reb": "out", "o_tpm": "out",
           "x_out_pts": "xout", "x_out_min": "xout", "x_o_st": "xout", "x_o_reb": "xout", "ml_m_l10": "form", "ml_strk": "form"}
 SAY_MORE = []                 # (column test, sayer) added by the matchup columns (build/nba_match.py)
@@ -386,8 +441,15 @@ def sayer(c):
     return None
 
 
+# said when nothing in his situation has a record of its own to quote: the plain facts of it, in his order --
+# who guards him, who is out and where that leaves him, where and on what rest, then his minutes
+FACTS = ("mu_top_soft", "mu_soft_pts", "to_rk_use", "out_pts", "o_min_same", "x_out_pts", "rest", "home", "min_l5", "st_l5",
+         "ml_out_pts", "ml_o_out_pts", "ml_m_l10", "ml_home", "ml_strk")
+FIRST = {"mu": 1.0, "mu3": 1.0, "mua": 1.0, "muh": 1.0, "out": 1.0, "role": 1.0, "xout": 0.5}     # his order, between equals
+
+
 def reasons(S, T, B, words=("take", "lean"), top=2):
-    """{row number: the excerpt} for the rows worded TAKE or LEAN"""
+    """{row number: the excerpt} for the rows worded TAKE or LEAN: his situation, then the record of calls in it"""
     out = {}
     rec, base, tier = S["rec"], S.get("base") or {}, S.get("tier") or {}
     mk, rg, wd = T.mkt.values, T.rg.values, T.word.values
@@ -402,7 +464,7 @@ def reasons(S, T, B, words=("take", "lean"), top=2):
     for i in np.where(np.isin(wd, words))[0]:
         b0 = base.get("%s|%s" % (mk[i], rg[i]))
         row = T.iloc[i].to_dict()
-        found = []
+        found, cold = [], set()
         if b0 and b0[0] >= 300:
             p0 = b0[1] / b0[0]
             for c in cols:
@@ -414,38 +476,48 @@ def reasons(S, T, B, words=("take", "lean"), top=2):
                     continue
                 d = r[1] / r[0] - p0
                 z = d / math.sqrt(max(p0 * (1 - p0), 1e-4) / r[0])
-                if z < 1.5 or d < 0.01:
+                if z <= -1.5:
+                    cold.add(c)                      # calls in this situation have hit less: never said as a reason
+                if z < 1.0 or d < 0.01:
                     continue
                 v = row.get(c)
                 t = sayer(c)(float(v), row) if v == v and v is not None else None
                 if t:
-                    found.append((z >= Z_MIN and d >= 0.03, z, c, t, r))     # clearly more often, and by three calls in a hundred
+                    strong = z >= Z_MIN and d >= 0.03                # clearly more often, and by three calls in a hundred
+                    found.append((strong, z + FIRST.get(FAMILY.get(c, c), 0.0), c, t, r))
         found.sort(key=lambda x: (-x[0], -x[1]))
         said, fams = [], set()
         for strong, z, c, t, r in found:
             f = FAMILY.get(c, c)
-            if f in fams or (said and not strong):
+            if f in fams:
                 continue
             fams.add(f)
-            said.append((t, r, strong))
+            said.append((t, r))
             if len(said) == top:
                 break
-        # the record behind it: the situation's own where its calls have clearly hit more; otherwise the word's own
-        # record in this market at this kind of price
-        tr = tier.get("%s|%s|%s" % (wd[i], mk[i], rg[i]))
-        if not tr or tr[0] < 30:                 # a market with few of its own yet: the word's record at this kind of price, every market
-            tr = allm.get((wd[i], rg[i]))
-        if said and said[0][2]:
+        if said:
+            # the record is the first situation's own: calls of this market, at this kind of price, in that same setup
             r = said[0][1]
-            tail = "Calls like this have hit %s of %s this season." % (num(r[1]), num(r[0]))
-        elif tr and tr[0] >= 30:
-            tail = "%ss like this have hit %s of %s this season." % ("Take" if wd[i] == "take" else "Lean", num(tr[1]), num(tr[0]))
+            tail = "Calls in this setup have hit %s of %s this season." % (num(r[1]), num(r[0]))
         else:
-            tail = ""
+            for c in FACTS:
+                v = row.get(c)
+                if c in cold or v is None or v != v or FAMILY.get(c, c) in fams:
+                    continue
+                t = SAY[c](float(v), row)
+                if t:
+                    fams.add(FAMILY.get(c, c))
+                    said.append((t, None))
+                    if len(said) == top:
+                        break
+            tr = tier.get("%s|%s|%s" % (wd[i], mk[i], rg[i]))
+            if not tr or tr[0] < 30:                 # a market with few of its own yet: the word's record in this group, every market
+                tr = allm.get((wd[i], rg[i]))
+            tail = "%ss like this have hit %s of %s this season." % ("Take" if wd[i] == "take" else "Lean", num(tr[1]), num(tr[0])) if tr and tr[0] >= 30 else ""
+        if not said:
+            continue                                 # a record alone is not a reason
         t = " and ".join(x[0] for x in said)
-        text = ((t[0].upper() + t[1:] + ". ") if t else "") + tail
-        if text.strip():
-            out[i] = text.strip()
+        out[i] = (t[0].upper() + t[1:] + ". " + tail).strip()
     return out
 
 
@@ -543,7 +615,7 @@ def main():
     # 3. tonight, worded from everything learned so far
     out = {"at": now.strftime("%Y-%m-%dT%H:%MZ"), "nights": S["nights"], "through": S.get("last"), "games": {}}
     n = {"take": 0, "lean": 0, "pass": 0}
-    if len(N) and S["cuts"]["take"] is not None:
+    if len(N) and S["cuts"]["lean"]:
         T = N[pd.to_datetime(N.tip, utc=True) > now].reset_index(drop=True)
         if len(T):
             W, B, _ = word(S, T)

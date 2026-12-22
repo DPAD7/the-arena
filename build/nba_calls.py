@@ -706,6 +706,11 @@ def loop_keep(R, out, cards, tonight, owner, mlx):
         for side in ("away", "home"):
             for pl in (cards[gid].get("players") or {}).get(side, []):
                 pid = str(pl["id"])
+                # a man is scored in one game (owner); his club plays again inside the three days, on the other
+                # side of the card, and that card must not name his side (Dec 22, 2026: a home man's reason
+                # named the visitors as his club)
+                if pid in who and owner.get(pid) != gid:
+                    continue
                 who[pid] = (pl.get("name") or "", side)
                 for k in S:
                     for v, s in ((pl.get("dk") or {}).get(k) or {}).items():

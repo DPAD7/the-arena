@@ -1661,18 +1661,24 @@
      READ) is left alone. */
   var heavy = function (x) { var n = parseInt(String((x && x.o) || "").replace("\u2212", "-"), 10); return !!x && (x.c === "take" || x.c === "lean" || x.c === "pass") && !isNaN(n) && n <= -300; };
   /* the rest of the price's words, beside a TAKE or a LEAN only (Dec 22,
-     2026): FAVORITE -299 to -201, SHORT FAVORITE -200 to -101, LONG SHOT
-     +201 and up; nothing from even money to +200. Context, never the call:
+     2026): FAVORITE -299 to -201, SHORT FAVORITE -200 to -101, SHORT PLUS
+     even money to +200, MID PLUS +201 to +500, LONG SHOT +501 and up: the loop's own groups under
+     the names his analysis page gives them (a LEAN at +150 wore no label). Context, never the call:
      the word is made first and the price only names where it sits. */
   var priceWord = function (x) {
     var n = parseInt(String((x && x.o) || "").replace("\u2212", "-"), 10);
     if (!x || isNaN(n) || (x.c !== "take" && x.c !== "lean")) return "";
-    return n <= -300 ? "HEAVY" : n <= -201 ? "FAVORITE" : n < 100 ? "SHORT FAVORITE" : n > 200 ? "LONG SHOT" : "";
+    return n <= -300 ? "HEAVY" : n <= -201 ? "FAVORITE" : n < 100 ? "SHORT FAVORITE" : n <= 200 ? "SHORT PLUS" : n <= 500 ? "MID PLUS" : "LONG SHOT";
   };
+  /* each price group's own color, one map for every place a group is drawn: the analysis page's group
+     tags (Favorites, Short plus, Mid plus, Long shots) and HEAVY's orange of Dec 16-19 (styles: .gpg--) */
+  var PWC = { "HEAVY": "heavy", "FAVORITE": "fav", "SHORT FAVORITE": "fav", "SHORT PLUS": "splus", "MID PLUS": "mplus", "LONG SHOT": "long" };
   /* the call under a price, one drawing for every sport and every cell */
   var callChip = function (x, tap) {
     var hv = heavy(x), pw = hv ? "HEAVY" : priceWord(x);
-    return '<i class="gptw gptw--' + x.c + (hv ? " gptw--hv" : pw ? " gptw--pw" + (pw.length > 9 ? " gptw--pw2" : "") : "") + '"' + (tap || "") + ">" + (pw ? pw + " \u00b7 " : "") + TKW[x.c] + "</i>";
+    /* the group in its own color at the left of the chip, the word in the call's color at the right */
+    return '<i class="gptw gptw--' + x.c + (pw ? " gptw--g gptw--pw" + (pw.length > 9 ? " gptw--pw2" : "") : "") + '"' + (tap || "") + ">" +
+      (pw ? '<b class="gpg gpg--' + PWC[pw] + '">' + pw + "</b><b class=\"gpw\">" + TKW[x.c] + "</b>" : TKW[x.c]) + "</i>";
   };
   /* ---- the ticket page: one design, every sport ----
      The two sides with their moneylines on top, each price with its call
@@ -1859,22 +1865,37 @@
          ticket.py's "rsn"): a sentence or two for the man and the rungs it
          stands under, at the head of the tab it belongs to; the men change with the card,
          so it changes with them. A PASS says nothing. */
-      var RS = (E && E.rsn) || {};
+      /* off the page since Dec 22, 2026 ("it's not saying much now"): the reasons are still made and
+         kept in ticket.json, and come back here only on his word */
+      var RSN_ON = false;
+      var RS = (RSN_ON && E && E.rsn) || {};
       root.querySelectorAll(".tkx .tpane").forEach(function (pane) {
         var seen = {}, order = [];
         pane.querySelectorAll("button.price[data-oid]").forEach(function (b) {
           var t = RS[b.dataset.oid], x = byOid[b.dataset.oid];
           if (!t || !x || (x.c !== "take" && x.c !== "lean")) return;
           var leg = String(b.dataset.leg || ""), m = /^(.*?)\s+(\d+\+)\s+(.*)$/.exec(leg);
-          var k = x.c + "|" + priceWord(x) + "|" + (m ? m[1] + "|" + m[3] : leg) + "|" + t;
-          if (!seen[k]) { seen[k] = { c: x.c, pw: priceWord(x), who: m ? m[1] : leg, what: m ? m[3] : "", n: [], t: t }; order.push(k); }
-          if (m) seen[k].n.push(m[2]);
+          /* one rung, one reason: two rungs never share a title (Dec 22, 2026: "ROBINSON 15+ 16+ PTS+AST") */
+          var k = b.dataset.oid;
+          if (seen[k]) return;
+          seen[k] = { c: x.c, pw: priceWord(x), who: m ? m[1] : leg.replace(/\s+(POINTS|REBOUNDS|ASSISTS|THREE POINTERS|THREES) H2H$/, ""), leg: leg, o: x.o, t: t, oid: k }; order.push(k);
+          /* its word is the way to its reason */
+          var chipEl = b.parentNode.querySelector(".gptw");
+          if (chipEl) chipEl.dataset.rs = k;
         });
-        /* at the head of the tab, so it is read before the ladder is scrolled */
-        order.reverse().forEach(function (k) {
+        /* one a man: the rung he tapped, else his TAKE, else his first LEAN; at the head of the
+           tab, so it is read before the ladder is scrolled */
+        var mine = {}, pick = [];
+        order.forEach(function (k) {
+          var r = seen[k], cur = mine[r.who];
+          if (!cur || st.rs === k || (cur.oid !== st.rs && cur.c !== "take" && r.c === "take")) mine[r.who] = r;
+        });
+        order.forEach(function (k) { if (mine[seen[k].who] === seen[k]) pick.push(k); });
+        pick.reverse().forEach(function (k) {
           var r = seen[k];
           pane.insertAdjacentHTML("afterbegin", '<div class="gpbox gprsn"><div class="gpchd"><b class="gpc gpc--' + r.c + '">' + TKW[r.c] + "</b>" +
-            (r.pw ? '<b class="gpc gpc--heavy">' + r.pw + "</b>" : "") + "<span>" + esc((r.who + " " + r.n.join(" ") + " " + r.what).replace(/\s+/g, " ").trim().toUpperCase()) + "</span></div>" +
+            (r.pw ? '<b class="gpc gpg gpg--' + PWC[r.pw] + '">' + r.pw + "</b>" : "") + "<span>" + esc(r.leg.replace(/\s+/g, " ").trim().toUpperCase()) + "</span>" +
+            (r.o ? '<em class="gprpx">' + esc(shortOdds(r.o)) + "</em>" : "") + "</div>" +
             '<div class="gpnote">' + esc(r.t) + "</div></div>");
         });
       });
@@ -2009,6 +2030,8 @@
         }
         var sd = e.target.closest(".gpside");
         if (sd) { st.ml = st.ml === sd.dataset.side ? null : sd.dataset.side; keep(); root._draw(); return; }
+        var rs = e.target.closest(".gptw[data-rs]");
+        if (rs) { st.rs = st.rs === rs.dataset.rs ? null : rs.dataset.rs; keep(); root._draw(); return; }
         var tdw = e.target.closest("[data-tdwhy]");
         if (tdw) { st.tdwhy = st.tdwhy === tdw.dataset.tdwhy ? null : tdw.dataset.tdwhy; keep(); root._draw(); return; }
         var f = e.target.closest("img.gpface");

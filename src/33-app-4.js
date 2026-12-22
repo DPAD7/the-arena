@@ -1445,7 +1445,29 @@
       m += row(btn([a.odds, a.sel], nbLast(L) + " " + what + " H2H", null, x != null && y != null ? x > y : null), lab(what, NBVS),
                btn([b.odds, b.sel], nbLast(R) + " " + what + " H2H", null, x != null && y != null ? y > x : null));
     });
-    if (m) panes.push(["H2H", '<div class="mkt">' + faces + m + "</div>"]);
+    /* and every other pair the book posts in this game, under its own two names, so the tab is there
+       whichever two men the card shows (Dec 22, 2026: the tab was drawn only when the two faces up had
+       a head to head with each other, and a game with H2H prices showed no H2H tab) */
+    var all = {}, oth = {}, ord = [];
+    nbList(card, "l").forEach(function (p) { all[p.id] = [p, 0]; });
+    nbList(card, "r").forEach(function (p) { all[p.id] = [p, 1]; });
+    Object.keys(by).forEach(function (id) {
+      var g = by[id].filter(function (h) { return all[h.pid]; });
+      var a = g.filter(function (h) { return all[h.pid][1] === 0; })[0], b = g.filter(function (h) { return all[h.pid][1] === 1; })[0];
+      if (!a || !b) { a = g[0]; b = g[1]; }
+      if (!a || !b || /Spread/i.test(a.type) || (L && R && a.pid === L.id && b.pid === R.id)) return;
+      var A = all[a.pid][0], B = all[b.pid][0], pk = a.pid + "|" + b.pid;
+      if (!oth[pk]) { oth[pk] = { A: A, B: B, m: "" }; ord.push(pk); }
+      var what = a.type.replace(/^Most /, "").replace(/ H2H.*$/, "").toUpperCase(), k = H2HK[what];
+      var x = k ? nbGot(card, A, k) : null, y = k ? nbGot(card, B, k) : null;
+      oth[pk].m += row(btn([a.odds, a.sel], nbLast(A) + " " + what + " H2H", null, x != null && y != null ? x > y : null), lab(what, NBVS),
+                       btn([b.odds, b.sel], nbLast(B) + " " + what + " H2H", null, x != null && y != null ? y > x : null));
+    });
+    var om = ord.map(function (pk) {
+      var o = oth[pk];
+      return head(nbThumb(o.A, 30, "nbmface") + ln(o.A), ln(o.B) + nbThumb(o.B, 30, "nbmface")) + o.m;
+    }).join("");
+    if (m || om) panes.push(["H2H", '<div class="mkt">' + (m ? faces + m : "") + om + "</div>"]);
     /* a ladder, three rungs around his own average */
     var ladder = function (k, icon) {
       var A = nbRungs(L, k), B = nbRungs(R, k), out = "";
