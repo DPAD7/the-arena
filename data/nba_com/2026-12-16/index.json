@@ -1,0 +1,1118 @@
+{
+ "day": "2026-12-16",
+ "runs": [
+  {
+   "at": "2026-12-22T23:18Z",
+   "from": "github",
+   "said": {
+    "WAS@BOS": "whole",
+    "LAC@CHA": "whole",
+    "PHX@DET": "whole",
+    "GSW@IND": "whole",
+    "CLE@ORL": "whole",
+    "DAL@BKN": "whole",
+    "SAS@TOR": "partial (empty: tracking)",
+    "UTA@CHI": "whole",
+    "MIA@MEM": "whole",
+    "NYK@NOP": "whole",
+    "SAC@OKC": "whole",
+    "MIL@HOU": "whole",
+    "LAL@MIN": "whole"
+   },
+   "reads": [
+    {
+     "what": "WAS@BOS traditional box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 710510
+    },
+    {
+     "what": "WAS@BOS advanced box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 713335
+    },
+    {
+     "what": "WAS@BOS misc box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 704660
+    },
+    {
+     "what": "WAS@BOS scoring box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 711273
+    },
+    {
+     "what": "WAS@BOS usage box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 713728
+    },
+    {
+     "what": "WAS@BOS fourfactors box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 705426
+    },
+    {
+     "what": "WAS@BOS tracking box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 713273
+    },
+    {
+     "what": "WAS@BOS hustle box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 703695
+    },
+    {
+     "what": "WAS@BOS defense box",
+     "status": 200,
+     "secs": 2.9,
+     "bytes": 702695
+    },
+    {
+     "what": "WAS@BOS matchups box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 854639
+    },
+    {
+     "what": "WAS@BOS play-by-play",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 464773
+    },
+    {
+     "what": "WAS@BOS cdn box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 40107
+    },
+    {
+     "what": "WAS@BOS blueprint pregame",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 334336
+    },
+    {
+     "what": "WAS@BOS blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 491387
+    },
+    {
+     "what": "LAC@CHA traditional box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 661384
+    },
+    {
+     "what": "LAC@CHA advanced box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 664089
+    },
+    {
+     "what": "LAC@CHA misc box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 655734
+    },
+    {
+     "what": "LAC@CHA scoring box",
+     "status": 200,
+     "secs": 6.5,
+     "bytes": 656716
+    },
+    {
+     "what": "LAC@CHA usage box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 664388
+    },
+    {
+     "what": "LAC@CHA fourfactors box",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 656603
+    },
+    {
+     "what": "LAC@CHA tracking box",
+     "status": 200,
+     "secs": 2.7,
+     "bytes": 663852
+    },
+    {
+     "what": "LAC@CHA hustle box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 656780
+    },
+    {
+     "what": "LAC@CHA defense box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 656258
+    },
+    {
+     "what": "LAC@CHA matchups box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 840195
+    },
+    {
+     "what": "LAC@CHA play-by-play",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 379946
+    },
+    {
+     "what": "LAC@CHA cdn box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 41195
+    },
+    {
+     "what": "LAC@CHA blueprint pregame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 331905
+    },
+    {
+     "what": "LAC@CHA blueprint postgame",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 481414
+    },
+    {
+     "what": "PHX@DET traditional box",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 682926
+    },
+    {
+     "what": "PHX@DET advanced box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 685275
+    },
+    {
+     "what": "PHX@DET misc box",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 677733
+    },
+    {
+     "what": "PHX@DET scoring box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 683341
+    },
+    {
+     "what": "PHX@DET usage box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 685499
+    },
+    {
+     "what": "PHX@DET fourfactors box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 678510
+    },
+    {
+     "what": "PHX@DET tracking box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 684993
+    },
+    {
+     "what": "PHX@DET hustle box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 678468
+    },
+    {
+     "what": "PHX@DET defense box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 679058
+    },
+    {
+     "what": "PHX@DET matchups box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 833862
+    },
+    {
+     "what": "PHX@DET play-by-play",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 410177
+    },
+    {
+     "what": "PHX@DET cdn box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 40319
+    },
+    {
+     "what": "PHX@DET blueprint pregame",
+     "status": 200,
+     "secs": 1.6,
+     "bytes": 333728
+    },
+    {
+     "what": "PHX@DET blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 496199
+    },
+    {
+     "what": "GSW@IND traditional box",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 676502
+    },
+    {
+     "what": "GSW@IND advanced box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 679417
+    },
+    {
+     "what": "GSW@IND misc box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 670877
+    },
+    {
+     "what": "GSW@IND scoring box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 677174
+    },
+    {
+     "what": "GSW@IND usage box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 679588
+    },
+    {
+     "what": "GSW@IND fourfactors box",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 671760
+    },
+    {
+     "what": "GSW@IND tracking box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 678977
+    },
+    {
+     "what": "GSW@IND hustle box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 672478
+    },
+    {
+     "what": "GSW@IND defense box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 671961
+    },
+    {
+     "what": "GSW@IND matchups box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 887655
+    },
+    {
+     "what": "GSW@IND play-by-play",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 408256
+    },
+    {
+     "what": "GSW@IND cdn box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 40259
+    },
+    {
+     "what": "GSW@IND blueprint pregame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 335622
+    },
+    {
+     "what": "GSW@IND blueprint postgame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 489121
+    },
+    {
+     "what": "CLE@ORL traditional box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 684646
+    },
+    {
+     "what": "CLE@ORL advanced box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 687408
+    },
+    {
+     "what": "CLE@ORL misc box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 679136
+    },
+    {
+     "what": "CLE@ORL scoring box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 685275
+    },
+    {
+     "what": "CLE@ORL usage box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 687547
+    },
+    {
+     "what": "CLE@ORL fourfactors box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 680065
+    },
+    {
+     "what": "CLE@ORL tracking box",
+     "status": 200,
+     "secs": 1.8,
+     "bytes": 686977
+    },
+    {
+     "what": "CLE@ORL hustle box",
+     "status": 200,
+     "secs": 2.8,
+     "bytes": 680661
+    },
+    {
+     "what": "CLE@ORL defense box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 681197
+    },
+    {
+     "what": "CLE@ORL matchups box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 868833
+    },
+    {
+     "what": "CLE@ORL play-by-play",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 416648
+    },
+    {
+     "what": "CLE@ORL cdn box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 40248
+    },
+    {
+     "what": "CLE@ORL blueprint pregame",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 331354
+    },
+    {
+     "what": "CLE@ORL blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 493806
+    },
+    {
+     "what": "DAL@BKN traditional box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 678688
+    },
+    {
+     "what": "DAL@BKN advanced box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 681044
+    },
+    {
+     "what": "DAL@BKN misc box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 673348
+    },
+    {
+     "what": "DAL@BKN scoring box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 679211
+    },
+    {
+     "what": "DAL@BKN usage box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 681382
+    },
+    {
+     "what": "DAL@BKN fourfactors box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 674069
+    },
+    {
+     "what": "DAL@BKN tracking box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 680902
+    },
+    {
+     "what": "DAL@BKN hustle box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 673596
+    },
+    {
+     "what": "DAL@BKN defense box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 673141
+    },
+    {
+     "what": "DAL@BKN matchups box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 820614
+    },
+    {
+     "what": "DAL@BKN play-by-play",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 413779
+    },
+    {
+     "what": "DAL@BKN cdn box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 41421
+    },
+    {
+     "what": "DAL@BKN blueprint pregame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 333766
+    },
+    {
+     "what": "DAL@BKN blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 478647
+    },
+    {
+     "what": "SAS@TOR traditional box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 682916
+    },
+    {
+     "what": "SAS@TOR advanced box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 685237
+    },
+    {
+     "what": "SAS@TOR misc box",
+     "status": 200,
+     "secs": 2.2,
+     "bytes": 677708
+    },
+    {
+     "what": "SAS@TOR scoring box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 683266
+    },
+    {
+     "what": "SAS@TOR usage box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 685476
+    },
+    {
+     "what": "SAS@TOR fourfactors box",
+     "status": 200,
+     "secs": 1.8,
+     "bytes": 678492
+    },
+    {
+     "what": "SAS@TOR tracking box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 665406
+    },
+    {
+     "what": "SAS@TOR tracking box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 665406
+    },
+    {
+     "what": "SAS@TOR tracking box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 665406
+    },
+    {
+     "what": "SAS@TOR hustle box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 678422
+    },
+    {
+     "what": "SAS@TOR defense box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 679012
+    },
+    {
+     "what": "SAS@TOR matchups box",
+     "status": 200,
+     "secs": 2.0,
+     "bytes": 843272
+    },
+    {
+     "what": "SAS@TOR play-by-play",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 430458
+    },
+    {
+     "what": "SAS@TOR cdn box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 39557
+    },
+    {
+     "what": "UTA@CHI traditional box",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 699032
+    },
+    {
+     "what": "UTA@CHI advanced box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 702027
+    },
+    {
+     "what": "UTA@CHI misc box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 693381
+    },
+    {
+     "what": "UTA@CHI scoring box",
+     "status": 200,
+     "secs": 2.0,
+     "bytes": 699676
+    },
+    {
+     "what": "UTA@CHI usage box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 702184
+    },
+    {
+     "what": "UTA@CHI fourfactors box",
+     "status": 200,
+     "secs": 2.8,
+     "bytes": 694326
+    },
+    {
+     "what": "UTA@CHI tracking box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 701519
+    },
+    {
+     "what": "UTA@CHI hustle box",
+     "status": 200,
+     "secs": 1.6,
+     "bytes": 696629
+    },
+    {
+     "what": "UTA@CHI defense box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 695552
+    },
+    {
+     "what": "UTA@CHI matchups box",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 907152
+    },
+    {
+     "what": "UTA@CHI play-by-play",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 438012
+    },
+    {
+     "what": "UTA@CHI cdn box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 41166
+    },
+    {
+     "what": "UTA@CHI blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 328145
+    },
+    {
+     "what": "UTA@CHI blueprint postgame",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 497113
+    },
+    {
+     "what": "MIA@MEM traditional box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 695558
+    },
+    {
+     "what": "MIA@MEM advanced box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 698172
+    },
+    {
+     "what": "MIA@MEM misc box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 689937
+    },
+    {
+     "what": "MIA@MEM scoring box",
+     "status": 200,
+     "secs": 1.6,
+     "bytes": 696082
+    },
+    {
+     "what": "MIA@MEM usage box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 698536
+    },
+    {
+     "what": "MIA@MEM fourfactors box",
+     "status": 200,
+     "secs": 1.8,
+     "bytes": 690728
+    },
+    {
+     "what": "MIA@MEM tracking box",
+     "status": 200,
+     "secs": 2.1,
+     "bytes": 698061
+    },
+    {
+     "what": "MIA@MEM hustle box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 689804
+    },
+    {
+     "what": "MIA@MEM defense box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 688823
+    },
+    {
+     "what": "MIA@MEM matchups box",
+     "status": 200,
+     "secs": 1.6,
+     "bytes": 846945
+    },
+    {
+     "what": "MIA@MEM play-by-play",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 412895
+    },
+    {
+     "what": "MIA@MEM cdn box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 40256
+    },
+    {
+     "what": "MIA@MEM blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 331971
+    },
+    {
+     "what": "MIA@MEM blueprint postgame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 500592
+    },
+    {
+     "what": "NYK@NOP traditional box",
+     "status": 200,
+     "secs": 1.9,
+     "bytes": 685618
+    },
+    {
+     "what": "NYK@NOP advanced box",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 687955
+    },
+    {
+     "what": "NYK@NOP misc box",
+     "status": 200,
+     "secs": 2.8,
+     "bytes": 680239
+    },
+    {
+     "what": "NYK@NOP scoring box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 686067
+    },
+    {
+     "what": "NYK@NOP usage box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 688270
+    },
+    {
+     "what": "NYK@NOP fourfactors box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 680999
+    },
+    {
+     "what": "NYK@NOP tracking box",
+     "status": 200,
+     "secs": 2.0,
+     "bytes": 687797
+    },
+    {
+     "what": "NYK@NOP hustle box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 679971
+    },
+    {
+     "what": "NYK@NOP defense box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 680050
+    },
+    {
+     "what": "NYK@NOP matchups box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 822239
+    },
+    {
+     "what": "NYK@NOP play-by-play",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 405771
+    },
+    {
+     "what": "NYK@NOP cdn box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 40290
+    },
+    {
+     "what": "NYK@NOP blueprint pregame",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 334136
+    },
+    {
+     "what": "NYK@NOP blueprint postgame",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 496378
+    },
+    {
+     "what": "SAC@OKC traditional box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 711829
+    },
+    {
+     "what": "SAC@OKC advanced box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 714596
+    },
+    {
+     "what": "SAC@OKC misc box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 706219
+    },
+    {
+     "what": "SAC@OKC scoring box",
+     "status": 200,
+     "secs": 1.6,
+     "bytes": 712430
+    },
+    {
+     "what": "SAC@OKC usage box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 714806
+    },
+    {
+     "what": "SAC@OKC fourfactors box",
+     "status": 200,
+     "secs": 2.1,
+     "bytes": 707045
+    },
+    {
+     "what": "SAC@OKC tracking box",
+     "status": 200,
+     "secs": 3.2,
+     "bytes": 714308
+    },
+    {
+     "what": "SAC@OKC hustle box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 708365
+    },
+    {
+     "what": "SAC@OKC defense box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 707798
+    },
+    {
+     "what": "SAC@OKC matchups box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 891525
+    },
+    {
+     "what": "SAC@OKC play-by-play",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 426771
+    },
+    {
+     "what": "SAC@OKC cdn box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 40371
+    },
+    {
+     "what": "SAC@OKC blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 334700
+    },
+    {
+     "what": "SAC@OKC blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 511582
+    },
+    {
+     "what": "MIL@HOU traditional box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 707873
+    },
+    {
+     "what": "MIL@HOU advanced box",
+     "status": 200,
+     "secs": 1.9,
+     "bytes": 710489
+    },
+    {
+     "what": "MIL@HOU misc box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 702503
+    },
+    {
+     "what": "MIL@HOU scoring box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 708438
+    },
+    {
+     "what": "MIL@HOU usage box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 710776
+    },
+    {
+     "what": "MIL@HOU fourfactors box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 703393
+    },
+    {
+     "what": "MIL@HOU tracking box",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 710065
+    },
+    {
+     "what": "MIL@HOU hustle box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 704992
+    },
+    {
+     "what": "MIL@HOU defense box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 704456
+    },
+    {
+     "what": "MIL@HOU matchups box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 893506
+    },
+    {
+     "what": "MIL@HOU play-by-play",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 422298
+    },
+    {
+     "what": "MIL@HOU cdn box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 40187
+    },
+    {
+     "what": "MIL@HOU blueprint pregame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 332360
+    },
+    {
+     "what": "MIL@HOU blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 513539
+    },
+    {
+     "what": "LAL@MIN traditional box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 686286
+    },
+    {
+     "what": "LAL@MIN advanced box",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 688740
+    },
+    {
+     "what": "LAL@MIN misc box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 680840
+    },
+    {
+     "what": "LAL@MIN scoring box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 686837
+    },
+    {
+     "what": "LAL@MIN usage box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 689064
+    },
+    {
+     "what": "LAL@MIN fourfactors box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 681574
+    },
+    {
+     "what": "LAL@MIN tracking box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 688650
+    },
+    {
+     "what": "LAL@MIN hustle box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 680073
+    },
+    {
+     "what": "LAL@MIN defense box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 679120
+    },
+    {
+     "what": "LAL@MIN matchups box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 811607
+    },
+    {
+     "what": "LAL@MIN play-by-play",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 400863
+    },
+    {
+     "what": "LAL@MIN cdn box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 40290
+    },
+    {
+     "what": "LAL@MIN blueprint pregame",
+     "status": 200,
+     "secs": 7.0,
+     "bytes": 333186
+    },
+    {
+     "what": "LAL@MIN blueprint postgame",
+     "status": 200,
+     "secs": 6.6,
+     "bytes": 493407
+    }
+   ]
+  }
+ ]
+}

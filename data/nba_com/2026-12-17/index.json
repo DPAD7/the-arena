@@ -1,0 +1,268 @@
+{
+ "day": "2026-12-17",
+ "runs": [
+  {
+   "at": "2026-12-22T23:19Z",
+   "from": "github",
+   "said": {
+    "POR@IND": "whole",
+    "DAL@PHI": "whole",
+    "ATL@DEN": "whole"
+   },
+   "reads": [
+    {
+     "what": "POR@IND traditional box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 694083
+    },
+    {
+     "what": "POR@IND advanced box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 696576
+    },
+    {
+     "what": "POR@IND misc box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 688484
+    },
+    {
+     "what": "POR@IND scoring box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 694577
+    },
+    {
+     "what": "POR@IND usage box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 696979
+    },
+    {
+     "what": "POR@IND fourfactors box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 689187
+    },
+    {
+     "what": "POR@IND tracking box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 696567
+    },
+    {
+     "what": "POR@IND hustle box",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 687303
+    },
+    {
+     "what": "POR@IND defense box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 687403
+    },
+    {
+     "what": "POR@IND matchups box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 821450
+    },
+    {
+     "what": "POR@IND play-by-play",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 423773
+    },
+    {
+     "what": "POR@IND cdn box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 39253
+    },
+    {
+     "what": "POR@IND blueprint pregame",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 336150
+    },
+    {
+     "what": "POR@IND blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 498656
+    },
+    {
+     "what": "DAL@PHI traditional box",
+     "status": 200,
+     "secs": 1.9,
+     "bytes": 641432
+    },
+    {
+     "what": "DAL@PHI advanced box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 643701
+    },
+    {
+     "what": "DAL@PHI misc box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 636238
+    },
+    {
+     "what": "DAL@PHI scoring box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 641832
+    },
+    {
+     "what": "DAL@PHI usage box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 643934
+    },
+    {
+     "what": "DAL@PHI fourfactors box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 636989
+    },
+    {
+     "what": "DAL@PHI tracking box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 643509
+    },
+    {
+     "what": "DAL@PHI hustle box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 637450
+    },
+    {
+     "what": "DAL@PHI defense box",
+     "status": 200,
+     "secs": 7.9,
+     "bytes": 636445
+    },
+    {
+     "what": "DAL@PHI matchups box",
+     "status": 200,
+     "secs": 7.7,
+     "bytes": 798794
+    },
+    {
+     "what": "DAL@PHI play-by-play",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 392054
+    },
+    {
+     "what": "DAL@PHI cdn box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 40476
+    },
+    {
+     "what": "DAL@PHI blueprint pregame",
+     "status": 200,
+     "secs": 3.3,
+     "bytes": 334120
+    },
+    {
+     "what": "DAL@PHI blueprint postgame",
+     "status": 200,
+     "secs": 6.0,
+     "bytes": 452035
+    },
+    {
+     "what": "ATL@DEN traditional box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 709111
+    },
+    {
+     "what": "ATL@DEN advanced box",
+     "status": 200,
+     "secs": 1.8,
+     "bytes": 711380
+    },
+    {
+     "what": "ATL@DEN misc box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 703781
+    },
+    {
+     "what": "ATL@DEN scoring box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 709617
+    },
+    {
+     "what": "ATL@DEN usage box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 711757
+    },
+    {
+     "what": "ATL@DEN fourfactors box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 704480
+    },
+    {
+     "what": "ATL@DEN tracking box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 711304
+    },
+    {
+     "what": "ATL@DEN hustle box",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 702333
+    },
+    {
+     "what": "ATL@DEN defense box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 701943
+    },
+    {
+     "what": "ATL@DEN matchups box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 828630
+    },
+    {
+     "what": "ATL@DEN play-by-play",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 416948
+    },
+    {
+     "what": "ATL@DEN cdn box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 41264
+    },
+    {
+     "what": "ATL@DEN blueprint pregame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 335816
+    },
+    {
+     "what": "ATL@DEN blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 510407
+    }
+   ]
+  }
+ ]
+}
