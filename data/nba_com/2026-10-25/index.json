@@ -579,6 +579,129 @@
      "bytes": 31941
     }
    ]
+  },
+  {
+   "at": "2026-12-22T22:23Z",
+   "from": "github",
+   "said": {
+    "LAL@UTA": "blueprint +1",
+    "IND@BKN": "blueprint +1",
+    "ORL@NYK": "blueprint +1",
+    "TOR@MIN": "blueprint +1",
+    "LAC@OKC": "blueprint +1",
+    "DET@PHI": "blueprint +1",
+    "MEM@SAC": "partial (empty: fourfactors)"
+   },
+   "reads": [
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 7765195
+    },
+    {
+     "what": "LAL@UTA blueprint pregame",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 300945
+    },
+    {
+     "what": "LAL@UTA blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 462135
+    },
+    {
+     "what": "IND@BKN blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "IND@BKN blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 462435
+    },
+    {
+     "what": "ORL@NYK blueprint pregame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 300945
+    },
+    {
+     "what": "ORL@NYK blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 465705
+    },
+    {
+     "what": "TOR@MIN blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "TOR@MIN blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 455661
+    },
+    {
+     "what": "LAC@OKC blueprint pregame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 300945
+    },
+    {
+     "what": "LAC@OKC blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 459406
+    },
+    {
+     "what": "DET@PHI blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "DET@PHI blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 468015
+    },
+    {
+     "what": "MEM@SAC fourfactors box",
+     "status": 503,
+     "secs": 10.2,
+     "bytes": 4652
+    },
+    {
+     "what": "MEM@SAC fourfactors box",
+     "status": 503,
+     "secs": 10.5,
+     "bytes": 4652
+    },
+    {
+     "what": "MEM@SAC fourfactors box",
+     "status": 503,
+     "secs": 10.8,
+     "bytes": 4652
+    },
+    {
+     "what": "MEM@SAC fourfactors box",
+     "status": 503,
+     "secs": 0.2,
+     "bytes": 4652
+    },
+    {
+     "what": "MEM@SAC fourfactors box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 667055
+    }
+   ]
   }
  ]
 }
