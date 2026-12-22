@@ -111,6 +111,48 @@ def implied(o):
     return -n / (-n + 100.0) if n < 0 else 100.0 / (n + 100)
 
 
+def worth(rows):
+    """The worth-the-price read beside each call (Dec 22, 2026), kept and never
+       drawn: one entry per row, in the rows' order,
+
+         [implied, gap]           a price with no other side on the board
+         [implied, gap, no-vig]   a price whose other side is here too (the
+                                  moneyline, a head to head)
+         None                     no price or no model number
+
+       implied is the chance the DraftKings price itself asks for; no-vig is
+       that with the book's cut taken out, which only two sides can give; gap
+       is the model's percent minus the no-vig number where there is one, the
+       implied one where there is not. It is frozen at the tip with the call.
+       The words do not read it: will it win stays the rule."""
+    imp = [implied(r[3]) for r in rows]
+    mate = {}
+    ml = [i for i, r in enumerate(rows) if r[0] == "ML"]
+    if len(ml) == 2:
+        mate[ml[0]], mate[ml[1]] = ml[1], ml[0]
+    seen = {}
+    for i, r in enumerate(rows):
+        if r[0].startswith("H2H ") and len(r) > 8 and "|" in str(r[8]):
+            a, b = str(r[8]).split("|", 1)
+            j = seen.get((r[0], b, a))
+            if j is None:
+                seen[(r[0], a, b)] = i
+            else:
+                mate[i], mate[j] = j, i
+    out = []
+    for i, r in enumerate(rows):
+        if imp[i] is None or r[6] is None:
+            out.append(None)
+            continue
+        j = mate.get(i)
+        if j is not None and imp[j] is not None:
+            nv = 100 * imp[i] / (imp[i] + imp[j])
+            out.append([round(100 * imp[i], 1), round(r[6] - nv, 1), round(nv, 1)])
+        else:
+            out.append([round(100 * imp[i], 1), round(r[6] - 100 * imp[i], 1)])
+    return out
+
+
 def odds(slot):
     if not slot or not slot[0]:
         return None, ""
@@ -717,6 +759,10 @@ def main():
                 e.pop(k, None)
         if not e or T(e["kick"]) < NOW - dt.timedelta(days=KEEP_DAYS):
             continue
+        # the worth-the-price read rides with the call and freezes with it; a
+        # game frozen before Dec 22, 2026 gets it once, from its frozen rows
+        if e["sp"] == "nba" and (e is not o or len(e.get("px") or ()) != len(e["rows"])):
+            e["px"] = worth(e["rows"])
         out[gid] = e
     spots(out)
     # ranks within each sport: NFL keeps its read's rank; the rest by the model %

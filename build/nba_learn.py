@@ -22,6 +22,15 @@
       h2h_<stat>, tog, dd, td. A push or a man who did not play is not a
       call's result and is left out.
 
+      "g" is the worth-the-price record (Dec 22, 2026): the same rows by
+      the gap between the model's percent and what the DraftKings price
+      asks for (site/ticket.json "px", written by build/ticket.py worth()),
+      in five-point bands from -30 to 30, split by his window: "in" is a
+      price of -200 or better, "out" is a heavier favorite. Each band is
+      [W, L, units], the units being one staked on every row at its price.
+      It is kept to learn whether a gap wins more or pays more. No word
+      reads it.
+
    2. The lines. For each of the seven ladders (the markets whose word is a
       cut on the model's number), from the nights the model's number has
       been on the ticket (FIRST on):
@@ -97,6 +106,19 @@ def night_of(e):
     return e.get("night") or (dt.datetime.fromisoformat(e["kick"].replace("Z", "+00:00")) - dt.timedelta(hours=10)).strftime("%Y-%m-%d")
 
 
+def pay(o):
+    """what one unit wins at an American price"""
+    try:
+        n = int(str(o).replace("\u2212", "-").replace("+", ""))
+    except (TypeError, ValueError):
+        return None
+    return None if n == 0 else (n / 100.0 if n > 0 else 100.0 / -n)
+
+
+def gap_band(g):
+    return str(int(min(max(g, -30), 30) // 5 * 5))
+
+
 def grade(T):
     """{night: its record} for every night on the ticket whose NBA games are all graded"""
     by = {}
@@ -109,7 +131,8 @@ def grade(T):
             continue
         M = {}
         for e in es:
-            for r in e["rows"]:
+            px = e.get("px") or []
+            for n, r in enumerate(e["rows"]):
                 k = market(r[0])
                 if not k or r[5] not in ("take", "lean", "pass") or r[7] not in ("W", "L"):
                     continue
@@ -119,6 +142,11 @@ def grade(T):
                 if r[6] is not None:
                     b = str(int(min(max(r[6], 0), 99.9) // 5 * 5))
                     m["b"].setdefault(b, [0, 0])[i] += 1
+                x, w = (px[n] if n < len(px) else None), pay(r[3])
+                if x and w is not None:
+                    g = m.setdefault("g", {"in": {}, "out": {}})["in" if w >= 0.5 else "out"].setdefault(gap_band(x[1]), [0, 0, 0])
+                    g[i] += 1
+                    g[2] = round(g[2] + (w if i == 0 else -1), 2)
         if M:
             out[night] = {"night": night, "games": len(es), "m": M}
     return out
