@@ -448,7 +448,7 @@ FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "nb
         "alerts.py", "lineups.py", "qbwire.py", "anim_rebuild.py", "guard.py", "qb_search.py", "fav_index.py",
         "qb_clips.py", "ask_fold.py", "networks.py", "birthdays.py", "faces.py", "mirror.py", "face_frame.py",
         "records_mma.py", "ufc_records.py", "bfo_odds.py", "h2h_week.py", "nfl_reads.py",
-        "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_bp_prices.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "ticket.py", "log_reads.py", "covered.py")
+        "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_bp_prices.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "nba_learn.py", "ticket.py", "log_reads.py", "covered.py")
 # fav_index.py writes site/favindex.json, every club and rostered man for the
 # Add favorites sheet; it reads ESPN once a day and does nothing on the other
 # sweeps (Dec 19, 2026)
@@ -461,7 +461,11 @@ FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "nb
 # order as FULL.
 PREGAME = ("nba.py", "nba_final.py", "news.py", "wire.py", "depth.py", "starters.py", "dk_people.py", "fill_week.py", "nba_cards.py", "close_prices.py",
            "fill_fights.py", "dk_kicks.py", "dk_settle.py", "books.py", "alerts.py", "lineups.py", "guard.py", "h2h_week.py", "nfl_reads.py",
-           "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "ticket.py", "log_reads.py")
+           "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "nba_learn.py", "ticket.py", "log_reads.py")
+# nba_learn.py (Dec 22, 2026) grades the NBA calls the last ticket.py left
+# graded, keeps each finished night in data/nba_record/, and moves a market's
+# TAKE and LEAN lines where that record asks and the move held out of sample
+# (data/nba_lines.json); ticket.py, next, cuts its words there.
 # nba_news.py reads the NBA's game-day news first (the league's injury
 # report, ESPN, the DraftKings hub, theScore, NBA.com's starting fives) into
 # data/nba_news.json, which nba_reads.py and nba_props.py read (Dec 17, 2026);

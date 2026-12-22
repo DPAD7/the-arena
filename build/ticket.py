@@ -309,9 +309,21 @@ CALLED = ("pts", "reb", "ast", "tpm", "pr", "pa", "pra")
 CALLS = {}
 
 
-def word_q(q):
-    """the boosted model's own cut: 65%+ TAKE, 45%+ LEAN (shfacts round 10)"""
-    return "take" if q >= 65 else "lean" if q >= 45 else "pass"
+LINES = None
+
+
+def word_q(q, k=None):
+    """the boosted model's own cut: 65%+ TAKE, 45%+ LEAN (shfacts round 10),
+       or the market's own two lines where the board's graded calls have
+       moved them and the move held on nights it did not learn from
+       (build/nba_learn.py, data/nba_lines.json; a market with no TAKE
+       line stops at LEAN)"""
+    global LINES
+    if LINES is None:
+        LINES = load("data", "nba_lines.json").get("lines") or {}
+    ln = LINES.get(k) or {}
+    take, lean = ln.get("take", 65), ln.get("lean", 45)
+    return "take" if take is not None and q >= take else "lean" if q >= lean else "pass"
 
 
 def nba_props(gid, G):
@@ -337,7 +349,7 @@ def nba_props(gid, G):
                     p = NP.cal(p, (slot or [None])[0], k)       # the hit map at -200 to +200 (nba_props.py cal())
                     q = ((CALLS.get(pid) or {}).get(k) or {}).get(str(v))       # build/nba_calls.py: every rung, every price
                     if q is not None:
-                        rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, word_q(q), q) + [pid])
+                        rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, word_q(q, k), q) + [pid])
                         continue
                     rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, "pass" if k in CALLED else prop_call(p, (slot or [None])[0], k, int(v)),
                                     None if p is None else round(100 * p, 1)) + [pid])
