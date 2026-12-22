@@ -984,6 +984,126 @@
      "bytes": 40396
     }
    ]
+  },
+  {
+   "at": "2026-12-22T23:03Z",
+   "from": "github",
+   "said": {
+    "LAL@MEM": "whole",
+    "BOS@SAS": "blueprint +0",
+    "PHX@UTA": "blueprint +0",
+    "MIA@CLE": "whole",
+    "ORL@DET": "blueprint +0",
+    "ATL@NYK": "blueprint +0",
+    "DEN@TOR": "blueprint +0",
+    "NOP@POR": "blueprint +0",
+    "LAC@GSW": "blueprint +0",
+    "MIN@SAC": "partial (empty: fourfactors)"
+   },
+   "reads": [
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 7765195
+    },
+    {
+     "what": "LAL@MEM fourfactors box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 657563
+    },
+    {
+     "what": "LAL@MEM blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "LAL@MEM blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 455070
+    },
+    {
+     "what": "BOS@SAS blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "PHX@UTA blueprint pregame",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 300945
+    },
+    {
+     "what": "MIA@CLE fourfactors box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 658353
+    },
+    {
+     "what": "MIA@CLE blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "MIA@CLE blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 456287
+    },
+    {
+     "what": "ORL@DET blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 300945
+    },
+    {
+     "what": "ATL@NYK blueprint pregame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 300945
+    },
+    {
+     "what": "DEN@TOR blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 300945
+    },
+    {
+     "what": "NOP@POR blueprint pregame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 300945
+    },
+    {
+     "what": "LAC@GSW blueprint pregame",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 300945
+    },
+    {
+     "what": "MIN@SAC fourfactors box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 660368
+    },
+    {
+     "what": "MIN@SAC fourfactors box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 660368
+    },
+    {
+     "what": "MIN@SAC fourfactors box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 660368
+    }
+   ]
   }
  ]
 }

@@ -687,6 +687,57 @@
      "bytes": 41314
     }
    ]
+  },
+  {
+   "at": "2026-12-22T23:03Z",
+   "from": "github",
+   "said": {
+    "WAS@CHA": "kept",
+    "DEN@DET": "partial (empty: fourfactors)",
+    "OKC@BKN": "kept",
+    "LAL@HOU": "kept",
+    "BOS@DAL": "kept",
+    "SAS@MIL": "kept",
+    "NOP@SAC": "whole"
+   },
+   "reads": [
+    {
+     "what": "DEN@DET fourfactors box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 636357
+    },
+    {
+     "what": "DEN@DET fourfactors box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 636357
+    },
+    {
+     "what": "DEN@DET fourfactors box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 636357
+    },
+    {
+     "what": "NOP@SAC advanced box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 660640
+    },
+    {
+     "what": "NOP@SAC blueprint pregame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 332300
+    },
+    {
+     "what": "NOP@SAC blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 452331
+    }
+   ]
   }
  ]
 }
