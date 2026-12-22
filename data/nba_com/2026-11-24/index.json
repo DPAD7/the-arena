@@ -347,6 +347,83 @@
      "bytes": 40036
     }
    ]
+  },
+  {
+   "at": "2026-12-22T23:01Z",
+   "from": "github",
+   "said": {
+    "DET@ORL": "whole",
+    "BOS@WAS": "whole",
+    "DAL@DEN": "whole"
+   },
+   "reads": [
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 7765195
+    },
+    {
+     "what": "DET@ORL advanced box",
+     "status": 200,
+     "secs": 3.0,
+     "bytes": 641090
+    },
+    {
+     "what": "DET@ORL fourfactors box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 634394
+    },
+    {
+     "what": "DET@ORL blueprint pregame",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 300945
+    },
+    {
+     "what": "DET@ORL blueprint postgame",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 452620
+    },
+    {
+     "what": "BOS@WAS fourfactors box",
+     "status": 200,
+     "secs": 2.1,
+     "bytes": 691210
+    },
+    {
+     "what": "BOS@WAS blueprint pregame",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 300945
+    },
+    {
+     "what": "BOS@WAS blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 480170
+    },
+    {
+     "what": "DAL@DEN misc box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 679460
+    },
+    {
+     "what": "DAL@DEN blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "DAL@DEN blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 468563
+    }
+   ]
   }
  ]
 }

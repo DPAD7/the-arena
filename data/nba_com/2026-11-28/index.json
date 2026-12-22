@@ -511,6 +511,73 @@
      "bytes": 463822
     }
    ]
+  },
+  {
+   "at": "2026-12-22T23:03Z",
+   "from": "github",
+   "said": {
+    "ORL@WAS": "whole",
+    "BKN@CHA": "blueprint +0",
+    "IND@CHI": "whole",
+    "OKC@MIL": "blueprint +0",
+    "PHI@HOU": "blueprint +0"
+   },
+   "reads": [
+    {
+     "what": "ORL@WAS fourfactors box",
+     "status": 200,
+     "secs": 2.0,
+     "bytes": 632917
+    },
+    {
+     "what": "ORL@WAS blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "ORL@WAS blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 453467
+    },
+    {
+     "what": "BKN@CHA blueprint pregame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 300945
+    },
+    {
+     "what": "IND@CHI fourfactors box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 636664
+    },
+    {
+     "what": "IND@CHI blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 300945
+    },
+    {
+     "what": "IND@CHI blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 455418
+    },
+    {
+     "what": "OKC@MIL blueprint pregame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 300945
+    },
+    {
+     "what": "PHI@HOU blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 300945
+    }
+   ]
   }
  ]
 }
