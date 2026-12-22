@@ -178,6 +178,58 @@
      "bytes": 32041
     }
    ]
+  },
+  {
+   "at": "2026-12-22T22:21Z",
+   "from": "github",
+   "said": {
+    "CLE@PHI": "partial (empty: fourfactors)",
+    "DEN@OKC": "blueprint +1"
+   },
+   "reads": [
+    {
+     "what": "CLE@PHI fourfactors box",
+     "status": 503,
+     "secs": 10.3,
+     "bytes": 4652
+    },
+    {
+     "what": "CLE@PHI fourfactors box",
+     "status": 503,
+     "secs": 10.5,
+     "bytes": 4652
+    },
+    {
+     "what": "CLE@PHI fourfactors box",
+     "status": 503,
+     "secs": 10.3,
+     "bytes": 4652
+    },
+    {
+     "what": "CLE@PHI fourfactors box",
+     "status": 200,
+     "secs": 8.7,
+     "bytes": 668762
+    },
+    {
+     "what": "CLE@PHI fourfactors box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 668762
+    },
+    {
+     "what": "DEN@OKC blueprint pregame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 300945
+    },
+    {
+     "what": "DEN@OKC blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 463767
+    }
+   ]
   }
  ]
 }

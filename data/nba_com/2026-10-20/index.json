@@ -257,6 +257,83 @@
      "bytes": 32853
     }
    ]
+  },
+  {
+   "at": "2026-12-22T22:19Z",
+   "from": "github",
+   "said": {
+    "BOS@DET": "partial (empty: fourfactors)",
+    "PHI@NYK": "blueprint +1",
+    "OKC@SAS": "blueprint +1"
+   },
+   "reads": [
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 7765195
+    },
+    {
+     "what": "BOS@DET fourfactors box",
+     "status": 503,
+     "secs": 10.2,
+     "bytes": 4652
+    },
+    {
+     "what": "BOS@DET fourfactors box",
+     "status": 503,
+     "secs": 0.1,
+     "bytes": 4652
+    },
+    {
+     "what": "BOS@DET fourfactors box",
+     "status": 503,
+     "secs": 0.2,
+     "bytes": 4652
+    },
+    {
+     "what": "BOS@DET fourfactors box",
+     "status": 503,
+     "secs": 0.1,
+     "bytes": 4652
+    },
+    {
+     "what": "BOS@DET fourfactors box",
+     "status": 503,
+     "secs": 0.1,
+     "bytes": 4652
+    },
+    {
+     "what": "BOS@DET fourfactors box",
+     "status": 503,
+     "secs": 0.1,
+     "bytes": 4652
+    },
+    {
+     "what": "PHI@NYK blueprint pregame",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 300945
+    },
+    {
+     "what": "PHI@NYK blueprint postgame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 535911
+    },
+    {
+     "what": "OKC@SAS blueprint pregame",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 300945
+    },
+    {
+     "what": "OKC@SAS blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 536707
+    }
+   ]
   }
  ]
 }
