@@ -616,6 +616,124 @@
      "bytes": 31179
     }
    ]
+  },
+  {
+   "at": "2026-12-22T22:50Z",
+   "from": "github",
+   "said": {
+    "LAL@ATL": "blueprint +1",
+    "CLE@CHA": "blueprint +1",
+    "WAS@DET": "blueprint +1",
+    "MEM@TOR": "blueprint +1",
+    "IND@DAL": "blueprint +1",
+    "DEN@HOU": "blueprint +1",
+    "SAS@PHX": "blueprint +1",
+    "NOP@GSW": "blueprint +1"
+   },
+   "reads": [
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 7765195
+    },
+    {
+     "what": "LAL@ATL blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "LAL@ATL blueprint postgame",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 479507
+    },
+    {
+     "what": "CLE@CHA blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "CLE@CHA blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 488981
+    },
+    {
+     "what": "WAS@DET blueprint pregame",
+     "status": 200,
+     "secs": 2.1,
+     "bytes": 300945
+    },
+    {
+     "what": "WAS@DET blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 480115
+    },
+    {
+     "what": "MEM@TOR blueprint pregame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 300945
+    },
+    {
+     "what": "MEM@TOR blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 506147
+    },
+    {
+     "what": "IND@DAL blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "IND@DAL blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 457888
+    },
+    {
+     "what": "DEN@HOU blueprint pregame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 300945
+    },
+    {
+     "what": "DEN@HOU blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 497361
+    },
+    {
+     "what": "SAS@PHX blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "SAS@PHX blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 476699
+    },
+    {
+     "what": "NOP@GSW blueprint pregame",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 300945
+    },
+    {
+     "what": "NOP@GSW blueprint postgame",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 458811
+    }
+   ]
   }
  ]
 }

@@ -300,6 +300,66 @@
      "bytes": 40073
     }
    ]
+  },
+  {
+   "at": "2026-12-22T22:52Z",
+   "from": "github",
+   "said": {
+    "TOR@PHI": "blueprint +1",
+    "DET@WAS": "blueprint +1",
+    "DAL@MIN": "blueprint +1",
+    "CHA@PHX": "blueprint +1"
+   },
+   "reads": [
+    {
+     "what": "TOR@PHI blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "TOR@PHI blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 451223
+    },
+    {
+     "what": "DET@WAS blueprint pregame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 300945
+    },
+    {
+     "what": "DET@WAS blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 486859
+    },
+    {
+     "what": "DAL@MIN blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 300945
+    },
+    {
+     "what": "DAL@MIN blueprint postgame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 478445
+    },
+    {
+     "what": "CHA@PHX blueprint pregame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 300945
+    },
+    {
+     "what": "CHA@PHX blueprint postgame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 452841
+    }
+   ]
   }
  ]
 }
