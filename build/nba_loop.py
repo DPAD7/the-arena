@@ -425,7 +425,33 @@ SAY.update({
                                if v < 0.5 and (r.get("to_use") or 0) >= 8 and r.get("mkt") in ("ast", "pa", "pra") else None),
     "to_use": lambda v, r: "the men out for %s leave %s possessions a game to the men left" % (r.get("club") or "his club", _n(v)) if v >= 12 else None,
 })
-FAMILY = {"to_rk_use": "role", "to_rk_ast": "role", "to_use": "out", "sq_over": "sq", "sq_q": "sq", "sq_n": "sqn", "mu_top_soft": "mu", "mu_soft_pts": "mu", "mu_soft_tpm": "mu3", "mu_soft_tpa": "mu3", "mu_soft_ast": "mua", "mu_h_pts": "muh",
+# Inside the Game (NBA.com's tracking pages, through the database): his shots, what the opponent's defense
+# allows by the same measures, the Blueprint's pregame report. Each is said only on the side that helps an over.
+_ten = lambda v: _n(10 * v, 1)       # noqa: E731
+SAY.update({
+    "sq_over10": lambda v, r: "over his last ten games he has made %s more of every 100 shots than shots that hard usually go in" % _n(100 * v) if v >= 0.03 else None,
+    "sq_n10": lambda v, r: "he is taking %s shots a game over his last ten" % _n(v) if v >= 12 else None,
+    "sq3_over": lambda v, r: "he has made %s more of every 100 threes than threes that hard usually go in" % _n(100 * v) if v >= 0.04 and r.get("mkt") == "tpm" else None,
+    "xsq_q": lambda v, r: "%s gives up easy looks: the shots its opponents get go in %s of 100 times around the league" % (r.get("opp") or "the opponent", _n(100 * v)) if v >= 0.493 else None,
+    "xsq_over": lambda v, r: "%s's opponents have made %s more of every 100 shots than shots that hard usually go in" % (r.get("opp") or "the opponent", _n(100 * v, 1)) if v >= 0.005 else None,
+    "xsq3_share": lambda v, r: "%s of every 100 shots %s allows are threes" % (_n(100 * v), r.get("opp") or "the opponent") if v >= 0.455 and r.get("mkt") == "tpm" else None,
+    "db_pts": lambda v, r: "he scores %s points for every 10 minutes a defender is matched to him" % _ten(v) if v >= 1.17 else None,
+    "db_ast": lambda v, r: "he has %s assists for every 10 minutes a defender is matched to him" % _ten(v) if v >= 0.32 and r.get("mkt") in ("ast", "pa", "pra") else None,
+    "xdb_pts": lambda v, r: "%s's defenders give up %s points for every 10 minutes they are matched to a man" % (r.get("opp") or "the opponent", _ten(v)) if v >= 1.068 else None,
+    "xdb_fg": lambda v, r: "men guarded by %s make %s of 100 shots" % (r.get("opp") or "the opponent", _n(100 * v)) if v >= 0.477 else None,
+    "xdb_ast": lambda v, r: "%s's defenders give up %s assists for every 10 minutes matched to a man" % (r.get("opp") or "the opponent", _ten(v)) if v >= 0.271 and r.get("mkt") in ("ast", "pa", "pra") else None,
+    "bp_start": lambda v, r: "the NBA's pregame report lists him as a starter" if v >= 0.5 else None,
+    "bp_watch": lambda v, r: "the NBA's pregame report names him a player to watch" if v >= 0.5 else None,
+    "xbp_sets": lambda v, r: None,
+    "snap_grav": lambda v, r: "defenses bend toward him more than toward three men in four (gravity %s)" % _n(v, 1) if v >= 4.75 else None,
+    "snap_lev_create": lambda v, r: "he is among the league's top creators by NBA.com's leverage measure" if v >= 0.185 else None,
+    "snap_x_zone": lambda v, r: "%s sits in a zone on %s of every 100 possessions" % (r.get("opp") or "the opponent", _n(100 * v)) if v >= 0.06 else None,
+    "snap_x_bs_ppp": lambda v, r: "%s gives up %s points per 100 ball screens, among the most in the league" % (r.get("opp") or "the opponent", _n(100 * v)) if v >= 1.179 else None,
+    "snap_bh_poss": lambda v, r: "he has run %s ball screens' worth of possessions as the handler this season" % format(int(v), ",") if v >= 662 else None,
+})
+FAMILY = {"sq_over10": "sq", "sq_n10": "sqn", "sq3_over": "sq", "xsq_q": "xsq", "xsq_over": "xsq", "xsq3_share": "xsq", "db_pts": "db", "db_ast": "db",
+          "xdb_pts": "mu", "xdb_fg": "mu", "xdb_ast": "mua", "bp_start": "min", "bp_watch": "bp", "snap_grav": "grav", "snap_lev_create": "grav",
+          "snap_x_zone": "xdef", "snap_x_bs_ppp": "xdef", "snap_bh_poss": "role", "to_rk_use": "role", "to_rk_ast": "role", "to_use": "out", "sq_over": "sq", "sq_q": "sq", "sq_n": "sqn", "mu_top_soft": "mu", "mu_soft_pts": "mu", "mu_soft_tpm": "mu3", "mu_soft_tpa": "mu3", "mu_soft_ast": "mua", "mu_h_pts": "muh",
           "min_l5": "min", "min_szn": "min", "min_l1r": "min", "out_pts": "out", "o_st": "out", "o_min_same": "out", "o_ast": "out", "o_reb": "out", "o_tpm": "out",
           "x_out_pts": "xout", "x_out_min": "xout", "x_o_st": "xout", "x_o_reb": "xout", "ml_m_l10": "form", "ml_strk": "form"}
 SAY_MORE = []                 # (column test, sayer) added by the matchup columns (build/nba_match.py)
@@ -445,7 +471,7 @@ def sayer(c):
 # who guards him, who is out and where that leaves him, where and on what rest, then his minutes
 FACTS = ("mu_top_soft", "mu_soft_pts", "to_rk_use", "out_pts", "o_min_same", "x_out_pts", "rest", "home", "min_l5", "st_l5",
          "ml_out_pts", "ml_o_out_pts", "ml_m_l10", "ml_home", "ml_strk")
-FIRST = {"mu": 1.0, "mu3": 1.0, "mua": 1.0, "muh": 1.0, "out": 1.0, "role": 1.0, "xout": 0.5}     # his order, between equals
+FIRST = {"mu": 1.0, "mu3": 1.0, "mua": 1.0, "muh": 1.0, "out": 1.0, "role": 1.0, "xout": 0.5, "xsq": 0.5, "xdef": 0.5, "sq": 0.5, "db": 0.5}     # his order, between equals
 
 
 def reasons(S, T, B, words=("take", "lean"), top=2):
@@ -498,7 +524,7 @@ def reasons(S, T, B, words=("take", "lean"), top=2):
         if said:
             # the record is the first situation's own: calls of this market, at this kind of price, in that same setup
             r = said[0][1]
-            tail = "Calls in this setup have hit %s of %s this season." % (num(r[1]), num(r[0]))
+            tail = "Calls like this have hit %s of %s this season." % (num(r[1]), num(r[0]))
         else:
             for c in FACTS:
                 v = row.get(c)
@@ -513,7 +539,7 @@ def reasons(S, T, B, words=("take", "lean"), top=2):
             tr = tier.get("%s|%s|%s" % (wd[i], mk[i], rg[i]))
             if not tr or tr[0] < 30:                 # a market with few of its own yet: the word's record in this group, every market
                 tr = allm.get((wd[i], rg[i]))
-            tail = "%ss like this have hit %s of %s this season." % ("Take" if wd[i] == "take" else "Lean", num(tr[1]), num(tr[0])) if tr and tr[0] >= 30 else ""
+            tail = "Calls like this have hit %s of %s this season." % (num(tr[1]), num(tr[0])) if tr and tr[0] >= 30 else ""        # one wording
         if not said:
             continue                                 # a record alone is not a reason
         t = " and ".join(x[0] for x in said)
