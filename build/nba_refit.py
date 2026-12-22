@@ -75,6 +75,14 @@ TF = ['out_pts', 'out_min', 'st5_pts', 'st5_min', 'rot_n', 'rot_pts', 'm_szn', '
       'rest', 'b2b', 'g7', 'strk', 'm_prev']
 MLF = ['home'] + TF + ['o_' + c for c in TF] + ['d_' + c for c in ['m_szn', 'm_l10', 'out_pts', 'st5_pts', 'rest', 'w_venue']]
 SEED_PROPS_TO = None  # the last night in the props seed, read from the file
+# Who is out (nba_calls.who_out), by market: the sets each ladder kept on Dec 22, 2026. Each set was walked
+# forward month by month on its own against the columns above (1,754,601 rungs, Nov 2025 on) and kept
+# where the gate still passed, the chances were sharper (log loss) and more calls were right (TAKEs that
+# won and PASSes that lost); then the market's kept sets together had to pass the same test, or the
+# market kept its best single set (PTS+REB). Not kept: ROLE on PTS+REB and PRA, OPP on REB, LIST on
+# PTS, REB, 3PM and PRA.
+WHO = {'pts': NC.ROLE + NC.OPP, 'reb': NC.ROLE, 'ast': NC.ROLE + NC.OPP + NC.LIST, 'tpm': NC.ROLE + NC.OPP,
+       'pr': NC.OPP, 'pa': NC.ROLE + NC.OPP + NC.LIST, 'pra': NC.OPP}
 T0 = time.time()
 
 
@@ -434,6 +442,10 @@ def run():
     new, ng = new_prop_rows(pg, since, set(seed.gid))
     say('new prop rows', len(new), 'from', ng, 'games')
     rows = pd.concat([seed[F + ['hit', 'date', 'mkt', 'pid', 'gid']], new], ignore_index=True) if len(new) else seed
+    # who is out (nba_calls.who_out), for the markets that kept a set (WHO)
+    XW = sorted({c for v in WHO.values() for c in v})
+    if XW:
+        rows = rows.merge(pg[['pid', 'gid'] + XW].astype({c: 'float32' for c in XW}), on=['pid', 'gid'], how='left')
     mnew = new_ml_rows(pg, set(mlseed.gid), mlseed.date.max())
     say('new ml rows', len(mnew))
     mlrows = pd.concat([mlseed, mnew], ignore_index=True)
@@ -446,13 +458,15 @@ def run():
     models = {}
     for m in S:
         d = rows[rows.mkt == m].reset_index(drop=True)
-        agg = gated(m, d, F, 'hit', mk_prop, 200, 2300, seedagg, thisday, closed)
-        aggs[m] = agg
+        Fw = F + WHO.get(m, [])
+        key = m + ('+who' if WHO.get(m) else '')       # its closed months are counted again under the new columns
+        agg = gated(key, d, Fw, 'hit', mk_prop, 200, 2300, seedagg, thisday, closed)
+        aggs[key] = agg
         ok, v = gate(m, agg)
         verdict[m] = v
         ok_all &= ok
         say(m, 'gate', 'PASS' if ok else 'FAIL', {k: (x['hit'], x['n']) for k, x in v.items()})
-        models[m] = split_fit(d, F, 'hit', mk_prop, 200)
+        models[m] = split_fit(d, Fw, 'hit', mk_prop, 200)
     # the moneyline
     ml = mlrows[mlrows.win.notna()].sort_values('date').reset_index(drop=True)
     # the call the board makes, one a game (ml_pairs), graded beside the old per-row gate and written to

@@ -85,10 +85,11 @@ def box_x(d, m, N):
     return f
 
 
-def build_pg(tonight, outs_now, years=(2026, 2027)):
+def build_pg(tonight, outs_now, years=(2026, 2027), status_now=None):
     """the pre-game player table of shfacts/model/feats.py, from data/nba_box,
-       plus a projected row for every man tonight (tonight: [(gid, tip, date, away, home)])"""
-    rows, outs, games = [], [], []
+       plus a projected row for every man tonight (tonight: [(gid, tip, date, away, home)]);
+       status_now: {pid: tonight's listing} for who_out()"""
+    rows, outs, games, pos = [], [], [], {}
     for y in years:
         b = jl("data", "nba_box", "%d.json" % y)
         for gid, g in b.items():
@@ -102,8 +103,10 @@ def build_pg(tonight, outs_now, years=(2026, 2027)):
                 team = away if side == 'away' else home
                 opp = home if side == 'away' else away
                 rows.append((y, gid, d, tip, r[0], team, opp, int(side == 'home'), r[3], r[4], r[5], r[6], r[7], r[8]))
+                pos[r[0]] = r[2] or pos.get(r[0]) or 'F'
             for r in (g[6] if len(g) > 6 else []):
                 outs.append((gid, r[0], team if False else (away if r[1] == 'away' else home), r[3]))
+                pos.setdefault(r[0], r[2] or 'F')
     tmp = pd.DataFrame(rows, columns='season gid date tip pid team opp home starter min pts reb ast tpm'.split())
     t27 = tmp[tmp.season == 2027].sort_values('tip')
     have = set(tmp.gid)
@@ -159,7 +162,104 @@ def build_pg(tonight, outs_now, years=(2026, 2027)):
     oo = o.groupby(['gid', 'team'])[['pts', 'min']].sum().reset_index().rename(columns={'pts': 'out_pts', 'min': 'out_min'})
     df = df.merge(oo, on=['gid', 'team'], how='left')
     df[['out_pts', 'out_min']] = df[['out_pts', 'out_min']].fillna(0)
+    inj = {}
+    for y in years:
+        inj.update(jl("data", "nba_inj_hist", "%d.json" % y))
+    for gid0, *_ in tonight:
+        inj['T' + gid0] = {p: [str(st).capitalize(), ""] for p, st in (status_now or {}).items()}
+    df = who_out(df, pd.DataFrame(outs, columns=['gid', 'pid', 'team', 'reason']), gs, inj, pos)
     return df, gs
+
+
+# who is out, not just how much (Dec 22, 2026). Three sets of columns, each
+# tested on its own against the ladders' gate (build/nba_refit.py WHO):
+#   ROLE  what the men out do: the assists, rebounds, threes and starts
+#         missing, the minutes missing at guard, forward and center and at
+#         this man's own position, the biggest single scorer and passer out,
+#         and how much of it is new (a man who played one of the club's last
+#         two games: the others' recent form already shows the rest)
+#   OPP   the same for the club he plays against
+#   LIST  the league's report as listed, between in and out: every listed
+#         man's points and minutes weighted by how often that listing sat
+#         (SIT), the points listed Questionable or Doubtful, and this man's
+#         own listing
+# A man who sat by coach's decision is not an absence here.
+# how often a listing sat that night, 2019-20 to 2024-25 (data/nba_inj_hist against the box):
+# Out 3,224 of 3,365, Doubtful 280 of 314, Questionable 1,635 of 6,060, Probable 235 of 3,355
+SIT = {"Out": 0.96, "Doubtful": 0.89, "Questionable": 0.27, "Probable": 0.07}
+OWN = {"Probable": 1, "Questionable": 2, "Doubtful": 3}
+ROLE = ['o_ast', 'o_reb', 'o_tpm', 'o_st', 'o_min_G', 'o_min_F', 'o_min_C', 'o_min_same', 'o_max_pts', 'o_max_ast', 'n_pts', 'n_ast', 'n_reb', 'n_min']
+OPP = ['x_out_pts', 'x_out_min', 'x_o_reb', 'x_o_ast', 'x_o_st', 'x_o_min_G', 'x_o_min_F', 'x_o_min_C', 'x_n_pts', 'x_n_min']
+LIST = ['e_pts', 'e_min', 'q_pts', 'x_e_pts', 'x_q_pts', 'own_st']
+
+
+def who_out(df, o, gs, inj, pos):
+    """ROLE, OPP and LIST for every line of the player table"""
+    P3 = lambda p: (str(pos.get(p) or 'F')[-1:] if str(pos.get(p) or 'F')[-1:] in 'GFC' else 'F')
+    hist = df[df.pts.notna()].sort_values('tipts')
+    k = hist.pid + '_' + hist.season.astype(str)
+    aft = hist[['pid', 'season', 'tipts']].rename(columns={'season': 'c_season', 'tipts': 'c_last'})
+    aft['tipts'] = hist.tipts
+    for s in ('pts', 'reb', 'ast', 'tpm', 'min', 'starter'):
+        aft['c_' + s] = hist.groupby(k)[s].expanding().mean().reset_index(level=0, drop=True)
+    g = gs[['gid', 'season', 'tip']].copy()
+    g['tipts'] = pd.to_datetime(g.tip, utc=True)
+    # each club's game before last, to say whether an absence is new
+    tg = pd.concat([gs.assign(team=gs.away), gs.assign(team=gs.home)])[['gid', 'season', 'team', 'tip']]
+    tg['tipts'] = pd.to_datetime(tg.tip, utc=True)
+    tg = tg.sort_values('tipts')
+    tg['prev2'] = tg.groupby(['team', 'season']).tipts.shift(2)
+    tg['prev1'] = tg.groupby(['team', 'season']).tipts.shift(1)
+    tg['prev2'] = tg.prev2.fillna(tg.prev1)
+    # the men to weigh: who did not play, and who the report lists. The box's own did-not-play list misses
+    # most men left off the bench, so an absence is also any man of the club's rotation (10+ minutes a game
+    # this season, his last game for this club and inside 60 days) with no line in this game
+    o = o[~o.reason.fillna('').str.upper().str.contains("COACH")][['gid', 'pid', 'team']].drop_duplicates(['gid', 'pid'])
+    men = hist[['pid', 'team', 'season']].drop_duplicates()
+    R_ = tg[['gid', 'team', 'season', 'tipts']].merge(men, on=['team', 'season'])
+    R_ = R_.merge(df[['gid', 'pid']].assign(here=1), on=['gid', 'pid'], how='left')
+    R_ = R_[R_.here.isna()].sort_values('tipts')
+    last = hist[['pid', 'tipts', 'team', 'season']].rename(columns={'team': 'l_team', 'season': 'l_season'}).assign(l_tip=hist.tipts)
+    R_ = pd.merge_asof(R_, last.sort_values('tipts'), on='tipts', by='pid', allow_exact_matches=False)
+    R_ = pd.merge_asof(R_, aft.sort_values('tipts')[['pid', 'tipts', 'c_min']], on='tipts', by='pid', allow_exact_matches=False)
+    R_ = R_[(R_.l_team == R_.team) & (R_.l_season == R_.season) & (R_.c_min >= 10) & ((R_.tipts - R_.l_tip) <= pd.Timedelta(days=60))]
+    o = pd.concat([o, R_[['gid', 'pid', 'team']]]).drop_duplicates(['gid', 'pid']).assign(sat=1.0)
+    lst = pd.DataFrame([(gid, p, v[0]) for gid, m in inj.items() for p, v in m.items() if v and v[0] in SIT], columns=['gid', 'pid', 'st'])
+    lst = lst.merge(pd.concat([df[['gid', 'pid', 'team']], o[['gid', 'pid', 'team']]]).drop_duplicates(['gid', 'pid']), on=['gid', 'pid'])
+    C = o.merge(lst, on=['gid', 'pid', 'team'], how='outer')
+    C['sat'] = C.sat.fillna(0.0)
+    C = C.merge(g[['gid', 'season', 'tipts']], on='gid').sort_values('tipts')
+    C = pd.merge_asof(C, aft.sort_values('tipts'), on='tipts', by='pid', allow_exact_matches=False)
+    C = C[C.c_pts.notna()].merge(tg[['gid', 'team', 'prev2']], on=['gid', 'team'], how='left')
+    C['new'] = ((C.c_season == C.season) & C.prev2.notna() & (C.c_last >= C.prev2)).astype(float)
+    C['p3'] = C.pid.map(P3)
+    C['w'] = C.st.map(SIT).fillna(0.0)
+    C['unsure'] = C.st.isin(["Questionable", "Doubtful"]).astype(float)
+    S = C[C.sat == 1]
+    A = pd.DataFrame(index=pd.MultiIndex.from_frame(pd.concat([df[['gid', 'team']], C[['gid', 'team']]]).drop_duplicates()))
+    grp = lambda X, col, how='sum': getattr(X.groupby(['gid', 'team'])[col], how)()
+    A['o_ast'], A['o_reb'], A['o_tpm'], A['o_st'] = grp(S, 'c_ast'), grp(S, 'c_reb'), grp(S, 'c_tpm'), grp(S, 'c_starter')
+    for p3 in 'GFC':
+        A['o_min_' + p3] = grp(S[S.p3 == p3], 'c_min')
+    A['o_max_pts'], A['o_max_ast'] = grp(S, 'c_pts', 'max'), grp(S, 'c_ast', 'max')
+    N = S[S.new == 1]
+    A['n_pts'], A['n_ast'], A['n_reb'], A['n_min'] = grp(N, 'c_pts'), grp(N, 'c_ast'), grp(N, 'c_reb'), grp(N, 'c_min')
+    E = C[C.w > 0]
+    A['e_pts'] = (E.c_pts * E.w).groupby([E.gid, E.team]).sum()
+    A['e_min'] = (E.c_min * E.w).groupby([E.gid, E.team]).sum()
+    A['q_pts'] = grp(C[C.unsure == 1], 'c_pts')
+    A = A.fillna(0.0).reset_index()
+    df = df.merge(A, on=['gid', 'team'], how='left')
+    X = A.rename(columns={'team': 'opp', **{c: 'x_' + c for c in A.columns if c not in ('gid', 'team')}})
+    df = df.merge(X[['gid', 'opp', 'x_o_reb', 'x_o_ast', 'x_o_st', 'x_o_min_G', 'x_o_min_F', 'x_o_min_C', 'x_n_pts', 'x_n_min', 'x_e_pts', 'x_q_pts']], on=['gid', 'opp'], how='left')
+    xo = df.groupby(['gid', 'team'])[['out_pts', 'out_min']].max().reset_index().rename(columns={'team': 'opp', 'out_pts': 'x_out_pts', 'out_min': 'x_out_min'})
+    df = df.merge(xo, on=['gid', 'opp'], how='left')
+    p3 = df.pid.map(P3)
+    df['o_min_same'] = np.where(p3 == 'G', df.o_min_G, np.where(p3 == 'C', df.o_min_C, df.o_min_F))
+    own = lst.assign(own_st=lst.st.map(OWN).fillna(0.0))[['gid', 'pid', 'own_st']]
+    df = df.merge(own, on=['gid', 'pid'], how='left')
+    df[ROLE + OPP + LIST] = df[ROLE + OPP + LIST].fillna(0.0)
+    return df
 
 
 def mainline(pts):
@@ -223,7 +323,7 @@ def prop_rows(pg, tonight_pg, ladders, M):
         df['line'] = line
         df['home'] = r.home
         df['grade'] = RK[m].get((opp, pos.get(pid, 'F')), np.nan)
-        for c in ['min_l5', 'min_szn', 'st_l5', 'out_pts', 'rest', 'gp']:
+        for c in ['min_l5', 'min_szn', 'st_l5', 'out_pts', 'rest', 'gp'] + ROLE + OPP + LIST:
             df[c] = r[c]
         ctx = pd.DataFrame([r] * len(Ns)).reset_index(drop=True)
         ctx.index = df.index
@@ -319,7 +419,7 @@ def run():
         print("nba_calls: no game to come")
         return {}
     M = pickle.load(open(model_path(), "rb"))
-    pg, gs = build_pg(tonight, outs_now)
+    pg, gs = build_pg(tonight, outs_now, status_now={p: v.get("st") for p, v in news.items()})
     tpg = pg[pg.gid.isin(['T' + t[0] for t in tonight])]
     # every rung on the card, by man and market
     lads, owner = {}, {}

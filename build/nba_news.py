@@ -33,7 +33,8 @@
 
        python3 build/nba_news.py            read and write (the sweep's job)
        python3 build/nba_news.py --watch    read; on a change rerun nba_props.py,
-                                            nba_reads.py and ticket.py, then deploy
+                                            nba_reads.py, nba_calls.py and ticket.py,
+                                            then deploy
        python3 build/nba_news.py --dry      read and print, write nothing
 """
 import datetime as dt
@@ -414,7 +415,9 @@ def rerun():
     """a status moved between sweeps: the reads built on it, then one deploy"""
     import pagefile
     env = dict(os.environ, ARENA_NO_DEPLOY="1")
-    for job in ("nba_props.py", "nba_reads.py", "ticket.py"):
+    # nba_calls.py too (Dec 22, 2026): the ladders, the moneyline and the pairs are called from its file, and a
+    # man ruled out at a report deadline moved nothing on them until the next full pass
+    for job in ("nba_props.py", "nba_reads.py", "nba_calls.py", "ticket.py"):
         r = subprocess.run([sys.executable, os.path.join(D, "build", job)], capture_output=True, text=True, cwd=D, env=env)
         for line in (r.stdout + r.stderr).strip().splitlines()[-2:]:
             print("   %s: %s" % (job[:-3], line))
