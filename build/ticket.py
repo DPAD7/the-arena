@@ -20,6 +20,8 @@
               side    away | home (football, NBA); 0 | 1 (UFC, the card's order)
               call    take | lean | pass | none (no model: NO READ on the page)
               result  W | L | P | "" (not over), DNP for a man who did not play
+     rsn    NBA (Dec 22, 2026): {price id: a sentence or two}, the reason under a
+            TAKE or a LEAN, from the nightly loop (build/nba_loop.py); a PASS has none
      spots  NBA (Dec 17, 2026, build/nba_spots.py): the night's legs at -200
             to +200 the model says hit (its chance 50%+), ranked by that
             chance alone, each [leg, who, odds, oid, model %, model %, pid,
@@ -368,10 +370,30 @@ def word_q(q, k=None):
     return "take" if take is not None and q >= take else "lean" if q >= lean else "pass"
 
 
+LOOP = None
+
+
+def loop_words(gid):
+    """the nightly loop's words for a game still to tip (build/nba_loop.py, data/nba_loop/words.json):
+       {price id: [take | lean, the price group, the reason]}, every other scored price a PASS. None where the
+       loop has not worded the game, and the older lines decide."""
+    global LOOP
+    if LOOP is None:
+        LOOP = load("data", "nba_loop", "words.json").get("games") or {}
+    return LOOP.get(str(gid))
+
+
+def loop_word(lw, slot, old):
+    if lw is None:
+        return old
+    return (lw.get((slot[1] if slot and len(slot) > 1 else "") or "") or ["pass"])[0]
+
+
 def nba_props(gid, G):
     """every NBA player price on the card, each with its call"""
     import nba_props as NP
     global CALLS
+    LW = loop_words(gid)
     CG = (load("data", "nba_calls.json").get("games") or {}).get(gid) or {}
     CALLS = CG.get("props") or {}
     HQ, TQ = CG.get("h2h") or {}, CG.get("tog") or {}      # build/nba_more.py, the markets whose gate passed
@@ -393,7 +415,7 @@ def nba_props(gid, G):
                     p = NP.cal(p, (slot or [None])[0], k)       # the hit map at -200 to +200 (nba_props.py cal())
                     q = ((CALLS.get(pid) or {}).get(k) or {}).get(str(v))       # build/nba_calls.py: every rung, every price
                     if q is not None:
-                        rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, word_q(q, k), q) + [pid])
+                        rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, loop_word(LW, slot, word_q(q, k)), q) + [pid])
                         continue
                     rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, "pass" if k in CALLED else prop_call(p, (slot or [None])[0], k, int(v)),
                                     None if p is None else round(100 * p, 1)) + [pid])
@@ -418,7 +440,7 @@ def nba_props(gid, G):
             if q is not None and qo is not None:
                 # the boosted pair model: the likelier man TAKE at 65%+, LEAN under it, the other man PASS
                 rows.append(row("H2H " + H2HN.get(k, k.upper()), sd or "", "%s (v %s)" % (nm or h["pid"], (on.split() or ["?"])[-1]), [h.get("odds"), h["sel"]],
-                                "pass" if q <= qo else "take" if q >= 65 else "lean", q) + ["%s|%s" % (h["pid"], o["pid"])])
+                                loop_word(LW, [h.get("odds"), h["sel"]], "pass" if q <= qo else "take" if q >= 65 else "lean"), q) + ["%s|%s" % (h["pid"], o["pid"])])
                 continue
             p = (R.get("h2h") or {}).get(h["sel"])
             rows.append(row("H2H " + H2HN.get(k, k.upper()), sd or "", "%s (v %s)" % (nm or h["pid"], (on.split() or ["?"])[-1]), [h.get("odds"), h["sel"]],
@@ -433,7 +455,7 @@ def nba_props(gid, G):
         for v, slot in sorted((c.get("ln") or {}).items(), key=lambda x: int(x[0])):
             q = (TQ.get("%s|%s" % (a, b)) or {}).get(str(v))
             if q is not None:
-                rows.append(row("PTS TOG %s+" % v, "", who, slot, word_q(q, "tog"), q) + ["%s|%s" % (a, b)])
+                rows.append(row("PTS TOG %s+" % v, "", who, slot, loop_word(LW, slot, word_q(q, "tog")), q) + ["%s|%s" % (a, b)])
                 continue
             p = both.get(v)
             rows.append(row("PTS TOG %s+" % v, "", who, slot, prop_call(p, (slot or [None])[0], "together"), None if p is None else round(100 * p, 1)) + ["%s|%s" % (a, b)])
@@ -467,6 +489,10 @@ def nba(P):
                 for i, (w, t) in enumerate((("away", a), ("home", h))):
                     b = implied(t[4])
                     call = "pass" if w != ms else "take" if (tq >= 80 and (b or 0) >= 0.85) else "lean"
+                    # the nightly loop words the model's side like every other price (Dec 22, 2026): TAKE where its
+                    # number is among the surest 1 in 100 of all calls, LEAN among the surest 1 in 10 at its price
+                    if w == ms and b is not None:
+                        call = loop_word(loop_words(gid), [t[4], t[5]], call)
                     rows.append(row("ML", w, t[0], [t[4], t[5]], call, mq[w] if w == ms else round(100 - mq[ms], 1)))
                 side = ms
             for i, (w, t) in enumerate((("away", a), ("home", h))):
@@ -479,8 +505,11 @@ def nba(P):
                 rows.append(row("ML", w, t[0], [t[4], t[5]], call, p))
             if gid in C:
                 rows += nba_props(gid, C[gid])
+            # the reason under a TAKE or a LEAN, by the price's id: a sentence or two from the loop
+            lw = loop_words(gid) or {}
+            rsn = {r[4]: lw[r[4]][2] for r in rows if r[4] in lw and r[5] in ("take", "lean") and lw[r[4]][2]}
             out[gid] = {"sp": "nba", "kick": kick, "away": a[0], "home": h[0], "mlp": (max(mq.values()) if len(mq) == 2 else rd.get("p")), "rows": rows,
-                        "why": rd.get("why") or [],
+                        "why": rd.get("why") or [], "rsn": rsn,
                         "_cand": spot_cands(gid, rows)}
     return out
 

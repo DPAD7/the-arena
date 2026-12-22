@@ -61,7 +61,8 @@ MIN_EDGE = 3000               # values a column needs before its bands are set
 N0 = 300                      # a band's record is trusted as if this many calls said the model was right
 Z_MIN, ADJ_CAP, TOP_K = 2.5, 0.06, 3
 QB = 2000                     # bins the spread of numbers is kept in
-ID = ("date", "gid", "pid", "mkt", "N", "hit", "q", "price", "dk_imp", "name", "club", "opp", "word", "grp", "qa", "lift", "sel")
+ID = ("date", "gid", "pid", "mkt", "N", "hit", "q", "price", "dk_imp", "name", "club", "opp", "word", "grp", "qa", "lift", "sel", "real", "oid", "tip", "mu_who")
+SOON = 75                     # minutes before the tip from which a game's rows are kept for grading
 
 
 def price_group(o):
@@ -92,8 +93,8 @@ def rung_group(off):
 
 
 def new_state():
-    return {"edges": {}, "rec": {}, "qh": [0] * QB, "lh": {g: [0] * QB for g in GROUPS}, "nights": 0, "adj": {"on": False, "ll0": 0.0, "ll1": 0.0, "n": 0},
-            "cuts": {"take": None, "lean": {}}, "tier": {}}
+    return {"edges": {}, "rec": {}, "base": {}, "qh": [0] * QB, "lh": {g: [0] * QB for g in GROUPS}, "nights": 0, "last": "",
+            "adj": {"on": False, "ll0": 0.0, "ll1": 0.0, "n": 0}, "cuts": {"take": None, "lean": {}}, "tier": {}}
 
 
 def load_state():
@@ -187,9 +188,12 @@ def qbin(q):
 def word(S, T):
     """tonight's rows worded from the state as it stands: adds rg, grp, qa, lift, word, and each row's movers"""
     T = T.copy()
-    T["rg"] = rung_group(T["off"].values if "off" in T else np.full(len(T), np.nan))
     px = [p if p == p and p else american(i) if i == i else None for p, i in zip(T.price.values, T.dk_imp.values)]
     T["grp"] = [price_group(p) for p in px]
+    # a situation's record is kept by market and price group (a rung with no price by the price its chance asks for),
+    # so "calls like this" are calls at this kind of price: by the rung's distance from the line, a -180 combo rung
+    # and a -3000 one shared a record (first replay, Dec 22, 2026)
+    T["rg"] = T["grp"].fillna("x")
     B = bands(S, T)
     adj, movers = adjust(S, T, B)
     T["qa"] = np.clip(T.q.values + (adj if S["adj"]["on"] else 0.0), 0.001, 0.999)
@@ -221,6 +225,15 @@ def learn(S, T, B):
             x[1] = round(x[1] + float(r.h), 3)
             x[2] = round(x[2] + float(r.q), 3)
             x[3] = round(x[3] + float(r.v), 3)
+    # every call of the market at that kind of rung, the yardstick a situation is held against; and the words' own record
+    for k, g in pd.DataFrame({"k": pd.Series(mk).str.cat(pd.Series(rg), sep="|"), "h": hit}).groupby("k"):
+        x = S["base"].setdefault(k, [0, 0])
+        x[0] += int(len(g))
+        x[1] += int(g.h.sum())
+    for (w, m, gr), g in T[T.word != "pass"].groupby(["word", "mkt", "grp"]):
+        x = S["tier"].setdefault("%s|%s|%s" % (w, m, gr), [0, 0])
+        x[0] += int(len(g))
+        x[1] += int(g.hit.sum())
     # has moving the number made it sharper, on the nights so far? (each night scored before it was learned from)
     a = S["adj"]
     qa = np.clip(T.q.values + T["_adj"].values, 0.001, 0.999)
@@ -237,6 +250,7 @@ def learn(S, T, B):
     S["cuts"]["take"] = cut_from(S["qh"], TAKE_SHARE)
     S["cuts"]["lean"] = {g: cut_from(h, LEAN_SHARE) for g, h in S["lh"].items()}
     S["nights"] += 1
+    S["last"] = max(S.get("last") or "", str(T.date.max()))
 
 
 def wl(x):
@@ -270,7 +284,6 @@ def ledger(S, T, movers, night, before):
 def step(S, T, night):
     """one night, in order: worded from what was known, graded, learned from. Returns (the worded rows, its ledger)."""
     before = {"take": None if S["cuts"]["take"] is None else round(S["cuts"]["take"] / QB * 100, 2)}
-    T["rg"] = rung_group(T["off"].values if "off" in T else np.full(len(T), np.nan))
     bands(S, T, learn=True)                      # a column seen often enough gets its bands, from the nights so far
     W, B, movers = word(S, T)
     adj, _ = adjust(S, W, B)
@@ -285,3 +298,269 @@ def step(S, T, night):
 def keep_ledger(L):
     os.makedirs(os.path.join(DIR, "ledger"), exist_ok=True)
     json.dump(L, open(os.path.join(DIR, "ledger", "%s.json" % L["night"]), "w"), separators=(",", ":"), sort_keys=True)
+
+
+# ------------------------------------------------------------ the reason ---
+# A reason is a situation the call sits in whose calls (same market, same kind of rung) have hit clearly more
+# often than that market's calls as a whole, said in plain words with the man's own numbers; then the season
+# record of the calls that sat in it. Never the price, never his own hit rate on the number (his standing
+# rule: a hit rate is not a reason). A column with no plain sentence here is learned from and never quoted.
+STAT = {"pts": "points", "reb": "rebounds", "ast": "assists", "tpm": "threes", "pr": "points and rebounds", "pa": "points and assists",
+        "pra": "points, rebounds and assists"}
+
+
+def _n(v, d=0):
+    return ("%.*f" % (d, v)).rstrip("0").rstrip(".") if d else "%d" % round(v)
+
+
+SAY = {
+    "min_l5": lambda v, r: "he is playing %s minutes a night over his last five" % _n(v),
+    "min_szn": lambda v, r: "he averages %s minutes a night this season" % _n(v),
+    "st_l5": lambda v, r: "he has started %s of his last five" % ("all" if v >= 0.99 else _n(v * 5)) if v >= 0.59 else None,
+    "out_pts": lambda v, r: "%s has %s points a game sitting out" % (r.get("club") or "his club", _n(v)) if v >= 8 else None,
+    "o_st": lambda v, r: "%s is without %s of its starters" % (r.get("club") or "his club", _n(v)) if v >= 0.95 else None,
+    "o_min_same": lambda v, r: "%s minutes a game at his position are sitting out" % _n(v) if v >= 12 else None,
+    "o_ast": lambda v, r: "the men out for %s take %s assists a game with them" % (r.get("club") or "his club", _n(v)) if v >= 4 else None,
+    "o_reb": lambda v, r: "the men out for %s take %s rebounds a game with them" % (r.get("club") or "his club", _n(v)) if v >= 6 else None,
+    "o_tpm": lambda v, r: "the men out for %s take %s threes a game with them" % (r.get("club") or "his club", _n(v, 1)) if v >= 2 else None,
+    "x_out_pts": lambda v, r: "%s is missing %s points a game" % (r.get("opp") or "the opponent", _n(v)) if v >= 8 else None,
+    "x_out_min": lambda v, r: "%s is missing %s minutes a game of its rotation" % (r.get("opp") or "the opponent", _n(v)) if v >= 20 else None,
+    "x_o_st": lambda v, r: "%s is without %s of its starters" % (r.get("opp") or "the opponent", _n(v)) if v >= 0.95 else None,
+    "x_o_reb": lambda v, r: "%s is missing %s rebounds a game" % (r.get("opp") or "the opponent", _n(v)) if v >= 6 else None,
+    "rest": lambda v, r: "he has had %s days off" % _n(v - 1) if v >= 3 else None,
+    "home": lambda v, r: "he is at home" if v >= 0.5 else "he is on the road",
+    "grade": lambda v, r: "%s gives up more %s to his position than nearly any club" % (r.get("opp") or "the opponent", STAT.get(r.get("mkt"), "of it")) if v <= 5 else None,
+    "min_l1r": lambda v, r: "his minutes jumped last game" if v >= 1.2 else None,
+    "ty_3r": lambda v, r: "%s of every 10 shots he takes are threes" % _n(v * 10) if v >= 0.45 else None,
+    "ml_out_pts": lambda v, r: "%s has %s points a game sitting out" % (r.get("club"), _n(v)) if v >= 8 else "%s is close to full strength" % r.get("club"),
+    "ml_o_out_pts": lambda v, r: "%s is missing %s points a game" % (r.get("opp"), _n(v)) if v >= 8 else None,
+    "ml_o_b2b": lambda v, r: "%s played last night" % r.get("opp") if v >= 0.5 else None,
+    "ml_m_l10": lambda v, r: "%s has outscored its last ten opponents by %s a game" % (r.get("club"), _n(v, 1)) if v >= 2 else None,
+    "ml_o_m_l10": lambda v, r: "%s has been outscored by %s a game over its last ten" % (r.get("opp"), _n(-v, 1)) if v <= -2 else None,
+    "ml_strk": lambda v, r: "%s has won %s of its last five" % (r.get("club"), _n(v)) if v >= 3 else None,
+    "ml_home": lambda v, r: "%s is at home" % r.get("club") if v >= 0.5 else None,
+}
+
+
+def _who(r):
+    try:
+        return json.loads(r.get("mu_who") or "{}")
+    except (TypeError, ValueError):
+        return {}
+
+
+def _more(v):
+    return "%s in 100 more" % _n(100 * v)
+
+
+# who guards him (build/nba_match.py, from NBA.com's matchup record)
+SAY.update({
+    "mu_top_soft": lambda v, r: ("%s, the man likeliest to guard him, gives up %s points per 100 possessions (the league gives up %s)" % (
+        _who(r)["name"], _n(_who(r)["per100"]), _n(_who(r)["lg100"])) if v >= 0.04 and _who(r).get("name") and _who(r).get("poss", 0) >= 300 else None),
+    "mu_soft_pts": lambda v, r: "the men likely to guard him give up %s points than the league does" % _more(v) if v >= 0.03 else None,
+    "mu_soft_tpm": lambda v, r: "the men likely to guard him give up %s made threes than the league does" % _more(v) if v >= 0.04 else None,
+    "mu_soft_tpa": lambda v, r: "the men likely to guard him give up %s three-point tries than the league does" % _more(v) if v >= 0.04 else None,
+    "mu_soft_ast": lambda v, r: "the men likely to guard him give up %s assists than the league does" % _more(v) if v >= 0.04 else None,
+    "mu_h_pts": lambda v, r: ("he has %s points on %s possessions against the men likely to guard him" % (_n(_who(r)["hg_pts"]), _n(_who(r)["hg_poss"]))
+                              if v > 0 and _who(r).get("hg_poss", 0) >= 15 else None),
+})
+# his shots (Inside the Game's shot difficulty, through build/nba_match.py)
+SAY.update({
+    "sq_over": lambda v, r: "over his last ten games he has made %s more of every 100 shots than shots that hard usually go in" % _n(100 * v) if v >= 0.03 else None,
+    "sq_q": lambda v, r: "the shots he has been getting are ones the league makes %s of 100 times" % _n(100 * v) if v >= 0.50 else None,
+    "sq_n": lambda v, r: "he is taking %s shots a game over his last ten" % _n(v) if v >= 14 else None,
+})
+FAMILY = {"sq_over": "sq", "sq_q": "sq", "sq_n": "sqn", "mu_top_soft": "mu", "mu_soft_pts": "mu", "mu_soft_tpm": "mu3", "mu_soft_tpa": "mu3", "mu_soft_ast": "mua", "mu_h_pts": "muh",
+          "min_l5": "min", "min_szn": "min", "min_l1r": "min", "out_pts": "out", "o_st": "out", "o_min_same": "out", "o_ast": "out", "o_reb": "out", "o_tpm": "out",
+          "x_out_pts": "xout", "x_out_min": "xout", "x_o_st": "xout", "x_o_reb": "xout", "ml_m_l10": "form", "ml_strk": "form"}
+SAY_MORE = []                 # (column test, sayer) added by the matchup columns (build/nba_match.py)
+
+
+def sayer(c):
+    f = SAY.get(c)
+    if f:
+        return f
+    for test, g in SAY_MORE:
+        if test(c):
+            return lambda v, r, c=c, g=g: g(c, v, r)
+    return None
+
+
+def reasons(S, T, B, words=("take", "lean"), top=2):
+    """{row number: the excerpt} for the rows worded TAKE or LEAN"""
+    out = {}
+    rec, base, tier = S["rec"], S.get("base") or {}, S.get("tier") or {}
+    mk, rg, wd = T.mkt.values, T.rg.values, T.word.values
+    cols = [c for c in B if sayer(c)]
+    num = lambda x: format(int(round(x)), ",")       # noqa: E731
+    allm = {}
+    for k, v in tier.items():
+        w, _m, g = k.split("|")
+        x = allm.setdefault((w, g), [0, 0])
+        x[0] += v[0]
+        x[1] += v[1]
+    for i in np.where(np.isin(wd, words))[0]:
+        b0 = base.get("%s|%s" % (mk[i], rg[i]))
+        row = T.iloc[i].to_dict()
+        found = []
+        if b0 and b0[0] >= 300:
+            p0 = b0[1] / b0[0]
+            for c in cols:
+                b = B[c][i]
+                if b < 0:
+                    continue
+                r = rec.get("%s|%s|%s|%d" % (c, mk[i], rg[i], b))
+                if not r or r[0] < 150:
+                    continue
+                d = r[1] / r[0] - p0
+                z = d / math.sqrt(max(p0 * (1 - p0), 1e-4) / r[0])
+                if z < 1.5 or d < 0.01:
+                    continue
+                v = row.get(c)
+                t = sayer(c)(float(v), row) if v == v and v is not None else None
+                if t:
+                    found.append((z >= Z_MIN and d >= 0.03, z, c, t, r))     # clearly more often, and by three calls in a hundred
+        found.sort(key=lambda x: (-x[0], -x[1]))
+        said, fams = [], set()
+        for strong, z, c, t, r in found:
+            f = FAMILY.get(c, c)
+            if f in fams or (said and not strong):
+                continue
+            fams.add(f)
+            said.append((t, r, strong))
+            if len(said) == top:
+                break
+        # the record behind it: the situation's own where its calls have clearly hit more; otherwise the word's own
+        # record in this market at this kind of price
+        tr = tier.get("%s|%s|%s" % (wd[i], mk[i], rg[i]))
+        if not tr or tr[0] < 30:                 # a market with few of its own yet: the word's record at this kind of price, every market
+            tr = allm.get((wd[i], rg[i]))
+        if said and said[0][2]:
+            r = said[0][1]
+            tail = "Calls like this have hit %s of %s this season." % (num(r[1]), num(r[0]))
+        elif tr and tr[0] >= 30:
+            tail = "%ss like this have hit %s of %s this season." % ("Take" if wd[i] == "take" else "Lean", num(tr[1]), num(tr[0]))
+        else:
+            tail = ""
+        t = " and ".join(x[0] for x in said)
+        text = ((t[0].upper() + t[1:] + ". ") if t else "") + tail
+        if text.strip():
+            out[i] = text.strip()
+    return out
+
+
+# ------------------------------------------------------------- each night ---
+def results():
+    """every finished game this season off the box scores: {gid: (away, home, away pts, home pts, {pid: line})}"""
+    import nba_box
+    out = {}
+    for gid, x in nba_box.load(nba_box.CUR).items():
+        got = {str(r[0]): {"pts": r[5], "reb": r[6], "ast": r[7], "tpm": r[8], "blk": r[13] if len(r) > 13 else 0} for r in x[5] if (r[4] or 0) > 0}
+        out[str(gid)] = (x[1], x[2], x[3], x[4], got)
+    return out
+
+
+PARTS = {"pr": ("pts", "reb"), "pa": ("pts", "ast"), "ra": ("reb", "ast"), "pra": ("pts", "reb", "ast")}
+
+
+def grade(T, RES):
+    """did each call hit (1.0 / 0.0; empty where the man did not play, the pair tied or the game is not in)"""
+    def val(g, pid, k):
+        m = g.get(str(pid))
+        if m is None:
+            return None
+        return sum(m[x] for x in PARTS[k]) if k in PARTS else m.get(k)
+    hit = []
+    for gid, pid, m, n in zip(T.gid.values, T.pid.values, T.mkt.values, T.N.values):
+        r = RES.get(str(gid))
+        h = None
+        if r is not None:
+            if m == "ml":
+                if r[2] != r[3]:
+                    h = float((pid == r[0]) == (r[2] > r[3]))
+            elif m.startswith("h2h_"):
+                a, b = str(pid).split("|")
+                x, y = val(r[4], a, m[4:]), val(r[4], b, m[4:])
+                h = None if x is None or y is None or x == y else float(x > y)
+            elif m == "tog":
+                a, b = str(pid).split("|")
+                x, y = val(r[4], a, "pts"), val(r[4], b, "pts")
+                h = None if x is None or y is None else float(x + y >= n)
+            else:
+                x = val(r[4], pid, m)
+                h = None if x is None else float(x >= n)
+        hit.append(np.nan if h is None else h)
+    return np.array(hit, float)
+
+
+def main():
+    dry = "--dry" in sys.argv
+    sys.path.insert(0, os.path.join(D, "build"))
+    S = load_state()
+    now = dt.datetime.now(dt.timezone.utc)
+    pend = os.path.join(DIR, "pending")
+    os.makedirs(pend, exist_ok=True)
+    try:
+        N = pd.read_parquet(os.path.join(DIR, "now.parquet"))
+    except (OSError, ValueError):
+        N = pd.DataFrame()
+    # 1. a game about to tip: its rows as last scored are kept until the night is graded
+    kept = 0
+    if len(N):
+        N["sel"] = True
+        tips = pd.to_datetime(N.tip, utc=True)
+        for gid, g in N[(tips > now) & (tips <= now + dt.timedelta(minutes=SOON))].groupby("gid"):
+            kept += 1
+            if not dry:
+                g.dropna(axis=1, how="all").to_parquet(os.path.join(pend, "%s.parquet" % gid), index=False)
+    # 2. every night that is over, oldest first: graded, learned from, written to the ledger
+    P = []
+    for f in sorted(os.listdir(pend)):
+        if f.endswith(".parquet"):
+            P.append(pd.read_parquet(os.path.join(pend, f)).assign(_f=f))
+    learned = []
+    if P:
+        P = pd.concat(P, ignore_index=True)
+        RES = results()
+        today = (now - dt.timedelta(hours=10)).strftime("%Y-%m-%d")
+        for night, t in P.groupby("date", sort=True):
+            gids = set(t.gid)
+            old = night < (now - dt.timedelta(hours=58)).strftime("%Y-%m-%d")
+            if night >= today or (not gids <= set(RES) and not old):
+                break                                   # nights are learned in order: a later one waits for this one
+            files = sorted(set(t._f))
+            t = t.drop(columns="_f").reset_index(drop=True)
+            if night > (S.get("last") or ""):
+                t["hit"] = grade(t, RES)
+                if t.hit.notna().any():
+                    W, L = step(S, t, night)
+                    learned.append(L)
+                    if not dry:
+                        keep_ledger(L)
+            if not dry:
+                for f in files:
+                    os.remove(os.path.join(pend, f))
+    # 3. tonight, worded from everything learned so far
+    out = {"at": now.strftime("%Y-%m-%dT%H:%MZ"), "nights": S["nights"], "through": S.get("last"), "games": {}}
+    n = {"take": 0, "lean": 0, "pass": 0}
+    if len(N) and S["cuts"]["take"] is not None:
+        T = N[pd.to_datetime(N.tip, utc=True) > now].reset_index(drop=True)
+        if len(T):
+            W, B, _ = word(S, T)
+            why = reasons(S, W, B)
+            for i, (gid, oid, w, g) in enumerate(zip(W.gid.values, W.oid.values, W.word.values, W.grp.values)):
+                n[w] += 1
+                G = out["games"].setdefault(str(gid), {})
+                if w != "pass" and oid:
+                    G[oid] = [w, g, why.get(i, "")]
+    if not dry:
+        if learned:
+            save_state(S)
+        json.dump(out, open(os.path.join(DIR, "words.json"), "w"), separators=(",", ":"), sort_keys=True)
+    print("nba_loop: %d games kept for grading, %d nights learned (%s), through %s; tonight TAKE %d, LEAN %d, PASS %d, with a reason %d" % (
+        kept, len(learned), ", ".join("%s TAKE %d-%d LEAN %d-%d" % (L["night"], *L["words"]["take"], *L["words"]["lean"]) for L in learned) or "none",
+        S.get("last") or "never", n["take"], n["lean"], n["pass"], sum(1 for G in out["games"].values() for v in G.values() if v[2])))
+
+
+if __name__ == "__main__":
+    main()

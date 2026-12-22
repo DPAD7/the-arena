@@ -28,6 +28,9 @@
                          "playbyplay": cdn.nba.com's play-by-play (every action,
                                        shots with x, y and distance),
                          "boxscore":   cdn.nba.com's box score}
+                        and "blueprint": {"pregame", "postgame"}, Inside the
+                        Game's two reports for the game
+     pre_<gameId>.json.gz  the pregame blueprint as it stood before the tip
      players.json.gz    NBA.com's player index that night: height, weight,
                         position, college, country, draft, first and last year
      rosters.json.gz    {teamId: roster} for the day's clubs, off each club's
@@ -71,6 +74,11 @@ PBP = "https://cdn.nba.com/static/json/liveData/playbyplay/playbyplay_%s.json"
 BOX = "https://cdn.nba.com/static/json/liveData/boxscore/boxscore_%s.json"
 PLAYERS = "https://cdn.nba.com/static/json/staticData/playerIndex.json"
 TEAM = "https://www.nba.com/team/%s"
+# Inside the Game's blueprint (Dec 22, 2026): one report a game before it and one after, drawn on the server,
+# so the page carries the whole report (props.pageProps.report): starters, injuries, the keys to the game, the
+# men to watch with their leverage, each club's top sets, and after the horn every shot with its difficulty,
+# the gravity and leverage spotlights and the defining moments
+BLUE = "https://www.nba.com/inside-the-game/blueprint/%s/%s"
 # every box NBA.com's game page draws
 TYPES = ("traditional", "advanced", "misc", "scoring", "usage", "fourfactors",
          "tracking", "hustle", "defense", "matchups")
@@ -168,11 +176,63 @@ def whole(box):
     return all(filled(box.get(t)) for t in TYPES)
 
 
+def blueprint(gid, kind, name):
+    pp = page_props(BLUE % (gid, kind), "%s blueprint %s" % (name, kind))
+    r = (pp or {}).get("report")
+    return r if isinstance(r, dict) and r else None
+
+
+def read_blueprint(path, rec, gid, name):
+    """the two reports beside a game already kept: asked for until each has answered once ("" = asked, none there)"""
+    bp = dict(rec.get("blueprint") or {})
+    got = 0
+    for kind in ("pregame", "postgame"):
+        if kind in bp or out_of_time():
+            continue
+        r = blueprint(gid, kind, name)
+        tried = (rec.get("blueprint_tries") or 0) + 1
+        if r or tried >= 3:
+            bp[kind] = r or ""
+            got += bool(r)
+        rec["blueprint_tries"] = tried
+    rec["blueprint"] = bp
+    keep(path, rec)
+    return got
+
+
+def read_pregame(day):
+    """tonight's games before they tip: the blueprint's pregame report as it stood then, kept once in
+       <date>/pre_<gameId>.json.gz. NBA.com writes the same report again after the game (its dataAsOf moves
+       to the next morning), so only this copy is what was known before the tip."""
+    b = get(SCHEDULE, "schedule")
+    if not b:
+        return 0
+    n = 0
+    for gd in json.loads(b)["leagueSchedule"]["gameDates"]:
+        try:
+            if dt.datetime.strptime(gd["gameDate"][:10], "%m/%d/%Y").date() != day:
+                continue
+        except ValueError:
+            continue
+        for g in gd["games"]:
+            path = os.path.join(OUT, day.isoformat(), "pre_%s.json.gz" % g["gameId"])
+            if g.get("gameStatus") != 1 or os.path.exists(path) or out_of_time():
+                continue
+            r = blueprint(g["gameId"], "pregame", "%s@%s" % (g["awayTeam"].get("teamTricode"), g["homeTeam"].get("teamTricode")))
+            if r:
+                keep(path, {"gameId": g["gameId"], "read": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "report": r})
+                n += 1
+    return n
+
+
 def read_game(day, gid, name):
     path = os.path.join(OUT, day.isoformat(), gid + ".json.gz")
     old = kept(path)
     if old and old.get("complete"):
-        return "kept"
+        bp = old.get("blueprint") or {}
+        if "pregame" in bp and "postgame" in bp:
+            return "kept"
+        return "blueprint +%d" % read_blueprint(path, old, gid, name)
     # a box already kept with men in it is not asked for again
     box = {t: g for t, g in ((old or {}).get("box") or {}).items() if filled(g)}
     for t in TYPES:
@@ -202,7 +262,11 @@ def read_game(day, gid, name):
         return "no answer"
     rec = {"gameId": gid, "game": name, "read": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
            "complete": bool(whole(box) and pbp and bs), "box": box, "playbyplay": pbp, "boxscore": bs}
+    if (old or {}).get("blueprint"):
+        rec["blueprint"] = old["blueprint"]
     keep(path, rec)
+    if rec["complete"]:
+        read_blueprint(path, rec, gid, name)
     empty = [t for t in TYPES if not filled(box.get(t))]
     return "whole" if rec["complete"] else "partial (empty: %s)" % ", ".join(
         empty + ([] if pbp else ["play-by-play"]) + ([] if bs else ["cdn box"]))
@@ -350,6 +414,10 @@ def main():
     if games is None:
         print("nba.com: the schedule did not answer")
         return 0
+    if not args and "--stats-only" not in sys.argv:
+        n = read_pregame(today)
+        if n:
+            print("nba.com %s: %d pregame blueprints kept" % (today, n))
     for day in days:
         mine = games[day]
         if not mine:

@@ -643,6 +643,7 @@ def run():
                 continue
             c, iso, Fm = M["props"][m]["model"]
             q = cal_q(iso, c.predict_proba(r[Fm].astype(float))[:, 1], r.off.values, r.dk_imp.values)
+            R.loc[r.index, 'q'] = q
             for pid, n, qq in zip(r.pid, r.N, q):
                 out[owner[pid]]["props"].setdefault(pid, {}).setdefault(m, {})[str(int(n))] = round(100 * float(qq), 1)
     # moneyline
@@ -651,6 +652,7 @@ def run():
     X = X.assign(game=X.gid.str[1:])
     mh = M["ml"]
     Fm = mh["feats"]
+    mlx = {}
     for gid, grp in X.groupby("game"):
         raw, cal = {}, {}
         for _, r in grp.iterrows():
@@ -661,6 +663,7 @@ def run():
             w = "home" if r.home == 1 else "away"
             raw[w] = q
             cal[w] = round(100 * float(mh["iso"].predict([q])[0]), 1)
+            mlx[(gid, w)] = {"ml_" + f: float(r[f]) for f in Fm}
         out[gid]["ml"] = ml_pair(raw)
         if len(cal) == 2:
             out[gid]["mlc"] = cal
@@ -672,10 +675,109 @@ def run():
             more = None
     if more:
         score_more(out, cards, tonight, pg, tpg, more)
+    try:
+        loop_keep(R, out, cards, tonight, owner, mlx)
+    except Exception as e:      # the loop's copy never stops the calls
+        print("nba_calls: the loop's rows not kept:", type(e).__name__, str(e)[:160])
     # which model made these: its fit, how many columns each ladder reads, and whether the pairs came with it
     stamp = {"fit": M.get("fit"), "cols": {m: len(M["props"][m]["model"][2]) for m in S if m in M["props"]},
              "cal": sorted(m for m in S if isinstance(M["props"].get(m, {}).get("model", [0, 0])[1], dict)), "pairs": bool(M.get("more"))}
     return {"at": now.strftime("%Y-%m-%dT%H:%MZ"), "model": stamp, "games": out}
+
+
+def american(o):
+    try:
+        return int(str(o).replace("\u2212", "-").replace("+", ""))
+    except (TypeError, ValueError):
+        return None
+
+
+def loop_keep(R, out, cards, tonight, owner, mlx):
+    """tonight's calls exactly as scored, for the nightly loop (build/nba_loop.py): one row a priced call with
+       its number (q, a chance), its price and the price's id, and every column the model read, so the loop
+       can grade it after the horn and keep the record of every situation it sat in. Rungs of a ladder, the
+       moneyline's side, each man of a head to head and each rung of the points together. Written to
+       data/nba_loop/now.parquet, which is not kept in the repo: the loop keeps a game's rows once it is
+       about to tip."""
+    info = {gid: (w, date, a, h) for gid, w, date, a, h in tonight}
+    rows = []
+    px, who = {}, {}
+    for gid in info:
+        for side in ("away", "home"):
+            for pl in (cards[gid].get("players") or {}).get(side, []):
+                pid = str(pl["id"])
+                who[pid] = (pl.get("name") or "", side)
+                for k in S:
+                    for v, s in ((pl.get("dk") or {}).get(k) or {}).items():
+                        if s and s[0]:
+                            px[(pid, k, int(v))] = (american(s[0]), s[1] if len(s) > 1 else "")
+    L = None
+    if len(R) and 'q' in R:
+        L = R[R.q.notna()].copy()
+        L['gid'] = L.pid.map(owner)
+        L['price'] = [(px.get((p, m, int(n))) or (None, ""))[0] for p, m, n in zip(L.pid, L.mkt, L.N)]
+        L['oid'] = [(px.get((p, m, int(n))) or (None, ""))[1] for p, m, n in zip(L.pid, L.mkt, L.N)]
+        L['name'] = [who.get(p, ("", ""))[0] for p in L.pid]
+        side = [who.get(p, ("", "away"))[1] for p in L.pid]
+        L['club'] = [info[g][2 if sd == "away" else 3] for g, sd in zip(L.gid, side)]
+        L['opp'] = [info[g][3 if sd == "away" else 2] for g, sd in zip(L.gid, side)]
+        # who guards him (build/nba_match.py, off NBA.com's matchup record in data/nba_com.db)
+        try:
+            MU = json.load(open(os.path.join(D, "data", "nba_match", "now.json")))
+        except (OSError, ValueError):
+            MU = {}
+        for c in sorted({k for v in MU.values() for k in v}):
+            L[c] = [(MU.get(p) or {}).get(c) for p in L.pid]
+            if c != "mu_who":
+                L[c] = pd.to_numeric(L[c], errors="coerce")
+    try:
+        days = json.load(open(os.path.join(D, "site", "nba.json"))).get("days") or {}
+    except (OSError, ValueError):
+        days = {}
+    mlp = {str(r[0]): {"away": (r[5][4], r[5][5]), "home": (r[6][4], r[6][5])} for d in days.values() for r in d}
+    for gid, G in out.items():
+        w, date, a, h = info[gid]
+        mq = G.get("ml") or {}
+        if len(mq) == 2 and gid in mlp:
+            ms = "home" if mq["home"] > mq["away"] else "away"
+            o, oid = mlp[gid][ms]
+            if american(o) is not None:
+                rows.append(dict({"gid": gid, "mkt": "ml", "pid": a if ms == "away" else h, "N": 0.0, "q": mq[ms] / 100.0, "price": american(o), "oid": oid,
+                                  "dk_imp": imp(o), "name": a if ms == "away" else h, "club": a if ms == "away" else h, "opp": h if ms == "away" else a,
+                                  "home": float(ms == "home")}, **mlx.get((gid, ms), {})))
+        HQ = G.get("h2h") or {}
+        pairs = {}
+        for x in cards[gid].get("h2h") or []:
+            pairs.setdefault(x["m"], []).append(x)
+        for two in pairs.values():
+            if len(two) != 2:
+                continue
+            for i, x in enumerate(two):
+                q, k = HQ.get(x["sel"]), re.sub(r"^Most | H2H.*$", "", x.get("type") or "").strip().lower()
+                k = {"points": "pts", "rebounds": "reb", "assists": "ast", "three pointers": "tpm", "threes": "tpm", "blocks": "blk"}.get(k)
+                if q is None or k is None or american(x.get("odds")) is None:
+                    continue
+                rows.append({"gid": gid, "mkt": "h2h_" + k, "pid": "%s|%s" % (x["pid"], two[1 - i]["pid"]), "N": 0.0, "q": q / 100.0, "price": american(x["odds"]),
+                             "oid": x["sel"], "dk_imp": imp(x["odds"]), "name": who.get(str(x["pid"]), ("", ""))[0]})
+        for cb in cards[gid].get("combo") or []:
+            tq = (G.get("tog") or {}).get("%s|%s" % (cb.get("a"), cb.get("b"))) or {}
+            for v, s in (cb.get("ln") or {}).items():
+                if tq.get(str(v)) is None or not s or american(s[0]) is None:
+                    continue
+                rows.append({"gid": gid, "mkt": "tog", "pid": "%s|%s" % (cb["a"], cb["b"]), "N": float(v), "q": tq[str(v)] / 100.0, "price": american(s[0]),
+                             "oid": s[1] if len(s) > 1 else "", "dk_imp": imp(s[0]),
+                             "name": "%s + %s" % (who.get(str(cb["a"]), ("", ""))[0], who.get(str(cb["b"]), ("", ""))[0])})
+    T = pd.concat([x for x in (L, pd.DataFrame(rows) if rows else None) if x is not None and len(x)], ignore_index=True) if (rows or L is not None) else pd.DataFrame()
+    if not len(T):
+        return
+    T['date'] = [info[g][1] for g in T.gid]
+    T['tip'] = [info[g][0] for g in T.gid]
+    T = T[T.price.notna()]
+    for c in T.columns:
+        if T[c].dtype == 'float64':
+            T[c] = T[c].astype('float32')
+    os.makedirs(os.path.join(D, "data", "nba_loop"), exist_ok=True)
+    T.to_parquet(os.path.join(D, "data", "nba_loop", "now.parquet"), index=False)
 
 
 def score_more(out, cards, tonight, pg, tpg, more):

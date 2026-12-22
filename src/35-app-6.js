@@ -1660,6 +1660,20 @@
      since Oct 7 and the NBA's props since Dec 16). A cell with no call (NO
      READ) is left alone. */
   var heavy = function (x) { var n = parseInt(String((x && x.o) || "").replace("\u2212", "-"), 10); return !!x && (x.c === "take" || x.c === "lean" || x.c === "pass") && !isNaN(n) && n <= -300; };
+  /* the rest of the price's words, beside a TAKE or a LEAN only (Dec 22,
+     2026): FAVORITE -299 to -201, SHORT FAVORITE -200 to -101, LONG SHOT
+     +201 and up; nothing from even money to +200. Context, never the call:
+     the word is made first and the price only names where it sits. */
+  var priceWord = function (x) {
+    var n = parseInt(String((x && x.o) || "").replace("\u2212", "-"), 10);
+    if (!x || isNaN(n) || (x.c !== "take" && x.c !== "lean")) return "";
+    return n <= -300 ? "HEAVY" : n <= -201 ? "FAVORITE" : n < 100 ? "SHORT FAVORITE" : n > 200 ? "LONG SHOT" : "";
+  };
+  /* the call under a price, one drawing for every sport and every cell */
+  var callChip = function (x, tap) {
+    var hv = heavy(x), pw = hv ? "HEAVY" : priceWord(x);
+    return '<i class="gptw gptw--' + x.c + (hv ? " gptw--hv" : pw ? " gptw--pw" + (pw.length > 9 ? " gptw--pw2" : "") : "") + '"' + (tap || "") + ">" + (pw ? pw + " \u00b7 " : "") + TKW[x.c] + "</i>";
+  };
   /* ---- the ticket page: one design, every sport ----
      The two sides with their moneylines on top, each price with its call
      under it; a tap on a side opens the read behind the moneyline. Under
@@ -1749,8 +1763,7 @@
       /* a price and the call under it; green once it paid */
       var chip = function (x, h, tap) {
         if (h.indexOf("ghost") >= 0) return '<i class="gptw"></i>';
-        var hv = heavy(x);
-        return '<i class="gptw gptw--' + x.c + (hv ? " gptw--hv" : "") + '"' + (tap || "") + ">" + (hv ? "HEAVY \u00b7 " : "") + TKW[x.c] + "</i>";
+        return callChip(x, tap);
       };
       var paid = function (h, x) { return x && x.r === "W" ? h.replace(/class="price/, 'class="price won') : h; };
       var sg = (S || {})[id] || {};
@@ -1770,6 +1783,9 @@
       if (st.ml) {
         var ps = cellOf("ML", "away").c === "take" || cellOf("ML", "away").c === "lean" ? "away" :
                  cellOf("ML", "home").c === "take" || cellOf("ML", "home").c === "lean" ? "home" : null;
+        /* a model's side that is a PASS is still its side: the read is shown with its own word (Dec 22, 2026) */
+        if (!ps && cellOf("ML", "away").p != null && cellOf("ML", "home").p != null && cellOf("ML", "away").p !== cellOf("ML", "home").p)
+          ps = cellOf("ML", "away").p > cellOf("ML", "home").p ? "away" : "home";
         var book = function (w) {
           var pa = (function (b) { return b ? b : null; })(null);
           var o = function (s) { var r = ((E || {}).rows || []).filter(function (q) { return q[0] === "ML" && String(q[1]) === String(kw(s)); })[0]; return r && r[3]; };
@@ -1837,8 +1853,30 @@
         w.className = "gptc";
         b.parentNode.insertBefore(w, b);
         w.appendChild(b);
-        var hv = heavy(x);
-        w.insertAdjacentHTML("beforeend", '<i class="gptw gptw--' + x.c + (hv ? " gptw--hv" : "") + '">' + (hv ? "HEAVY \u00b7 " : "") + TKW[x.c] + "</i>");
+        w.insertAdjacentHTML("beforeend", callChip(x));
+      });
+      /* the reason under a TAKE or a LEAN (build/nba_loop.py through
+         ticket.py's "rsn"): a sentence or two for the man and the rungs it
+         stands under, at the head of the tab it belongs to; the men change with the card,
+         so it changes with them. A PASS says nothing. */
+      var RS = (E && E.rsn) || {};
+      root.querySelectorAll(".tkx .tpane").forEach(function (pane) {
+        var seen = {}, order = [];
+        pane.querySelectorAll("button.price[data-oid]").forEach(function (b) {
+          var t = RS[b.dataset.oid], x = byOid[b.dataset.oid];
+          if (!t || !x || (x.c !== "take" && x.c !== "lean")) return;
+          var leg = String(b.dataset.leg || ""), m = /^(.*?)\s+(\d+\+)\s+(.*)$/.exec(leg);
+          var k = x.c + "|" + priceWord(x) + "|" + (m ? m[1] + "|" + m[3] : leg) + "|" + t;
+          if (!seen[k]) { seen[k] = { c: x.c, pw: priceWord(x), who: m ? m[1] : leg, what: m ? m[3] : "", n: [], t: t }; order.push(k); }
+          if (m) seen[k].n.push(m[2]);
+        });
+        /* at the head of the tab, so it is read before the ladder is scrolled */
+        order.reverse().forEach(function (k) {
+          var r = seen[k];
+          pane.insertAdjacentHTML("afterbegin", '<div class="gpbox gprsn"><div class="gpchd"><b class="gpc gpc--' + r.c + '">' + TKW[r.c] + "</b>" +
+            (r.pw ? '<b class="gpc gpc--heavy">' + r.pw + "</b>" : "") + "<span>" + esc((r.who + " " + r.n.join(" ") + " " + r.what).replace(/\s+/g, " ").trim().toUpperCase()) + "</span></div>" +
+            '<div class="gpnote">' + esc(r.t) + "</div></div>");
+        });
       });
       if (st.tab) {
         var tb = root.querySelector('.mtab[data-tab="' + st.tab + '"]');
