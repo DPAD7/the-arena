@@ -94,6 +94,10 @@ WHO = {'pts': NC.ROLE + NC.OPP, 'reb': NC.ROLE, 'ast': NC.ROLE + NC.OPP + NC.LIS
 XTRA = {'pts': NC.TY_OUT, 'pr': NC.INJ + NC.TY_OUT, 'pa': NC.TY_OWN, 'pra': NC.TY_OWN + NC.TY_OUT}
 for _m, _x in XTRA.items():
     WHO[_m] = WHO[_m] + _x
+# The lean of the main line (nba_calls.LEAN: pm and dk_imp), by market: kept Dec 22, 2026 where the blind walk
+# (Nov 2025 on, both seasons) still passed the gate, the number got sharper (log loss) and more calls were
+# right. See lean_rows and cal_fit.
+LEANS = {m: NC.LEAN for m in S}
 T0 = time.time()
 
 
@@ -261,6 +265,47 @@ def new_prop_rows(pg, since, seed_gids):
     return X[F + ['hit', 'date', 'mkt', 'pid', 'gid']], X.gid.nunique()
 
 
+# ------------------------------------------------------------------ the lean
+def lean_rows(rows, pg):
+    """pm and dk_imp for every rung (Dec 22, 2026). pm: which way DraftKings leans the man's main line, the
+       over's share of the two prices with the hold taken out (data/nba_bp, the closing line both seasons).
+       dk_imp: what the line and its lean say of this rung, through the ladder model that already prices the
+       rungs (its miss against a season of real ladders, data/nba_dk: 0.8 of a point). Tonight both come off
+       the card's own ladder (nba_calls.mainline, prop_rows)."""
+    pgh = pg[pg.pts.notna()]
+    names = NC.jl("data", "nba_bp", "names.json")
+    pk = pgh[pgh.season >= 2026][['date', 'pid', 'gid']].copy()
+    pk['nm'] = pk.pid.map(lambda p: norm(names.get(p, '')))
+    cnt = pk.groupby(['date', 'nm']).size()
+    key = {(d, nm): (pid, gid) for d, nm, pid, gid in zip(pk.date, pk.nm, pk.pid, pk.gid) if cnt[(d, nm)] == 1}
+    t = []
+    for f in sorted(os.listdir(os.path.join(D, "data", "nba_bp"))):
+        if not re.match(r"20\d\d-\d\d-\d\d\.json$", f):
+            continue
+        j = NC.jl("data", "nba_bp", f)
+        for m, lst in (j.get('dk') or {}).items():
+            if m not in S:
+                continue
+            for ev, bpid, name, club, line, ov, un, upd in lst:
+                k = key.get((j['date'], norm(name)))
+                if k and ov is not None and un is not None:
+                    t.append((m, k[0], k[1], float(line), float(ov), float(un)))
+    t = pd.DataFrame(t, columns='mkt pid gid line over under'.split()).drop_duplicates(['mkt', 'pid', 'gid', 'line'])
+    po, pu = impl(t.over), impl(t.under)
+    t['pm'] = (po / (po + pu)).astype('float32')
+    rows = rows.assign(line=rows.line.astype(float)).merge(t[['mkt', 'pid', 'gid', 'line', 'pm']], on=['mkt', 'pid', 'gid', 'line'], how='left')
+    lm = pickle.load(open(os.path.join(FIT, "ladder_models.pkl"), "rb"))
+    rows['dk_imp'] = np.nan
+    x = rows[['off', 'line', 'pm']].assign(offs=rows.off / np.sqrt(rows.line + 1))[['off', 'offs', 'line', 'pm']]
+    for m in S:
+        ix = (rows.mkt == m) & rows.pm.notna()
+        if ix.any():
+            rows.loc[ix, 'dk_imp'] = 1 / (1 + np.exp(-(lg(rows.loc[ix, 'pm'].values) + lm[m].predict(x[ix]))))
+    rows = rows[rows.pm.notna()].reset_index(drop=True)
+    rows['dk_imp'] = rows.dk_imp.astype('float32')
+    return rows
+
+
 # --------------------------------------------------------- the moneyline rows
 def new_ml_rows(pg, seed_gids, since):
     g = NC.team_table(pg)
@@ -297,9 +342,11 @@ def mk_prop(leaf):
     return HistGradientBoostingClassifier(max_iter=200, learning_rate=0.06, max_leaf_nodes=31, min_samples_leaf=leaf, l2_regularization=1.0, random_state=0)
 
 
-def cal_fit(raw, hit, off):
+def cal_fit(raw, hit, off, imp=None):
     """a ladder's calibrator (nba_calls.cal_q): the whole-ladder isotonic, and two numbers for each group of
-       rungs by where they sit against the main line, fitted where the held-out fifth has 500+ of them"""
+       rungs by where they sit against the main line, fitted where the held-out fifth has 500+ of them.
+       With the rung's lean (imp) the last step weighs the model's number and the lean together ("ab2":
+       three numbers for the whole ladder and for each group with 500+)."""
     hit = np.asarray(hit, float)
     cal = {"iso": IsotonicRegression(out_of_bounds='clip').fit(raw, hit), "edge": list(NC.CAL_EDGE), "ab": {}}
     g = np.searchsorted(NC.CAL_EDGE, np.asarray(off, float), side='left')
@@ -310,6 +357,14 @@ def cal_fit(raw, hit, off):
         if w.sum() >= 500 and hit[w].min() != hit[w].max():
             lr = LogisticRegression(C=1e6).fit(x[w], hit[w])
             cal["ab"][k] = [float(lr.coef_[0][0]), float(lr.intercept_[0])]
+    if imp is not None and np.isfinite(np.asarray(imp, float)).all():
+        z = np.c_[x[:, 0], lg(np.asarray(imp, float))]
+        three = lambda w: (lambda lr: [float(lr.coef_[0][0]), float(lr.coef_[0][1]), float(lr.intercept_[0])])(LogisticRegression(C=1e6, max_iter=500).fit(z[w], hit[w]))  # noqa: E731
+        cal["ab2"] = {"pool": three(np.ones(len(hit), bool))}
+        for k in range(len(NC.CAL_EDGE) + 1):
+            w = g == k
+            if w.sum() >= 500 and hit[w].min() != hit[w].max():
+                cal["ab2"][k] = three(w)
     return cal
 
 
@@ -321,7 +376,7 @@ def split_fit(tr, Fs, y, mk, leaf, by=None):
     Fm = [f for f in Fs if a1[f].nunique() > 1]
     c = mk(leaf).fit(a1[Fm].astype(float), a1[y])
     r2 = c.predict_proba(a2[Fm].astype(float))[:, 1]
-    iso = cal_fit(r2, a2[y].values, a2[by].values) if by else IsotonicRegression(out_of_bounds='clip').fit(r2, a2[y])
+    iso = cal_fit(r2, a2[y].values, a2[by].values, a2.dk_imp.values if 'dk_imp' in Fs else None) if by else IsotonicRegression(out_of_bounds='clip').fit(r2, a2[y])
     return c, iso, Fm
 
 
@@ -332,7 +387,7 @@ def walk_month(D_, Fs, y, mk, leaf, m, minrows, by=None):
     if len(tr) < minrows or not len(te):
         return None
     c, iso, Fm = split_fit(tr, Fs, y, mk, leaf, by)
-    q = NC.cal_q(iso, c.predict_proba(te[Fm].astype(float))[:, 1], te[by].values if by else None)
+    q = NC.cal_q(iso, c.predict_proba(te[Fm].astype(float))[:, 1], te[by].values if by else None, te.dk_imp.values if 'dk_imp' in Fs else None)
     W = pd.DataFrame(dict(month=m, call=call(q), hit=te[y].values, date=te.date.values, q=q))
     if 'N' in te and 'pid' in te:      # the ladders: which rung of whose, so the replay can be held against its price
         W['pid'], W['gid'], W['N'] = te.pid.values, te.gid.values, te.N.values
@@ -376,8 +431,8 @@ def dk_prices():
 
 
 def price_band(o):
-    """his groups (heavy split in two): past -300, -300 to -201, -200 to -101, even to +200, +201 to +500, longer"""
-    return 'h2' if o < -300 else 'h1' if o < -200 else 'fav' if o < 100 else 'short' if o <= 200 else 'mid' if o <= 500 else 'long'
+    """his groups (heavy split in two): -300 or worse (the board's HEAVY), -299 to -201, -200 to -101, even to +200, +201 to +500, longer"""
+    return 'h2' if o <= -300 else 'h1' if o < -200 else 'fav' if o < 100 else 'short' if o <= 200 else 'mid' if o <= 500 else 'long'
 
 
 def replay_keep(name, m, W):
@@ -538,7 +593,6 @@ def run():
     day, ngames = box_through()
     seed = pd.read_parquet(os.path.join(FIT, "rows_seed.parquet"))
     seed['mkt'] = seed.mkt.astype(str)
-    mlseed = pd.read_parquet(os.path.join(FIT, "ml_seed.parquet"))
     since = seed.date.max()
     say('box through', day, ngames, 'games; props seed through', since, len(seed), 'rows')
     # the league's report for the nights since the last fit (build/nba_inj.py hist): who was listed, how and
@@ -557,9 +611,14 @@ def run():
     XW = sorted({c for v in WHO.values() for c in v})
     if XW:
         rows = rows.merge(pg[['pid', 'gid'] + XW].astype({c: 'float32' for c in XW}), on=['pid', 'gid'], how='left')
-    mnew = new_ml_rows(pg, set(mlseed.gid), mlseed.date.max())
-    say('new ml rows', len(mnew))
-    mlrows = pd.concat([mlseed, mnew], ignore_index=True)
+    rows = lean_rows(rows, pg)
+    say('rows with the main line\'s lean', len(rows))
+    # The moneyline learns from every season the box scores hold, 2019-20 on (Dec 22, 2026), not only from
+    # Nov 24, 2025 (the seed, which began where the kept prices do; no price is a column). Walked forward
+    # from Nov 2025, the paired call's TAKEs went 649-186 (78 of 100, said 76) against 488-157 (76, said 77)
+    # on the seed's nights, and this season 159-56 (74) against 156-78 (67, said 77).
+    mlrows = new_ml_rows(pg, set(), '2019-01-01')
+    say('ml rows', len(mlrows), 'from', mlrows.date.min())
     last = max(rows.date.max(), mlrows.date.max())
     st.update(through=last, games=ngames, rows=int(len(rows)), new_games=int(ng))
     seedagg = json.load(open(os.path.join(FIT, "gate_months.json")))
@@ -569,9 +628,10 @@ def run():
     models = {}
     for m in S:
         d = rows[rows.mkt == m].reset_index(drop=True)
-        Fw = F + WHO.get(m, [])
-        # its closed months are counted again under the new columns, and under the rung-group calibration ('+cal')
-        key = m + ('+who' if WHO.get(m) else '') + ('+ty' if XTRA.get(m) else '') + '+cal'
+        Fw = F + WHO.get(m, []) + LEANS.get(m, [])
+        # its closed months are counted again under the new columns, and under the rung-group calibration ('+cal';
+        # '+cal2': the rung one under the main line on its own)
+        key = m + ('+who' if WHO.get(m) else '') + ('+ty' if XTRA.get(m) else '') + ('+lean' if LEANS.get(m) else '') + '+cal2'
         agg = gated(key, d, Fw, 'hit', mk_prop, 200, 2300, seedagg, thisday, closed, by='off', replay=True)
         aggs[key] = agg
         ok, v = gate(m, agg)
@@ -587,8 +647,8 @@ def run():
     pok, pv = gate('moneyline_pair', ml_pairs(ml, thisday))
     verdict['moneyline_pair'] = pv
     say('moneyline, paired pick', 'PASS' if pok else 'FAIL', {k: (x['hit'], x['n']) for k, x in pv.items()})
-    agg = gated('moneyline', ml, MLF, 'win', lambda leaf: Ens(leaf), 40, 300, seedagg, thisday, closed)
-    aggs['moneyline'] = agg
+    agg = gated('moneyline+hist', ml, MLF, 'win', lambda leaf: Ens(leaf), 40, 300, seedagg, thisday, closed)
+    aggs['moneyline+hist'] = agg
     ok, v = gate('moneyline', agg)
     verdict['moneyline'] = v
     ok_all &= ok

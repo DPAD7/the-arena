@@ -400,20 +400,45 @@ def who_out(df, o, gs, inj, pos):
 # under, under, at, just over, well over the line) the chance is 1 / (1 + exp(-(a * logit(raw) + b))),
 # fitted on the same held-out fifth; a group with too few rows there keeps the whole-ladder one.
 # build/nba_refit.py cal_fit() makes it; an older model's bare calibrator still reads.
-CAL_EDGE = [-3.0, -0.5, 0.5, 3.0]
+# The rung one under the man's main line is its own group (Dec 22, 2026). It sat with the rung two under,
+# and its TAKEs said 72.6 and hit 69.0 over both seasons (16,069-7,204, rebounds and assists); on its own
+# they say 70.8 and hit 70.0, the calls that were overstated moving down to LEAN.
+CAL_EDGE = [-3.0, -1.5, -0.5, 0.5, 3.0]
+# what a one-way ladder price at the main rung carries over the main line's own lean with the hold taken
+# out (3,748 man-markets on the board's ladders against the closing two-way line, Dec 16-21, 2026; sd .0085)
+LEAN_HOLD = 0.0326
+LEAN = ['pm', 'dk_imp']        # which way DraftKings leans his main line, and what that says of each rung
 
 
-def cal_q(cal, raw, off=None):
+def _lg(p):
+    p = np.clip(np.asarray(p, float), 1e-4, 1 - 1e-4)
+    return np.log(p / (1 - p))
+
+
+def cal_q(cal, raw, off=None, imp=None):
+    """the model's number, calibrated. With "ab2" (the lean kept, Dec 22, 2026) the last step reads the
+       model's number and the rung's own lean together, rung group by rung group."""
     raw = np.asarray(raw, float)
     if not isinstance(cal, dict):
         return cal.predict(raw)
     q = cal["iso"].predict(raw)
-    if off is None or not cal.get("ab"):
+    if off is None:
         return q
     g = np.searchsorted(cal["edge"], np.asarray(off, float), side='left')
-    x = np.clip(raw, 1e-4, 1 - 1e-4)
-    x = np.log(x / (1 - x))
-    for k, (a, b) in cal["ab"].items():
+    x = _lg(raw)
+    if cal.get("ab2") and imp is not None:
+        z = _lg(imp)
+        a, b, c = cal["ab2"]["pool"]
+        q = 1 / (1 + np.exp(-(a * x + b * z + c)))
+        for k, v in cal["ab2"].items():
+            if k == "pool":
+                continue
+            w = g == int(k)
+            if w.any():
+                a, b, c = v
+                q[w] = 1 / (1 + np.exp(-(a * x[w] + b * z[w] + c)))
+        return q
+    for k, (a, b) in (cal.get("ab") or {}).items():
         w = g == int(k)
         if w.any():
             q[w] = 1 / (1 + np.exp(-(a * x[w] + b)))
@@ -421,6 +446,22 @@ def cal_q(cal, raw, off=None):
 
 
 def mainline(pts):
+    """DraftKings' main line and which way it leans, off the ladder on the card: (line, pm).
+
+       The ladder carries the main line's over as one of its rungs, and it is the rung priced nearest
+       even. On Dec 16-21, 2026 (3,748 man-markets, the board's ladders against the closing two-way line)
+       that rung was the real main line 81.4% of the time; the curve fitted through the whole ladder
+       (fitline, the rule until Dec 22, 2026) landed within half a point of it 31.8% of the time, so the
+       model, which learned from the real line, was being handed another number. pm is that rung's
+       chance with the hold taken out (LEAN_HOLD). A ladder with no rung near even keeps the fitted line
+       and has no lean."""
+    N0, p0 = min(pts, key=lambda x: abs(x[1] - LEAN_HOLD - 0.5))
+    if abs(p0 - LEAN_HOLD - 0.5) <= 0.12:
+        return N0 - 0.5, float(p0 - LEAN_HOLD)
+    return fitline(pts), np.nan
+
+
+def fitline(pts):
     pts = sorted(pts)
     N = np.array([p[0] for p in pts], float)
     q = np.log(np.clip([p[1] for p in pts], 1e-4, 1 - 1e-4) / (1 - np.clip([p[1] for p in pts], 1e-4, 1 - 1e-4)))
@@ -463,7 +504,7 @@ def prop_rows(pg, tonight_pg, ladders, M):
         if i < 5:
             continue
         Ns = np.array(sorted(lad), float)
-        line = mainline([(n, p) for n, p in lad.items()])
+        line, pm = mainline([(n, p) for n, p in lad.items()])
         v = g[m].values[:i]
         ok = (v[:, None] >= Ns[None, :]).astype(float)
         cur = g.season.values[:i] == r.season
@@ -479,6 +520,8 @@ def prop_rows(pg, tonight_pg, ladders, M):
             s_conf=rate(cur & (g.oconf.values[:i] == oc), ok, 5), s_div=rate(cur & (g.odiv.values[:i] == DIV.get(opp)), ok, 3),
             s_streak=np.array(st, float), N=Ns, off=Ns - (line + 0.5)))
         df['line'] = line
+        df['pm'] = pm
+        df['dk_imp'] = np.array([lad[int(n)] for n in Ns], float)       # the rung's own price, as a chance
         df['home'] = r.home
         df['grade'] = RK[m].get((opp, pos.get(pid, 'F')), np.nan)
         for c in ['min_l5', 'min_szn', 'st_l5', 'out_pts', 'rest', 'gp'] + ROLE + OPP + LIST + TY_OWN + TY_OUT + INJ:
@@ -599,7 +642,7 @@ def run():
             if not len(r):
                 continue
             c, iso, Fm = M["props"][m]["model"]
-            q = cal_q(iso, c.predict_proba(r[Fm].astype(float))[:, 1], r.off.values)
+            q = cal_q(iso, c.predict_proba(r[Fm].astype(float))[:, 1], r.off.values, r.dk_imp.values)
             for pid, n, qq in zip(r.pid, r.N, q):
                 out[owner[pid]]["props"].setdefault(pid, {}).setdefault(m, {})[str(int(n))] = round(100 * float(qq), 1)
     # moneyline

@@ -448,7 +448,7 @@ FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "nb
         "alerts.py", "lineups.py", "qbwire.py", "anim_rebuild.py", "guard.py", "qb_search.py", "fav_index.py",
         "qb_clips.py", "ask_fold.py", "networks.py", "birthdays.py", "faces.py", "mirror.py", "face_frame.py",
         "records_mma.py", "ufc_records.py", "bfo_odds.py", "h2h_week.py", "nfl_reads.py",
-        "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_com.py", "nba_bp_prices.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "nba_learn.py", "ticket.py", "log_reads.py", "covered.py")
+        "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_com.py", "nba_bp_prices.py", "nba_dk_fold.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "nba_learn.py", "ticket.py", "log_reads.py", "covered.py")
 # fav_index.py writes site/favindex.json, every club and rostered man for the
 # Add favorites sheet; it reads ESPN once a day and does nothing on the other
 # sweeps (Dec 19, 2026)
@@ -469,6 +469,9 @@ PREGAME = ("nba.py", "nba_final.py", "news.py", "wire.py", "depth.py", "starters
 # nba_news.py reads the NBA's game-day news first (the league's injury
 # report, ESPN, the DraftKings hub, theScore, NBA.com's starting fives) into
 # data/nba_news.json, which nba_reads.py and nba_props.py read (Dec 17, 2026);
+# nba_dk_fold.py (FULL only, Dec 22, 2026) adds the finished games' own saved
+# ladders (data/nba_prices/) to the priced season (data/nba_dk/), so the
+# hit record by price band goes on past the backfill.
 # nba_com.py (FULL only, Dec 22, 2026) keeps NBA.com's own record of each
 # finished game raw in data/nba_com/<date>/: who guarded whom, the tracking,
 # hustle and defensive boxes, every shot, and the player index. The day-end

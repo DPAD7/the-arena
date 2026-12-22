@@ -34,7 +34,7 @@
       "pb" is the hit record by price (Dec 22, 2026): the same rows by the
       model's band and then by what DraftKings asked, {model band: {price
       band: [W, L, units]}}. The price bands are his groups, the heavy side
-      split in two: h2 past -300, h1 -300 to -201, fav -200 to -101, short
+      split in two: h2 -300 or worse (the board's HEAVY), h1 -299 to -201, fav -200 to -101, short
       even to +200, mid +201 to +500, long past that. A live night's prices
       are the ticket's own; a replayed night's are DraftKings' real prices
       of that night (data/nba_dk/<season>.csv.gz, Oct 20 to Dec 21, 2026,
@@ -139,7 +139,7 @@ def pay(o):
 
 
 PB = ("h2", "h1", "fav", "short", "mid", "long")
-PB_NAME = {"h2": "past -300", "h1": "-300 to -201", "fav": "-200 to -101", "short": "even to +200", "mid": "+201 to +500", "long": "+501 and up"}
+PB_NAME = {"h2": "-300 or worse", "h1": "-299 to -201", "fav": "-200 to -101", "short": "even to +200", "mid": "+201 to +500", "long": "+501 and up"}
 
 
 def price_band(o):
@@ -150,7 +150,7 @@ def price_band(o):
         return None
     if o == 0:
         return None
-    return "h2" if o < -300 else "h1" if o < -200 else "fav" if o < 100 else "short" if o <= 200 else "mid" if o <= 500 else "long"
+    return "h2" if o <= -300 else "h1" if o < -200 else "fav" if o < 100 else "short" if o <= 200 else "mid" if o <= 500 else "long"
 
 
 def gap_band(g):
