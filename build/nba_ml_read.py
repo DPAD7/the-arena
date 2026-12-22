@@ -10,8 +10,9 @@
 
    The words are cut where the five blind seasons held (each scored by a fit on
    only the seasons before it; `--blind` prints the record): the likelier club
-   is a TAKE at TAKE and over, a LEAN at LEAN and over, else a PASS; the other
-   club is a PASS. The price never moves the word.
+   is a TAKE at TAKE and over and a LEAN under it -- a game always has a winner,
+   so the read's club is always worded (Dec 22, 2026) -- and the other club is
+   a PASS. The price never moves the word.
 
    The bands, the likelier club, won-lost (out of 100) in 2022-23 | 2023-24 |
    2024-25 | 2025-26 | 2026-27 to Dec 21:
@@ -131,7 +132,9 @@ def score(c, te):
 
 
 def call(q):
-    return "take" if q >= TAKE else "lean" if q >= LEAN else "pass"
+    """a game always has a winner, so the likelier club is always worded (Jose, Dec 22, 2026): a TAKE at TAKE and
+       over, a LEAN under it. LEAN is kept as the line the record is read at: 70 to 84 held, under 70 did not"""
+    return "take" if q >= TAKE else "lean"
 
 
 def why(a, h):
@@ -172,7 +175,7 @@ def blind():
     print("the likelier club, by its number, each season scored by a fit on the seasons before it")
     for lo, hi in bands:
         print("  %2d-%-3d " % (100 * lo, min(99, 100 * hi - 1)) + " | ".join("%d %s" % (y, wl(P[(P.season == y) & (P.q >= lo) & (P.q < hi)].win)) for y in sorted(P.season.unique())))
-    for nm, lo, hi in (("TAKE", TAKE, 1.01), ("LEAN", LEAN, TAKE), ("PASS", 0.5, LEAN)):
+    for nm, lo, hi in (("TAKE", TAKE, 1.01), ("LEAN 70 to 84", LEAN, TAKE), ("LEAN under 70", 0.5, LEAN), ("LEAN, all", 0.5, TAKE)):
         print("  %s " % nm + " | ".join("%d %s" % (y, wl(P[(P.season == y) & (P.q >= lo) & (P.q < hi)].win)) for y in sorted(P.season.unique())) + " || all " + wl(P[(P.q >= lo) & (P.q < hi)].win))
     return P
 
@@ -193,8 +196,8 @@ def season(path=None):
     if path:
         P.to_csv(path, index=False)
     S = P[(P.q > 0.5) | ((P.q == 0.5) & (P.home == 1))]
-    for w in ("take", "lean", "pass"):
-        print("  %s %s" % (w.upper(), wl(S[S.call == w].win)))
+    for nm, lo, hi in (("TAKE", TAKE, 1.01), ("LEAN 70 to 84", LEAN, TAKE), ("LEAN under 70", 0.5, LEAN), ("LEAN, all", 0.5, TAKE)):
+        print("  %s %s" % (nm, wl(S[(S.q >= lo) & (S.q < hi)].win)))
     return P
 
 

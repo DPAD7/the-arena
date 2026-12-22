@@ -171,6 +171,33 @@ def row(m, s, who, slot, call, p=None):
     return [m, s, who, o, oid, call, p, ""]
 
 
+def sided(rows):
+    """A market that must have a winner always shows a side (Jose, Dec 22, 2026): the moneyline and every
+       head-to-head pair, in every sport. Where the read has worded both sides PASS, its likelier side -- the higher
+       number, or the only side it gave a number of 50 or more -- is a LEAN; the other stays a PASS. A TAKE is never
+       made or moved here, and a pair the read has no number for, or has dead level, is left as it is."""
+    pairs = {}
+    for r in rows:
+        m = str(r[0])
+        if m == "ML":
+            pairs.setdefault(("ML",), []).append(r)
+        elif m.startswith("H2H"):
+            who = frozenset(str(r[8]).split("|")) if len(r) > 8 and "|" in str(r[8]) else None
+            pairs.setdefault((m, who), []).append(r)
+    for two in pairs.values():
+        if len(two) != 2 or two[0][5] != "pass" or two[1][5] != "pass":
+            continue
+        a, b = two
+        pa, pb = a[6], b[6]
+        if pa is not None and pb is not None:
+            best = a if pa > pb else b if pb > pa else None
+        else:
+            best = a if (pa is not None and pa >= 50) else b if (pb is not None and pb >= 50) else None
+        if best is not None:
+            best[5] = "lean"
+    return rows
+
+
 # ------------------------------------------------------------- football ---
 def rush_call(p, o, c):
     """will he run one in: TAKE at a 90%+ chance, LEAN at 80%+, otherwise PASS.
@@ -266,6 +293,7 @@ def football(page, P, S):
                                 None if pr_ is None else round(100 * pr_, 1)))
                 if rm.get("why"):
                     rwhy[w] = rm["why"]
+            sided(rows)
             out[gid] = {"sp": lg, "kick": kick, "away": g[3], "home": g[4], "qid": {w: qb[w][1] for w in qb},
                         "mlp": (model if side else None), "rows": rows, "rwhy": rwhy}
     return out
@@ -480,14 +508,14 @@ def nba(P):
             cg = (load("data", "nba_calls.json").get("games") or {}).get(gid) or {}
             mq = cg.get("ml") or {}
             # the stats-only club-wins read (build/nba_ml_read.py, data/nba_ml_reads.json; Dec 22, 2026), the way the
-            # NFL's ML reads data/ml_reads.json: its club is a TAKE or a LEAN where its number sits in a band that held
-            # in every blind season, else a PASS; the other club a PASS. The price does not move the word. A game it
-            # has not worded falls to the older lines below
+            # NFL's ML reads data/ml_reads.json: its club is a TAKE where its number sits in the band that held 78+ in
+            # every blind season, else a LEAN (a game always has a winner, so its side is always worded); the other
+            # club a PASS. The price does not move the word. A game it has not worded falls to the older lines below
             nm = (load("data", "nba_ml_reads.json").get("games") or {}).get(gid)
             if nm and nm.get("side") in ("away", "home"):
                 for w, t in (("away", a), ("home", h)):
                     mine = w == nm["side"]
-                    rows.append(row("ML", w, t[0], [t[4], t[5]], nm.get("call", "pass") if mine else "pass", nm["p"] if mine else round(100 - nm["p"], 1)))
+                    rows.append(row("ML", w, t[0], [t[4], t[5]], nm.get("call", "lean") if mine else "pass", nm["p"] if mine else round(100 - nm["p"], 1)))
                 side, mq = nm["side"], {nm["side"]: nm["p"], ("home" if nm["side"] == "away" else "away"): round(100 - nm["p"], 1)}
             elif len(mq) == 2:
                 # the blended team model (build/nba_calls.py), the NFL's rule: its side is TAKE at 80%+ with the
@@ -518,6 +546,7 @@ def nba(P):
             # the reason under a TAKE or a LEAN, by the price's id: a sentence or two from the loop
             lw = loop_words(gid) or {}
             rsn = {r[4]: lw[r[4]][2] for r in rows if r[4] in lw and r[5] in ("take", "lean") and lw[r[4]][2]}
+            sided(rows)
             out[gid] = {"sp": "nba", "kick": kick, "away": a[0], "home": h[0], "mlp": (max(mq.values()) if len(mq) == 2 else rd.get("p")), "rows": rows,
                         "why": (nm.get("why") if nm and nm.get("side") in ("away", "home") else rd.get("why")) or [], "rsn": rsn,
                         "_cand": spot_cands(gid, rows)}
@@ -642,6 +671,7 @@ def ufc(page, P):
                 for i in (0, 1):
                     rows.append(row(mk, i, sides[i], ((FP.get(str(bid)) or {}).get(key) or [None, None])[i], "none", None))
             mlp = pp
+        sided(rows)
         e = {"sp": "ufc", "kick": kick, "event": str(f[0]), "sides": sides, "mlp": mlp, "rows": rows}
         out[str(bid)] = e
     # the rank inside the ticket: by our side's chance, within the card
