@@ -1667,7 +1667,8 @@
      the word is made first and the price only names where it sits. */
   var priceWord = function (x) {
     var n = parseInt(String((x && x.o) || "").replace("\u2212", "-"), 10);
-    if (!x || isNaN(n) || (x.c !== "take" && x.c !== "lean")) return "";
+    /* one rule for every row: a PASS wears its group too (Dec 22, 2026: only HEAVY did) */
+    if (!x || isNaN(n) || (x.c !== "take" && x.c !== "lean" && x.c !== "pass")) return "";
     return n <= -300 ? "HEAVY" : n <= -201 ? "FAVORITE" : n < 100 ? "SHORT FAVORITE" : n <= 200 ? "SHORT PLUS" : n <= 500 ? "MID PLUS" : "LONG SHOT";
   };
   /* each price group's own color, one map for every place a group is drawn: the analysis page's group
