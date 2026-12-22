@@ -160,13 +160,17 @@
        text's stroke glyph by glyph, so the 0's edge covered the 1 of a 10
        (Jose's iPhone, Dec 16, 2026: the assists mark read "0") */
     var t = function (x, y, fs) {
+      /* no rung handed over: the mark alone, its lines whole (a finished NBA
+         card, where the 2 beside a man's 6/10 read as a two-pointer; Jose,
+         Dec 22, 2026) */
+      if (n == null) return "";
       var a = '" x="' + x + '" y="' + y + '" font-size="' + fs + '" text-anchor="middle">' + n + "</text>";
       return '<text class="gnum gnum--edge' + a + '<text class="gnum' + a;
     };
     var o = ' fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
     if (k === "pts") return '<svg class="rico rico--pts" viewBox="-0.375 -0.375 24.75 24.75"' + o + ' stroke-width="1.08">' +
       '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.2 2.6 3.2 10.2 0 12.8M18.4 5.6c-3.2 2.6-3.2 10.2 0 12.8" opacity=".45"/>' +
-      '<rect class="gknock" x="5.2" y="8" width="13.6" height="8" rx="2" stroke="none"/>' + t(12, 15.1, 8.6) + "</svg>";
+      (n == null ? "" : '<rect class="gknock" x="5.2" y="8" width="13.6" height="8" rx="2" stroke="none"/>') + t(12, 15.1, 8.6) + "</svg>";
     if (k === "tpm") return '<svg class="rico rico--tpm" viewBox="0.25 2.6 23.5 23.5"' + o + ' stroke-width="1.08">' +
       '<path d="M1.5 21.5h21"/><path d="M2.5 21.5v-4a9.5 9.5 0 0 1 19 0v4"/>' + rungBall(20.6, 6.4, 2.7) + t(12, 20.4, 9.5) + "</svg>";
     if (k === "reb") return '<svg class="rico rico--reb" viewBox="0 0 24 24"' + o + ' stroke-width="1.08">' +

@@ -1017,8 +1017,9 @@
           }).filter(function (h) { return h !== GHOST; }).join("") : "";
           return '<span class="gh2h">' + b + "</span>";
         };
+        /* over: the mark with no rung in it; before the tip and while it is on, the rung stays */
         stack.insertAdjacentHTML("beforeend", '<div class="gline nbarow nbarow--box" data-k="' + R[0] + '" data-n="' + R[1] + '">' + cell("l") +
-          '<i class="gmk">' + window.rungIco(R[0], R[1]) + "</i>" + cell("r") + "</div>");
+          '<i class="gmk">' + window.rungIco(R[0], over ? null : R[1]) + "</i>" + cell("r") + "</div>");
       });
     } else NBFACE.forEach(function (R) {
       var cell = function (w) {
