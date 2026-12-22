@@ -1,0 +1,268 @@
+{
+ "day": "2026-12-03",
+ "runs": [
+  {
+   "at": "2026-12-22T20:56Z",
+   "from": "github",
+   "said": {
+    "WAS@MIA": "whole",
+    "CLE@CHI": "whole",
+    "UTA@POR": "partial (empty: scoring)"
+   },
+   "reads": [
+    {
+     "what": "WAS@MIA traditional box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 690508
+    },
+    {
+     "what": "WAS@MIA advanced box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 693161
+    },
+    {
+     "what": "WAS@MIA misc box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 684742
+    },
+    {
+     "what": "WAS@MIA scoring box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 691175
+    },
+    {
+     "what": "WAS@MIA usage box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 693569
+    },
+    {
+     "what": "WAS@MIA fourfactors box",
+     "status": 200,
+     "secs": 2.4,
+     "bytes": 685511
+    },
+    {
+     "what": "WAS@MIA tracking box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 693113
+    },
+    {
+     "what": "WAS@MIA hustle box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 683652
+    },
+    {
+     "what": "WAS@MIA defense box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 683213
+    },
+    {
+     "what": "WAS@MIA matchups box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 827978
+    },
+    {
+     "what": "WAS@MIA play-by-play",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 421894
+    },
+    {
+     "what": "WAS@MIA cdn box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 40138
+    },
+    {
+     "what": "WAS@MIA blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 331210
+    },
+    {
+     "what": "WAS@MIA blueprint postgame",
+     "status": 200,
+     "secs": 2.4,
+     "bytes": 489784
+    },
+    {
+     "what": "CLE@CHI traditional box",
+     "status": 200,
+     "secs": 1.6,
+     "bytes": 691501
+    },
+    {
+     "what": "CLE@CHI advanced box",
+     "status": 200,
+     "secs": 3.6,
+     "bytes": 694160
+    },
+    {
+     "what": "CLE@CHI misc box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 686001
+    },
+    {
+     "what": "CLE@CHI scoring box",
+     "status": 200,
+     "secs": 2.5,
+     "bytes": 692067
+    },
+    {
+     "what": "CLE@CHI usage box",
+     "status": 200,
+     "secs": 2.3,
+     "bytes": 694437
+    },
+    {
+     "what": "CLE@CHI fourfactors box",
+     "status": 200,
+     "secs": 3.1,
+     "bytes": 686853
+    },
+    {
+     "what": "CLE@CHI tracking box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 693859
+    },
+    {
+     "what": "CLE@CHI hustle box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 687497
+    },
+    {
+     "what": "CLE@CHI defense box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 687513
+    },
+    {
+     "what": "CLE@CHI matchups box",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 874961
+    },
+    {
+     "what": "CLE@CHI play-by-play",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 456783
+    },
+    {
+     "what": "CLE@CHI cdn box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 39138
+    },
+    {
+     "what": "CLE@CHI blueprint pregame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 330819
+    },
+    {
+     "what": "CLE@CHI blueprint postgame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 474088
+    },
+    {
+     "what": "UTA@POR traditional box",
+     "status": 200,
+     "secs": 1.9,
+     "bytes": 688067
+    },
+    {
+     "what": "UTA@POR advanced box",
+     "status": 200,
+     "secs": 3.0,
+     "bytes": 690311
+    },
+    {
+     "what": "UTA@POR misc box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 682853
+    },
+    {
+     "what": "UTA@POR scoring box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 674959
+    },
+    {
+     "what": "UTA@POR scoring box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 674959
+    },
+    {
+     "what": "UTA@POR scoring box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 674959
+    },
+    {
+     "what": "UTA@POR usage box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 690660
+    },
+    {
+     "what": "UTA@POR fourfactors box",
+     "status": 200,
+     "secs": 4.7,
+     "bytes": 683580
+    },
+    {
+     "what": "UTA@POR tracking box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 690124
+    },
+    {
+     "what": "UTA@POR hustle box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 682458
+    },
+    {
+     "what": "UTA@POR defense box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 682027
+    },
+    {
+     "what": "UTA@POR matchups box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 815162
+    },
+    {
+     "what": "UTA@POR play-by-play",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 440358
+    },
+    {
+     "what": "UTA@POR cdn box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 40483
+    }
+   ]
+  }
+ ]
+}
