@@ -1,0 +1,55 @@
+{
+ "at": "2026-12-22T05:56Z",
+ "from": "github",
+ "reads": [
+  {
+   "url": "https://stats.nba.com/stats/synergyplaytypes?LeagueID=00&PerMode=PerGame&PlayType=PRBallHandler&PlayerOrTeam=P&SeasonType=Regular%20Season&SeasonYear=2026-27&TypeGrouping=offensive",
+   "status": 0,
+   "bytes": 0,
+   "secs": 25.1,
+   "note": "TimeoutError: The read operation timed out"
+  },
+  {
+   "url": "https://stats.nba.com/stats/leaguedashptstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PerMode=PerGame&PlayerExperience=&PlayerOrTeam=Player&PlayerPosition=&PtMeasureType=Passing&Season=2026-27&SeasonSegment=&SeasonType=Regular%20Season&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight=",
+   "status": 0,
+   "bytes": 0,
+   "secs": 25.1,
+   "note": "TimeoutError: The read operation timed out"
+  },
+  {
+   "url": "https://stats.nba.com/stats/leaguedashplayerstats?LastNGames=0&LeagueID=00&MeasureType=Usage&Month=0&OpponentTeamID=0&PORound=0&PaceAdjust=N&PerMode=PerGame&Period=0&PlusMinus=N&Rank=N&Season=2026-27&SeasonType=Regular%20Season&TeamID=0",
+   "status": 0,
+   "bytes": 0,
+   "secs": 25.1,
+   "note": "TimeoutError: The read operation timed out"
+  },
+  {
+   "url": "https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json",
+   "status": 403,
+   "bytes": 0,
+   "secs": 0.1,
+   "note": "Forbidden"
+  },
+  {
+   "url": "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json",
+   "status": 403,
+   "bytes": 0,
+   "secs": 0.1,
+   "note": "Forbidden"
+  },
+  {
+   "url": "https://www.nba.com/stats/players/ball-handler",
+   "status": 200,
+   "bytes": 245536,
+   "secs": 0.6,
+   "note": ""
+  },
+  {
+   "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-21_05_00PM.pdf",
+   "status": 200,
+   "bytes": 101997,
+   "secs": 0.2,
+   "note": ""
+  }
+ ]
+}
