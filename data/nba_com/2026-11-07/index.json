@@ -663,6 +663,147 @@
      "bytes": 29149
     }
    ]
+  },
+  {
+   "at": "2026-12-22T22:48Z",
+   "from": "github",
+   "said": {
+    "DEN@IND": "blueprint +1",
+    "BKN@ATL": "blueprint +1",
+    "NYK@CLE": "blueprint +1",
+    "WAS@OKC": "blueprint +1",
+    "ORL@GSW": "partial (empty: scoring)",
+    "HOU@PHX": "blueprint +1",
+    "SAS@POR": "whole"
+   },
+   "reads": [
+    {
+     "what": "DEN@IND blueprint pregame",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 300945
+    },
+    {
+     "what": "DEN@IND blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 230181
+    },
+    {
+     "what": "BKN@ATL blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "BKN@ATL blueprint postgame",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 478733
+    },
+    {
+     "what": "NYK@CLE blueprint pregame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 300945
+    },
+    {
+     "what": "NYK@CLE blueprint postgame",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 469714
+    },
+    {
+     "what": "WAS@OKC blueprint pregame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 300945
+    },
+    {
+     "what": "WAS@OKC blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 501552
+    },
+    {
+     "what": "ORL@GSW scoring box",
+     "status": 503,
+     "secs": 10.2,
+     "bytes": 4652
+    },
+    {
+     "what": "ORL@GSW scoring box",
+     "status": 503,
+     "secs": 10.2,
+     "bytes": 4652
+    },
+    {
+     "what": "ORL@GSW scoring box",
+     "status": 503,
+     "secs": 0.2,
+     "bytes": 4652
+    },
+    {
+     "what": "ORL@GSW scoring box",
+     "status": 503,
+     "secs": 0.1,
+     "bytes": 4652
+    },
+    {
+     "what": "ORL@GSW scoring box",
+     "status": 503,
+     "secs": 0.2,
+     "bytes": 4652
+    },
+    {
+     "what": "ORL@GSW scoring box",
+     "status": 503,
+     "secs": 0.1,
+     "bytes": 4652
+    },
+    {
+     "what": "HOU@PHX blueprint pregame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 300945
+    },
+    {
+     "what": "HOU@PHX blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 464519
+    },
+    {
+     "what": "SAS@POR fourfactors box",
+     "status": 503,
+     "secs": 10.2,
+     "bytes": 4652
+    },
+    {
+     "what": "SAS@POR fourfactors box",
+     "status": 503,
+     "secs": 0.1,
+     "bytes": 4652
+    },
+    {
+     "what": "SAS@POR fourfactors box",
+     "status": 200,
+     "secs": 2.9,
+     "bytes": 660790
+    },
+    {
+     "what": "SAS@POR blueprint pregame",
+     "status": 200,
+     "secs": 1.4,
+     "bytes": 300945
+    },
+    {
+     "what": "SAS@POR blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 457331
+    }
+   ]
   }
  ]
 }
