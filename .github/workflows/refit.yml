@@ -8,7 +8,8 @@
 #
 # Started by the sweep (sweep.yml, last step) after a sweep that picked up new
 # NBA finals -- build/nba_refit_due.py says whether there are any -- so the
-# night's finals are learned from by the morning. Or by hand:
+# night's finals are learned from by the morning. Or when the recipe itself
+# changes (a push to build/nba_refit.py, nba_calls.py or nba_more.py). Or by hand:
 #   gh workflow run refit.yml
 #
 # Where it keeps things:
@@ -26,6 +27,15 @@ name: refit
 
 on:
   workflow_dispatch:
+  # a change to the recipe refits at once (Dec 22, 2026): new columns shipped after the night's refit
+  # reached no call until the next night's finals started one. A run's own commits start nothing.
+  push:
+    branches: [main]
+    paths:
+      - build/nba_refit.py
+      - build/nba_calls.py
+      - build/nba_more.py
+      - .github/workflows/refit.yml
 
 concurrency:
   group: refit
