@@ -84,7 +84,7 @@ jobs:
         run: |
           git config user.name "the arena"
           git config user.email "185117539+DPAD7@users.noreply.github.com"
-          git add data/nba_fit/status.json data/nba_fit/gate_months.json data/nba_inj_hist
+          git add data/nba_fit/status.json data/nba_fit/gate_months.json data/nba_inj_hist data/nba_replay
           if git diff --cached --quiet; then
             echo "nothing moved"
             exit 0

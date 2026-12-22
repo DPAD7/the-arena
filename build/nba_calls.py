@@ -392,6 +392,34 @@ def who_out(df, o, gs, inj, pos):
     return df, S[['gid', 'pid', 'team', 'tipts', 'c_min']]
 
 
+# The model's number, made honest rung by rung (Dec 22, 2026). One calibration for a whole ladder was right
+# on the whole (a 60 hit 63) and wrong by where the rung sits against DraftKings' main line: across the
+# walk-forward season a rung AT the line that the model called 60-75 hit 52-56, a rung just over it called
+# 45-60 hit 39-47, and rungs well under it hit 5-15 points more than said. So a ladder's calibrator is now
+# {"iso": the whole-ladder one, "edge": CAL_EDGE, "ab": {group: [a, b]}}: for each group of rungs (well
+# under, under, at, just over, well over the line) the chance is 1 / (1 + exp(-(a * logit(raw) + b))),
+# fitted on the same held-out fifth; a group with too few rows there keeps the whole-ladder one.
+# build/nba_refit.py cal_fit() makes it; an older model's bare calibrator still reads.
+CAL_EDGE = [-3.0, -0.5, 0.5, 3.0]
+
+
+def cal_q(cal, raw, off=None):
+    raw = np.asarray(raw, float)
+    if not isinstance(cal, dict):
+        return cal.predict(raw)
+    q = cal["iso"].predict(raw)
+    if off is None or not cal.get("ab"):
+        return q
+    g = np.searchsorted(cal["edge"], np.asarray(off, float), side='left')
+    x = np.clip(raw, 1e-4, 1 - 1e-4)
+    x = np.log(x / (1 - x))
+    for k, (a, b) in cal["ab"].items():
+        w = g == int(k)
+        if w.any():
+            q[w] = 1 / (1 + np.exp(-(a * x[w] + b)))
+    return q
+
+
 def mainline(pts):
     pts = sorted(pts)
     N = np.array([p[0] for p in pts], float)
@@ -571,7 +599,7 @@ def run():
             if not len(r):
                 continue
             c, iso, Fm = M["props"][m]["model"]
-            q = iso.predict(c.predict_proba(r[Fm].astype(float))[:, 1])
+            q = cal_q(iso, c.predict_proba(r[Fm].astype(float))[:, 1], r.off.values)
             for pid, n, qq in zip(r.pid, r.N, q):
                 out[owner[pid]]["props"].setdefault(pid, {}).setdefault(m, {})[str(int(n))] = round(100 * float(qq), 1)
     # moneyline
@@ -601,7 +629,10 @@ def run():
             more = None
     if more:
         score_more(out, cards, tonight, pg, tpg, more)
-    return {"at": now.strftime("%Y-%m-%dT%H:%MZ"), "games": out}
+    # which model made these: its fit, how many columns each ladder reads, and whether the pairs came with it
+    stamp = {"fit": M.get("fit"), "cols": {m: len(M["props"][m]["model"][2]) for m in S if m in M["props"]},
+             "cal": sorted(m for m in S if isinstance(M["props"].get(m, {}).get("model", [0, 0])[1], dict)), "pairs": bool(M.get("more"))}
+    return {"at": now.strftime("%Y-%m-%dT%H:%MZ"), "model": stamp, "games": out}
 
 
 def score_more(out, cards, tonight, pg, tpg, more):

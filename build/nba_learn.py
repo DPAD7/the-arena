@@ -32,8 +32,15 @@
       reads it.
 
    2. The lines. For each of the seven ladders (the markets whose word is a
-      cut on the model's number), from the nights the model's number has
-      been on the ticket (FIRST on):
+      cut on the model's number), from every night the model has a number
+      for. That is the whole season and the one before, not only the nights
+      since the number went on the ticket (Dec 22, 2026: two live nights
+      moved nothing): the nightly refit replays the model on every past
+      night, each month scored by a fit that saw only the nights before it
+      (build/nba_refit.py, data/nba_replay/<month>.json), and those are the
+      model's own calls on those nights. A night from FIRST on that the
+      ticket has graded is read live, off the ticket; every other night is
+      the replay. Each night is marked, and the file says how many of each:
 
         TAKE line  starts at 65. It steps down while the band just under it
                    has won 65%+ on MINN+ calls, or up while the band just
@@ -76,7 +83,8 @@ TAKE0, LEAN0 = 65, 45          # the fixed lines (build/ticket.py word_q)
 TAKE_BAR, LEAN_BAR = 0.65, 0.45
 MINN = 100                     # calls a band needs before it can move a line, and before a move is believed
 TAKE_LO, TAKE_HI, LEAN_LO = 50, 85, 30
-FIRST = "2026-12-19"           # the first night every ladder call on the ticket was the boosted model's cut
+FIRST = "2026-12-22"           # the first night the ticket's ladder numbers were the rung-group calibrated model's; earlier nights are replayed
+REPLAY = os.path.join(D, "data", "nba_replay")
 
 
 def load(*p):
@@ -180,6 +188,28 @@ def record():
     return out
 
 
+def replay():
+    """{night: {market: {band: [W, L]}}} from the refit's replay, the seven ladders"""
+    out = {}
+    for f in sorted(os.listdir(REPLAY)) if os.path.isdir(REPLAY) else []:
+        if not f.endswith(".json"):
+            continue
+        for key, nights in load("data", "nba_replay", f).items():
+            k = key.split("+")[0]
+            if k in SEVEN:
+                for night, b in nights.items():
+                    out.setdefault(night, {})[k] = {"b": b}
+    return out
+
+
+def units(R):
+    """every night the lines learn from, oldest first: live from FIRST on where the ticket graded it, else replayed"""
+    live = {n["night"]: n for n in R if n["night"] >= FIRST}
+    out = [dict(n, live=1) for n in live.values()]
+    out += [{"night": night, "m": m, "live": 0} for night, m in replay().items() if night not in live]
+    return sorted(out, key=lambda n: n["night"])
+
+
 def bands(nights, k):
     """a market's bands added over some nights: {band: [W, L]}"""
     B = {}
@@ -235,8 +265,13 @@ def check(nights, k, take, lean):
     moved = [b for b in range(0, 100, 5) if word(b, take, lean) != word(b, TAKE0, LEAN0)]
     fixed, new = {"take": [0, 0], "lean": [0, 0], "pass": [0, 0]}, {"take": [0, 0], "lean": [0, 0], "pass": [0, 0]}
     seen = {b: [0, 0] for b in moved}
+    run = {}
     for i in range(1, len(nights)):
-        t0, l0 = pick(bands(nights[:i], k))
+        for b, (w, l) in bands(nights[i - 1:i], k).items():
+            x = run.setdefault(b, [0, 0])
+            x[0] += w
+            x[1] += l
+        t0, l0 = pick(run)
         Bn = bands(nights[i:i + 1], k)
         for w, x in tally(Bn, TAKE0, LEAN0).items():
             fixed[w][0] += x[0]
@@ -276,7 +311,7 @@ def main():
         for k, t in sorted(tot.items()):
             print("  %-8s TAKE %d-%d  LEAN %d-%d  PASS %d won, %d lost" % (k, t["take"][0], t["take"][1], t["lean"][0], t["lean"][1], t["pass"][0], t["pass"][1]))
         return
-    N = [n for n in R if n["night"] >= FIRST]
+    N = units(R)
     lines, chk = {}, {}
     for k in SEVEN:
         take, lean = pick(bands(N, k))
@@ -287,14 +322,18 @@ def main():
         c.update(asked={"take": take, "lean": lean}, kept=ok)
         chk[k] = c
         lines[k] = {"take": take, "lean": lean} if ok else {"take": TAKE0, "lean": LEAN0}
-    out = {"at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "nights": [n["night"] for n in N], "lines": lines, "check": chk}
+    nl = sum(1 for n in N if n.get("live"))
+    said = {k: {str(b): v for b, v in sorted(bands(N, k).items())} for k in SEVEN}
+    out = {"at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+           "nights": {"live": nl, "replayed": len(N) - nl, "first": N[0]["night"] if N else None, "last": N[-1]["night"] if N else None},
+           "lines": lines, "check": chk, "bands": said}
     old = load("data", "nba_lines.json")
-    same = old.get("lines") == lines and old.get("check") == chk and old.get("nights") == out["nights"]
+    same = old.get("lines") == lines and old.get("check") == chk and old.get("nights") == out["nights"] and old.get("bands") == said
     if not DRY and not same:
         json.dump(out, open(OUT, "w"), indent=1, sort_keys=True)
     moved = {k: v for k, v in lines.items() if (v["take"], v["lean"]) != (TAKE0, LEAN0)}
-    print("nba_learn: %d nights kept (%d written now), %d since %s; lines moved: %s; asked but not kept: %s" % (
-        len(R), wrote, len(N), FIRST, ", ".join("%s %s/%s" % (k, v["take"], v["lean"]) for k, v in moved.items()) or "none",
+    print("nba_learn: %d ticket nights kept (%d written now); learning from %d nights (%d live, %d replayed); lines moved: %s; asked but not kept: %s" % (
+        len(R), wrote, len(N), nl, len(N) - nl, ", ".join("%s %s/%s" % (k, v["take"], v["lean"]) for k, v in moved.items()) or "none",
         ", ".join("%s %s/%s" % (k, c["asked"]["take"], c["asked"]["lean"]) for k, c in chk.items() if not c["kept"]) or "none"))
 
 

@@ -297,26 +297,72 @@ def mk_prop(leaf):
     return HistGradientBoostingClassifier(max_iter=200, learning_rate=0.06, max_leaf_nodes=31, min_samples_leaf=leaf, l2_regularization=1.0, random_state=0)
 
 
-def split_fit(tr, Fs, y, mk, leaf):
-    """wf.fit: fitted on the earlier 80% of nights, calibrated on the latest 20%"""
+def cal_fit(raw, hit, off):
+    """a ladder's calibrator (nba_calls.cal_q): the whole-ladder isotonic, and two numbers for each group of
+       rungs by where they sit against the main line, fitted where the held-out fifth has 500+ of them"""
+    hit = np.asarray(hit, float)
+    cal = {"iso": IsotonicRegression(out_of_bounds='clip').fit(raw, hit), "edge": list(NC.CAL_EDGE), "ab": {}}
+    g = np.searchsorted(NC.CAL_EDGE, np.asarray(off, float), side='left')
+    x = np.clip(raw, 1e-4, 1 - 1e-4)
+    x = np.log(x / (1 - x)).reshape(-1, 1)
+    for k in range(len(NC.CAL_EDGE) + 1):
+        w = g == k
+        if w.sum() >= 500 and hit[w].min() != hit[w].max():
+            lr = LogisticRegression(C=1e6).fit(x[w], hit[w])
+            cal["ab"][k] = [float(lr.coef_[0][0]), float(lr.intercept_[0])]
+    return cal
+
+
+def split_fit(tr, Fs, y, mk, leaf, by=None):
+    """wf.fit: fitted on the earlier 80% of nights, calibrated on the latest 20% (by='off': rung group by rung group)"""
     tr = tr.sort_values('date')
     cut = tr.date.iloc[int(len(tr) * .8)]
     a1, a2 = tr[tr.date < cut], tr[tr.date >= cut]
     Fm = [f for f in Fs if a1[f].nunique() > 1]
     c = mk(leaf).fit(a1[Fm].astype(float), a1[y])
-    iso = IsotonicRegression(out_of_bounds='clip').fit(c.predict_proba(a2[Fm].astype(float))[:, 1], a2[y])
+    r2 = c.predict_proba(a2[Fm].astype(float))[:, 1]
+    iso = cal_fit(r2, a2[y].values, a2[by].values) if by else IsotonicRegression(out_of_bounds='clip').fit(r2, a2[y])
     return c, iso, Fm
 
 
-def walk_month(D_, Fs, y, mk, leaf, m, minrows):
+def walk_month(D_, Fs, y, mk, leaf, m, minrows, by=None):
     """wf.walk for one month: a model fitted only on the nights before it"""
     tr = D_[D_.date < m + '-01']
     te = D_[D_.month == m]
     if len(tr) < minrows or not len(te):
         return None
-    c, iso, Fm = split_fit(tr, Fs, y, mk, leaf)
-    q = iso.predict(c.predict_proba(te[Fm].astype(float))[:, 1])
-    return pd.DataFrame(dict(month=m, call=call(q), hit=te[y].values, date=te.date.values))
+    c, iso, Fm = split_fit(tr, Fs, y, mk, leaf, by)
+    q = NC.cal_q(iso, c.predict_proba(te[Fm].astype(float))[:, 1], te[by].values if by else None)
+    return pd.DataFrame(dict(month=m, call=call(q), hit=te[y].values, date=te.date.values, q=q))
+
+
+# The replay (Dec 22, 2026): what the model as it is now would have said on every night of the gate's
+# months, each month scored by a fit that saw only the nights before it. build/nba_learn.py learns its
+# TAKE and LEAN lines from this beside the live nights. data/nba_replay/<YYYY-MM>.json:
+#   {market: {night: {band of the model's percent, by fives: [won, lost]}}}
+# A closed month is written once; it is walked again only when a market's columns change (its key).
+REPLAY = os.path.join(NC.D, "data", "nba_replay")
+
+
+def replay_load(m):
+    try:
+        return json.load(open(os.path.join(REPLAY, "%s.json" % m)))
+    except (OSError, ValueError):
+        return {}
+
+
+def replay_keep(name, m, W):
+    J = replay_load(m)
+    b = (np.clip(W.q.values * 100, 0, 99.9) // 5 * 5).astype(int)
+    t = pd.DataFrame(dict(d=W.date.values, b=b, h=W.hit.values.astype(int))).groupby(['d', 'b']).h.agg(['sum', 'size'])
+    out = {}
+    for (d, bb), r in t.iterrows():
+        out.setdefault(d, {})[str(int(bb))] = [int(r['sum']), int(r['size'] - r['sum'])]
+    if J.get(name) != out:
+        J = {k: v for k, v in J.items() if k.split('+')[0] != name.split('+')[0]}   # one key a market: the columns it has now
+        J[name] = out
+        os.makedirs(REPLAY, exist_ok=True)
+        json.dump(J, open(os.path.join(REPLAY, "%s.json" % m), "w"), separators=(",", ":"), sort_keys=True)
 
 
 def months_to(day):
@@ -343,7 +389,7 @@ def gate(name, agg):
     return ok_all, rows
 
 
-def gated(name, D_, Fs, y, mk, leaf, minrows, seedagg, day, closed):
+def gated(name, D_, Fs, y, mk, leaf, minrows, seedagg, day, closed, by=None, replay=False):
     """month-by-month gate of one market; closed months come from the kept counts when the data in them has not moved"""
     D_ = D_[D_[y].notna()].copy()
     D_['month'] = D_.date.str[:7]
@@ -353,11 +399,13 @@ def gated(name, D_, Fs, y, mk, leaf, minrows, seedagg, day, closed):
         if not len(te):
             continue
         kept = [r for r in seedagg.get(name, []) if r['month'] == m]
-        if kept and max(r['maxdate'] for r in kept) == te.date.max() and m in closed:
+        if kept and max(r['maxdate'] for r in kept) == te.date.max() and m in closed and (not replay or name in replay_load(m)):
             parts.append(pd.DataFrame(kept))
             continue
-        W = walk_month(D_, Fs, y, mk, leaf, m, minrows)
+        W = walk_month(D_, Fs, y, mk, leaf, m, minrows, by)
         if W is not None:
+            if replay:
+                replay_keep(name, m, W)
             a = aggregate(W)
             parts.append(a)
             say(name, m, 'walked', len(W))
@@ -477,14 +525,15 @@ def run():
     for m in S:
         d = rows[rows.mkt == m].reset_index(drop=True)
         Fw = F + WHO.get(m, [])
-        key = m + ('+who' if WHO.get(m) else '') + ('+ty' if XTRA.get(m) else '')       # its closed months are counted again under the new columns
-        agg = gated(key, d, Fw, 'hit', mk_prop, 200, 2300, seedagg, thisday, closed)
+        # its closed months are counted again under the new columns, and under the rung-group calibration ('+cal')
+        key = m + ('+who' if WHO.get(m) else '') + ('+ty' if XTRA.get(m) else '') + '+cal'
+        agg = gated(key, d, Fw, 'hit', mk_prop, 200, 2300, seedagg, thisday, closed, by='off', replay=True)
         aggs[key] = agg
         ok, v = gate(m, agg)
         verdict[m] = v
         ok_all &= ok
         say(m, 'gate', 'PASS' if ok else 'FAIL', {k: (x['hit'], x['n']) for k, x in v.items()})
-        models[m] = split_fit(d, Fw, 'hit', mk_prop, 200)
+        models[m] = split_fit(d, Fw, 'hit', mk_prop, 200, by='off')
     # the moneyline
     ml = mlrows[mlrows.win.notna()].sort_values('date').reset_index(drop=True)
     # the call the board makes, one a game (ml_pairs), graded beside the old per-row gate and written to
