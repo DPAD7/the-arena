@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22T23:03:19Z",
+ "at": "2026-12-22T23:33:06Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -532,16 +532,17 @@
    "home": "TULN",
    "kick": "2026-12-24T19:30Z",
    "ml": {
-    "pick": "WYO",
-    "p": 0.523556,
+    "pick": "TULN",
+    "p": 0.522746,
     "call": null,
     "why": [
-     "QB INT rate: WYO 1.0%, TULN 4.2%",
-     "Points allowed per game: WYO 21.6, TULN 28.2",
-     "Margin rating: WYO -4.0, TULN -4.7"
+     "Average margin: TULN -4.5, WYO -0.7",
+     "Passing yards per game: TULN 204, WYO 156",
+     "Turnovers per game: TULN 1.8, WYO 1.4",
+     "Points per game: TULN 21.8, WYO 20.9"
     ],
     "qbs": [
-     "Landon Sims",
+     "Tyler Hughes",
      "Trace Johnson"
     ]
    },
@@ -549,13 +550,13 @@
     "pick": "Trace Johnson",
     "pick_id": "5291713",
     "team": "TULN",
-    "p": 0.605818,
+    "p": 0.671603,
     "call": null,
     "has_line": true,
     "qbs": [
      [
-      "5296625",
-      "Landon Sims"
+      "4838536",
+      "Tyler Hughes"
      ],
      [
       "5291713",
@@ -573,12 +574,12 @@
      "take2": false,
      "has_line": true
     },
-    "5296625": {
-     "name": "Landon Sims",
+    "4838536": {
+     "name": "Tyler Hughes",
      "team": "WYO",
-     "p1": 0.630749,
+     "p1": 0.592597,
      "take1": false,
-     "p2": 0.311928,
+     "p2": 0.273376,
      "take2": false,
      "has_line": true
     }
@@ -781,7 +782,7 @@
     "pick": "Travis Burgess",
     "pick_id": "5199937",
     "team": "UNC",
-    "p": 0.726105,
+    "p": 0.726119,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -838,7 +839,7 @@
     "pick": "Carlos Del Rio-Wilson",
     "pick_id": "4432691",
     "team": "MRSH",
-    "p": 0.5284,
+    "p": 0.528418,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -896,7 +897,7 @@
     "pick": "Alonza Barnett III",
     "pick_id": "4911929",
     "team": "UCF",
-    "p": 0.568255,
+    "p": 0.568273,
     "call": null,
     "has_line": true,
     "qbs": [
