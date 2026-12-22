@@ -1,0 +1,183 @@
+{
+ "day": "2026-12-08",
+ "runs": [
+  {
+   "at": "2026-12-22T21:14Z",
+   "from": "github",
+   "said": {
+    "BOS@ATL": "whole",
+    "SAS@MEM": "partial (empty: scoring)"
+   },
+   "reads": [
+    {
+     "what": "BOS@ATL traditional box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 661104
+    },
+    {
+     "what": "BOS@ATL advanced box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 663420
+    },
+    {
+     "what": "BOS@ATL misc box",
+     "status": 200,
+     "secs": 4.7,
+     "bytes": 655621
+    },
+    {
+     "what": "BOS@ATL scoring box",
+     "status": 200,
+     "secs": 6.2,
+     "bytes": 661611
+    },
+    {
+     "what": "BOS@ATL usage box",
+     "status": 200,
+     "secs": 2.9,
+     "bytes": 663822
+    },
+    {
+     "what": "BOS@ATL fourfactors box",
+     "status": 200,
+     "secs": 5.0,
+     "bytes": 656333
+    },
+    {
+     "what": "BOS@ATL tracking box",
+     "status": 200,
+     "secs": 4.0,
+     "bytes": 663411
+    },
+    {
+     "what": "BOS@ATL hustle box",
+     "status": 200,
+     "secs": 4.0,
+     "bytes": 654290
+    },
+    {
+     "what": "BOS@ATL defense box",
+     "status": 200,
+     "secs": 2.5,
+     "bytes": 653341
+    },
+    {
+     "what": "BOS@ATL matchups box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 775124
+    },
+    {
+     "what": "BOS@ATL play-by-play",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 396659
+    },
+    {
+     "what": "BOS@ATL cdn box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 40236
+    },
+    {
+     "what": "BOS@ATL blueprint pregame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 330263
+    },
+    {
+     "what": "BOS@ATL blueprint postgame",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 456321
+    },
+    {
+     "what": "SAS@MEM traditional box",
+     "status": 200,
+     "secs": 1.6,
+     "bytes": 711706
+    },
+    {
+     "what": "SAS@MEM advanced box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 714118
+    },
+    {
+     "what": "SAS@MEM misc box",
+     "status": 200,
+     "secs": 2.2,
+     "bytes": 706478
+    },
+    {
+     "what": "SAS@MEM scoring box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 698665
+    },
+    {
+     "what": "SAS@MEM scoring box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 698665
+    },
+    {
+     "what": "SAS@MEM scoring box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 698665
+    },
+    {
+     "what": "SAS@MEM usage box",
+     "status": 200,
+     "secs": 2.4,
+     "bytes": 714292
+    },
+    {
+     "what": "SAS@MEM fourfactors box",
+     "status": 200,
+     "secs": 3.1,
+     "bytes": 707289
+    },
+    {
+     "what": "SAS@MEM tracking box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 713777
+    },
+    {
+     "what": "SAS@MEM hustle box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 708854
+    },
+    {
+     "what": "SAS@MEM defense box",
+     "status": 200,
+     "secs": 2.7,
+     "bytes": 708357
+    },
+    {
+     "what": "SAS@MEM matchups box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 891304
+    },
+    {
+     "what": "SAS@MEM play-by-play",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 450191
+    },
+    {
+     "what": "SAS@MEM cdn box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 40429
+    }
+   ]
+  }
+ ]
+}
