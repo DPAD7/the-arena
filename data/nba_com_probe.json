@@ -1,55 +1,76 @@
 {
- "at": "2026-12-22T05:56Z",
+ "at": "2026-12-22T15:57Z",
  "from": "github",
  "reads": [
   {
    "url": "https://stats.nba.com/stats/synergyplaytypes?LeagueID=00&PerMode=PerGame&PlayType=PRBallHandler&PlayerOrTeam=P&SeasonType=Regular%20Season&SeasonYear=2026-27&TypeGrouping=offensive",
    "status": 0,
    "bytes": 0,
-   "secs": 25.1,
-   "note": "TimeoutError: The read operation timed out"
+   "secs": 25.3,
+   "note": "chrome, Timeout: Failed to perform, curl: (28) Operation timed out after 25001 milliseconds with 0 bytes received. See h"
   },
   {
    "url": "https://stats.nba.com/stats/leaguedashptstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PerMode=PerGame&PlayerExperience=&PlayerOrTeam=Player&PlayerPosition=&PtMeasureType=Passing&Season=2026-27&SeasonSegment=&SeasonType=Regular%20Season&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight=",
    "status": 0,
    "bytes": 0,
-   "secs": 25.1,
-   "note": "TimeoutError: The read operation timed out"
+   "secs": 25.0,
+   "note": "chrome, Timeout: Failed to perform, curl: (28) Operation timed out after 25001 milliseconds with 0 bytes received. See h"
   },
   {
    "url": "https://stats.nba.com/stats/leaguedashplayerstats?LastNGames=0&LeagueID=00&MeasureType=Usage&Month=0&OpponentTeamID=0&PORound=0&PaceAdjust=N&PerMode=PerGame&Period=0&PlusMinus=N&Rank=N&Season=2026-27&SeasonType=Regular%20Season&TeamID=0",
    "status": 0,
    "bytes": 0,
-   "secs": 25.1,
-   "note": "TimeoutError: The read operation timed out"
+   "secs": 25.0,
+   "note": "chrome, Timeout: Failed to perform, curl: (28) Operation timed out after 25001 milliseconds with 0 bytes received. See h"
+  },
+  {
+   "url": "https://stats.nba.com/stats/scoreboardv3?GameDate=2026-12-21&LeagueID=00",
+   "status": 0,
+   "bytes": 0,
+   "secs": 25.0,
+   "note": "chrome, Timeout: Failed to perform, curl: (28) Operation timed out after 25001 milliseconds with 0 bytes received. See h"
+  },
+  {
+   "url": "https://stats.nba.com/stats/boxscorematchupsv3?GameID=0022600411&StartPeriod=0&EndPeriod=0&StartRange=0&EndRange=0&RangeType=0",
+   "status": 0,
+   "bytes": 0,
+   "secs": 25.0,
+   "note": "chrome, Timeout: Failed to perform, curl: (28) Operation timed out after 25001 milliseconds with 0 bytes received. See h"
+  },
+  {
+   "url": "https://cdn.nba.com/static/json/liveData/playbyplay/playbyplay_0022600411.json",
+   "status": 200,
+   "bytes": 369786,
+   "secs": 1.3,
+   "note": "chrome, json"
   },
   {
    "url": "https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json",
-   "status": 403,
-   "bytes": 0,
+   "status": 200,
+   "bytes": 31630,
    "secs": 0.1,
-   "note": "Forbidden"
+   "note": "chrome, json"
   },
   {
    "url": "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json",
-   "status": 403,
-   "bytes": 0,
-   "secs": 0.1,
-   "note": "Forbidden"
+   "status": 200,
+   "bytes": 7765196,
+   "secs": 0.2,
+   "note": "chrome, json"
   },
   {
    "url": "https://www.nba.com/stats/players/ball-handler",
    "status": 200,
-   "bytes": 245536,
-   "secs": 0.6,
-   "note": ""
+   "bytes": 246022,
+   "secs": 0.7,
+   "note": "chrome"
   },
   {
    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-21_05_00PM.pdf",
    "status": 200,
    "bytes": 101997,
-   "secs": 0.2,
-   "note": ""
+   "secs": 0.1,
+   "note": "chrome"
   }
  ]
 }
