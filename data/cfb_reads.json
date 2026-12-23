@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23T20:33:20Z",
+ "at": "2026-12-23T21:33:20Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -280,18 +280,18 @@
     "5306440": {
      "name": "Evan Medders",
      "team": "AFA",
-     "p1": 0.6149,
+     "p1": 0.606917,
      "take1": false,
-     "p2": 0.297581,
+     "p2": 0.290335,
      "take2": false,
      "has_line": true
     },
     "4775136": {
      "name": "Owen McCown",
      "team": "UTSA",
-     "p1": 0.665402,
+     "p1": 0.657884,
      "take1": false,
-     "p2": 0.333781,
+     "p2": 0.326063,
      "take2": false,
      "has_line": true
     }
@@ -320,7 +320,7 @@
     "pick": "Maalik Murphy",
     "pick_id": "4685497",
     "team": "ORST",
-    "p": 0.723956,
+    "p": 0.723955,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -435,7 +435,7 @@
     "pick": "Trace Johnson",
     "pick_id": "5291713",
     "team": "TULN",
-    "p": 0.671605,
+    "p": 0.671604,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -493,7 +493,7 @@
     "pick": "Jackson Arnold",
     "pick_id": "4870607",
     "team": "UNLV",
-    "p": 0.642877,
+    "p": 0.642876,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -667,7 +667,7 @@
     "pick": "Travis Burgess",
     "pick_id": "5199937",
     "team": "UNC",
-    "p": 0.726084,
+    "p": 0.726068,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -724,7 +724,7 @@
     "pick": "Carlos Del Rio-Wilson",
     "pick_id": "4432691",
     "team": "MRSH",
-    "p": 0.528367,
+    "p": 0.52835,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -782,7 +782,7 @@
     "pick": "Alonza Barnett III",
     "pick_id": "4911929",
     "team": "UCF",
-    "p": 0.568222,
+    "p": 0.568205,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -898,7 +898,7 @@
     "pick": "Noah Fifita",
     "pick_id": "4801717",
     "team": "ARIZ",
-    "p": 0.756606,
+    "p": 0.756605,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1013,7 +1013,7 @@
     "pick": "Drew Mestemaker",
     "pick_id": "5219834",
     "team": "OKST",
-    "p": 0.637869,
+    "p": 0.637868,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1187,7 +1187,7 @@
     "pick": "Kenny Minchey",
     "pick_id": "4918099",
     "team": "UK",
-    "p": 0.572282,
+    "p": 0.572283,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1245,7 +1245,7 @@
     "pick": "Darian Mensah",
     "pick_id": "5121169",
     "team": "MIA",
-    "p": 0.573336,
+    "p": 0.573335,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1303,7 +1303,7 @@
     "pick": "Anthony Colandrea",
     "pick_id": "5044387",
     "team": "NEB",
-    "p": 0.609263,
+    "p": 0.609262,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1391,6 +1391,63 @@
      "p1": 0.732437,
      "take1": false,
      "p2": 0.418438,
+     "take2": false,
+     "has_line": true
+    }
+   }
+  },
+  "401874430": {
+   "away": "USC",
+   "home": "MISS",
+   "kick": "2026-12-31T20:45Z",
+   "ml": {
+    "pick": "USC",
+    "p": 0.520157,
+    "call": null,
+    "why": [
+     "Rushing yards allowed per game: USC 118, MISS 164",
+     "Last 3 games, average margin: USC +9.3, MISS -3.7",
+     "AP rank: USC #12, MISS #21"
+    ],
+    "qbs": [
+     "Jayden Maiava",
+     "Trinidad Chambliss"
+    ]
+   },
+   "h2h": {
+    "pick": "Trinidad Chambliss",
+    "pick_id": "4911529",
+    "team": "MISS",
+    "p": 0.558481,
+    "call": null,
+    "has_line": true,
+    "qbs": [
+     [
+      "4685454",
+      "Jayden Maiava"
+     ],
+     [
+      "4911529",
+      "Trinidad Chambliss"
+     ]
+    ]
+   },
+   "ptd": {
+    "4911529": {
+     "name": "Trinidad Chambliss",
+     "team": "MISS",
+     "p1": 0.840053,
+     "take1": false,
+     "p2": 0.585268,
+     "take2": false,
+     "has_line": true
+    },
+    "4685454": {
+     "name": "Jayden Maiava",
+     "team": "USC",
+     "p1": 0.858853,
+     "take1": false,
+     "p2": 0.63173,
      "take2": false,
      "has_line": true
     }
