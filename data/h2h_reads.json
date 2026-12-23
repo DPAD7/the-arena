@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23 05:22 UTC",
+ "at": "2026-12-23 14:10 UTC",
  "week": 16,
  "note": "a read only when the H2H and the line of every receiver with 10%+ of his team's targets (last 3 games) are posted on both sides",
  "reads": [
@@ -21,7 +21,7 @@
     4
    ],
    "why": [
-    "His receivers are set 125.5 yards higher in total on their lines",
+    "His receivers are set 122.5 yards higher in total on their lines",
     "2 of 4 combined boxes checked"
    ],
    "checks": [
@@ -48,7 +48,7 @@
     -1
    ],
    "why": [
-    "His receivers are set 48.0 yards higher in total on their lines",
+    "His receivers are set 54.0 yards higher in total on their lines",
     "1 of 4 combined boxes checked"
    ],
    "checks": [
@@ -106,7 +106,7 @@
    ],
    "why": [
     "Faces a defense that gives up more yards after the catch",
-    "His receivers are set 83.0 yards higher in total on their lines"
+    "His receivers are set 86.0 yards higher in total on their lines"
    ],
    "checks": [
     0,
@@ -164,7 +164,7 @@
     3
    ],
    "why": [
-    "His receivers are set 70.5 yards higher in total on their lines",
+    "His receivers are set 72.5 yards higher in total on their lines",
     "1 of 4 combined boxes checked"
    ],
    "checks": [
@@ -236,6 +236,36 @@
   },
   {
    "qbs": [
+    "Tommy DeVito",
+    "Geno Smith"
+   ],
+   "pick": "Geno Smith",
+   "lead": 6,
+   "complete": false,
+   "missing": [
+    "NE R.Stevenson (18%)"
+   ],
+   "score": [
+    -2,
+    4
+   ],
+   "why": [
+    "Opponent gives up more yards to the top receiver (+29 a game)",
+    "His receivers are set 53.0 yards higher in total on their lines",
+    "1 of 4 combined boxes checked"
+   ],
+   "checks": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "game": "NE@NYJ",
+   "eid": 21981,
+   "kick": "2026-12-27 18:00:00Z"
+  },
+  {
+   "qbs": [
     "Jacoby Brissett",
     "Shedeur Sanders"
    ],
@@ -293,21 +323,54 @@
   },
   {
    "qbs": [
+    "Cam Ward",
+    "Fernando Mendoza"
+   ],
+   "pick": "Fernando Mendoza",
+   "lead": 2,
+   "complete": false,
+   "missing": [
+    "TEN C.Tate (23%)",
+    "TEN E.Ayomanor (12%)",
+    "TEN G.Helm (18%)",
+    "TEN X.Restrepo (22%)"
+   ],
+   "score": [
+    -1,
+    1
+   ],
+   "why": [
+    "His receivers are set 146.5 yards higher in total on their lines"
+   ],
+   "checks": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "game": "TEN@LV",
+   "eid": 21983,
+   "kick": "2026-12-27 21:05:00Z"
+  },
+  {
+   "qbs": [
     "Patrick Mahomes II",
     "Brock Purdy"
    ],
-   "pick": null,
-   "lead": 0,
+   "pick": "Patrick Mahomes II",
+   "lead": 2,
    "complete": false,
    "missing": [
     "SF D.Samuel Sr. (14%)",
     "SF K.Allen (14%)"
    ],
    "score": [
-    0,
-    0
+    1,
+    -1
    ],
-   "why": [],
+   "why": [
+    "His receivers are set 47.5 yards higher in total on their lines"
+   ],
    "checks": [
     0,
     0,
