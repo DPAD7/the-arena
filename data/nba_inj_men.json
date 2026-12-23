@@ -228,7 +228,7 @@
 "st": "out"
 },
 "3155942": {
-"back": null,
+"back": "2026-12-23",
 "club": "SAC",
 "days": 1,
 "first": "2026-12-23",
@@ -237,10 +237,10 @@
 "kind": "Soreness",
 "last": "2026-12-23",
 "part": "Left Thigh",
-"st": "questionable"
+"st": "available"
 },
 "3213": {
-"back": null,
+"back": "2026-12-23",
 "club": "GS",
 "days": 2,
 "first": "2026-12-22",
@@ -249,7 +249,7 @@
 "kind": "Injury Management",
 "last": "2026-12-23",
 "part": "Back",
-"st": "questionable"
+"st": "available"
 },
 "3907387": {
 "back": null,
@@ -329,12 +329,22 @@
 "days": 1,
 "first": "2026-12-23",
 "grade": null,
-"grp": "other",
-"kind": "",
+"grp": "rest",
+"kind": "Injury Management",
 "last": "2026-12-23",
 "part": "Right Elbow",
 "st": "questionable",
 "was": [
+{
+"back": null,
+"days": 1,
+"first": "2026-12-23",
+"grade": null,
+"grp": "other",
+"kind": "",
+"last": "2026-12-23",
+"part": "Right Elbow"
+},
 {
 "back": null,
 "days": 1,
@@ -438,10 +448,10 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Soreness",
+"kind": "Injury Management",
 "last": "2026-12-23",
 "part": "Left Knee",
-"st": "questionable"
+"st": "out"
 },
 "4278078": {
 "back": null,
@@ -450,9 +460,9 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "other",
-"kind": "Sprain",
+"kind": "Finger Sprain",
 "last": "2026-12-23",
-"part": "Left Finger",
+"part": "Left Fourth",
 "st": "out"
 },
 "4278585": {
@@ -468,19 +478,31 @@
 "st": "questionable"
 },
 "4278594": {
-"back": "2026-12-22",
+"back": null,
 "club": "DAL",
+"days": 1,
+"first": "2026-12-23",
+"grade": null,
+"grp": "other",
+"kind": "Stinger",
+"last": "2026-12-23",
+"part": "Right Shoulder",
+"st": "questionable",
+"was": [
+{
+"back": "2026-12-22",
 "days": 1,
 "first": "2026-12-22",
 "grade": null,
 "grp": "other",
 "kind": "Stinger",
 "last": "2026-12-22",
-"part": "Right Shoulder",
-"st": "available"
+"part": "Right Shoulder"
+}
+]
 },
 "4279318": {
-"back": null,
+"back": "2026-12-23",
 "club": "SAC",
 "days": 1,
 "first": "2026-12-23",
@@ -489,7 +511,7 @@
 "kind": "Inflammation / Soreness",
 "last": "2026-12-23",
 "part": "Left Shoulder",
-"st": "questionable"
+"st": "available"
 },
 "4279888": {
 "back": null,
@@ -537,7 +559,7 @@
 "kind": "Soreness",
 "last": "2026-12-23",
 "part": "Left Ankle",
-"st": "doubtful"
+"st": "out"
 },
 "4395723": {
 "back": null,
@@ -672,16 +694,28 @@
 "st": "available"
 },
 "4397886": {
-"back": "2026-12-22",
+"back": null,
 "club": "GS",
+"days": 1,
+"first": "2026-12-23",
+"grade": null,
+"grp": "illness",
+"kind": "",
+"last": "2026-12-23",
+"part": "Illness",
+"st": "probable",
+"was": [
+{
+"back": "2026-12-22",
 "days": 1,
 "first": "2026-12-22",
 "grade": null,
 "grp": "illness",
 "kind": "",
 "last": "2026-12-22",
-"part": "Illness",
-"st": "available"
+"part": "Illness"
+}
+]
 },
 "4431684": {
 "back": null,
@@ -762,9 +796,9 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Surgery",
+"kind": "Tendon Repair / Surgery",
 "last": "2026-12-23",
-"part": "Left Knee",
+"part": "Left Patellar",
 "st": "out"
 },
 "4432194": {
@@ -1507,7 +1541,7 @@
 "kind": "Sprain",
 "last": "2026-12-23",
 "part": "Right Knee",
-"st": "questionable"
+"st": "out"
 },
 "5105854": {
 "back": null,
@@ -1520,6 +1554,18 @@
 "last": "2026-12-23",
 "part": "Illness",
 "st": "questionable"
+},
+"5106040": {
+"back": null,
+"club": "DAL",
+"days": 1,
+"first": "2026-12-23",
+"grade": null,
+"grp": "ankle",
+"kind": "Impingement",
+"last": "2026-12-23",
+"part": "Right Ankle",
+"st": "out"
 },
 "5106268": {
 "back": null,
@@ -1600,7 +1646,7 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
-"kind": "Inflammation",
+"kind": "Bursitis",
 "last": "2026-12-23",
 "part": "Right Heel",
 "st": "questionable"
@@ -1780,9 +1826,9 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Surgery",
+"kind": "Repair / Surgery",
 "last": "2026-12-23",
-"part": "Right Knee",
+"part": "Right ACL",
 "st": "out"
 },
 "6442": {
@@ -1792,7 +1838,7 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Not Specified",
+"kind": "Injury Management",
 "last": "2026-12-23",
 "part": "Left Knee",
 "st": "out"
@@ -1839,12 +1885,22 @@
 "days": 1,
 "first": "2026-12-23",
 "grade": null,
+"grp": "rest",
+"kind": "Injury Management",
+"last": "2026-12-23",
+"part": "Left Abdominal",
+"st": "questionable",
+"was": [
+{
+"back": null,
+"days": 1,
+"first": "2026-12-23",
+"grade": null,
 "grp": "other",
 "kind": "",
 "last": "2026-12-23",
-"part": "Abdomen",
-"st": "questionable",
-"was": [
+"part": "Abdomen"
+},
 {
 "back": null,
 "days": 1,
