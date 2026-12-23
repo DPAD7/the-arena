@@ -1,5 +1,5 @@
 {
-"at": "2026-12-23T01:15Z",
+"at": "2026-12-23T01:24Z",
 "games": [
 "401910171",
 "401910172",
@@ -19,62 +19,6 @@
 "401910186"
 ],
 "log": [
-[
-"2026-12-21T14:09Z",
-"2991350",
-null,
-"out",
-"score",
-"Left Ankle Sprain"
-],
-[
-"2026-12-21T14:09Z",
-"4997537",
-null,
-"out",
-"score",
-"Left Hip Pinched Nerve"
-],
-[
-"2026-12-21T14:09Z",
-"4433134",
-null,
-"out",
-"espn",
-"Right Knee"
-],
-[
-"2026-12-21T14:09Z",
-"4606840",
-null,
-"out",
-"score",
-"Left Knee Surgery"
-],
-[
-"2026-12-21T14:09Z",
-"4900671",
-null,
-"out",
-"espn",
-"Left Knee"
-],
-[
-"2026-12-21T14:09Z",
-"4432166",
-null,
-"out",
-"espn",
-"Right Knee"
-],
-[
-"2026-12-21T14:09Z",
-"5061603",
-null,
-"out",
-"score",
-"Knee"
-],
 [
 "2026-12-21T14:09Z",
 "6450",
@@ -3274,6 +3218,14 @@ null,
 null,
 "off the report",
 ""
+],
+[
+"2026-12-23T01:24Z",
+"3155942",
+null,
+"available",
+"nba",
+""
 ]
 ],
 "men": {
@@ -3313,6 +3265,7 @@ null,
 },
 "2528426": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3320,6 +3273,7 @@ null,
 "club": "NY",
 "grp": "ankle",
 "said": {
+"dk": "Plantar",
 "espn": "Right Foot Plantar Fasciitis",
 "nba": "Injury/Illness - Right Plantar Fasciitis",
 "score": "Right Foot Plantar Fasciitis"
@@ -3541,6 +3495,19 @@ null,
 "st": "out",
 "why": "Injury/Illness - Left Knee Tendon Strain"
 },
+"3155942": {
+"all": {
+"score": "questionable"
+},
+"club": "SAC",
+"grp": "soft",
+"said": {
+"score": "Left Thigh Soreness"
+},
+"src": "nba",
+"st": "available",
+"why": ""
+},
 "3213": {
 "all": {
 "dk": "questionable",
@@ -3575,6 +3542,7 @@ null,
 },
 "3914044": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3582,6 +3550,7 @@ null,
 "club": "NY",
 "grp": "soft",
 "said": {
+"dk": "Calf",
 "espn": "Right Calf",
 "nba": "Injury/Illness - Right Calf Strain",
 "score": "Right Calf"
@@ -3592,6 +3561,7 @@ null,
 },
 "3934672": {
 "all": {
+"dk": "questionable",
 "espn": "questionable",
 "nba": "questionable",
 "score": "questionable"
@@ -3599,6 +3569,7 @@ null,
 "club": "NY",
 "grp": "other",
 "said": {
+"dk": "Wrist",
 "espn": "Left Wrist Soreness",
 "nba": "Injury/Illness - Left Wrist Soreness",
 "score": "Left Wrist Soreness"
@@ -4053,6 +4024,7 @@ null,
 },
 "4431823": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4060,6 +4032,7 @@ null,
 "club": "NY",
 "grp": "soft",
 "said": {
+"dk": "Groin",
 "espn": "Left Groin",
 "nba": "Injury/Illness - Left Athletic Pubalgia",
 "score": "Left Groin"
@@ -4178,6 +4151,7 @@ null,
 },
 "4432811": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4185,6 +4159,7 @@ null,
 "club": "UTAH",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Right Ankle Sprain",
 "nba": "Injury/Illness - Right Ankle Sprain",
 "score": "Right Ankle Sprain"
@@ -4523,7 +4498,7 @@ null,
 "all": {
 "espn": "out",
 "nba": "out",
-"score": "questionable"
+"score": "out"
 },
 "club": "SAC",
 "grp": "ankle",
@@ -4994,6 +4969,7 @@ null,
 },
 "5041955": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -5001,6 +4977,7 @@ null,
 "club": "UTAH",
 "grp": "soft",
 "said": {
+"dk": "Groin",
 "espn": "Right Groin Strain",
 "nba": "Injury/Illness - Right Adductor Strain",
 "score": "Right Groin Strain"
@@ -5516,6 +5493,7 @@ null,
 },
 "5289900": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -5523,6 +5501,7 @@ null,
 "club": "NY",
 "grp": "soft",
 "said": {
+"dk": "Calf",
 "espn": "Left Calf Strain",
 "nba": "Injury/Illness - Left Calf Strain",
 "score": "Left Calf Strain"
@@ -5641,10 +5620,10 @@ null,
 }
 },
 "n": {
-"dk": 50,
+"dk": 57,
 "espn": 118,
 "nba": 110,
-"score": 111,
+"score": 112,
 "start": 30
 },
 "rec": {
@@ -5677,6 +5656,10 @@ null,
 "2991230": {
 "Over 2.5 3-Pointers": [
 14,
+24
+],
+"Under 12.5 Points": [
+12,
 24
 ]
 },
@@ -5713,6 +5696,10 @@ null,
 "3202": {
 "Under 1.5 3-Pointers": [
 15,
+29
+],
+"Under 22.5 Points": [
+20,
 29
 ]
 },
@@ -5962,6 +5949,10 @@ null,
 "Under 1.5 3-Pointers": [
 18,
 29
+],
+"Under 12.5 Points": [
+18,
+29
 ]
 },
 "4593125": {
@@ -5988,6 +5979,12 @@ null,
 "Under 4.5 Rebounds": [
 14,
 18
+]
+},
+"4684740": {
+"Under 17.5 Points": [
+16,
+28
 ]
 },
 "4709138": {
@@ -6020,6 +6017,12 @@ null,
 26
 ],
 "Under 5.5 Rebounds": [
+14,
+26
+]
+},
+"4871144": {
+"Under 22.5 Points": [
 14,
 26
 ]
@@ -6236,7 +6239,7 @@ null,
 }
 },
 "report": "2026-12-22_08_15PM",
-"sig": "f0dbd4eb3a2ef41bb76520287155f72454c4b62e",
+"sig": "b7ad0306ca8805167b28bdd9c64e8629193ac69c",
 "start": {
 "3133626": "Confirmed",
 "3138160": "Expected",
