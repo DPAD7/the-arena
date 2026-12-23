@@ -1,5 +1,5 @@
 {
-"at": "2026-12-23T00:35Z",
+"at": "2026-12-23T00:56Z",
 "games": [
 "401910170",
 "401910171",
@@ -20,14 +20,6 @@
 "401910186"
 ],
 "log": [
-[
-"2026-12-21T04:33Z",
-"4683774",
-null,
-"available",
-"nba",
-""
-],
 [
 "2026-12-21T04:33Z",
 "6440",
@@ -3537,15 +3529,13 @@ null,
 "3908845": {
 "all": {
 "dk": "questionable",
-"nba": "available",
-"score": "questionable"
+"nba": "available"
 },
 "club": "DET",
 "grp": "soft",
 "said": {
 "dk": "Hamstring",
-"nba": "Injury/Illness - Right Hamstring Tightness / Soreness",
-"score": "Hamstring"
+"nba": "Injury/Illness - Right Hamstring Tightness / Soreness"
 },
 "src": "nba",
 "st": "available",
@@ -5636,12 +5626,24 @@ null,
 "dk": 60,
 "espn": 118,
 "nba": 113,
-"score": 112,
+"score": 111,
 "start": 30
 },
 "rec": {
 "2581018": {
 "Under 1.5 3-Pointers": [
+18,
+29
+],
+"Under 1.5 Assists": [
+17,
+29
+],
+"Under 2.5 Rebounds": [
+17,
+29
+],
+"Under 6.5 Points": [
 18,
 29
 ]
@@ -5767,8 +5769,16 @@ null,
 ]
 },
 "3912848": {
+"Over 4.5 Rebounds": [
+9,
+17
+],
 "Under 1.5 3-Pointers": [
 11,
+17
+],
+"Under 1.5 Assists": [
+12,
 17
 ],
 "Under 5.5 Points": [
@@ -5777,12 +5787,20 @@ null,
 ]
 },
 "3917376": {
+"Over 3.5 Assists": [
+10,
+18
+],
 "Under 1.5 3-Pointers": [
 9,
 18
 ],
 "Under 22.5 Points": [
 11,
+18
+],
+"Under 5.5 Rebounds": [
+10,
 18
 ]
 },
@@ -5981,6 +5999,14 @@ null,
 ]
 },
 "4351851": {
+"Under 1.5 Assists": [
+19,
+29
+],
+"Under 10.5 Points": [
+18,
+29
+],
 "Under 2.5 3-Pointers": [
 17,
 29
@@ -6064,6 +6090,14 @@ null,
 "Under 26.5 Points": [
 15,
 28
+],
+"Under 3.5 Rebounds": [
+14,
+28
+],
+"Under 5.5 Assists": [
+17,
+28
 ]
 },
 "4593125": {
@@ -6127,16 +6161,16 @@ null,
 1,
 27
 ],
-"Over 10.5 Points": [
-18,
-27
-],
 "To Record A Double Double": [
 9,
 27
 ],
 "To Record A Triple Double": [
 2,
+27
+],
+"Under 11.5 Points": [
+15,
 27
 ],
 "Under 25.5 Points, Rebounds & Assists": [
@@ -6286,6 +6320,16 @@ null,
 26
 ]
 },
+"5105637": {
+"Under 5.5 Points": [
+17,
+21
+],
+"Under 6.5 Rebounds": [
+18,
+21
+]
+},
 "5107199": {
 "First Basket": [
 1,
@@ -6317,6 +6361,14 @@ null,
 ]
 },
 "5124612": {
+"Over 4.5 Assists": [
+15,
+28
+],
+"Over 5.5 Rebounds": [
+15,
+28
+],
 "Under 1.5 3-Pointers": [
 18,
 28
@@ -6469,38 +6521,38 @@ null,
 ]
 }
 },
-"report": "2026-12-22_07_30PM",
-"sig": "aea5623e89005a7265dd6cc34a408291324ac5b4",
+"report": "2026-12-22_07_45PM",
+"sig": "94a4a25615731fa7fe1d4072cc27f7c0b8505dac",
 "start": {
-"3133626": "Expected",
+"3133626": "Confirmed",
 "3138160": "Expected",
-"3157465": "Expected",
-"3908845": "Expected",
+"3157465": "Confirmed",
+"3908845": "Confirmed",
 "4066436": "Expected",
-"4222252": "Expected",
+"4222252": "Confirmed",
 "4277905": "Confirmed",
 "4278049": "Expected",
-"4278073": "Expected",
+"4278073": "Confirmed",
 "4395625": "Confirmed",
-"4395702": "Expected",
+"4395702": "Confirmed",
 "4395724": "Confirmed",
 "4397886": "Expected",
 "4432241": "Confirmed",
-"4683778": "Expected",
-"4684742": "Expected",
+"4683778": "Confirmed",
+"4684742": "Confirmed",
 "4709138": "Expected",
 "4873153": "Expected",
 "4997536": "Expected",
 "5041939": "Expected",
 "5093267": "Confirmed",
-"5107199": "Expected",
+"5107199": "Confirmed",
 "5142718": "Confirmed",
 "5149115": "Confirmed",
 "5160992": "Confirmed",
 "5174563": "Confirmed",
 "5175737": "Expected",
 "5211175": "Expected",
-"5241364": "Expected",
+"5241364": "Confirmed",
 "6583": "Confirmed"
 },
 "untied": [
