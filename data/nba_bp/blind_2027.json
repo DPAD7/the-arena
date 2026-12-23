@@ -2,7 +2,7 @@
  "games": 434,
  "markets": {
   "ast": {
-   "bets": 1649,
+   "bets": 1650,
    "lean": {
     "model_said": 61.8,
     "n": 1008,
@@ -87,12 +87,12 @@
       },
       "3-5": {
        "model_said": 57.3,
-       "n": 310,
-       "pct": 49.4,
+       "n": 311,
+       "pct": 49.5,
        "price_said": 53.3,
-       "roi": -7.8,
-       "units": -24.1,
-       "w": 153
+       "roi": -7.5,
+       "units": -23.2,
+       "w": 154
       },
       "5-10": {
        "model_said": 61.1,
@@ -115,7 +115,7 @@
      }
     }
    },
-   "units": -27.8
+   "units": -26.9
   },
   "blk": {
    "bets": 285,
@@ -545,7 +545,7 @@
    },
    "lines": 3809,
    "logloss_close": 0.6926,
-   "logloss_model": 0.708,
+   "logloss_model": 0.7079,
    "sides": {
     "over": {
      "bands": {
@@ -777,7 +777,7 @@
    },
    "lines": 3883,
    "logloss_close": 0.6899,
-   "logloss_model": 0.6989,
+   "logloss_model": 0.699,
    "sides": {
     "over": {
      "bands": {
@@ -832,11 +832,11 @@
      "bands": {
       "10-15": {
        "model_said": 65.2,
-       "n": 250,
-       "pct": 53.2,
+       "n": 251,
+       "pct": 53.0,
        "price_said": 53.2,
-       "roi": 0.6,
-       "units": 1.4,
+       "roi": 0.2,
+       "units": 0.4,
        "w": 133
       },
       "15+": {
@@ -859,11 +859,11 @@
       },
       "5-10": {
        "model_said": 60.6,
-       "n": 499,
-       "pct": 50.7,
-       "price_said": 53.4,
-       "roi": -5.1,
-       "units": -25.5,
+       "n": 498,
+       "pct": 50.8,
+       "price_said": 53.3,
+       "roi": -4.9,
+       "units": -24.5,
        "w": 253
       }
      },
@@ -1214,6 +1214,6 @@
  "sig": [
   "2026-12-18T03:55Z",
   63,
-  435
+  436
  ]
 }
