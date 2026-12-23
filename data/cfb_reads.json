@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23T14:10:31Z",
+ "at": "2026-12-23T17:03:29Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -7,63 +7,6 @@
   "ptd2": "model 70%+ with an ESPN line"
  },
  "reads": {
-  "401874407": {
-   "away": "APP",
-   "home": "MTSU",
-   "kick": "2026-12-21T16:00Z",
-   "ml": {
-    "pick": "APP",
-    "p": 0.567619,
-    "call": null,
-    "why": [
-     "MTSU's QB has no FBS start yet",
-     "Points allowed per game: APP 24.5, MTSU 32.4",
-     "Rushing yards allowed per game: APP 153, MTSU 199"
-    ],
-    "qbs": [
-     "Malachi Singleton",
-     "Peter Costelli"
-    ]
-   },
-   "h2h": {
-    "pick": "Peter Costelli",
-    "pick_id": "4565180",
-    "team": "MTSU",
-    "p": 0.552601,
-    "call": null,
-    "has_line": true,
-    "qbs": [
-     [
-      "4870999",
-      "Malachi Singleton"
-     ],
-     [
-      "4565180",
-      "Peter Costelli"
-     ]
-    ]
-   },
-   "ptd": {
-    "4870999": {
-     "name": "Malachi Singleton",
-     "team": "APP",
-     "p1": 0.76987,
-     "take1": false,
-     "p2": 0.468793,
-     "take2": false,
-     "has_line": true
-    },
-    "4565180": {
-     "name": "Peter Costelli",
-     "team": "MTSU",
-     "p1": 0.66447,
-     "take1": false,
-     "p2": 0.370427,
-     "take2": false,
-     "has_line": true
-    }
-   }
-  },
   "401874408": {
    "away": "WMU",
    "home": "TXST",
@@ -319,7 +262,7 @@
     "pick": "Caden Creel",
     "pick_id": "5122157",
     "team": "JVST",
-    "p": 0.639228,
+    "p": 0.618168,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -337,18 +280,18 @@
     "4871091": {
      "name": "Lunch Winfield",
      "team": "UL",
-     "p1": 0.678855,
+     "p1": 0.698166,
      "take1": false,
-     "p2": 0.35299,
+     "p2": 0.372431,
      "take2": false,
      "has_line": true
     },
     "5122157": {
      "name": "Caden Creel",
      "team": "JVST",
-     "p1": 0.670134,
+     "p1": 0.649929,
      "take1": false,
-     "p2": 0.350764,
+     "p2": 0.331856,
      "take2": false,
      "has_line": true
     }
@@ -377,7 +320,7 @@
     "pick": "Owen McCown",
     "pick_id": "4775136",
     "team": "UTSA",
-    "p": 0.803694,
+    "p": 0.803697,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -395,18 +338,18 @@
     "5306440": {
      "name": "Evan Medders",
      "team": "AFA",
-     "p1": 0.627044,
+     "p1": 0.611208,
      "take1": false,
-     "p2": 0.308491,
+     "p2": 0.293798,
      "take2": false,
      "has_line": true
     },
     "4775136": {
      "name": "Owen McCown",
      "team": "UTSA",
-     "p1": 0.668868,
+     "p1": 0.653827,
      "take1": false,
-     "p2": 0.337812,
+     "p2": 0.322373,
      "take2": false,
      "has_line": true
     }
@@ -435,7 +378,7 @@
     "pick": "Maalik Murphy",
     "pick_id": "4685497",
     "team": "ORST",
-    "p": 0.723956,
+    "p": 0.72396,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -492,7 +435,7 @@
     "pick": "Luke Moga",
     "pick_id": "5122887",
     "team": "UNM",
-    "p": 0.559289,
+    "p": 0.554837,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -510,18 +453,18 @@
     "5122887": {
      "name": "Luke Moga",
      "team": "UNM",
-     "p1": 0.641779,
+     "p1": 0.637627,
      "take1": false,
-     "p2": 0.313345,
+     "p2": 0.309736,
      "take2": false,
      "has_line": true
     },
     "5138131": {
      "name": "Deshawn Purdie",
      "team": "LIB",
-     "p1": 0.64933,
+     "p1": 0.65342,
      "take1": false,
-     "p2": 0.316194,
+     "p2": 0.319842,
      "take2": false,
      "has_line": true
     }
@@ -550,7 +493,7 @@
     "pick": "Trace Johnson",
     "pick_id": "5291713",
     "team": "TULN",
-    "p": 0.671604,
+    "p": 0.671606,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -608,7 +551,7 @@
     "pick": "Jackson Arnold",
     "pick_id": "4870607",
     "team": "UNLV",
-    "p": 0.638722,
+    "p": 0.64288,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -626,18 +569,18 @@
     "5141664": {
      "name": "Stone Saunders",
      "team": "SDSU",
-     "p1": 0.653487,
+     "p1": 0.649397,
      "take1": false,
-     "p2": 0.325855,
+     "p2": 0.32217,
      "take2": false,
      "has_line": true
     },
     "4870607": {
      "name": "Jackson Arnold",
      "team": "UNLV",
-     "p1": 0.757416,
+     "p1": 0.76071,
      "take1": false,
-     "p2": 0.471679,
+     "p2": 0.475874,
      "take2": false,
      "has_line": true
     }
@@ -666,7 +609,7 @@
     "pick": "Nicco Marchiol",
     "pick_id": "4685459",
     "team": "NU",
-    "p": 0.580401,
+    "p": 0.5804,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -724,7 +667,7 @@
     "pick": "JC Evans",
     "pick_id": "5172036",
     "team": "JMU",
-    "p": 0.603615,
+    "p": 0.603616,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -782,7 +725,7 @@
     "pick": "Travis Burgess",
     "pick_id": "5199937",
     "team": "UNC",
-    "p": 0.7261,
+    "p": 0.726095,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -839,7 +782,7 @@
     "pick": "Carlos Del Rio-Wilson",
     "pick_id": "4432691",
     "team": "MRSH",
-    "p": 0.528389,
+    "p": 0.528374,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -897,7 +840,7 @@
     "pick": "Alonza Barnett III",
     "pick_id": "4911929",
     "team": "UCF",
-    "p": 0.568244,
+    "p": 0.568228,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -955,7 +898,7 @@
     "pick": "Ethan Grunkemeyer",
     "pick_id": "5144078",
     "team": "VT",
-    "p": 0.902289,
+    "p": 0.902292,
     "call": "take",
     "has_line": true,
     "qbs": [
@@ -1013,7 +956,7 @@
     "pick": "Noah Fifita",
     "pick_id": "4801717",
     "team": "ARIZ",
-    "p": 0.756605,
+    "p": 0.756608,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1071,7 +1014,7 @@
     "pick": "LaNorris Sellers",
     "pick_id": "4875127",
     "team": "SC",
-    "p": 0.740826,
+    "p": 0.740827,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1128,7 +1071,7 @@
     "pick": "Drew Mestemaker",
     "pick_id": "5219834",
     "team": "OKST",
-    "p": 0.637869,
+    "p": 0.637873,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1186,7 +1129,7 @@
     "pick": "Dylan Raiola",
     "pick_id": "5079572",
     "team": "ORE",
-    "p": 0.690939,
+    "p": 0.69094,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1204,18 +1147,18 @@
     "5159035": {
      "name": "Keisean Henderson",
      "team": "HOU",
-     "p1": 0.757058,
+     "p1": 0.750828,
      "take1": false,
-     "p2": 0.479635,
+     "p2": 0.470929,
      "take2": false,
      "has_line": true
     },
     "5079572": {
      "name": "Dylan Raiola",
      "team": "ORE",
-     "p1": 0.818903,
+     "p1": 0.813869,
      "take1": false,
-     "p2": 0.55503,
+     "p2": 0.546392,
      "take2": false,
      "has_line": true
     }
@@ -1244,7 +1187,7 @@
     "pick": "Byrum Brown",
     "pick_id": "4880272",
     "team": "AUB",
-    "p": 0.597428,
+    "p": 0.597426,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1302,7 +1245,7 @@
     "pick": "Kenny Minchey",
     "pick_id": "4918099",
     "team": "UK",
-    "p": 0.572282,
+    "p": 0.572279,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1360,7 +1303,7 @@
     "pick": "Darian Mensah",
     "pick_id": "5121169",
     "team": "MIA",
-    "p": 0.573336,
+    "p": 0.573338,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1390,6 +1333,64 @@
      "p1": 0.833058,
      "take1": false,
      "p2": 0.591961,
+     "take2": false,
+     "has_line": true
+    }
+   }
+  },
+  "401874429": {
+   "away": "FLA",
+   "home": "NEB",
+   "kick": "2026-12-31T17:00Z",
+   "ml": {
+    "pick": "NEB",
+    "p": 0.532484,
+    "call": null,
+    "why": [
+     "Points allowed per game: NEB 18.3, FLA 26.9",
+     "Margin rating: NEB +7.8, FLA +5.5",
+     "Rushing yards allowed per game: NEB 95, FLA 135",
+     "Passing yards allowed per game: NEB 191, FLA 229"
+    ],
+    "qbs": [
+     "Aaron Philo",
+     "Anthony Colandrea"
+    ]
+   },
+   "h2h": {
+    "pick": "Anthony Colandrea",
+    "pick_id": "5044387",
+    "team": "NEB",
+    "p": 0.609266,
+    "call": null,
+    "has_line": true,
+    "qbs": [
+     [
+      "5132812",
+      "Aaron Philo"
+     ],
+     [
+      "5044387",
+      "Anthony Colandrea"
+     ]
+    ]
+   },
+   "ptd": {
+    "5044387": {
+     "name": "Anthony Colandrea",
+     "team": "NEB",
+     "p1": 0.750257,
+     "take1": false,
+     "p2": 0.450913,
+     "take2": false,
+     "has_line": true
+    },
+    "5132812": {
+     "name": "Aaron Philo",
+     "team": "FLA",
+     "p1": 0.645079,
+     "take1": false,
+     "p2": 0.307624,
      "take2": false,
      "has_line": true
     }
