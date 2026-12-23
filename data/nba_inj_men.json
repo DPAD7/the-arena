@@ -54,7 +54,7 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Arthroscopy",
+"kind": "Surgery",
 "last": "2026-12-22",
 "part": "Right Knee",
 "st": "out"
@@ -192,7 +192,7 @@
 "st": "out"
 },
 "3907387": {
-"back": null,
+"back": "2026-12-22",
 "club": "SAC",
 "days": 1,
 "first": "2026-12-22",
@@ -201,7 +201,7 @@
 "kind": "Surgery",
 "last": "2026-12-22",
 "part": "Right Achilles",
-"st": "out"
+"st": "available"
 },
 "3908845": {
 "back": "2026-12-22",
@@ -418,6 +418,18 @@
 "last": "2026-12-22",
 "part": "Hip",
 "st": "available"
+},
+"4395650": {
+"back": null,
+"club": "SAC",
+"days": 1,
+"first": "2026-12-22",
+"grade": null,
+"grp": "ankle",
+"kind": "Soreness",
+"last": "2026-12-22",
+"part": "Left Ankle",
+"st": "doubtful"
 },
 "4395723": {
 "back": null,
@@ -656,7 +668,7 @@
 "grp": "back",
 "kind": "Spasms",
 "last": "2026-12-22",
-"part": "Low Back",
+"part": "Back",
 "st": "out"
 },
 "4432847": {
@@ -752,7 +764,7 @@
 "grp": "knee",
 "kind": "Injury Recovery",
 "last": "2026-12-22",
-"part": "Right Knee/",
+"part": "Right Knee",
 "st": "out"
 },
 "4433621": {
@@ -845,11 +857,23 @@
 "days": 1,
 "first": "2026-12-22",
 "grade": null,
+"grp": "other",
+"kind": "Fracture",
+"last": "2026-12-22",
+"part": "Left Leg",
+"st": "out",
+"was": [
+{
+"back": null,
+"days": 1,
+"first": "2026-12-22",
+"grade": null,
 "grp": "ankle",
 "kind": "Surgery",
 "last": "2026-12-22",
-"part": "Left Ankle",
-"st": "out"
+"part": "Left Ankle"
+}
+]
 },
 "4594268": {
 "back": null,
@@ -870,10 +894,10 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
-"kind": "",
+"kind": "Injury Management",
 "last": "2026-12-22",
 "part": "Left Ankle",
-"st": "questionable"
+"st": "out"
 },
 "4596528": {
 "back": "2026-12-22",
@@ -1028,7 +1052,7 @@
 "grp": "knee",
 "kind": "ACL/ MCL",
 "last": "2026-12-22",
-"part": "Left Torn",
+"part": "Left Knee",
 "st": "out"
 },
 "4903027": {
@@ -1136,7 +1160,7 @@
 "grp": "knee",
 "kind": "Surgery",
 "last": "2026-12-22",
-"part": "Right Knee",
+"part": "Knee",
 "st": "out"
 },
 "5095151": {
