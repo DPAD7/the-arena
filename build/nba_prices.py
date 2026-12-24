@@ -27,7 +27,9 @@
    game's file is written the first time any book prices it ("open"), and
    its "close" is written again on every pass in the last 45 minutes before
    tip -- the pregame wake 30 minutes out is the one that lands -- and never
-   after tip. Two writes a game, so the repo does not carry a copy a sweep.
+   after tip. Two writes a game, so the repo does not carry a copy a sweep;
+   a man first priced after the open was written is added to it then, with
+   the time ("late": {book: {man: when}}), and that is the only other write.
 """
 import datetime as dt
 import json
@@ -131,7 +133,25 @@ def keep(cards, raw, people, game_cls, now=None):
         except (OSError, ValueError):
             have = None
         if have and tip - now > CLOSE:
-            continue        # the open is kept; the close waits for the last wake
+            # the open is kept; the close waits for the last wake. A man a book first prices after the
+            # game's open was written (the bench comes hours after the starters) has his first price
+            # kept as his open, with the time it was read ("late"); nobody already there is touched
+            new = []
+            for bk in ("dk", "czr", "fan"):
+                was = have.get("open", {}).setdefault(bk, {})
+                for who, v in s[bk].items():
+                    if who not in was and who != "game":
+                        was[who] = v
+                        have["open"].setdefault("late", {}).setdefault(bk, {})[who] = at
+                        new.append(who)
+            if new:
+                for who in new:
+                    if who in s["names"]:
+                        have["open"].setdefault("names", {})[who] = s["names"][who]
+                with open(f, "w") as fh:
+                    json.dump(have, fh, separators=(",", ":"), sort_keys=True)
+                wrote.append("%s %s@%s open +%d men" % (gid, g["away"]["ab"], g["home"]["ab"], len(set(new))))
+            continue
         out = have or {"gid": gid, "when": g["when"], "away": g["away"]["ab"], "home": g["home"]["ab"], "open": s}
         out["when"] = g["when"]
         if tip - now <= CLOSE:
