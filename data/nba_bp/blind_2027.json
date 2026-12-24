@@ -2,7 +2,7 @@
  "games": 437,
  "markets": {
   "ast": {
-   "bets": 1664,
+   "bets": 1665,
    "lean": {
     "model_said": 61.7,
     "n": 1019,
@@ -68,12 +68,12 @@
     "under": {
      "bands": {
       "10-15": {
-       "model_said": 65.7,
-       "n": 213,
-       "pct": 50.2,
+       "model_said": 65.6,
+       "n": 214,
+       "pct": 50.0,
        "price_said": 53.5,
-       "roi": -6.1,
-       "units": -13.0,
+       "roi": -6.5,
+       "units": -14.0,
        "w": 107
       },
       "15+": {
@@ -87,20 +87,20 @@
       },
       "3-5": {
        "model_said": 57.2,
-       "n": 313,
-       "pct": 49.2,
+       "n": 314,
+       "pct": 49.4,
        "price_said": 53.2,
-       "roi": -8.0,
-       "units": -25.2,
-       "w": 154
+       "roi": -7.7,
+       "units": -24.3,
+       "w": 155
       },
       "5-10": {
        "model_said": 61.1,
-       "n": 457,
-       "pct": 52.5,
+       "n": 456,
+       "pct": 52.6,
        "price_said": 53.8,
-       "roi": -2.1,
-       "units": -9.6,
+       "roi": -1.9,
+       "units": -8.6,
        "w": 240
       }
      },
@@ -115,7 +115,7 @@
      }
     }
    },
-   "units": -34.9
+   "units": -34.0
   },
   "blk": {
    "bets": 286,
@@ -246,7 +246,7 @@
    },
    "lines": 4408,
    "logloss_close": 0.2795,
-   "logloss_model": 0.2817,
+   "logloss_model": 0.2818,
    "sides": {
     "over": {
      "bands": {
@@ -301,15 +301,15 @@
    "units": -17.3
   },
   "pa": {
-   "bets": 1948,
+   "bets": 1950,
    "lean": {
     "model_said": 62.3,
-    "n": 1198,
+    "n": 1201,
     "pct": 51.8,
     "price_said": 53.4,
-    "roi": -2.9,
-    "units": -35.2,
-    "w": 621
+    "roi": -3.0,
+    "units": -36.3,
+    "w": 622
    },
    "lines": 3817,
    "logloss_close": 0.6921,
@@ -368,12 +368,12 @@
      "bands": {
       "10-15": {
        "model_said": 65.7,
-       "n": 303,
+       "n": 305,
        "pct": 53.8,
        "price_said": 53.5,
        "roi": 0.6,
        "units": 1.8,
-       "w": 163
+       "w": 164
       },
       "15+": {
        "model_said": 73.5,
@@ -385,51 +385,51 @@
        "w": 136
       },
       "3-5": {
-       "model_said": 57.6,
-       "n": 293,
-       "pct": 52.9,
-       "price_said": 53.6,
-       "roi": -1.1,
-       "units": -3.2,
-       "w": 155
+       "model_said": 57.5,
+       "n": 292,
+       "pct": 52.7,
+       "price_said": 53.5,
+       "roi": -1.4,
+       "units": -4.0,
+       "w": 154
       },
       "5-10": {
        "model_said": 60.7,
-       "n": 571,
-       "pct": 51.7,
+       "n": 572,
+       "pct": 51.6,
        "price_said": 53.4,
-       "roi": -3.5,
-       "units": -19.7,
+       "roi": -3.7,
+       "units": -20.9,
        "w": 295
       }
      },
      "lean": {
       "model_said": 62.4,
-      "n": 874,
-      "pct": 52.4,
+      "n": 877,
+      "pct": 52.3,
       "price_said": 53.5,
-      "roi": -2.1,
-      "units": -17.9,
-      "w": 458
+      "roi": -2.2,
+      "units": -19.1,
+      "w": 459
      }
     }
    },
-   "units": -30.6
+   "units": -32.6
   },
   "pr": {
-   "bets": 2314,
+   "bets": 2316,
    "lean": {
     "model_said": 62.2,
-    "n": 1481,
+    "n": 1483,
     "pct": 51.5,
     "price_said": 53.4,
     "roi": -3.6,
-    "units": -53.3,
-    "w": 763
+    "units": -53.4,
+    "w": 764
    },
    "lines": 4637,
    "logloss_close": 0.692,
-   "logloss_model": 0.709,
+   "logloss_model": 0.7091,
    "sides": {
     "over": {
      "bands": {
@@ -503,49 +503,49 @@
       "3-5": {
        "model_said": 57.4,
        "n": 345,
-       "pct": 54.8,
+       "pct": 54.5,
        "price_said": 53.5,
-       "roi": 2.6,
-       "units": 9.0,
-       "w": 189
+       "roi": 2.1,
+       "units": 7.2,
+       "w": 188
       },
       "5-10": {
        "model_said": 60.6,
-       "n": 676,
+       "n": 678,
        "pct": 51.5,
        "price_said": 53.4,
        "roi": -3.6,
-       "units": -24.3,
-       "w": 348
+       "units": -24.5,
+       "w": 349
       }
      },
      "lean": {
       "model_said": 62.3,
-      "n": 1040,
+      "n": 1042,
       "pct": 51.8,
       "price_said": 53.4,
       "roi": -3.0,
-      "units": -30.7,
-      "w": 539
+      "units": -30.9,
+      "w": 540
      }
     }
    },
-   "units": -71.4
+   "units": -73.4
   },
   "pra": {
-   "bets": 1983,
+   "bets": 1984,
    "lean": {
     "model_said": 62.2,
-    "n": 1232,
+    "n": 1234,
     "pct": 52.8,
     "price_said": 53.3,
-    "roi": -0.9,
-    "units": -11.6,
-    "w": 650
+    "roi": -1.0,
+    "units": -11.8,
+    "w": 651
    },
    "lines": 3841,
    "logloss_close": 0.6926,
-   "logloss_model": 0.7085,
+   "logloss_model": 0.7086,
    "sides": {
     "over": {
      "bands": {
@@ -600,12 +600,12 @@
      "bands": {
       "10-15": {
        "model_said": 65.5,
-       "n": 315,
-       "pct": 49.8,
+       "n": 316,
+       "pct": 50.0,
        "price_said": 53.3,
-       "roi": -6.5,
-       "units": -20.3,
-       "w": 157
+       "roi": -6.2,
+       "units": -19.5,
+       "w": 158
       },
       "15+": {
        "model_said": 73.7,
@@ -618,50 +618,50 @@
       },
       "3-5": {
        "model_said": 57.3,
-       "n": 298,
-       "pct": 52.7,
+       "n": 297,
+       "pct": 52.2,
        "price_said": 53.4,
-       "roi": -1.2,
-       "units": -3.7,
-       "w": 157
+       "roi": -2.1,
+       "units": -6.4,
+       "w": 155
       },
       "5-10": {
        "model_said": 60.6,
-       "n": 555,
-       "pct": 55.0,
+       "n": 556,
+       "pct": 54.9,
        "price_said": 53.3,
-       "roi": 3.1,
-       "units": 17.3,
+       "roi": 2.9,
+       "units": 16.2,
        "w": 305
       }
      },
      "lean": {
-      "model_said": 62.3,
-      "n": 870,
+      "model_said": 62.4,
+      "n": 872,
       "pct": 53.1,
       "price_said": 53.3,
-      "roi": -0.3,
-      "units": -3.0,
-      "w": 462
+      "roi": -0.4,
+      "units": -3.2,
+      "w": 463
      }
     }
    },
-   "units": -34.9
+   "units": -37.9
   },
   "pts": {
-   "bets": 2477,
+   "bets": 2479,
    "lean": {
     "model_said": 61.8,
-    "n": 1591,
+    "n": 1593,
     "pct": 51.9,
     "price_said": 53.0,
     "roi": -2.1,
-    "units": -33.3,
-    "w": 825
+    "units": -33.5,
+    "w": 826
    },
    "lines": 4861,
    "logloss_close": 0.6912,
-   "logloss_model": 0.7065,
+   "logloss_model": 0.7066,
    "sides": {
     "over": {
      "bands": {
@@ -715,13 +715,13 @@
     "under": {
      "bands": {
       "10-15": {
-       "model_said": 65.2,
-       "n": 386,
-       "pct": 52.6,
+       "model_said": 65.1,
+       "n": 387,
+       "pct": 52.7,
        "price_said": 52.9,
-       "roi": -0.6,
-       "units": -2.1,
-       "w": 203
+       "roi": -0.3,
+       "units": -1.1,
+       "w": 204
       },
       "15+": {
        "model_said": 72.7,
@@ -735,44 +735,44 @@
       "3-5": {
        "model_said": 56.9,
        "n": 379,
-       "pct": 49.3,
+       "pct": 49.1,
        "price_said": 52.9,
-       "roi": -7.0,
-       "units": -26.5,
-       "w": 187
+       "roi": -7.5,
+       "units": -28.4,
+       "w": 186
       },
       "5-10": {
        "model_said": 60.3,
-       "n": 730,
-       "pct": 51.1,
+       "n": 731,
+       "pct": 51.0,
        "price_said": 52.9,
-       "roi": -3.5,
-       "units": -25.5,
+       "roi": -3.7,
+       "units": -26.7,
        "w": 373
       }
      },
      "lean": {
       "model_said": 62.0,
-      "n": 1116,
+      "n": 1118,
       "pct": 51.6,
       "price_said": 52.9,
       "roi": -2.5,
-      "units": -27.7,
-      "w": 576
+      "units": -27.8,
+      "w": 577
      }
     }
    },
-   "units": -78.3
+   "units": -80.4
   },
   "ra": {
-   "bets": 1731,
+   "bets": 1734,
    "lean": {
     "model_said": 61.9,
-    "n": 1114,
-    "pct": 51.3,
+    "n": 1115,
+    "pct": 51.2,
     "price_said": 53.3,
     "roi": -3.8,
-    "units": -41.8,
+    "units": -42.8,
     "w": 571
    },
    "lines": 3916,
@@ -850,50 +850,50 @@
       },
       "3-5": {
        "model_said": 57.3,
-       "n": 305,
+       "n": 307,
        "pct": 52.8,
        "price_said": 53.4,
        "roi": -1.5,
        "units": -4.7,
-       "w": 161
+       "w": 162
       },
       "5-10": {
        "model_said": 60.6,
-       "n": 502,
-       "pct": 50.8,
+       "n": 503,
+       "pct": 50.7,
        "price_said": 53.4,
-       "roi": -5.0,
-       "units": -24.9,
+       "roi": -5.2,
+       "units": -25.9,
        "w": 255
       }
      },
      "lean": {
       "model_said": 62.1,
-      "n": 754,
-      "pct": 51.5,
+      "n": 755,
+      "pct": 51.4,
       "price_said": 53.3,
-      "roi": -3.4,
-      "units": -25.5,
+      "roi": -3.5,
+      "units": -26.5,
       "w": 388
      }
     }
    },
-   "units": -34.4
+   "units": -35.4
   },
   "reb": {
-   "bets": 1925,
+   "bets": 1926,
    "lean": {
     "model_said": 61.6,
     "n": 1223,
-    "pct": 53.7,
-    "price_said": 53.3,
-    "roi": 0.6,
-    "units": 7.4,
-    "w": 657
+    "pct": 53.6,
+    "price_said": 53.2,
+    "roi": 0.5,
+    "units": 5.6,
+    "w": 656
    },
    "lines": 4745,
    "logloss_close": 0.6868,
-   "logloss_model": 0.6949,
+   "logloss_model": 0.695,
    "sides": {
     "over": {
      "bands": {
@@ -917,11 +917,11 @@
       },
       "3-5": {
        "model_said": 56.2,
-       "n": 228,
-       "pct": 50.4,
+       "n": 227,
+       "pct": 50.7,
        "price_said": 52.2,
-       "roi": -3.3,
-       "units": -7.5,
+       "roi": -2.9,
+       "units": -6.5,
        "w": 115
       },
       "5-10": {
@@ -966,46 +966,46 @@
       },
       "3-5": {
        "model_said": 57.9,
-       "n": 346,
-       "pct": 48.8,
+       "n": 348,
+       "pct": 48.9,
        "price_said": 53.9,
        "roi": -10.4,
-       "units": -36.1,
-       "w": 169
+       "units": -36.3,
+       "w": 170
       },
       "5-10": {
        "model_said": 61.0,
        "n": 601,
-       "pct": 57.1,
+       "pct": 56.9,
        "price_said": 53.9,
-       "roi": 5.9,
-       "units": 35.6,
-       "w": 343
+       "roi": 5.6,
+       "units": 33.9,
+       "w": 342
       }
      },
      "lean": {
       "model_said": 62.3,
       "n": 805,
-      "pct": 54.9,
+      "pct": 54.8,
       "price_said": 54.0,
-      "roi": 1.8,
-      "units": 14.4,
-      "w": 442
+      "roi": 1.6,
+      "units": 12.6,
+      "w": 441
      }
     }
    },
-   "units": -37.7
+   "units": -38.6
   },
   "tpm": {
-   "bets": 1615,
+   "bets": 1616,
    "lean": {
     "model_said": 61.4,
     "n": 1032,
-    "pct": 52.2,
-    "price_said": 52.9,
-    "roi": -0.6,
-    "units": -6.2,
-    "w": 539
+    "pct": 52.1,
+    "price_said": 53.0,
+    "roi": -0.8,
+    "units": -8.6,
+    "w": 538
    },
    "lines": 4143,
    "logloss_close": 0.6801,
@@ -1081,36 +1081,36 @@
        "w": 36
       },
       "3-5": {
-       "model_said": 58.3,
-       "n": 299,
-       "pct": 51.2,
+       "model_said": 58.2,
+       "n": 300,
+       "pct": 51.7,
        "price_said": 54.3,
-       "roi": -7.3,
-       "units": -21.8,
-       "w": 153
+       "roi": -6.3,
+       "units": -18.8,
+       "w": 155
       },
       "5-10": {
-       "model_said": 62.2,
+       "model_said": 62.3,
        "n": 510,
-       "pct": 53.7,
-       "price_said": 55.0,
-       "roi": -2.4,
-       "units": -12.0,
-       "w": 274
+       "pct": 53.5,
+       "price_said": 55.1,
+       "roi": -2.8,
+       "units": -14.4,
+       "w": 273
       }
      },
      "lean": {
       "model_said": 63.2,
       "n": 712,
-      "pct": 53.4,
+      "pct": 53.2,
       "price_said": 54.6,
-      "roi": -2.0,
-      "units": -13.9,
-      "w": 380
+      "roi": -2.3,
+      "units": -16.3,
+      "w": 379
      }
     }
    },
-   "units": -37.8
+   "units": -37.2
   }
  },
  "miss": {
@@ -1216,6 +1216,6 @@
  "sig": [
   "2026-12-18T03:55Z",
   64,
-  438
+  440
  ]
 }
