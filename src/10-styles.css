@@ -789,6 +789,68 @@
   /* the parlay builder's button rides the header now, the arrows' height */
   .betday #pbbtn { position: static; transform: none; width: 44px; height: 36px; border-radius: 10px; border-width: 1.5px; }
   .betday #pbbtn svg { width: 18px; height: 18px; }
+  /* the tracker's X and O, the parlay button's twin beside it */
+  .betday #trkbtn { width: 44px; height: 36px; border-radius: 10px; border: 1.5px solid #e3b341; background: #1c1c1e; }
+  .betday #trkbtn[hidden] { display: grid; visibility: hidden; }
+  .betday #trkbtn svg { width: 22px; height: 20px; }
+  /* X and O, the day, the parlay button: the two seats the same width, so
+     the day sits dead center with either one away */
+  #betday .bdc { display: grid; grid-template-columns: 44px auto 44px; }
+  #betday .bdc > #trkbtn { grid-column: 1; grid-row: 1; }
+  #betday .bdc > b { grid-column: 2; grid-row: 1; }
+  #betday .bdc > #pbbtn { grid-column: 3; grid-row: 1; }
+  html.betsmode #trkbtn { display: none !important; }
+  /* the tracker's sheet: a card a slip, a row a leg (the mock of Dec 23, 2026) */
+  dialog.btksheet { background: #000; }
+  .btksheet .sheet__scroll { padding: 12px 10px 14px; }
+  .btkcard { background: #1c1c1e; border-radius: 14px; padding: 16px 14px 8px; margin-bottom: 14px; border-top: 4px solid var(--c); color: #fff; font-family: Barlow, sans-serif; }
+  .btkcard:last-child { margin-bottom: 0; }
+  .btkhd { display: flex; justify-content: space-between; align-items: center; }
+  .btkhd b { font: 800 24px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .02em; }
+  .btkmoney { display: flex; gap: 26px; margin: 10px 0 6px; }
+  .btkmoney small { display: block; font: 700 11px Barlow, sans-serif; color: #8e8e93; letter-spacing: .08em; }
+  .btkmoney b { font: 800 21px "Barlow Condensed", "Arial Narrow", sans-serif; }
+  .btkleg { display: flex; gap: 12px; padding: 14px 0; border-top: 1px solid #2c2c2e; }
+  .btkface { position: relative; width: 54px; height: 54px; flex: none; }
+  .btkface img { width: 54px; height: 54px; border-radius: 12px; background: #2c2c2e; object-fit: cover; border: 2px solid var(--c); box-sizing: border-box; display: block; }
+  .btkface--logo img { object-fit: contain; padding: 5px; }
+  .btk--hit .btkface img { border-color: #17c257; }
+  .btk--pre .btkface img { border-color: #3a3a3f; }
+  .btk--lost .btkface img { border-color: #ff453a; }
+  .btkchk { position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; border: 2px solid #1c1c1e; border-radius: 50%; }
+  .btkbody { flex: 1; min-width: 0; }
+  .btktop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .btktop b { font: 800 22px "Barlow Condensed", "Arial Narrow", sans-serif; }
+  .btkod { font: 800 18px "Barlow Condensed", "Arial Narrow", sans-serif; flex: none; }
+  .btkcnt { font: 800 18px "Barlow Condensed", "Arial Narrow", sans-serif; color: var(--c); margin-left: 10px; }
+  .btk--hit .btkcnt { color: #17c257; }
+  .btk--lost .btkcnt { color: #ff453a; }
+  .btksub { font: 700 13px Barlow, sans-serif; color: #aeaeb2; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btkbar { position: relative; height: 8px; border-radius: 4px; background: #3a3a3f; margin: 22px 14px 8px 12px; }
+  .btkbar u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--c); text-decoration: none; }
+  .btkbar s { position: absolute; top: -3px; bottom: -3px; width: 3px; background: #1c1c1e; text-decoration: none; }
+  .btkbar s i { position: absolute; top: -17px; left: -9px; font: 700 11px Barlow, sans-serif; font-style: normal; color: #8e8e93; }
+  .btkbar em { position: absolute; top: -9px; margin-left: -13px; min-width: 26px; height: 26px; padding: 0 3px; box-sizing: border-box; border-radius: 8px; background: var(--c); color: #000;
+    font: 800 15px/26px "Barlow Condensed", "Arial Narrow", sans-serif; font-style: normal; text-align: center; }
+  .btk--hit .btkbar u, .btk--hit .btkbar em { background: #17c257; }
+  .btk--lost .btkbar u, .btk--lost .btkbar em { background: #ff453a; }
+  .btkbar--ml { margin-top: 16px; }
+  .btkbar--ml em { min-width: 34px; margin-left: -17px; }
+  .btkqs { display: flex; gap: 4px; margin: 16px 0 0; }
+  .btkqs span { flex: 1; background: #2c2c2e; border-radius: 6px; padding: 4px 0; text-align: center; }
+  .btkqs small { display: block; font: 700 9px Barlow, sans-serif; color: #8e8e93; }
+  .btkqs b { font: 800 15px "Barlow Condensed", "Arial Narrow", sans-serif; color: #fff; }
+  .btkqs .now { box-shadow: inset 0 0 0 1.5px var(--c); }
+  .btkdd { display: flex; gap: 8px; margin: 10px 0 4px; }
+  .btkdd span { background: #2c2c2e; border-radius: 8px; padding: 5px 10px; font: 700 10px Barlow, sans-serif; color: #8e8e93; text-align: center; }
+  .btkdd b { display: block; font: 800 18px "Barlow Condensed", "Arial Narrow", sans-serif; color: #fff; }
+  .btkdd .ok { background: #10261a; }
+  .btkdd .ok b { color: #17c257; }
+  .btkgame { font: 700 12px Barlow, sans-serif; color: #8e8e93; margin-top: 8px; display: flex; align-items: center; gap: 6px; }
+  .btkdot { width: 7px; height: 7px; border-radius: 2px; background: var(--c); flex: none; }
+  .btk--pre .btkdot { background: #48484a; }
+  .btk--hit .btkdot { background: #17c257; }
+  .btk--lost .btkdot { background: #ff453a; }
   /* an earlier day's settled slips wear how they ended */
   html.betsmode .cashsheet .slipcard.sl2col.slipcard--lost { border-color: rgba(255, 91, 91, .55); }
   html.betsmode .cashsheet .slipcard.sl2col.slipcard--won { border-color: rgba(23, 194, 87, .6); }

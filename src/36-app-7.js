@@ -1676,6 +1676,10 @@
       var bet = (DKB && DKB.bets || []).filter(function (b) { return String(b.id) === c.dataset.bet; })[0];
       (bet && bet.legs || []).forEach(function (lg) { var v = map[lg.sel]; var g0 = v ? v.g : trkGameOf(lg); if (g0) want[g0] = 1; });
     });
+    /* and the open slips while the tracker's sheet is up */
+    if (BTKON) btkOpenBets().forEach(function (bet) {
+      (bet.legs || []).forEach(function (lg) { var v = map[lg.sel]; var g0 = v ? v.g : trkGameOf(lg); if (g0) want[g0] = 1; });
+    });
     Object.keys(want).forEach(function (gid) {
       if (only && only.indexOf(gid) < 0) return;
       var fr = trkFightRow(gid);
@@ -2318,6 +2322,7 @@
     Object.keys(BANK.legs).forEach(function (id) { if (!placed[id]) { delete BANK.legs[id]; moved = true; } });
     if (dkApply()) moved = true;
     dkGold();
+    if (window._btkSync) window._btkSync();
     if (window.oneLeftSoon) window.oneLeftSoon();
     /* today's games only, by each game's own start on the Eastern clock:
        yesterday's gold is still on the board until the day's marks clear,
@@ -2889,6 +2894,347 @@
     });
     addEventListener("resize", function () { if (fab.style.left) settle(); });
   })();
+  /* ---- the tracker: the open slips, leg by leg, live ----
+     The X and O beside TODAY (Jose, Dec 23, 2026: "put the x/o at the top
+     to see ... the actual bet"), there only while a slip is open. One card a
+     slip in its own color -- gold, blue, orange, dkGold's order -- and one
+     flat row a leg, whatever the sport: the face, the leg, the count beside
+     it, the bar toward the number, the game line. A three reads each
+     quarter's made and tried off ESPN's plays, asked for only while the
+     sheet is up; a hit leg turns green and sinks to the bottom. */
+  var BTKON = false;
+  function btkOpenBets() {
+    return ((DKB && DKB.bets) || []).filter(function (b) { return b.status === "open"; })
+      .sort(function (x, y) { return (Date.parse(x.placed) || 0) - (Date.parse(y.placed) || 0); });
+  }
+  (function () {
+    var HUES = ["#e3b341", "#0A7CFF", "#FF8A1F"];
+    var XO = '<svg width="24" height="22" viewBox="0 0 24 22" aria-hidden="true" fill="none" stroke="#e3b341" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+      '<circle cx="6" cy="6" r="3.2"/><circle cx="18" cy="16" r="3.2"/><path d="M3 13l6 6M9 13l-6 6"/><path d="M13 9l6-6M14.5 3H19v4.5"/></svg>';
+    var CHK = '<svg class="btkchk" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#17c257"/><path d="M5.5 10.4l3 3 6-6.4" fill="none" stroke="#04210f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var h = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    var hm = function (iso) {
+      var t = Date.parse(iso);
+      return isNaN(t) ? "" : new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
+    };
+    var btn = document.createElement("button");
+    btn.id = "trkbtn"; btn.type = "button"; btn.setAttribute("aria-label", "Track"); btn.innerHTML = XO; btn.hidden = true;
+    var dlg = null, timer = null, last = "";
+
+    /* ---- the NBA: every price on the cards, by DraftKings' own id ---- */
+    var IDX = { at: null, m: {} };
+    function idx() {
+      if (!NBAC || !NBAC.games || IDX.at === NBAC.at) return IDX.m;
+      var m = {};
+      Object.keys(NBAC.games).forEach(function (gid) {
+        var G = NBAC.games[gid];
+        ["away", "home"].forEach(function (s, i) {
+          var o = (G.ml || {})[s];
+          if (o && o[1]) m[o[1]] = { g: gid, k: "ml", s: i };
+          ((G.players || {})[s] || []).forEach(function (p) {
+            Object.keys(p.dk || {}).forEach(function (k) {
+              var v = p.dk[k];
+              if (Array.isArray(v)) { if (v[1]) m[v[1]] = { g: gid, k: k, n: k === "td" ? 3 : 2, p: p }; }
+              else Object.keys(v || {}).forEach(function (n) { if (v[n] && v[n][1]) m[v[n][1]] = { g: gid, k: k, n: +n, p: p }; });
+            });
+          });
+        });
+      });
+      IDX = { at: NBAC.at, m: m };
+      return m;
+    }
+    var STATK = { "3PM": "tpm", "PTS": "pts", "REB": "reb", "AST": "ast", "PRA": "pra", "PR": "pr", "PA": "pa" };
+    var STATW = { tpm: "3PM", pts: "PTS", reb: "REB", ast: "AST", pra: "PRA", pr: "P+R", pa: "P+A" };
+    /* a leg whose price has left the cards is still its game's: the one man
+       in that game the leg names -- two who fit is no one */
+    function nbLeg(lg) {
+      var hit = idx()[lg.sel];
+      if (hit) return hit;
+      var gid = String(lg.g || ""), lab = String(lg.label || ""), m;
+      if (lg.lgx === "nba" && gid) return { g: gid, k: "ml", s: +lg.side || 0, lg: lg };
+      var G = gid && nbG(gid);
+      if (!G || !G.away || !G.home) return null;
+      if ((m = /^([A-Z]{2,4}) ML$/.exec(lab))) {
+        var s = m[1] === G.away.ab ? 0 : m[1] === G.home.ab ? 1 : -1;
+        return s < 0 ? null : { g: gid, k: "ml", s: s };
+      }
+      var k = "", n = 0, who = "";
+      if ((m = /^(.+?) (\d+)\+ (3PM|PTS|REB|AST|PRA|PR|PA)$/i.exec(lab))) { who = m[1]; n = +m[2]; k = STATK[m[3].toUpperCase()]; }
+      else if ((m = /^(.+?) (DOUBLE|TRIPLE)-DOUBLE$/i.exec(lab))) { who = m[1]; k = /^t/i.test(m[2]) ? "td" : "dd"; n = k === "td" ? 3 : 2; }
+      if (!k) return null;
+      var men = ((G.players || {}).away || []).concat((G.players || {}).home || []);
+      var fit = men.filter(function (p) { return lg.pid ? String(p.id) === String(lg.pid) : nbLast(p).toLowerCase() === who.toLowerCase(); });
+      return fit.length === 1 ? { g: gid, k: k, n: n, p: fit[0] } : null;
+    }
+    /* one NBA game as ESPN's summary has it: the score, the clock, each
+       man's line, and every three tried, by quarter */
+    var TB = {};
+    function nbRowOf(gid) {
+      var r = null;
+      Object.keys(NBA.rows || {}).forEach(function (y) { (NBA.rows[y] || []).forEach(function (x) { if (String(x.id) === String(gid)) r = x; }); });
+      return r;
+    }
+    function nbNow(gid, v) {
+      var t = TB[gid];
+      if (t && t.state) return t;
+      var r = nbRowOf(gid), G = nbG(gid) || {}, A = G.away || {}, H = G.home || {}, x = (v && v.lg) || {};
+      var logo = function (ab) { return ab ? "https://a.espncdn.com/i/teamlogos/nba/500/" + String(ab).toLowerCase() + ".png" : ""; };
+      var ab = r ? [r.away.ab, r.home.ab] : [A.ab || x.away || "", H.ab || x.home || ""];
+      return { state: r ? r.state : "pre", detail: r ? r.detail : "", per: 0, kick: r ? r.kick : (G.when || x.kick || ""),
+               sc: r ? [r.away.score, r.home.score] : ["", ""], ab: ab,
+               logo: r && r.away.logo ? [r.away.logo, r.home.logo] : [logo(ab[0]), logo(ab[1])],
+               name: [A.full || (r && r.away.name) || ab[0], H.full || (r && r.home.name) || ab[1]],
+               box: (NBBOX[gid] && NBBOX[gid].box) || {}, q: null };
+    }
+    function nbRead(gid, v) {
+      var t = TB[gid] || (TB[gid] = { at: 0 });
+      if (t.busy || t.done || Date.now() - t.at < 20000) return;
+      var now = nbNow(gid, v);
+      /* not near the tip yet: nothing to read */
+      if (now.state === "pre" && now.kick && Date.parse(now.kick) > Date.now() + 5 * 60000) return;
+      t.busy = true; t.at = Date.now();
+      fetch("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=" + gid, { cache: "no-store" })
+        .then(function (x) { return x.ok ? x.json() : null; })
+        .then(function (j) {
+          t.busy = false;
+          if (!j) return;
+          var comp = (((j.header || {}).competitions) || [])[0] || {}, st = (comp.status || {}).type || {};
+          var sc = ["", ""], ab = ["", ""], logo = ["", ""], name = ["", ""];
+          (comp.competitors || []).forEach(function (c) {
+            var i = c.homeAway === "home" ? 1 : 0, tm = c.team || {};
+            sc[i] = c.score; ab[i] = tm.abbreviation || ""; name[i] = tm.displayName || "";
+            logo[i] = ((tm.logos || [])[0] || {}).href || tm.logo || "";
+          });
+          var box = {};
+          ((j.boxscore || {}).players || []).forEach(function (tm) {
+            var S = (tm.statistics || [])[0] || {}, L = S.labels || S.names || [];
+            (S.athletes || []).forEach(function (a) {
+              var s = a.stats || [], g = function (n) { var i = L.indexOf(n); return i < 0 ? 0 : s[i]; };
+              if (!s.length) return;
+              var tp = String(g("3PT")).split("-");
+              box[String((a.athlete || {}).id)] = { pts: +g("PTS") || 0, reb: +g("REB") || 0, ast: +g("AST") || 0, tpm: parseInt(tp[0], 10) || 0, tpa: parseInt(tp[1], 10) };
+            });
+          });
+          var q = {};
+          (j.plays || []).forEach(function (pl) {
+            if (!/three point/i.test(pl.text || "") || !(pl.participants || []).length) return;
+            var a = String(((pl.participants[0] || {}).athlete || {}).id || ""), n = (pl.period || {}).number || 0;
+            if (!a || !n) return;
+            var r = (q[a] = q[a] || {})[n] = (q[a][n] || [0, 0]);
+            r[1] += 1; if (pl.scoringPlay) r[0] += 1;
+          });
+          t.state = st.state || "pre"; t.detail = st.shortDetail || ""; t.per = +(comp.status || {}).period || 0;
+          t.kick = comp.date || ""; t.sc = sc; t.ab = ab; t.logo = logo; t.name = name; t.box = box; t.q = q;
+          if (t.state === "post") t.done = true;
+          draw();
+        }).catch(function () { t.busy = false; });
+    }
+    /* the pieces of a row */
+    function img(src, next) {
+      return '<img alt="" src="' + h(src || "") + '"' + (next ? ' data-next="' + h(next) + '"' : "") +
+        ' onerror="if(this.dataset.next){this.src=this.dataset.next;this.dataset.next=\'\';}else{this.style.visibility=\'hidden\';}">';
+    }
+    /* the bar toward a number: the mark half a step short of it, the count
+       in its square riding the bar */
+    function bar(have, n) {
+      var span = n + Math.max(0.5, n * 0.2), pct = Math.min(100, Math.round(100 * have / span)), mk = Math.round(100 * (n - 0.5) / span);
+      return '<div class="btkbar"><u style="width:' + pct + '%"></u><s style="left:' + mk + '%"><i>' + (n - 0.5) + '</i></s><em style="left:' + pct + '%">' + (Math.round(have * 10) / 10) + "</em></div>";
+    }
+    /* two scores as one bar, the gap in the square */
+    function share(me, him) {
+      me = +me || 0; him = +him || 0;
+      var d = me - him, pct = me + him ? Math.round(100 * me / (me + him)) : 50;
+      return '<div class="btkbar btkbar--ml"><u style="width:' + pct + '%"></u><s style="left:50%"></s><em style="left:' + pct + '%">' + (d > 0 ? "+" : d < 0 ? "\u2212" : "") + Math.abs(d) + "</em></div>";
+    }
+    function line(ab, sc, pre, clock) {
+      return h(ab[0]) + (pre ? "" : " " + h(sc[0])) + " @ " + h(ab[1]) + (pre ? "" : " " + h(sc[1])) + (clock ? " \u00b7 " + h(clock) : "");
+    }
+    function said(lg) {
+      var st = (BANK.legs[lg.sel] || {}).st || String(lg.status || "").toLowerCase();
+      return st === "won" ? "hit" : st === "lost" ? "lost" : "";
+    }
+    function nbRow(lg, v) {
+      var T = nbNow(v.g, v), pre = T.state === "pre", fin = T.state === "post";
+      var o = { state: pre ? "pre" : "live", big: "", cnt: "", sub: "", img: "", mid: "", logo: false };
+      o.game = line(T.ab, T.sc, pre, pre ? hm(T.kick) : fin ? "Final" : String(T.detail || "").replace(" - ", " "));
+      if (v.k === "ml") {
+        var me = v.s, d = (+T.sc[me] || 0) - (+T.sc[1 - me] || 0);
+        o.big = "ML"; o.sub = h(T.name[me] || T.ab[me]); o.img = img(T.logo[me]); o.logo = true;
+        if (!pre) { o.mid = share(T.sc[me], T.sc[1 - me]); if (fin && d) o.state = d > 0 ? "hit" : "lost"; }
+        return o;
+      }
+      var p = v.p, b = T.box[String(p.id)] || {};
+      o.img = img(NBHS + p.id + ".png"); o.sub = h(p.name || p.last || "");
+      if (v.k === "dd" || v.k === "td") {
+        o.big = v.k === "dd" ? "DD" : "TD";
+        var vals = [+b.pts || 0, +b.reb || 0, +b.ast || 0], got = vals.filter(function (x) { return x >= 10; }).length;
+        if (!pre) {
+          o.mid = '<div class="btkdd">' + ["PTS", "REB", "AST"].map(function (w, i) { return '<span class="' + (vals[i] >= 10 ? "ok" : "") + '"><b>' + vals[i] + "</b>" + w + "</span>"; }).join("") + "</div>";
+          if (got >= v.n) o.state = "hit"; else if (fin) o.state = "lost";
+        }
+        return o;
+      }
+      o.big = v.n + "+ " + (STATW[v.k] || v.k.toUpperCase());
+      if (pre) return o;
+      var have = v.k === "pra" ? (+b.pts || 0) + (+b.reb || 0) + (+b.ast || 0) : v.k === "pr" ? (+b.pts || 0) + (+b.reb || 0)
+               : v.k === "pa" ? (+b.pts || 0) + (+b.ast || 0) : +b[v.k] || 0;
+      if (have >= v.n) o.state = "hit"; else if (fin) o.state = "lost";
+      o.mid = bar(have, v.n);
+      o.cnt = String(have);
+      if (v.k === "tpm") {
+        if (!isNaN(parseInt(b.tpa, 10))) o.cnt = have + "/" + parseInt(b.tpa, 10);
+        /* the quarters, once the plays are in: the one being played
+           outlined, one not yet played a dash, overtime in a box of its own */
+        if (T.q) {
+          var qq = T.q[String(p.id)] || {}, per = fin ? 99 : T.per, ot = [0, 0], any = T.per > 4;
+          Object.keys(qq).forEach(function (n) { if (+n > 4) { ot[0] += qq[n][0]; ot[1] += qq[n][1]; any = true; } });
+          var cell = function (lab, r, on, played) {
+            return '<span class="' + (on ? "now" : "") + '"><small>' + lab + "</small><b>" + (played ? r[0] + "/" + r[1] : "\u2013") + "</b></span>";
+          };
+          o.mid += '<div class="btkqs">' + [1, 2, 3, 4].map(function (n) { return cell("Q" + n, qq[n] || [0, 0], !fin && n === T.per, n <= per); }).join("") +
+            (any ? cell("OT", ot, !fin && T.per > 4, true) : "") + "</div>";
+        }
+      }
+      return o;
+    }
+    /* football, a fight, a prop: what the wallet's own tracker knows of the
+       leg (legMap, TRKD, the box score), in the same row */
+    function anyRow(lg, map, byEv) {
+      var o = { state: "pre", big: h(lg.label || lg.pick || ""), cnt: "", sub: h(lg.evn || ""), img: lg.img ? img(lg.img) : "", mid: "", game: "", logo: false };
+      var v = map[lg.sel] || (lg.lgx && lg.g ? { g: String(lg.g), k: "ml", s: lg.side } : null) || trkFightOf(lg, byEv);
+      if (!v) { var pg = trkGameOf(lg); if (pg) v = { g: pg, k: /half ?time ?\/ ?full ?time/i.test(String(lg.market || "") + " " + String(lg.label || "")) ? "htft" : "prop" }; }
+      var row = v && (v.fight ? trkFightRow(v.g) : trkRow(v.g));
+      if (!v || !row) return o;
+      var g = row.g, pic = function (who) { var x = gamePic(v.g, who); return x ? x.src : ""; };
+      if (row.fight) {
+        var r0 = TRKD["f" + v.g] || null, two = [g[3], g[5]], words = String(lg.label || "").split(" \u2016 ");
+        var pre0 = !r0 || r0.state === "pre", me0 = v.s === 0 || v.s === 1 ? two[v.s] : "";
+        o.state = pre0 ? "pre" : "live";
+        o.big = h(words[1] || "ML"); o.sub = h(me0 || lg.evn || "");
+        var fid = String(v.s === 0 ? g[4] : v.s === 1 ? g[6] : "");
+        o.img = img(pic(me0) || (/^box:/.test(fid) ? "faces/box/" + fid.slice(4) + ".jpg" : "") || lg.img || "");
+        o.game = h(lastName(two[0]) || two[0]) + " v " + h(lastName(two[1]) || two[1]) + " \u00b7 " +
+          h(pre0 ? hm(g[2]) : r0.state === "post" ? "Final" : !r0.period ? "Up next" : "R" + r0.period + " " + (r0.clock || ""));
+        return o;
+      }
+      var r = TRKD[v.g] || null, pre = !r || r.state === "pre", fin = !!r && r.state === "post";
+      var sc = r ? [r.sc.away || 0, r.sc.home || 0] : ["", ""];
+      o.state = pre ? "pre" : "live";
+      o.game = line([g[3], g[4]], sc, pre, pre ? hm(g[2]) : fin ? "Final" : /half/i.test(r.detail || "") ? "Half" : String(r.detail || "").replace(" - ", " "));
+      if (v.k === "ml") {
+        o.big = "ML"; o.sub = h(g[3 + v.s]); o.img = img(pic(g[3 + v.s])); o.logo = true;
+        if (!pre) o.mid = share(sc[v.s], sc[1 - v.s]);
+      } else if (v.k === "h2h") {
+        var me = v.s === 0 ? [g[5], g[6]] : [g[7], g[8]], him = v.s === 0 ? [g[7], g[8]] : [g[5], g[6]];
+        var ym = r && r.qb[String(me[1])] ? +r.qb[String(me[1])].yd || 0 : 0, yh = r && r.qb[String(him[1])] ? +r.qb[String(him[1])].yd || 0 : 0;
+        o.big = "H2H"; o.sub = h(famName(me[0])) + " v " + h(famName(him[0])); o.img = img(pic(me[0]));
+        if (!pre) { o.cnt = ym + "\u2013" + yh; o.mid = share(ym, yh); }
+      } else if (v.k === "ptd" || v.k === "atd") {
+        var qb = v.s === 0 ? [g[5], g[6]] : [g[7], g[8]], q = (r && r.qb[String(qb[1])]) || { ptd: 0, rtd: 0 };
+        var n = v.n || 1, have = v.k === "ptd" ? q.ptd : q.rtd;
+        o.big = n + "+ " + (v.k === "ptd" ? "PTD" : "RTD"); o.sub = h(famName(qb[0])); o.img = img(pic(qb[0]));
+        if (!pre) { o.cnt = String(have); o.mid = bar(have, n); }
+      } else if (v.k === "prop") {
+        var P = propParse(lg), man = propMan(r, P.who);
+        var stat = PROPSTAT.filter(function (p) { return p[0].test(P.what || "") || p[0].test(P.mk || ""); })[0];
+        var mid = man && man.id ? man.id : lg.pid ? String(lg.pid) : "", fl = sportOf(lg.g) || "nfl";
+        if (mid) o.img = img("face/" + fl + "/" + mid + ".png", "https://a.espncdn.com/i/headshots/" + fl + "/players/full/" + mid + ".png");
+        o.sub = h(famName(P.who || "") || lg.evn || "");
+        if (P.n && stat) {
+          var got = 0;
+          if (man) stat[1].forEach(function (src) {
+            var x = (man.st[src[0]] || {})[src[1]];
+            if (src[2] !== undefined && x) x = String(x).split("/")[src[2]];
+            got += parseFloat(x) || 0;
+          });
+          o.big = h((P.over === false ? "U" + (P.line || P.n) : P.n + "+") + " " + stat[2]);
+          if (!pre) { o.cnt = String(Math.round(got * 10) / 10); o.mid = bar(got, P.n); }
+        }
+      } else if (v.k === "htft") {
+        o.big = "HT/FT"; o.sub = h(String(lg.pick || lg.label || "").split(" \u00b7 ")[0]);
+      }
+      return o;
+    }
+    function rowHtml(lg, o) {
+      return '<div class="btkleg btk--' + o.state + '"><div class="btkface' + (o.logo ? " btkface--logo" : "") + '">' + (o.img || "<img alt=\"\" style=\"visibility:hidden\">") + (o.state === "hit" ? CHK : "") + "</div>" +
+        '<div class="btkbody"><div class="btktop"><div><b>' + o.big + "</b>" + (o.cnt ? '<span class="btkcnt">' + h(o.cnt) + "</span>" : "") + "</div>" +
+        '<span class="btkod">' + h(shortOdds(lg.odds || "")) + "</span></div>" +
+        (o.sub ? '<div class="btksub">' + o.sub + "</div>" : "") + o.mid +
+        (o.game ? '<div class="btkgame"><span class="btkdot"></span>' + o.game + "</div>" : "") + "</div></div>";
+    }
+    function money(n) { return "$" + (+n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function html() {
+      var map = legMap();
+      return btkOpenBets().map(function (bet, bi) {
+        var legs = bet.legs || [], byEv = {}, hit = 0;
+        legs.forEach(function (lg) { var v = map[lg.sel]; if (v && v.fight && lg.ev) byEv[lg.ev] = v.g; });
+        /* the wallet's own tracker settles every football and fight leg as
+           it draws (TRKST); it is run for that, and its picture left */
+        try { slipTrack(bet); } catch (e) {}
+        var rows = legs.map(function (lg, i) {
+          var nv = nbLeg(lg), o = nv ? nbRow(lg, nv) : anyRow(lg, map, byEv);
+          var st = said(lg) || (!nv && TRKST[lg.sel] ? (TRKST[lg.sel] === "won" ? "hit" : "lost") : "");
+          if (st) o.state = st;
+          if (o.state === "hit") hit += 1;
+          return { i: i, o: o, lg: lg };
+        });
+        /* a leg that hit sinks to the bottom, in the order it was placed */
+        rows.sort(function (a, b) { return ((a.o.state === "hit") - (b.o.state === "hit")) || a.i - b.i; });
+        var odds = shortOdds(bet.odds || "");
+        return '<section class="btkcard" style="--c:' + HUES[bi % HUES.length] + '"><div class="btkhd"><b>' + legs.length + " LEG</b>" +
+          (odds ? '<b class="btkodds">' + h(odds) + "</b>" : "") + "</div>" +
+          '<div class="btkmoney">' + (+bet.wager ? "<div><small>WAGER</small><b>" + money(bet.wager) + "</b></div><div><small>PAYOUT</small><b>" + money(bet.topay || 0) + "</b></div>" : "") +
+          "<div><small>HIT</small><b>" + hit + " / " + legs.length + "</b></div></div>" +
+          rows.map(function (x) { return rowHtml(x.lg, x.o); }).join("") + "</section>";
+      }).join("");
+    }
+    function draw() {
+      if (!dlg || !dlg.open) return;
+      var out = html();
+      if (out === last) return;
+      last = out;
+      dlg.querySelector(".btk").innerHTML = out;
+    }
+    /* every game an open slip rides, read again: the NBA's off ESPN's
+       summary here, the rest by the wallet's own reader (trkPull) */
+    function beat() {
+      if (!dlg || !dlg.open || document.visibilityState !== "visible") return;
+      btkOpenBets().forEach(function (bet) {
+        (bet.legs || []).forEach(function (lg) { var v = nbLeg(lg); if (v) nbRead(v.g, v); });
+      });
+      try { trkPull(); } catch (e) {}
+    }
+    function show() {
+      if (!dlg) {
+        dlg = document.createElement("dialog");
+        dlg.className = "sheet gsheet btksheet";
+        dlg.innerHTML = '<div class="sheet__head"><button class="sheet__x" type="button" data-shut aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' +
+          '<path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+          '<h2 class="sheet__title">My Bets</h2><span aria-hidden="true"></span></div><div class="sheet__scroll"><div class="btk"></div></div>';
+        document.body.appendChild(dlg);
+        dlg.addEventListener("close", function () { BTKON = false; clearInterval(timer); timer = null; });
+      }
+      if (dlg.open) return;
+      BTKON = true; last = "";
+      window.openSheet(dlg);
+      draw(); beat();
+      clearInterval(timer);
+      timer = setInterval(beat, 25000);
+    }
+    btn.addEventListener("click", function (e) { e.stopPropagation(); show(); });
+    document.addEventListener("visibilitychange", function () { if (BTKON) beat(); });
+    /* seated on the left of TODAY, the parlay builder's button on its
+       right (Jose, Dec 23, 2026); shown only while a slip is open, its seat
+       kept either way so the day stays centered. Called every time the bets
+       are drawn. */
+    window._btkSync = function () {
+      var bdc = document.querySelector("#betday .bdc");
+      if (bdc && (btn.parentNode !== bdc || bdc.firstChild !== btn)) bdc.insertBefore(btn, bdc.firstChild);
+      btn.hidden = !btkOpenBets().length;
+      if (BTKON) draw();
+    };
+    (function seat(n) { window._btkSync(); if (!btn.parentNode && n < 50) setTimeout(function () { seat(n + 1); }, 200); })(0);
+  })();
   /* ---- the middle button: the day and MY BETS, two tabs along the top ----
      The way theScore draws HOME and MY BETS: the open one white over a bar,
      the other gray. The calendar is the first tab and the day page is
@@ -3000,6 +3346,7 @@
       var pb = document.getElementById("pbbtn"), bdc = head.querySelector(".bdc");
       if (pb && bdc && pb.parentNode !== bdc) bdc.appendChild(pb);
       if (pb && on) pb.hidden = false;
+      if (window._btkSync) window._btkSync();
       root.classList.toggle("midon", false);
       root.classList.toggle("betsmode", on && cur === "bets");
       bar.querySelectorAll("[data-mt]").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.mt === cur ? "true" : "false"); });
