@@ -258,7 +258,7 @@ def tonight():
     for gid, G in cards.items():
         a, h = (G.get("away") or {}).get("ab"), (G.get("home") or {}).get("ab")
         for side, club, opp in (("away", a, h), ("home", h, a)):
-            for pl in (G.get("players") or {}).get(side, []):
+            for pl in __import__("nba_men").called(gid, G, side):      # the card's five and every other priced man
                 pid = str(pl["id"])
                 nid = I.get(pid) or byname.get(club, {}).get(key(pl.get("name") or ""))
                 if nid is None:

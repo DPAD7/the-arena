@@ -21,7 +21,16 @@
    name is tied to ESPN's within his own club by whoname.key() (a suffix, an
    accent or a full stop is not another man); a spelling that still differs
    is a recorded fact in data/nba_people.json {"<DK name>|<club>": "<ESPN id>"}.
-   A name tied to nobody is said loudly at the end of the run.
+   A name his club's roster does not answer to is finished in the same run
+   (tie(): the one man of the club with his surname and first initial, else
+   ESPN's own search, taken only where ESPN has him on this club) and
+   recorded there; one no source can name is said loudly at the end.
+
+   Every man DraftKings prices is kept, drawn or not (Dec 24, 2026): the men
+   past the card's five, a man ESPN has out whom the book still prices, a
+   man with no season line yet go to data/nba_bench.json, which the page
+   never reads. build/nba_men.py joins the two for what keeps prices and
+   what makes calls.
 
    Each face's eyes are measured once (mediapipe, where it is installed) and
    kept in data/nba_faces.json, so every picture is framed on its own eyes.
@@ -36,6 +45,7 @@ import json
 import os
 import sys
 import time
+import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
 
@@ -48,6 +58,13 @@ D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(D, "site", "nba_cards.json")
 PEOPLE = os.path.join(D, "data", "nba_people.json")
 FACES = os.path.join(D, "data", "nba_faces.json")
+# every man DraftKings prices who is not drawn on the card: the men past the
+# starting five, a man ESPN has out whom the book still prices, a man with no
+# season line yet. Kept beside the card, never in the page's own file, so the
+# card draws what it drew; the prices kept, the models and the ticket read
+# both through build/nba_men.py (Dec 24, 2026)
+BENCH = os.path.join(D, "data", "nba_bench.json")
+SEARCH = "https://site.web.api.espn.com/apis/common/v3/search?limit=8&type=player&sport=basketball&league=nba&query="
 DRY = "--dry" in sys.argv
 ET = ZoneInfo("America/New_York")
 NOW = dt.datetime.now(dt.timezone.utc)
@@ -242,6 +259,46 @@ def benched(man, t0):
     return not man.get("dk") and bool(man.get("inj")) and (t0 - NOW) <= dt.timedelta(minutes=60)
 
 
+def off_card(man, mk, off):
+    """a priced man the card does not draw: who he is and DraftKings' prices on him ("off": no call is made on
+       him while ESPN has him out or doubtful; his prices are kept all the same)"""
+    p = {k: man.get(k, "") for k in ("id", "name", "last", "pos", "inj")}
+    p["dk"] = mk
+    if off:
+        p["off"] = 1
+    return p
+
+
+def tie(written, T, ros, people):
+    """A DraftKings name no man of his club answers to by whoname.key(), finished here and now: the one man of
+       the club with his surname and his first initial, else ESPN's own search for the written name, taken only
+       where ESPN has that man on this club. What is found is recorded in data/nba_people.json as a fact, so the
+       next run reads it there. None where neither names one man."""
+    k = whoname.key(written).split()
+    if not k:
+        return None
+    men = ros.get(T["id"], [])
+    hit = [m for m in men if (whoname.key(m["name"]).split() or [""])[-1] == k[-1] and whoname.key(m["name"])[:1] == k[0][:1]]
+    if len(hit) != 1:
+        hit = []
+        j = get(SEARCH + urllib.parse.quote(written))
+        for it in (j or {}).get("items", []):
+            clubs = {str(((r.get("core") or {}).get("id"))) for r in it.get("teamRelationships") or []}
+            kk = whoname.key(it.get("displayName")).split()
+            if str(T["id"]) in clubs and kk and kk[-1] == k[-1] and kk[0][:1] == k[0][:1]:
+                hit.append({"id": str(it["id"]), "name": it.get("displayName"), "last": (it.get("displayName") or "").split()[-1],
+                            "pos": (it.get("position") or "") if isinstance(it.get("position"), str) else "", "inj": ""})
+        if len(hit) != 1:
+            return None
+        if not any(m["id"] == hit[0]["id"] for m in men):
+            ros.setdefault(T["id"], []).append(hit[0])
+        else:
+            hit = [m for m in men if m["id"] == hit[0]["id"]]
+    people["%s|%s" % (written, T["ab"])] = hit[0]["id"]
+    print("nba_cards: tied %s (%s) to %s, ESPN %s -- recorded in data/nba_people.json" % (written, T["ab"], hit[0]["name"], hit[0]["id"]))
+    return hit[0]
+
+
 def espn_side(G, s, T, ros, pts, old, faces, t0):
     """A side with no priced man: the club's leading scorers off ESPN, each
        with his season line, an empty price for every row until DraftKings
@@ -327,6 +384,11 @@ def main():
     dkev = lg.get("events", [])
     if not dkev:
         print("nba_cards: DraftKings answered with no NBA events -- nothing priced")
+    try:
+        oldb = json.load(open(BENCH)).get("games") or {}
+    except (OSError, ValueError):
+        oldb = {}
+    bench, npeople = {}, len(people)
     old = {}
     if os.path.exists(OUT):
         try:
@@ -351,6 +413,8 @@ def main():
         # a game under way or over keeps what it was drawn with
         if g["state"] != "pre" and g["id"] in old:
             out[g["id"]] = old[g["id"]]
+            if g["id"] in oldb:
+                bench[g["id"]] = oldb[g["id"]]
             if g["state"] == "in":
                 checked_in(g["id"], out[g["id"]], faces, ros)
             continue
@@ -385,22 +449,36 @@ def main():
             for p in ros.get(T["id"], []):
                 idx.setdefault((s, whoname.key(p["name"])), []).append(p)
 
+        seen = {}
+
         def who(part):
             s = {"AwayPlayer": "away", "HomePlayer": "home"}.get(part.get("venueRole"))
             if not s:
                 return None, None
+            if (s, part["name"]) not in seen:
+                seen[(s, part["name"])] = who1(s, part["name"])
+            return s, seen[(s, part["name"])]
+
+        def who1(s, written):
             T = A if s == "away" else H
-            pin = people.get("%s|%s" % (part["name"], T["ab"]))
+            pin = people.get("%s|%s" % (written, T["ab"]))
             if pin:
                 hit = [p for p in ros.get(T["id"], []) if p["id"] == str(pin)]
-                return s, (hit[0] if hit else None)
-            hit = idx.get((s, whoname.key(part["name"])), [])
-            if len(hit) == 1:
-                return s, hit[0]
-            untied.append("%s (%s)" % (part["name"], T["ab"]))
-            return s, None
+                if hit:
+                    return hit[0]
+            else:
+                hit = idx.get((s, whoname.key(written)), [])
+                if len(hit) == 1:
+                    return hit[0]
+            # a name his club's roster does not answer to is finished in this run (tie), never left as an item;
+            # one no source can name is kept under his written name, prices and all, and said at the end
+            m = tie(written, T, ros, people)
+            if m:
+                return m
+            untied.append("%s (%s)" % (written, T["ab"]))
+            return {"id": "?" + written, "name": written, "last": written.split()[-1], "pos": "", "inj": "", "untied": 1}
 
-        dk, comb = {}, []
+        dk, comb, men = {}, [], {}
         for c, d in cat.items():
             ms = {m["id"]: m for m in d.get("markets", [])}
             for s in d.get("selections", []):
@@ -434,6 +512,7 @@ def main():
                     side, p = who(parts[0])
                     if not p:
                         continue
+                    men[(side, p["id"])] = p
                     o = dk.setdefault((side, p["id"]), {})
                     if k in ("dd", "td"):
                         if str(s.get("label", "")).lower() in ("yes", "") or "yes" in str(s.get("label", "")).lower():
@@ -442,7 +521,7 @@ def main():
                         o.setdefault(k, {})[str(int(s["milestoneValue"]))] = [am, s["id"]]
                 elif mt.endswith("H2H ML") and parts:  # no spreads (Jose, Dec 16, 2026)
                     side, p = who(parts[0])
-                    G["h2h"].append({"m": m["id"], "type": mt, "pid": p["id"] if p else None, "odds": am,
+                    G["h2h"].append({"m": m["id"], "type": mt, "pid": p["id"] if p and not p.get("untied") else None, "odds": am,
                                      "line": s.get("points"), "sel": s["id"]})
         # the combined points, tied the way a priced man is
         byname = {}
@@ -455,16 +534,21 @@ def main():
             if all(len(x) == 1 for x in ids):
                 cm.setdefault((ids[0][0], ids[1][0]), {})[lab] = slot
         G["combo"] = [{"k": "pts", "a": a, "b": b, "ln": ln} for (a, b), ln in cm.items()]
-        want = [(s, pid) for (s, pid) in dk]
+        want = [(s, pid) for (s, pid) in dk if not pid.startswith("?")]
         with ThreadPoolExecutor(8) as ex:
             lines = dict(zip(want, ex.map(lambda w: season(w[1]), want)))
+        B = bench[g["id"]] = {"away": [], "home": []}
         for (s, pid), mk in dk.items():
-            T = A if s == "away" else H
-            man = [p for p in ros.get(T["id"], []) if p["id"] == pid][0]
-            if benched(dict(man, dk=mk), t0):
+            man = men[(s, pid)]
+            # off the card, and his prices kept: ESPN has him out or doubtful (no call while it does), no source
+            # names him, or ESPN has no season line for him yet
+            if man.get("untied") or benched(dict(man, dk=mk), t0):
+                # a man NBA.com has in tonight's starting five is not out, whatever ESPN's list still says
+                B[s].append(off_card(man, mk, man.get("untied") or pid not in start))
                 continue
             sl = lines.get((s, pid))
             if not sl:
+                B[s].append(off_card(man, mk, False))
                 continue
             p = dict(man, **sl)
             p["dk"] = mk
@@ -480,13 +564,16 @@ def main():
             # is posted, else the five DraftKings prices most; the bench joins
             # once he checks in (checked_in) (Jose, Dec 18, 2026)
             five = [p for p in G["players"][s] if p["id"] in start]
-            G["players"][s] = five or G["players"][s][:ESPN_MEN]
+            five = five or G["players"][s][:ESPN_MEN]
+            # every other priced man is kept off the card, in DraftKings' order
+            B[s] = [off_card(p, p["dk"], False) for p in G["players"][s] if p not in five] + B[s]
+            G["players"][s] = five
             # DraftKings up with nobody priced on this side yet: ESPN's men
             if not G["players"][s]:
                 espn_side(G, s, A if s == "away" else H, ros, pts, old.get(g["id"]), faces, t0)
-        print("  %s @ %s  dk %s  ML %s/%s  men %d/%d  %s v %s" % (
+        print("  %s @ %s  dk %s  ML %s/%s  men %d/%d  off the card %d/%d  %s v %s" % (
             A["ab"], H["ab"], ev["id"], (G["ml"].get("away") or ["-"])[0], (G["ml"].get("home") or ["-"])[0],
-            len(G["players"]["away"]), len(G["players"]["home"]),
+            len(G["players"]["away"]), len(G["players"]["home"]), len(B["away"]), len(B["home"]),
             (G["players"]["away"] or [{"last": "-"}])[0]["last"], (G["players"]["home"] or [{"last": "-"}])[0]["last"]))
     if untied:
         print("nba_cards: UNTIED -- %d DraftKings names with no ESPN man in their club: %s" %
@@ -502,6 +589,9 @@ def main():
     if kept:
         print("nba_cards: %d finished games kept in site/final/nbacard-*.json" % len(kept))
     json.dump({"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "games": out}, open(OUT, "w"), separators=(",", ":"))
+    json.dump({"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "games": {g: b for g, b in bench.items() if g in out}}, open(BENCH, "w"), separators=(",", ":"))
+    if len(people) != npeople:
+        json.dump(people, open(PEOPLE, "w"), indent=1, sort_keys=True)
     json.dump(faces, open(FACES, "w"), indent=0, sort_keys=True)
     print("site/nba_cards.json: %d games" % len(out))
 

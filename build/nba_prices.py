@@ -5,7 +5,8 @@
    them: one file a game, data/nba_prices/<ESPN game id>.json, with every
    price the three books post on it --
 
-     dk   DraftKings, as the NBA cards hold it (site/nba_cards.json): each
+     dk   DraftKings, as the NBA cards hold it (site/nba_cards.json) and, for
+          the priced men the card does not draw, data/nba_bench.json: each
           man's ladders (pts reb ast tpm pra pr pa ra, "25" is 25+), the
           double- and triple-double, the head-to-heads and the two men's
           combined points
@@ -58,8 +59,10 @@ def snap(gid, g, czr_rows, oc_rows, game, at):
     dk, czr, fan = {}, {}, {}
     ml = {"dk": {s: (g.get("ml") or {}).get(s, [""])[0] for s in ("away", "home") if (g.get("ml") or {}).get(s)}}
     names = {}
+    import nba_men
     for s in ("away", "home"):
-        for p in (g.get("players") or {}).get(s) or []:
+        # every man DraftKings prices, the card's five and the rest (build/nba_men.py; Dec 24, 2026)
+        for p in nba_men.priced(gid, g, s):
             names[p["id"]] = p["name"]
             for k, v in (p.get("dk") or {}).items():
                 if isinstance(v, dict):

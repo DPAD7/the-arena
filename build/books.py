@@ -903,7 +903,10 @@ def main():
 
     czr, czrev, untied, unmatched = {}, {}, [], []
     held = {}
-    cards = {gid: g for gid, g in nba_cards().items()
+    # every man DraftKings prices, the card's five and the rest, so the other books' prices on a man off
+    # the card are tied and kept too (build/nba_men.py; Dec 24, 2026)
+    import nba_men
+    cards = {gid: g for gid, g in nba_men.with_bench(nba_cards()).items()
              if NOW - dt.timedelta(hours=1) < T(g["when"]) <= HORIZON}
     try:
         people = json.load(open(NBA_PEOPLE))

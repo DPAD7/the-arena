@@ -36,6 +36,9 @@ import datetime as dt
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nba_men
+
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 S = ["pts", "reb", "ast", "tpm", "pr", "pa", "pra"]
 CONFE = ["ATL", "BKN", "BOS", "CHA", "CHI", "CLE", "DET", "IND", "MIA", "MIL", "NY", "ORL", "PHI", "TOR", "WSH"]
@@ -627,7 +630,7 @@ def run():
     lads, owner = {}, {}
     for gid, *_ in tonight:
         for side in ("away", "home"):
-            for pl in (cards[gid].get("players") or {}).get(side, []):
+            for pl in nba_men.called(gid, cards[gid], side):     # the card's five and every other priced man
                 for k in S:
                     dk = (pl.get("dk") or {}).get(k) or {}
                     lad = {int(v): imp(s[0]) for v, s in dk.items() if s and s[0]}
@@ -704,7 +707,7 @@ def loop_keep(R, out, cards, tonight, owner, mlx):
     px, who = {}, {}
     for gid in info:
         for side in ("away", "home"):
-            for pl in (cards[gid].get("players") or {}).get(side, []):
+            for pl in nba_men.called(gid, cards[gid], side):
                 pid = str(pl["id"])
                 # a man is scored in one game (owner); his club plays again inside the three days, on the other
                 # side of the card, and that card must not name his side (Dec 22, 2026: a home man's reason

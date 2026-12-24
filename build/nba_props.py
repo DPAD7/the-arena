@@ -1665,12 +1665,14 @@ def score():
         NMS = spot_names()
         gone = {sd: [NMS.get(p, p) for p in S.regulars(t) if p in out_ids] for sd, t in (("away", A), ("home", H))}
         dkp = {}
+        # every man DraftKings prices and a call is made on, the card's five and the rest (build/nba_men.py)
+        import nba_men
         for sd in ("away", "home"):
-            for p in (g.get("players") or {}).get(sd, []):
+            for p in nba_men.called(gid, g, sd):
                 NMS.setdefault(str(p["id"]), p.get("name") or "")
                 dkp[str(p["id"])] = p.get("dk") or {}
         for side in ("away", "home"):
-            for p in (g.get("players") or {}).get(side, []):
+            for p in nba_men.called(gid, g, side):
                 side_of[str(p["id"])] = side
                 nm[str(p["id"])] = p.get("name") or ""
         for h in g.get("h2h") or []:

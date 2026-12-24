@@ -430,11 +430,15 @@ def nba_props(gid, G):
     men = R.get("men") or {}
     rows = []
     name = {}
+    # every man DraftKings prices, the card's five and the rest (build/nba_men.py, Dec 24, 2026): a man off
+    # the card has his rows here like any other, and the page, which finds a row by the id of a price it
+    # draws, draws none of them
+    import nba_men
     for side in ("away", "home"):
-        for pl in (G.get("players") or {}).get(side, []):
+        for pl in nba_men.called(gid, G, side):
             name[str(pl["id"])] = (pl.get("name") or "", side)
     for side in ("away", "home"):
-        for pl in (G.get("players") or {}).get(side, []):
+        for pl in nba_men.called(gid, G, side):
             pid, me = str(pl["id"]), men.get(str(pl["id"]))
             dk = pl.get("dk") or {}
             for k in ("pts", "reb", "ast", "tpm", "pr", "pa", "ra", "pra"):
