@@ -3015,14 +3015,21 @@
               box[String((a.athlete || {}).id)] = { pts: +g("PTS") || 0, reb: +g("REB") || 0, ast: +g("AST") || 0, tpm: parseInt(tp[0], 10) || 0, tpa: parseInt(tp[1], 10) };
             });
           });
+          /* each man's quarter off the plays: threes made and tried, points
+             (the scorer's own score value), rebounds, and the assist named
+             on another man's basket */
           var q = {};
+          var at = function (a, n) { var m = q[a] = q[a] || {}; return m[n] = m[n] || { m: 0, a: 0, pts: 0, reb: 0, ast: 0 }; };
           (j.plays || []).forEach(function (pl) {
-            if (!/three point/i.test(pl.text || "") || !(pl.participants || []).length) return;
-            var a = String(((pl.participants[0] || {}).athlete || {}).id || ""), n = (pl.period || {}).number || 0;
-            if (!a || !n) return;
-            var r = (q[a] = q[a] || {})[n] = (q[a][n] || [0, 0]);
-            r[1] += 1; if (pl.scoringPlay) r[0] += 1;
+            var P = pl.participants || [], n = (pl.period || {}).number || 0, tx = String(pl.text || "");
+            var a0 = String(((P[0] || {}).athlete || {}).id || ""), a1 = String(((P[1] || {}).athlete || {}).id || "");
+            if (!n || !a0) return;
+            if (/three point/i.test(tx)) { var r = at(a0, n); r.a += 1; if (pl.scoringPlay) r.m += 1; }
+            if (pl.scoringPlay) at(a0, n).pts += +pl.scoreValue || 0;
+            if (/rebound/i.test(tx)) at(a0, n).reb += 1;
+            if (pl.scoringPlay && a1 && /assists\)/i.test(tx)) at(a1, n).ast += 1;
           });
+          t.clock = String((comp.status || {}).displayClock || "");
           t.state = st.state || "pre"; t.detail = st.shortDetail || ""; t.per = +(comp.status || {}).period || 0;
           t.kick = comp.date || ""; t.sc = sc; t.ab = ab; t.logo = logo; t.name = name; t.box = box; t.q = q;
           if (t.state === "post") t.done = true;
@@ -3039,6 +3046,28 @@
     function bar(have, n) {
       var span = n + Math.max(0.5, n * 0.2), pct = Math.min(100, Math.round(100 * have / span)), mk = Math.round(100 * (n - 0.5) / span);
       return '<div class="btkbar"><u style="width:' + pct + '%"></u><s style="left:' + mk + '%"><i>' + (n - 0.5) + '</i></s><em style="left:' + pct + '%">' + (Math.round(have * 10) / 10) + "</em></div>";
+    }
+    /* the quarters as one line cut in four, filled through the ones played
+       and as far into the one being played as its clock has run; each
+       quarter's own count over its stretch, none over one not yet played;
+       a fifth stretch only for a game that went to overtime */
+    function quarters(T, fin, pid, say) {
+      if (!T.q) return "";
+      var qq = T.q[String(pid)] || {}, per = T.per || 0, none = { m: 0, a: 0, pts: 0, reb: 0, ast: 0 };
+      var cs = String(T.clock || "").split(":"), left = cs.length > 1 ? (+cs[0] || 0) * 60 + (parseFloat(cs[1]) || 0) : parseFloat(cs[0]) || 0;
+      var ran = function (len) { return Math.max(0, Math.min(100, Math.round(100 * (len - left) / len))); };
+      var seg = function (lab, r, fill, played) {
+        return '<span><u style="width:' + fill + '%"></u><b>' + (played ? h(say(r)) : "") + "</b><small>" + lab + "</small></span>";
+      };
+      var out = [1, 2, 3, 4].map(function (n) {
+        return seg("Q" + n, qq[n] || none, fin || n < per ? 100 : n === per ? ran(720) : 0, fin || n <= per);
+      });
+      if (per > 4) {
+        var ot = { m: 0, a: 0, pts: 0, reb: 0, ast: 0 };
+        Object.keys(qq).forEach(function (n) { if (+n > 4) Object.keys(ot).forEach(function (k) { ot[k] += qq[n][k]; }); });
+        out.push(seg("OT", ot, fin ? 100 : ran(300), true));
+      }
+      return '<div class="btkql">' + out.join("") + "</div>";
     }
     /* two scores as one bar, the gap in the square */
     function share(me, him) {
@@ -3059,17 +3088,22 @@
       o.game = line(T.ab, T.sc, pre, pre ? hm(T.kick) : fin ? "Final" : String(T.detail || "").replace(" - ", " "));
       if (v.k === "ml") {
         var me = v.s, d = (+T.sc[me] || 0) - (+T.sc[1 - me] || 0);
-        o.big = "ML"; o.sub = h(T.name[me] || T.ab[me]); o.img = img(T.logo[me]); o.logo = true;
-        if (!pre) { o.mid = share(T.sc[me], T.sc[1 - me]); if (fin && d) o.state = d > 0 ? "hit" : "lost"; }
+        o.big = "ML"; o.nm = club(T.name[me] || T.ab[me]); o.img = img(T.logo[me]); o.logo = true;
+        if (!pre) { o.bar = share(T.sc[me], T.sc[1 - me]); if (fin && d) o.state = d > 0 ? "hit" : "lost"; }
         return o;
       }
       var p = v.p, b = T.box[String(p.id)] || {};
-      o.img = img(NBHS + p.id + ".png"); o.sub = h(p.name || p.last || "");
+      o.img = img(NBHS + p.id + ".png"); o.nm = whoNm(p.name || p.last || "", p.last);
       if (v.k === "dd" || v.k === "td") {
         o.big = v.k === "dd" ? "DD" : "TD";
         var vals = [+b.pts || 0, +b.reb || 0, +b.ast || 0], got = vals.filter(function (x) { return x >= 10; }).length;
         if (!pre) {
-          o.mid = '<div class="btkdd">' + ["PTS", "REB", "AST"].map(function (w, i) { return '<span class="' + (vals[i] >= 10 ? "ok" : "") + '"><b>' + vals[i] + "</b>" + w + "</span>"; }).join("") + "</div>";
+          /* three short bars beside the name, each toward ten, its count
+             at its end; the quarters read points-rebounds-assists */
+          o.side = '<div class="btkdd3">' + ["PTS", "REB", "AST"].map(function (w, i) {
+            return '<div class="' + (vals[i] >= 10 ? "ok" : "") + '"><small>' + w + '</small><i><u style="width:' + Math.min(100, vals[i] * 10) + '%"></u></i><b>' + vals[i] + "</b></div>";
+          }).join("") + "</div>";
+          o.mid = quarters(T, fin, p.id, function (r) { return r.pts + "-" + r.reb + "-" + r.ast; });
           if (got >= v.n) o.state = "hit"; else if (fin) o.state = "lost";
         }
         return o;
@@ -3079,28 +3113,18 @@
       var have = v.k === "pra" ? (+b.pts || 0) + (+b.reb || 0) + (+b.ast || 0) : v.k === "pr" ? (+b.pts || 0) + (+b.reb || 0)
                : v.k === "pa" ? (+b.pts || 0) + (+b.ast || 0) : +b[v.k] || 0;
       if (have >= v.n) o.state = "hit"; else if (fin) o.state = "lost";
-      o.mid = bar(have, v.n);
+      o.bar = bar(have, v.n);
       o.cnt = String(have);
-      if (v.k === "tpm") {
-        if (!isNaN(parseInt(b.tpa, 10))) o.cnt = have + "/" + parseInt(b.tpa, 10);
-        /* the quarters, once the plays are in: the one being played
-           outlined, one not yet played a dash, overtime in a box of its own */
-        if (T.q) {
-          var qq = T.q[String(p.id)] || {}, per = fin ? 99 : T.per, ot = [0, 0], any = T.per > 4;
-          Object.keys(qq).forEach(function (n) { if (+n > 4) { ot[0] += qq[n][0]; ot[1] += qq[n][1]; any = true; } });
-          var cell = function (lab, r, on, played) {
-            return '<span class="' + (on ? "now" : "") + '"><small>' + lab + "</small><b>" + (played ? r[0] + "/" + r[1] : "\u2013") + "</b></span>";
-          };
-          o.mid += '<div class="btkqs">' + [1, 2, 3, 4].map(function (n) { return cell("Q" + n, qq[n] || [0, 0], !fin && n === T.per, n <= per); }).join("") +
-            (any ? cell("OT", ot, !fin && T.per > 4, true) : "") + "</div>";
-        }
-      }
+      if (v.k === "tpm" && !isNaN(parseInt(b.tpa, 10))) o.cnt = have + "/" + parseInt(b.tpa, 10);
+      o.mid = quarters(T, fin, p.id, function (r) {
+        return v.k === "tpm" ? r.m + "/" + r.a : v.k === "pra" ? r.pts + r.reb + r.ast : v.k === "pr" ? r.pts + r.reb : v.k === "pa" ? r.pts + r.ast : r[v.k];
+      });
       return o;
     }
     /* football, a fight, a prop: what the wallet's own tracker knows of the
        leg (legMap, TRKD, the box score), in the same row */
     function anyRow(lg, map, byEv) {
-      var o = { state: "pre", big: h(lg.label || lg.pick || ""), cnt: "", sub: h(lg.evn || ""), img: lg.img ? img(lg.img) : "", mid: "", game: "", logo: false };
+      var o = { state: "pre", big: "", cnt: "", nm: ["", String(lg.label || lg.pick || "")], img: lg.img ? img(lg.img) : "", mid: "", game: "", logo: false };
       var v = map[lg.sel] || (lg.lgx && lg.g ? { g: String(lg.g), k: "ml", s: lg.side } : null) || trkFightOf(lg, byEv);
       if (!v) { var pg = trkGameOf(lg); if (pg) v = { g: pg, k: /half ?time ?\/ ?full ?time/i.test(String(lg.market || "") + " " + String(lg.label || "")) ? "htft" : "prop" }; }
       var row = v && (v.fight ? trkFightRow(v.g) : trkRow(v.g));
@@ -3110,7 +3134,7 @@
         var r0 = TRKD["f" + v.g] || null, two = [g[3], g[5]], words = String(lg.label || "").split(" \u2016 ");
         var pre0 = !r0 || r0.state === "pre", me0 = v.s === 0 || v.s === 1 ? two[v.s] : "";
         o.state = pre0 ? "pre" : "live";
-        o.big = h(words[1] || "ML"); o.sub = h(me0 || lg.evn || "");
+        o.big = h(words[1] || "ML"); o.nm = me0 ? whoNm(me0) : ["", String(lg.evn || "")];
         var fid = String(v.s === 0 ? g[4] : v.s === 1 ? g[6] : "");
         o.img = img(pic(me0) || (/^box:/.test(fid) ? "faces/box/" + fid.slice(4) + ".jpg" : "") || lg.img || "");
         o.game = h(lastName(two[0]) || two[0]) + " v " + h(lastName(two[1]) || two[1]) + " \u00b7 " +
@@ -3122,24 +3146,24 @@
       o.state = pre ? "pre" : "live";
       o.game = line([g[3], g[4]], sc, pre, pre ? hm(g[2]) : fin ? "Final" : /half/i.test(r.detail || "") ? "Half" : String(r.detail || "").replace(" - ", " "));
       if (v.k === "ml") {
-        o.big = "ML"; o.sub = h(g[3 + v.s]); o.img = img(pic(g[3 + v.s])); o.logo = true;
-        if (!pre) o.mid = share(sc[v.s], sc[1 - v.s]);
+        o.big = "ML"; o.nm = ["", String(g[3 + v.s] || "")]; o.img = img(pic(g[3 + v.s])); o.logo = true;
+        if (!pre) o.bar = share(sc[v.s], sc[1 - v.s]);
       } else if (v.k === "h2h") {
         var me = v.s === 0 ? [g[5], g[6]] : [g[7], g[8]], him = v.s === 0 ? [g[7], g[8]] : [g[5], g[6]];
         var ym = r && r.qb[String(me[1])] ? +r.qb[String(me[1])].yd || 0 : 0, yh = r && r.qb[String(him[1])] ? +r.qb[String(him[1])].yd || 0 : 0;
-        o.big = "H2H"; o.sub = h(famName(me[0])) + " v " + h(famName(him[0])); o.img = img(pic(me[0]));
-        if (!pre) { o.cnt = ym + "\u2013" + yh; o.mid = share(ym, yh); }
+        o.big = "H2H"; o.nm = [famName(me[0]), "v " + famName(him[0])]; o.img = img(pic(me[0]));
+        if (!pre) { o.cnt = ym + "\u2013" + yh; o.bar = share(ym, yh); }
       } else if (v.k === "ptd" || v.k === "atd") {
         var qb = v.s === 0 ? [g[5], g[6]] : [g[7], g[8]], q = (r && r.qb[String(qb[1])]) || { ptd: 0, rtd: 0 };
         var n = v.n || 1, have = v.k === "ptd" ? q.ptd : q.rtd;
-        o.big = n + "+ " + (v.k === "ptd" ? "PTD" : "RTD"); o.sub = h(famName(qb[0])); o.img = img(pic(qb[0]));
-        if (!pre) { o.cnt = String(have); o.mid = bar(have, n); }
+        o.big = n + "+ " + (v.k === "ptd" ? "PTD" : "RTD"); o.nm = whoNm(qb[0]); o.img = img(pic(qb[0]));
+        if (!pre) { o.cnt = String(have); o.bar = bar(have, n); }
       } else if (v.k === "prop") {
         var P = propParse(lg), man = propMan(r, P.who);
         var stat = PROPSTAT.filter(function (p) { return p[0].test(P.what || "") || p[0].test(P.mk || ""); })[0];
         var mid = man && man.id ? man.id : lg.pid ? String(lg.pid) : "", fl = sportOf(lg.g) || "nfl";
         if (mid) o.img = img("face/" + fl + "/" + mid + ".png", "https://a.espncdn.com/i/headshots/" + fl + "/players/full/" + mid + ".png");
-        o.sub = h(famName(P.who || "") || lg.evn || "");
+        o.nm = P.who ? whoNm(P.who) : ["", String(lg.evn || "")];
         if (P.n && stat) {
           var got = 0;
           if (man) stat[1].forEach(function (src) {
@@ -3148,19 +3172,50 @@
             got += parseFloat(x) || 0;
           });
           o.big = h((P.over === false ? "U" + (P.line || P.n) : P.n + "+") + " " + stat[2]);
-          if (!pre) { o.cnt = String(Math.round(got * 10) / 10); o.mid = bar(got, P.n); }
+          if (!pre) { o.cnt = String(Math.round(got * 10) / 10); o.bar = bar(got, P.n); }
         }
       } else if (v.k === "htft") {
-        o.big = "HT/FT"; o.sub = h(String(lg.pick || lg.label || "").split(" \u00b7 ")[0]);
+        o.big = "HT/FT"; o.nm = ["", String(lg.pick || lg.label || "").split(" \u00b7 ")[0]];
       }
       return o;
     }
+    /* a man's name as the two lines beside his face, first over last; a
+       club's, its place over its nickname */
+    function whoNm(full, last) {
+      full = String(full || "").trim(); last = String(last || "").trim();
+      if (last && full.length > last.length && full.slice(-last.length) === last) return [full.slice(0, -last.length).trim(), last];
+      var cut = full.indexOf(" ");
+      return cut < 0 ? ["", full] : [full.slice(0, cut), full.slice(cut + 1)];
+    }
+    function club(full) {
+      full = String(full || "").trim();
+      var m = /^(.+?) ((?:Trail )?\S+)$/.exec(full);
+      return m ? [m[1], m[2]] : ["", full];
+    }
+    /* one row: the face with the name beside it, its two lines the face's
+       own height, and the bar beside the name at the top of that band, its
+       half-point under it and the count at its end; under the face the
+       number, the stat and the price, and level with them the quarters and
+       the game line (Jose, Dec 23, 2026: "stacked under the image ... name
+       next to the image ... move the bar next to the name ... higher"). One word stands alone; a market that will not split
+       ("KO / DEC") is the small line */
     function rowHtml(lg, o) {
-      return '<div class="btkleg btk--' + o.state + '"><div class="btkface' + (o.logo ? " btkface--logo" : "") + '">' + (o.img || "<img alt=\"\" style=\"visibility:hidden\">") + (o.state === "hit" ? CHK : "") + "</div>" +
-        '<div class="btkbody"><div class="btktop"><div><b>' + o.big + "</b>" + (o.cnt ? '<span class="btkcnt">' + h(o.cnt) + "</span>" : "") + "</div>" +
-        '<span class="btkod">' + h(shortOdds(lg.odds || "")) + "</span></div>" +
-        (o.sub ? '<div class="btksub">' + o.sub + "</div>" : "") + o.mid +
-        (o.game ? '<div class="btkgame"><span class="btkdot"></span>' + o.game + "</div>" : "") + "</div></div>";
+      var big = String(o.big || ""), cut = big.indexOf(" "), a = cut < 0 ? big : big.slice(0, cut), b = cut < 0 ? "" : big.slice(cut + 1);
+      if (b.charAt(0) === "/") { a = ""; b = big; }
+      var od = shortOdds(lg.odds || ""), nm = o.nm || ["", ""];
+      return '<div class="btkleg btk--' + o.state + '"><div class="btkleft"><div class="btkface' + (o.logo ? " btkface--logo" : "") + '">' + (o.img || "<img alt=\"\" style=\"visibility:hidden\">") + (o.state === "hit" ? CHK : "") + "</div>" +
+        (a ? '<b class="btkbig' + (a.replace(/&[a-z]+;/g, "x").length > 4 ? " btkbig--long" : "") + '">' + a + "</b>" : "") + (b ? '<small class="btkstat">' + b + "</small>" : "") +
+        (od ? '<span class="btkod">' + h(od) + "</span>" : "") + "</div>" +
+        '<div class="btkbody"><div class="btkband"><div class="btknm">' + (nm[0] ? "<span>" + h(nm[0]) + "</span>" : "") + (nm[1] ? "<b>" + h(nm[1]) + "</b>" : "") + "</div>" +
+        (o.side ? o.side : !o.bar ? "" : '<div class="btkbr">' + o.bar + (o.cnt && /\D/.test(o.cnt) ? '<span class="btkcnt">' + h(o.cnt) + "</span>" : "") + "</div>") + "</div>" +
+        o.mid + (o.game ? '<div class="btkgame"><span class="btkdot"></span>' + o.game + "</div>" : "") + "</div></div>";
+    }
+    /* a name wider than its seat shrinks to fit: never a third line, never cut */
+    function fit() {
+      dlg.querySelectorAll(".btknm > *").forEach(function (el) {
+        el.style.fontSize = "";
+        if (el.scrollWidth > el.clientWidth + 1) el.style.fontSize = Math.max(9, Math.floor(parseFloat(getComputedStyle(el).fontSize) * el.clientWidth / el.scrollWidth)) + "px";
+      });
     }
     function money(n) { return "$" + (+n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     function html() {
@@ -3194,6 +3249,7 @@
       if (out === last) return;
       last = out;
       dlg.querySelector(".btk").innerHTML = out;
+      fit();
     }
     /* every game an open slip rides, read again: the NBA's off ESPN's
        summary here, the rest by the wallet's own reader (trkPull) */

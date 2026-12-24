@@ -811,6 +811,25 @@
   .btkmoney small { display: block; font: 700 11px Barlow, sans-serif; color: #8e8e93; letter-spacing: .08em; }
   .btkmoney b { font: 800 21px "Barlow Condensed", "Arial Narrow", sans-serif; }
   .btkleg { display: flex; gap: 12px; padding: 14px 0; border-top: 1px solid #2c2c2e; }
+  /* under the face, centered on it: the number, the stat, the price */
+  .btkleft { width: 54px; flex: none; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .btkbig { font: 800 21px/21px "Barlow Condensed", "Arial Narrow", sans-serif; margin-top: 6px; white-space: nowrap; }
+  .btkbig--long { font-size: 15px; }
+  .btkstat { font: 800 12px/12px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .04em; color: #aeaeb2; max-width: 60px; }
+  /* the band beside the face, the face's own height: the name in a seat
+     of its own, two lines, and the bar to its right at the top of the band */
+  .btkband { display: flex; align-items: center; gap: 6px; height: 54px; }
+  .btknm { height: 54px; flex: none; width: 124px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; text-transform: uppercase; }
+  .btkband > .btknm:only-child { width: auto; flex: 1; }
+  .btknm > :only-child { margin: auto 0; }
+  .btknm > * { display: block; white-space: nowrap; overflow: hidden; }
+  .btknm span { font: 700 22px/24px "Barlow Condensed", "Arial Narrow", sans-serif; color: #aeaeb2; }
+  .btknm b { font: 800 24px/28px "Barlow Condensed", "Arial Narrow", sans-serif; color: #fff; }
+  /* the bar, the half-point under it, and the count at its end */
+  .btkbr { flex: 1; min-width: 0; align-self: flex-start; height: 28px; display: flex; align-items: center; gap: 12px; }
+  .btkbr .btkbar { flex: 1; margin: 0 4px 0 12px; }
+  .btkbr .btkbar s i { top: 14px; }
+  .btkbr .btkbar:last-child { margin-right: 18px; }
   .btkface { position: relative; width: 54px; height: 54px; flex: none; }
   .btkface img { width: 54px; height: 54px; border-radius: 12px; background: #2c2c2e; object-fit: cover; border: 2px solid var(--c); box-sizing: border-box; display: block; }
   .btkface--logo img { object-fit: contain; padding: 5px; }
@@ -819,14 +838,11 @@
   .btk--lost .btkface img { border-color: #ff453a; }
   .btkchk { position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; border: 2px solid #1c1c1e; border-radius: 50%; }
   .btkbody { flex: 1; min-width: 0; }
-  .btktop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .btktop b { font: 800 22px "Barlow Condensed", "Arial Narrow", sans-serif; }
-  .btkod { font: 800 18px "Barlow Condensed", "Arial Narrow", sans-serif; flex: none; }
-  .btkcnt { font: 800 18px "Barlow Condensed", "Arial Narrow", sans-serif; color: var(--c); margin-left: 10px; }
+  .btkod { font: 800 15px/16px "Barlow Condensed", "Arial Narrow", sans-serif; margin-top: 3px; white-space: nowrap; }
+  .btkcnt { font: 800 18px "Barlow Condensed", "Arial Narrow", sans-serif; color: var(--c); flex: none; min-width: 30px; text-align: right; }
   .btk--hit .btkcnt { color: #17c257; }
   .btk--lost .btkcnt { color: #ff453a; }
-  .btksub { font: 700 13px Barlow, sans-serif; color: #aeaeb2; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .btkbar { position: relative; height: 8px; border-radius: 4px; background: #3a3a3f; margin: 22px 14px 8px 12px; }
+  .btkbar { position: relative; height: 8px; border-radius: 4px; background: #3a3a3f; margin: 24px 14px 8px 12px; }
   .btkbar u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--c); text-decoration: none; }
   .btkbar s { position: absolute; top: -3px; bottom: -3px; width: 3px; background: #1c1c1e; text-decoration: none; }
   .btkbar s i { position: absolute; top: -17px; left: -9px; font: 700 11px Barlow, sans-serif; font-style: normal; color: #8e8e93; }
@@ -834,18 +850,27 @@
     font: 800 15px/26px "Barlow Condensed", "Arial Narrow", sans-serif; font-style: normal; text-align: center; }
   .btk--hit .btkbar u, .btk--hit .btkbar em { background: #17c257; }
   .btk--lost .btkbar u, .btk--lost .btkbar em { background: #ff453a; }
-  .btkbar--ml { margin-top: 16px; }
   .btkbar--ml em { min-width: 34px; margin-left: -17px; }
-  .btkqs { display: flex; gap: 4px; margin: 16px 0 0; }
-  .btkqs span { flex: 1; background: #2c2c2e; border-radius: 6px; padding: 4px 0; text-align: center; }
-  .btkqs small { display: block; font: 700 9px Barlow, sans-serif; color: #8e8e93; }
-  .btkqs b { font: 800 15px "Barlow Condensed", "Arial Narrow", sans-serif; color: #fff; }
-  .btkqs .now { box-shadow: inset 0 0 0 1.5px var(--c); }
-  .btkdd { display: flex; gap: 8px; margin: 10px 0 4px; }
-  .btkdd span { background: #2c2c2e; border-radius: 8px; padding: 5px 10px; font: 700 10px Barlow, sans-serif; color: #8e8e93; text-align: center; }
-  .btkdd b { display: block; font: 800 18px "Barlow Condensed", "Arial Narrow", sans-serif; color: #fff; }
-  .btkdd .ok { background: #10261a; }
-  .btkdd .ok b { color: #17c257; }
+  /* the quarters: one line cut in four by ticks, each count over its stretch */
+  .btkql { display: flex; margin: 26px 0 20px; height: 6px; }
+  .btkql span { position: relative; flex: 1; background: #3a3a3f; border-left: 2px solid #8e8e93; height: 6px; }
+  .btkql span:last-child { border-right: 2px solid #8e8e93; }
+  .btkql span::before { content: ""; position: absolute; left: -2px; top: -5px; height: 16px; width: 2px; background: #8e8e93; }
+  .btkql span:last-child::after { content: ""; position: absolute; right: -2px; top: -5px; height: 16px; width: 2px; background: #8e8e93; }
+  .btkql u { position: absolute; left: 0; top: 0; bottom: 0; background: var(--c); text-decoration: none; }
+  .btk--hit .btkql u { background: #17c257; }
+  .btk--lost .btkql u { background: #ff453a; }
+  .btkql b { position: absolute; left: 0; right: 0; top: -21px; text-align: center; font: 800 15px "Barlow Condensed", "Arial Narrow", sans-serif; color: #fff; white-space: nowrap; }
+  .btkql small { position: absolute; left: 0; right: 0; top: 9px; text-align: center; font: 700 9px Barlow, sans-serif; color: #8e8e93; }
+  /* the double-double: three short bars within the face's height */
+  .btkdd3 { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; height: 54px; margin-left: 8px; }
+  .btkdd3 div { display: flex; align-items: center; gap: 8px; }
+  .btkdd3 small { width: 24px; font: 700 10px Barlow, sans-serif; color: #8e8e93; }
+  .btkdd3 i { flex: 1; position: relative; height: 7px; border-radius: 4px; background: #3a3a3f; }
+  .btkdd3 u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--c); text-decoration: none; }
+  .btkdd3 b { width: 22px; text-align: right; font: 800 17px/16px "Barlow Condensed", "Arial Narrow", sans-serif; color: var(--c); }
+  .btkdd3 .ok u { background: #17c257; }
+  .btkdd3 .ok b { color: #17c257; }
   .btkgame { font: 700 12px Barlow, sans-serif; color: #8e8e93; margin-top: 8px; display: flex; align-items: center; gap: 6px; }
   .btkdot { width: 7px; height: 7px; border-radius: 2px; background: var(--c); flex: none; }
   .btk--pre .btkdot { background: #48484a; }
