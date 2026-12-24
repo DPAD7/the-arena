@@ -329,12 +329,22 @@
 "days": 1,
 "first": "2026-12-23",
 "grade": null,
-"grp": "rest",
-"kind": "Injury Management",
+"grp": "other",
+"kind": "Injury",
 "last": "2026-12-23",
 "part": "Right Elbow",
 "st": "questionable",
 "was": [
+{
+"back": null,
+"days": 1,
+"first": "2026-12-23",
+"grade": null,
+"grp": "rest",
+"kind": "Injury Management",
+"last": "2026-12-23",
+"part": "Right Elbow"
+},
 {
 "back": null,
 "days": 1,
@@ -1316,7 +1326,7 @@
 "st": "out"
 },
 "4903027": {
-"back": null,
+"back": "2026-12-23",
 "club": "MEM",
 "days": 2,
 "first": "2026-12-22",
@@ -1325,7 +1335,7 @@
 "kind": "Soreness",
 "last": "2026-12-23",
 "part": "Neck",
-"st": "questionable"
+"st": "available"
 },
 "4914336": {
 "back": null,
@@ -1604,7 +1614,7 @@
 ]
 },
 "5112087": {
-"back": null,
+"back": "2026-12-23",
 "club": "MEM",
 "days": 1,
 "first": "2026-12-23",
@@ -1613,7 +1623,7 @@
 "kind": "Soreness",
 "last": "2026-12-23",
 "part": "Neck",
-"st": "questionable",
+"st": "available",
 "was": [
 {
 "back": "2026-12-22",
