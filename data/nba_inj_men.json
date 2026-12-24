@@ -120,7 +120,7 @@
 "st": "available"
 },
 "2991350": {
-"back": "2026-12-24",
+"back": null,
 "club": "OKC",
 "days": 3,
 "first": "2026-12-22",
@@ -128,8 +128,8 @@
 "grp": "ankle",
 "kind": "Sprain",
 "last": "2026-12-24",
-"part": "Left Ankle",
-"st": "available"
+"part": "Ankle",
+"st": "questionable"
 },
 "3059318": {
 "back": null,
@@ -324,16 +324,16 @@
 "st": "available"
 },
 "3934673": {
-"back": "2026-12-24",
+"back": null,
 "club": "MIN",
 "days": 3,
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
-"kind": "Surgery",
+"kind": "Tendon Repair / Surgery",
 "last": "2026-12-24",
-"part": "Achilles",
-"st": "available"
+"part": "Right Achilles",
+"st": "questionable"
 },
 "3945274": {
 "back": null,
@@ -908,7 +908,7 @@
 ]
 },
 "4432847": {
-"back": null,
+"back": "2026-12-24",
 "club": "MIN",
 "days": 3,
 "first": "2026-12-22",
@@ -917,7 +917,7 @@
 "kind": "Bruise",
 "last": "2026-12-24",
 "part": "Left Wrist",
-"st": "questionable"
+"st": "available"
 },
 "4432848": {
 "back": null,
@@ -1076,16 +1076,28 @@
 "st": "out"
 },
 "4592492": {
-"back": "2026-12-23",
+"back": null,
 "club": "MIN",
+"days": 1,
+"first": "2026-12-24",
+"grade": null,
+"grp": "ankle",
+"kind": "Sprain",
+"last": "2026-12-24",
+"part": "Right Ankle",
+"st": "out",
+"was": [
+{
+"back": "2026-12-23",
 "days": 2,
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
 "kind": "Sprain",
 "last": "2026-12-23",
-"part": "Right Ankle",
-"st": "available"
+"part": "Right Ankle"
+}
+]
 },
 "4592829": {
 "back": null,
@@ -1162,7 +1174,7 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Surgery",
+"kind": "Arthroscopy",
 "last": "2026-12-24",
 "part": "Right Knee",
 "st": "out"
