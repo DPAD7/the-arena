@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23",
+ "at": "2026-12-24",
  "note": "1+ passing TD model (research/nfl_ptd): trained 2016-21, no odds; blind: 80+ hit 84-86%, 75-79 hit 75%, under 75 hit 63-72%",
  "reads": {
   "4432577": {
@@ -132,16 +132,6 @@
   }
  },
  "by_game": {
-  "401873139": {
-   "4240391": {
-    "p": 0.658,
-    "name": "Tommy DeVito"
-   },
-   "3139477": {
-    "p": 0.82,
-    "name": "Patrick Mahomes"
-   }
-  },
   "401873140": {
    "4432577": {
     "p": 0.785,
@@ -304,6 +294,16 @@
    "3046779": {
     "p": 0.854,
     "name": "Jared Goff"
+   }
+  },
+  "401873156": {
+   "2578570": {
+    "p": 0.73,
+    "name": "Jacoby Brissett"
+   },
+   "3915511": {
+    "p": 0.869,
+    "name": "Joe Burrow"
    }
   }
  }
