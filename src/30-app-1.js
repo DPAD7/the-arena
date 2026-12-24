@@ -136,6 +136,27 @@
     }
     return '<button class="price' + longCls(shown) + '" type="button" data-oid="' + oid + '"' + full + '>' + shown + "</button>";
   }
+  /* what the board does not draw (Dec 24, 2026: "hide anything over -500 on
+     the board"): one rule, kept by league, asked by whatever draws a price.
+     heavy  a price heavier than this is not drawn (-500 itself is)
+     max    a market's rungs above this number are not drawn (made threes
+            stop at 5+)
+     It is the drawing only: the price is still kept, called and graded. A
+     moneyline is never hidden (a game keeps its pair), and neither is a
+     price he has placed or one on a slip. A league with no entry draws
+     everything, as it always did. */
+  var PRICE_HIDE = { nba: { heavy: -500, max: { tpm: 5 } } };
+  function priceHidden(lg, k, n, slot) {
+    var R = PRICE_HIDE[lg];
+    if (!R || !slot || !slot[0] || k === "ml") return false;
+    var oid = slot[1] || "";
+    if (oid && ((typeof legMine === "function" && legMine(null, oid)) || (window.slipHas && window.slipHas(oid)) ||
+                (window.SLIPMIX || {})[oid] || (window.SLIP2 || {})[oid] || (window.SLIP3 || {})[oid])) return false;
+    if (R.max && R.max[k] != null && n != null && +n > R.max[k]) return true;
+    var o = parseInt(String(slot[0]).replace(/\u2212/g, "-"), 10);
+    return R.heavy != null && !isNaN(o) && o < R.heavy;
+  }
+  window.priceHidden = priceHidden;
   function last(name) {
     var bits = String(name || "").split(" ");
     return bits.length > 1 ? bits.slice(1).join(" ") : bits[0];

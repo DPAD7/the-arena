@@ -686,6 +686,7 @@
       if (placed[b.dataset.oid]) b.classList.add("placed");
       window.slipPaint(b, b.dataset.oid);
     });
+    if (window.nbRemark && !(root && root.closest && root.closest(".gcard, dialog"))) window.nbRemark();
   }
   /* the open slip a marked leg rides, as its edge: gold, blue, orange, or
      half of each when it rides two */

@@ -969,7 +969,18 @@
     var L = nbList(card, w), at = (card._nbAt || {})[w] || 0;
     return L.length ? L[((at % L.length) + L.length) % L.length] : null;
   }
-  function nbDk(p, k, v) { var d = p && p.dk && p.dk[k]; return d ? (v == null ? d : d[String(v)]) : null; }
+  /* a man's price, or his ladder, as the board draws it: the one way to every NBA player price, so what
+     priceHidden leaves out is left out of the card, the sheets and the ticket alike. A ladder comes back
+     without its hidden rungs (it starts at the first one drawn); one with none left is no market */
+  function nbDk(p, k, v) {
+    var d = p && p.dk && p.dk[k];
+    if (!d) return null;
+    if (Array.isArray(d)) return priceHidden("nba", k, null, d) ? null : d;
+    if (v != null) { var s = d[String(v)]; return s && priceHidden("nba", k, +v, s) ? null : s; }
+    var o = {}, any = false;
+    Object.keys(d).forEach(function (n) { if (d[n] && !priceHidden("nba", k, +n, d[n])) { o[n] = d[n]; any = true; } });
+    return any ? o : null;
+  }
   function nbBtn(slot, leg, sub) {
     if (!slot || !slot[0]) return GHOST;
     var h = priceSlot(String(slot[0]), slot[1]);
@@ -1021,7 +1032,13 @@
     });
     var stack = card.querySelector(".gstack");
     if (!stack) return;
-    var key = [st, (nbMan(card, "l") || {}).id, (nbMan(card, "r") || {}).id, JSON.stringify(box), card._nbG ? 1 : 0].join("|");
+    /* which of the card's rungs are drawn (priceHidden) is part of what the card shows: a leg placed on
+       another device brings its hidden price back with the next paint */
+    var drawn = ["l", "r"].map(function (w) {
+      var p = nbMan(card, w);
+      return p ? NBFACE.concat(NBROWS).map(function (R) { return nbDk(p, R[0], R[1]) ? 1 : 0; }).join("") : "";
+    }).join("/");
+    var key = [st, (nbMan(card, "l") || {}).id, (nbMan(card, "r") || {}).id, JSON.stringify(box), card._nbG ? 1 : 0, drawn].join("|");
     if (stack._key === key) { nbSettle(card, pl0(card)); nbChips(card); return; }
     stack._key = key;
     [].slice.call(stack.querySelectorAll(".nbarow")).forEach(function (x) { x.remove(); });
@@ -1457,14 +1474,16 @@
     var num = function (v, win) { return '<span class="nbres' + (win ? " nbres--hit" : "") + '">' + (v == null ? "—" : v) + "</span>"; };
     var gL = function (k) { return nbGot(card, L, k); }, gR = function (k) { return nbGot(card, R, k); };
     var panes = [], m = "";
-    /* H2H: every head to head DraftKings posts for the pair */
+    /* H2H: every head to head DraftKings posts for the pair. A pair with a side the board does not draw
+       (priceHidden) is left out whole: one man of a head to head is not a row */
+    var h2hHid = function (a, b) { return priceHidden("nba", "h2h", null, [a.odds, a.sel]) || priceHidden("nba", "h2h", null, [b.odds, b.sel]); };
     var by = {};
     (G.h2h || []).forEach(function (h) { (by[h.m] = by[h.m] || []).push(h); });
     var H2HK = { "POINTS": "pts", "REBOUNDS": "reb", "ASSISTS": "ast", "THREE POINTERS": "tpm", "THREES": "tpm" };
     Object.keys(by).forEach(function (id) {
       var g = by[id], a = L && g.filter(function (h) { return h.pid === L.id; })[0], b = R && g.filter(function (h) { return h.pid === R.id; })[0];
       /* no spreads, ever: H2H only (Jose, Dec 16, 2026) */
-      if (!a || !b || /Spread/i.test(a.type)) return;
+      if (!a || !b || /Spread/i.test(a.type) || h2hHid(a, b)) return;
       var what = a.type.replace(/^Most /, "").replace(/ H2H.*$/, "").toUpperCase(), k = H2HK[what];
       var x = k ? gL(k) : null, y = k ? gR(k) : null;
       m += row(btn([a.odds, a.sel], nbLast(L) + " " + what + " H2H", null, x != null && y != null ? x > y : null), lab(what, NBVS),
@@ -1480,7 +1499,7 @@
       var g = by[id].filter(function (h) { return all[h.pid]; });
       var a = g.filter(function (h) { return all[h.pid][1] === 0; })[0], b = g.filter(function (h) { return all[h.pid][1] === 1; })[0];
       if (!a || !b) { a = g[0]; b = g[1]; }
-      if (!a || !b || /Spread/i.test(a.type) || (L && R && a.pid === L.id && b.pid === R.id)) return;
+      if (!a || !b || /Spread/i.test(a.type) || (L && R && a.pid === L.id && b.pid === R.id) || h2hHid(a, b)) return;
       var A = all[a.pid][0], B = all[b.pid][0], pk = a.pid + "|" + b.pid;
       if (!oth[pk]) { oth[pk] = { A: A, B: B, m: "" }; ord.push(pk); }
       var what = a.type.replace(/^Most /, "").replace(/ H2H.*$/, "").toUpperCase(), k = H2HK[what];
@@ -1532,7 +1551,7 @@
     var both = L && R && (G.combo || []).filter(function (c) { return c.k === "pts" && ((c.a === L.id && c.b === R.id) || (c.a === R.id && c.b === L.id)); })[0];
     if (both) {
       var sum = nbAvg(L, "pts") != null && nbAvg(R, "pts") != null ? nbAvg(L, "pts") + nbAvg(R, "pts") : null;
-      var lines = Object.keys(both.ln).map(Number).sort(function (a, b) { return a - b; }), at = 0;
+      var lines = Object.keys(both.ln).map(Number).filter(function (v) { return !priceHidden("nba", "tog", v, both.ln[String(v)]); }).sort(function (a, b) { return a - b; }), at = 0;
       if (sum != null) for (var j = 0; j < lines.length; j++) if (lines[j] < sum) at = j;
       var got = gL("pts") != null && gR("pts") != null ? gL("pts") + gR("pts") : null;
       cm += head("", sum == null ? "" : sum.toFixed(1) + " AVG", ln(L) + " + " + ln(R) + " POINTS");
@@ -1804,6 +1823,11 @@
   }
   /* a card built late (scrolled into view after the day was painted) is
      dressed as it is added, by paintCard */
+  /* the marks moved (a slip or a placed leg read from the site): every NBA card standing is painted
+     again, which is nothing where what it draws did not change */
+  window.nbRemark = function () {
+    Object.keys(MADE).forEach(function (id) { var c = MADE[id]; if (c && c.dataset.lg === "nba" && c._nbG) nbPaint(c); });
+  };
   window.nbDressCard = function (c) {
     var r = null;
     Object.keys(NBA.rows).forEach(function (y) { NBA.rows[y].forEach(function (x) { if (x.id === c.dataset.nba) r = x; }); });
