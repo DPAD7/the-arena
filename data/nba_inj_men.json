@@ -42,10 +42,10 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
-"kind": "Plantar Fasciitis",
+"kind": "Fasciitis",
 "last": "2026-12-24",
-"part": "Right Foot",
-"st": "out"
+"part": "Right Plantar",
+"st": "questionable"
 },
 "2530530": {
 "back": "2026-12-23",
@@ -120,7 +120,7 @@
 "st": "available"
 },
 "2991350": {
-"back": null,
+"back": "2026-12-24",
 "club": "OKC",
 "days": 3,
 "first": "2026-12-22",
@@ -129,7 +129,7 @@
 "kind": "Sprain",
 "last": "2026-12-24",
 "part": "Left Ankle",
-"st": "out"
+"st": "available"
 },
 "3059318": {
 "back": null,
@@ -309,7 +309,7 @@
 "kind": "Strain",
 "last": "2026-12-24",
 "part": "Right Calf",
-"st": "questionable"
+"st": "out"
 },
 "3934672": {
 "back": "2026-12-23",
@@ -324,7 +324,7 @@
 "st": "available"
 },
 "3934673": {
-"back": null,
+"back": "2026-12-24",
 "club": "MIN",
 "days": 3,
 "first": "2026-12-22",
@@ -333,7 +333,7 @@
 "kind": "Surgery",
 "last": "2026-12-24",
 "part": "Achilles",
-"st": "out"
+"st": "available"
 },
 "3945274": {
 "back": null,
@@ -784,8 +784,8 @@
 "grp": "soft",
 "kind": "Pubalgia",
 "last": "2026-12-24",
-"part": "Left Groin",
-"st": "questionable"
+"part": "Left Athletic",
+"st": "out"
 },
 "4431893": {
 "back": null,
@@ -1012,7 +1012,7 @@
 "grp": "knee",
 "kind": "Injury Recovery",
 "last": "2026-12-24",
-"part": "Right Knee",
+"part": "Right Knee/",
 "st": "out"
 },
 "4433621": {
@@ -1117,12 +1117,22 @@
 "days": 1,
 "first": "2026-12-24",
 "grade": null,
+"grp": "ankle",
+"kind": "Surgery",
+"last": "2026-12-24",
+"part": "Left Ankle",
+"st": "out",
+"was": [
+{
+"back": null,
+"days": 1,
+"first": "2026-12-24",
+"grade": null,
 "grp": "other",
 "kind": "Fracture",
 "last": "2026-12-24",
-"part": "Left Leg",
-"st": "out",
-"was": [
+"part": "Left Leg"
+},
 {
 "back": null,
 "days": 1,
@@ -1142,16 +1152,6 @@
 "kind": "Fracture",
 "last": "2026-12-23",
 "part": "Left Leg"
-},
-{
-"back": null,
-"days": 1,
-"first": "2026-12-22",
-"grade": null,
-"grp": "ankle",
-"kind": "Surgery",
-"last": "2026-12-22",
-"part": "Left Ankle"
 }
 ]
 },
@@ -1294,9 +1294,9 @@
 "first": "2026-12-23",
 "grade": null,
 "grp": "other",
-"kind": "Surgery",
+"kind": "Teeth Extraction",
 "last": "2026-12-24",
-"part": "Teeth",
+"part": "Wisdom",
 "st": "out"
 },
 "4712863": {
@@ -1356,7 +1356,7 @@
 "grp": "knee",
 "kind": "Torn ACL- MCL",
 "last": "2026-12-24",
-"part": "Left Knee",
+"part": "Left Knee/",
 "st": "out"
 },
 "4903027": {
@@ -1464,7 +1464,7 @@
 "grp": "knee",
 "kind": "Surgery",
 "last": "2026-12-24",
-"part": "Knee",
+"part": "Right Knee",
 "st": "out"
 },
 "5095151": {
@@ -1516,7 +1516,7 @@
 "st": "available"
 },
 "5105337": {
-"back": null,
+"back": "2026-12-24",
 "club": "SA",
 "days": 1,
 "first": "2026-12-24",
@@ -1525,7 +1525,7 @@
 "kind": "",
 "last": "2026-12-24",
 "part": "Left Lower Leg",
-"st": "questionable",
+"st": "available",
 "was": [
 {
 "back": "2026-12-23",

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T20:09:08Z",
+ "at": "2026-12-24T22:05:37Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -7,64 +7,6 @@
   "ptd2": "model 70%+ with an ESPN line"
  },
  "reads": {
-  "401874410": {
-   "away": "TOL",
-   "home": "GASO",
-   "kick": "2026-12-22T22:00Z",
-   "ml": {
-    "pick": "GASO",
-    "p": 0.824453,
-    "call": "take",
-    "why": [
-     "Margin rating: GASO +5.7, TOL +1.0",
-     "TOL's QB has no FBS start yet",
-     "Last 3 games, average margin: GASO +26.7, TOL +7.7",
-     "Points allowed per game: GASO 18.4, TOL 21.4"
-    ],
-    "qbs": [
-     "Khamoni Robinson",
-     "Max Johnson"
-    ]
-   },
-   "h2h": {
-    "pick": "Max Johnson",
-    "pick_id": "4685740",
-    "team": "GASO",
-    "p": 0.785063,
-    "call": null,
-    "has_line": true,
-    "qbs": [
-     [
-      "5394415",
-      "Khamoni Robinson"
-     ],
-     [
-      "4685740",
-      "Max Johnson"
-     ]
-    ]
-   },
-   "ptd": {
-    "5394415": {
-     "name": "Khamoni Robinson",
-     "team": "TOL",
-     "p1": 0.565354,
-     "take1": false,
-     "p2": 0.268782,
-     "take2": false,
-     "has_line": true
-    },
-    "4685740": {
-     "name": "Max Johnson",
-     "team": "GASO",
-     "p1": 0.872427,
-     "take1": false,
-     "p2": 0.632649,
-     "take2": false,
-     "has_line": true
-    }
-   }
-  },
   "401874411": {
    "away": "ASU",
    "home": "WASH",
@@ -436,7 +378,7 @@
     "pick": "Jackson Arnold",
     "pick_id": "4870607",
     "team": "UNLV",
-    "p": 0.663325,
+    "p": 0.671357,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -454,18 +396,18 @@
     "5141664": {
      "name": "Stone Saunders",
      "team": "SDSU",
-     "p1": 0.628554,
+     "p1": 0.620104,
      "take1": false,
-     "p2": 0.304081,
+     "p2": 0.297008,
      "take2": false,
      "has_line": true
     },
     "4870607": {
      "name": "Jackson Arnold",
      "team": "UNLV",
-     "p1": 0.776651,
+     "p1": 0.782838,
      "take1": false,
-     "p2": 0.496848,
+     "p2": 0.50526,
      "take2": false,
      "has_line": true
     }
@@ -494,7 +436,7 @@
     "pick": "Nicco Marchiol",
     "pick_id": "4685459",
     "team": "NU",
-    "p": 0.5804,
+    "p": 0.580399,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -552,7 +494,7 @@
     "pick": "JC Evans",
     "pick_id": "5172036",
     "team": "JMU",
-    "p": 0.612221,
+    "p": 0.612229,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -570,18 +512,18 @@
     "5207640": {
      "name": "Corey Dailey",
      "team": "PITT",
-     "p1": 0.671172,
+     "p1": 0.663718,
      "take1": false,
-     "p2": 0.367755,
+     "p2": 0.359675,
      "take2": false,
      "has_line": true
     },
     "5172036": {
      "name": "JC Evans",
      "team": "JMU",
-     "p1": 0.769944,
+     "p1": 0.763941,
      "take1": false,
-     "p2": 0.490841,
+     "p2": 0.48212,
      "take2": false,
      "has_line": true
     }
@@ -610,7 +552,7 @@
     "pick": "Travis Burgess",
     "pick_id": "5199937",
     "team": "UNC",
-    "p": 0.796674,
+    "p": 0.796707,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -667,7 +609,7 @@
     "pick": "Carlos Del Rio-Wilson",
     "pick_id": "4432691",
     "team": "MRSH",
-    "p": 0.528366,
+    "p": 0.528374,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -725,7 +667,7 @@
     "pick": "Alonza Barnett III",
     "pick_id": "4911929",
     "team": "UCF",
-    "p": 0.572642,
+    "p": 0.572648,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -783,7 +725,7 @@
     "pick": "Ethan Grunkemeyer",
     "pick_id": "5144078",
     "team": "VT",
-    "p": 0.902295,
+    "p": 0.90231,
     "call": "take",
     "has_line": true,
     "qbs": [
@@ -841,7 +783,7 @@
     "pick": "Noah Fifita",
     "pick_id": "4801717",
     "team": "ARIZ",
-    "p": 0.756611,
+    "p": 0.756626,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -899,7 +841,7 @@
     "pick": "LaNorris Sellers",
     "pick_id": "4875127",
     "team": "SC",
-    "p": 0.740828,
+    "p": 0.740832,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -956,7 +898,7 @@
     "pick": "Drew Mestemaker",
     "pick_id": "5219834",
     "team": "OKST",
-    "p": 0.637877,
+    "p": 0.637898,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1014,7 +956,7 @@
     "pick": "Dylan Raiola",
     "pick_id": "5079572",
     "team": "ORE",
-    "p": 0.687074,
+    "p": 0.687079,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1072,7 +1014,7 @@
     "pick": "Byrum Brown",
     "pick_id": "4880272",
     "team": "AUB",
-    "p": 0.597425,
+    "p": 0.597417,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1130,7 +1072,7 @@
     "pick": "Kenny Minchey",
     "pick_id": "4918099",
     "team": "UK",
-    "p": 0.572276,
+    "p": 0.572259,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1188,7 +1130,7 @@
     "pick": "Darian Mensah",
     "pick_id": "5121169",
     "team": "MIA",
-    "p": 0.573341,
+    "p": 0.573353,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1246,7 +1188,7 @@
     "pick": "Anthony Colandrea",
     "pick_id": "5044387",
     "team": "NEB",
-    "p": 0.609269,
+    "p": 0.609285,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1304,7 +1246,7 @@
     "pick": "Ty Dieffenbach",
     "pick_id": "5092275",
     "team": "UCLA",
-    "p": 0.507309,
+    "p": 0.507315,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1361,7 +1303,7 @@
     "pick": "Trinidad Chambliss",
     "pick_id": "4911529",
     "team": "MISS",
-    "p": 0.55848,
+    "p": 0.558479,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1419,7 +1361,7 @@
     "pick": "Austin Simmons",
     "pick_id": "5141684",
     "team": "MIZ",
-    "p": 0.551267,
+    "p": 0.551258,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1477,7 +1419,7 @@
     "pick": "CJ Carr",
     "pick_id": "5079369",
     "team": "ND",
-    "p": 0.759016,
+    "p": 0.759033,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1507,6 +1449,64 @@
      "p1": 0.801816,
      "take1": false,
      "p2": 0.504304,
+     "take2": false,
+     "has_line": true
+    }
+   }
+  },
+  "401874342": {
+   "away": "BYU",
+   "home": "UGA",
+   "kick": "2027-01-01T21:00Z",
+   "ml": {
+    "pick": "UGA",
+    "p": 0.856571,
+    "call": "take",
+    "why": [
+     "Margin rating: UGA +21.0, BYU +11.0",
+     "Points per game: UGA 40.5, BYU 29.0",
+     "Points allowed per game: UGA 13.9, BYU 19.8",
+     "Last 3 games, average margin: UGA +24.3, BYU +13.3"
+    ],
+    "qbs": [
+     "Bear Bachmeier",
+     "Gunner Stockton"
+    ]
+   },
+   "h2h": {
+    "pick": "Gunner Stockton",
+    "pick_id": "4685578",
+    "team": "UGA",
+    "p": 0.736867,
+    "call": null,
+    "has_line": true,
+    "qbs": [
+     [
+      "5141367",
+      "Bear Bachmeier"
+     ],
+     [
+      "4685578",
+      "Gunner Stockton"
+     ]
+    ]
+   },
+   "ptd": {
+    "5141367": {
+     "name": "Bear Bachmeier",
+     "team": "BYU",
+     "p1": 0.596792,
+     "take1": false,
+     "p2": 0.27887,
+     "take2": false,
+     "has_line": true
+    },
+    "4685578": {
+     "name": "Gunner Stockton",
+     "team": "UGA",
+     "p1": 0.823586,
+     "take1": false,
+     "p2": 0.550326,
      "take2": false,
      "has_line": true
     }
