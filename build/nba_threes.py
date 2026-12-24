@@ -43,16 +43,18 @@ The words are the board's own: TAKE at TAKE or more in 100, LEAN at LEAN or
 more, PASS under that.
 
 How the board reads it (build/ticket.py, while status.json says "on"): on a
-man's 2+ and 3+ the board's own TAKE stands; past that the word is this
-model's, with its number, and a rung it reads under LEAN is a PASS. Why not
-all of it: walked blind through this season (53 nights to Dec 23, 2026) its
-TAKEs won 83 in 100 on 2+ and 82 on 3+, its LEANs 68 and 67, against 75 and
-57 (2+), 71 and 54 (3+) for the general model's calls on the same rungs --
-but cut at the same lines the two numbers are as sharp as each other, and in
-the one week the ticket keeps, the board's own TAKEs at prices lighter than
--300 that this model passed went 18-2 and 6-1. So the board keeps its TAKEs
-and this model decides the LEAN: a general-model LEAN this model read under
-60 won 56 in 100 (2+) and 51 (3+) over the season.
+man's 2+ and 3+ the board's own word stands, and where this model's word is
+the stronger one the rung takes it, with this model's number. It never turns
+a board TAKE or LEAN into a PASS.
+
+Why it adds and does not replace. Walked blind through this season (53
+nights to Dec 23, 2026) its TAKEs won 83 in 100 on 2+ and 82 on 3+, its LEANs
+68 and 67. The board's word since Dec 22, 2026 is the nightly loop's
+(build/nba_loop.py), which has made no TAKE on a made-threes rung all season
+and few LEANs; rebuilt from its kept cuts, the LEANs this model read under 60
+still won 15 of 20, so they stand. Cut at the same lines this model's number
+and the general model's are as sharp as each other (the general one reads
+DraftKings' line; this one reads no price).
 
   data/nba_threes.json           tonight: {gid: {pid: {"2": pct, "3": pct}}}
   data/nba_threes/status.json    the blind walk's record and whether the

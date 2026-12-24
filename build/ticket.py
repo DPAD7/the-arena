@@ -443,17 +443,20 @@ def nba_props(gid, G):
                     p = mn.get("%s%s" % (k, v), NP.p_at(me["sf"][k], int(v))) if me else None
                     p = NP.cal(p, (slot or [None])[0], k)       # the hit map at -200 to +200 (nba_props.py cal())
                     q = ((CALLS.get(pid) or {}).get(k) or {}).get(str(v))       # build/nba_calls.py: every rung, every price
-                    # made threes, 2+ and 3+: the model built around them alone (build/nba_threes.py) gates the
-                    # word while its blind walk says so ("on"). The board's own TAKE stands; past that the word
-                    # is the threes model's -- TAKE at its take line, LEAN at its lean line, with its number --
-                    # and a rung it reads under the lean line is a PASS, whatever the older lines said
+                    # made threes, 2+ and 3+: the model built around them alone (build/nba_threes.py) adds its
+                    # word while its blind walk says so ("on"). The board's own word stands; where this model's
+                    # is the stronger one (TAKE at its take line, LEAN at its lean line) the rung takes that
+                    # word and its number. It never turns a board TAKE or LEAN into a PASS (Dec 24, 2026: the
+                    # loop's LEANs it read under its lean line still won, 15 of 20 rebuilt over the season)
                     t3 = ((TH.get("games") or {}).get(str(gid)) or {}).get(pid) if k == "tpm" and str(v) in ("2", "3") and TH.get("on") else None
                     tq = (t3 or {}).get(str(v))
                     if q is not None or tq is not None:
                         w = loop_word(LW, slot, word_q(q, k)) if q is not None else "pass"
-                        if tq is not None and w != "take":
-                            w = "take" if tq >= TH.get("take", 75) else "lean" if tq >= TH.get("lean", 60) else "pass"
-                            q = tq if w != "pass" or q is None else q
+                        if tq is not None:
+                            tw = "take" if tq >= TH.get("take", 75) else "lean" if tq >= TH.get("lean", 60) else "pass"
+                            rank = {"pass": 0, "lean": 1, "take": 2}
+                            if rank[tw] > rank.get(w, 0) or q is None:
+                                w, q = tw, tq
                         rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, w, q) + [pid])
                         continue
                     rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, "pass" if k in CALLED else prop_call(p, (slot or [None])[0], k, int(v)),

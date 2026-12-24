@@ -4,7 +4,7 @@
  "lean": 60.0,
  "nights": 53,
  "on": true,
- "rule": "the board's own TAKE stands; else TAKE at 75+, LEAN at 60+, PASS under 60 by this model (build/ticket.py)",
+ "rule": "the board's own word stands; this model's word (TAKE 75+, LEAN 60+) replaces it only where it is the stronger one (build/ticket.py)",
  "rungs": {
   "2": {
    "all": {
