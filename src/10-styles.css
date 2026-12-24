@@ -2149,8 +2149,8 @@
   /* the gold box he put on the price carries over to what he did, and settles */
   .gcard.gcard--v3 .pnum.placed { border-color: #e3b341; border-width: 2px;
     background: rgba(227,179,65,.10); color: var(--ink); }
-  .gcard.gcard--v3 .pnum.placed.slip2 { border-color: #0A7CFF; background: rgba(10,124,255,.10); }
-  .gcard.gcard--v3 .pnum.placed.slip3 { border-color: #FF8A1F; background: rgba(255,138,31,.10); }
+  .gcard.gcard--v3 .pnum.placed.slip2:not(.won):not(.lost) { border-color: #0A7CFF; background: rgba(10,124,255,.10); }
+  .gcard.gcard--v3 .pnum.placed.slip3:not(.won):not(.lost) { border-color: #FF8A1F; background: rgba(255,138,31,.10); }
   /* a leg on two open slips: the left half of its edge in the first one's color,
      the right half in the second's (Jose, Nov 1, 2026) */
   .price.placed.sa1:not(.won):not(.lost):not(.paid), .gcard.gcard--v3 .price.placed.sa1:not(.won):not(.lost):not(.paid),
@@ -5210,8 +5210,8 @@ dialog.nbawp { background:
   width: auto; min-width: 54px; height: 30px; padding: 2px 9px 0; color: #fff; border: 2px solid transparent; border-radius: 8px;
   font: 800 19px/1 "Barlow Condensed", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; }
 .nbawp .nbhits .pnum.placed { border-color: #e3b341; background: rgba(227,179,65,.10); }
-.nbawp .nbhits .pnum.placed.slip2 { border-color: #0A7CFF; background: rgba(10,124,255,.10); }
-.nbawp .nbhits .pnum.placed.slip3 { border-color: #FF8A1F; background: rgba(255,138,31,.10); }
+.nbawp .nbhits .pnum.placed.slip2:not(.won):not(.lost) { border-color: #0A7CFF; background: rgba(10,124,255,.10); }
+.nbawp .nbhits .pnum.placed.slip3:not(.won):not(.lost) { border-color: #FF8A1F; background: rgba(255,138,31,.10); }
 .nbawp .nbhits .pnum.won { border-color: var(--green); background: rgba(23,194,87,.10); }
 .nbawp .nbhits .pnum.lost { border-color: #e2564d; background: rgba(226,86,77,.10); }
 .nbico--dd { width: 29px !important; height: 24px !important; object-fit: contain; }
