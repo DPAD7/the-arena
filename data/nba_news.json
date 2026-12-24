@@ -1,5 +1,5 @@
 {
-"at": "2026-12-24T00:56Z",
+"at": "2026-12-24T01:04Z",
 "games": [
 "401910180",
 "401910181",
@@ -3209,6 +3209,46 @@ null,
 "out",
 "nba",
 "G League - Two-Way"
+],
+[
+"2026-12-24T01:04Z",
+"2530530",
+"questionable",
+"available",
+"nba",
+"Injury/Illness - Left Hamstring Injury Management"
+],
+[
+"2026-12-24T01:04Z",
+"4017837",
+"questionable",
+"available",
+"nba",
+"Injury/Illness - Left Ankle Soreness"
+],
+[
+"2026-12-24T01:04Z",
+"5105854",
+"questionable",
+"out",
+"nba",
+"G League - Two-Way"
+],
+[
+"2026-12-24T01:04Z",
+"5157066",
+"questionable",
+"available",
+"nba",
+"Injury/Illness - Left Knee Injury Management"
+],
+[
+"2026-12-24T01:04Z",
+"3133603",
+"questionable",
+"available",
+"nba",
+"Injury/Illness - Illness"
 ]
 ],
 "men": {
@@ -3216,7 +3256,7 @@ null,
 "all": {
 "dk": "questionable",
 "espn": "questionable",
-"nba": "questionable",
+"nba": "available",
 "score": "questionable"
 },
 "club": "IND",
@@ -3228,7 +3268,7 @@ null,
 "score": "Left Hamstring"
 },
 "src": "nba",
-"st": "questionable",
+"st": "available",
 "why": "Injury/Illness - Left Hamstring Injury Management"
 },
 "2991043": {
@@ -3252,7 +3292,7 @@ null,
 },
 "2991350": {
 "all": {
-"dk": "questionable",
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3290,19 +3330,21 @@ null,
 },
 "3133603": {
 "all": {
+"dk": "questionable",
 "espn": "questionable",
-"nba": "questionable",
+"nba": "available",
 "score": "questionable"
 },
 "club": "IND",
 "grp": "illness",
 "said": {
+"dk": "Illness",
 "espn": "Illness",
 "nba": "Injury/Illness - Illness",
 "score": "Illness"
 },
 "src": "nba",
-"st": "questionable",
+"st": "available",
 "why": "Injury/Illness - Illness"
 },
 "3133628": {
@@ -3326,7 +3368,7 @@ null,
 },
 "3134908": {
 "all": {
-"dk": "questionable",
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3377,13 +3419,11 @@ null,
 },
 "3155942": {
 "all": {
-"dk": "questionable",
 "nba": "available"
 },
 "club": "SAC",
-"grp": "soft",
+"grp": "other",
 "said": {
-"dk": "Thigh",
 "nba": "-"
 },
 "src": "nba",
@@ -3462,7 +3502,7 @@ null,
 "all": {
 "dk": "questionable",
 "espn": "questionable",
-"nba": "questionable",
+"nba": "available",
 "score": "questionable"
 },
 "club": "IND",
@@ -3474,7 +3514,7 @@ null,
 "score": "Left Ankle Soreness"
 },
 "src": "nba",
-"st": "questionable",
+"st": "available",
 "why": "Injury/Illness - Left Ankle Soreness"
 },
 "4065733": {
@@ -3591,13 +3631,11 @@ null,
 },
 "4279318": {
 "all": {
-"dk": "questionable",
 "nba": "available"
 },
 "club": "SAC",
 "grp": "other",
 "said": {
-"dk": "Shoulder",
 "nba": "-"
 },
 "src": "nba",
@@ -3642,7 +3680,7 @@ null,
 },
 "4395725": {
 "all": {
-"dk": "questionable",
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3748,6 +3786,7 @@ null,
 },
 "4431893": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3755,6 +3794,7 @@ null,
 "club": "TOR",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Ankle",
 "nba": "Injury/Illness - Left Ankle Sprain",
 "score": "Ankle"
@@ -3816,7 +3856,7 @@ null,
 },
 "4432823": {
 "all": {
-"dk": "questionable",
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3824,7 +3864,7 @@ null,
 "club": "OKC",
 "grp": "illness",
 "said": {
-"dk": "Back",
+"dk": "Illness",
 "espn": "Illness",
 "nba": "Injury/Illness - Illness",
 "score": "Illness"
@@ -3930,13 +3970,11 @@ null,
 },
 "4592492": {
 "all": {
-"dk": "questionable",
 "nba": "available"
 },
 "club": "MIN",
 "grp": "ankle",
 "said": {
-"dk": "Ankle",
 "nba": "Injury/Illness - Right Ankle Sprain"
 },
 "src": "nba",
@@ -4217,13 +4255,11 @@ null,
 },
 "4903027": {
 "all": {
-"dk": "questionable",
 "nba": "available"
 },
 "club": "MEM",
 "grp": "back",
 "said": {
-"dk": "Neck",
 "nba": "Injury/Illness - Neck Soreness"
 },
 "src": "nba",
@@ -4391,20 +4427,20 @@ null,
 "all": {
 "dk": "questionable",
 "espn": "questionable",
-"nba": "questionable",
+"nba": "out",
 "score": "questionable"
 },
 "club": "IND",
-"grp": "illness",
+"grp": "none",
 "said": {
 "dk": "Illness",
 "espn": "Illness",
-"nba": "Injury/Illness - Illness",
+"nba": "G League - Two-Way",
 "score": "Not Specified Illness"
 },
 "src": "nba",
-"st": "questionable",
-"why": "Injury/Illness - Illness"
+"st": "out",
+"why": "G League - Two-Way"
 },
 "5106040": {
 "all": {
@@ -4438,13 +4474,11 @@ null,
 },
 "5112087": {
 "all": {
-"dk": "questionable",
 "nba": "available"
 },
 "club": "MEM",
 "grp": "back",
 "said": {
-"dk": "Neck",
 "nba": "Injury/Illness - Neck Soreness"
 },
 "src": "nba",
@@ -4474,7 +4508,7 @@ null,
 "all": {
 "dk": "questionable",
 "espn": "questionable",
-"nba": "questionable",
+"nba": "available",
 "score": "questionable"
 },
 "club": "IND",
@@ -4486,12 +4520,12 @@ null,
 "score": "Left Knee"
 },
 "src": "nba",
-"st": "questionable",
+"st": "available",
 "why": "Injury/Illness - Left Knee Injury Management"
 },
 "5164559": {
 "all": {
-"dk": "questionable",
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4675,7 +4709,7 @@ null,
 }
 },
 "n": {
-"dk": 65,
+"dk": 62,
 "espn": 115,
 "nba": 80,
 "score": 63,
@@ -4889,8 +4923,8 @@ null,
 20,
 29
 ],
-"Under 28.5 Points": [
-15,
+"Under 29.5 Points": [
+16,
 29
 ],
 "Under 3.5 Rebounds": [
@@ -5339,12 +5373,8 @@ null,
 2,
 24
 ],
-"Over 1.5 3-Pointers": [
-17,
-24
-],
-"Over 12.5 Points": [
-16,
+"Over 13.5 Points": [
+15,
 24
 ],
 "Over 19.5 Points, Rebounds & Assists": [
@@ -5360,6 +5390,10 @@ null,
 24
 ],
 "Under 1.5 Assists": [
+14,
+24
+],
+"Under 2.5 3-Pointers": [
 14,
 24
 ]
@@ -6135,7 +6169,7 @@ null,
 22,
 29
 ],
-"Under 28.5 Points, Rebounds & Assists": [
+"Under 27.5 Points, Rebounds & Assists": [
 23,
 29
 ],
@@ -6697,8 +6731,8 @@ null,
 18,
 23
 ],
-"Under 6.5 Rebounds": [
-13,
+"Under 7.5 Rebounds": [
+18,
 23
 ]
 },
@@ -6993,8 +7027,8 @@ null,
 ]
 }
 },
-"report": "2026-12-23_07_45PM",
-"sig": "a298c1e36e07e511cfb906e9cd13b61cacb030cb",
+"report": "2026-12-23_08_00PM",
+"sig": "cef4379f1305581508691b78e99890b8be792dea",
 "start": {
 "3032976": "Confirmed",
 "3064290": "Expected",
