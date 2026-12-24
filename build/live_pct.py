@@ -8,7 +8,7 @@
    threes and are wider than that, so they fit a mean and a spread (a normal
    through the rungs). Written for the games not yet settled only, as
    site/livepct.json: {game: {man: {tpm: rate, ast: rate, reb: rate,
-   pts: [mean, spread], pr: [..], pa: [..], pra: [..]}}} -- a few kilobytes,
+   pts: [mean, spread], pr: [..], pa: [..], pra: [..], dd: chance}}} -- a few kilobytes,
    so the phone never reads the eight-megabyte ticket for it
    (Jose, Dec 23, 2026: "build it with the percents").
 
@@ -63,6 +63,10 @@ def shapes(ticket):
             continue
         rungs = {}
         for r in e.get("rows") or []:
+            # the pregame chance of a double-double, as the ticket has it
+            if r[0] == "DD" and len(r) >= 9 and r[6] is not None and r[8] and "|" not in str(r[8]):
+                out.setdefault(gid, {}).setdefault(str(r[8]), {})["dd"] = round(float(r[6]) / 100, 3)
+                continue
             m = str(r[0]).rsplit(" ", 1)
             if len(m) != 2 or m[0] not in STATS or len(r) < 9 or r[6] is None or not r[8] or "|" in str(r[8]):
                 continue

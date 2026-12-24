@@ -3148,16 +3148,32 @@
       var erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
       return 0.5 * (1 + (z < 0 ? -erf : erf));
     }
-    function propPct(T, v, have) {
-      var par = (((LP.d || {})[v.g] || {})[String(v.p.id)] || {})[v.k], K = LPK[v.k], need = v.n - have;
-      if (par == null || !K || need <= 0) return null;
-      var f = leftOf(T), c = f >= 1 ? 1 : Math.min(1, K[1] + K[2] * f), p;
-      if (f <= 0) return null;
+    /* the chance one count still gets `need` more with `f` of the game left */
+    function statP(par, K, f, need) {
+      var c = f >= 1 ? 1 : Math.min(1, K[1] + K[2] * f);
       if (K[0] === "P") {
         var lam = par * f * c, term = Math.exp(-lam), sum = 0;
         for (var i = 0; i < need; i++) { sum += term; term *= lam / (i + 1); }
-        p = 1 - sum;
-      } else p = 1 - phi((need - 0.5 - par[0] * f * c) / (par[1] * Math.sqrt(f)));
+        return 1 - sum;
+      }
+      return 1 - phi((need - 0.5 - par[0] * f * c) / (par[1] * Math.sqrt(f)));
+    }
+    function propPct(T, v, have) {
+      var par = (((LP.d || {})[v.g] || {})[String(v.p.id)] || {})[v.k], K = LPK[v.k], need = v.n - have;
+      if (par == null || !K || need <= 0) return null;
+      var f = leftOf(T);
+      if (f <= 0) return null;
+      return Math.max(1, Math.min(99, Math.round(statP(par, K, f, need) * 100)));
+    }
+    /* a double-double: each of the three counts' chance of ten, then two of
+       the three; before the tip, the board's own pregame chance */
+    function ddPct(T, vals) {
+      var m = ((LP.d || {})[T.gid] || {})[T.pid] || {}, f = leftOf(T);
+      if (f <= 0 || m.pts == null || m.reb == null || m.ast == null) return null;
+      if (f >= 1 && m.dd != null) return Math.max(1, Math.min(99, Math.round(m.dd * 100)));
+      var q = ["pts", "reb", "ast"].map(function (k, i) { return vals[i] >= 10 ? 1 : statP(m[k], LPK[k], f, 10 - vals[i]); });
+      var a = q[0], b = q[1], c = q[2], p = a * b * (1 - c) + a * c * (1 - b) + b * c * (1 - a) + a * b * c;
+      if (f < 1) { p = Math.min(0.995, Math.max(0.005, p)); p = 1 / (1 + Math.exp(-(Math.log(p / (1 - p)) + 0.5))); }
       return Math.max(1, Math.min(99, Math.round(p * 100)));
     }
     /* two scores as one bar, the gap in the square */
@@ -3196,6 +3212,7 @@
       if (v.k === "dd" || v.k === "td") {
         o.big = v.k === "dd" ? "DD" : "TD";
         var vals = [+b.pts || 0, +b.reb || 0, +b.ast || 0], got = vals.filter(function (x) { return x >= 10; }).length;
+        if (v.k === "dd") o.pct = ddPct({ state: T.state, detail: T.detail, per: T.per, clock: T.clock, gid: v.g, pid: String(p.id) }, pre ? [0, 0, 0] : vals);
         if (!pre) {
           /* three short bars beside the name, each toward ten, its count
              at its end; the quarters read points-rebounds-assists */
@@ -3204,6 +3221,7 @@
           }).join("") + "</div>";
           o.mid = quarters(T, fin, p.id, function (r) { return r.pts + "-" + r.reb + "-" + r.ast; });
           if (got >= v.n) o.state = "hit"; else if (fin) o.state = "lost";
+          if (o.pct != null && o.state === "live") o.side = '<div class="btkddw">' + o.side + '<b class="btkpct">' + o.pct + "%</b></div>";
         }
         return o;
       }
@@ -3343,12 +3361,22 @@
           if (o.state === "hit") hit += 1;
           return { i: i, o: o, lg: lg };
         });
+        /* what the ticket is worth this minute: its payout by every open
+           leg's chance; only when every open leg has one */
+        var worth = +bet.topay || 0, known = worth > 0;
+        rows.forEach(function (x) {
+          if (x.o.state === "hit") return;
+          if (x.o.state === "lost") worth = 0;
+          else if (x.o.pct == null) known = false;
+          else worth *= x.o.pct / 100;
+        });
         /* a leg that hit sinks to the bottom, in the order it was placed */
         rows.sort(function (a, b) { return ((a.o.state === "hit") - (b.o.state === "hit")) || a.i - b.i; });
         var odds = shortOdds(bet.odds || "");
         return '<section class="btkcard" style="--c:' + HUES[bi % HUES.length] + '"><div class="btkhd"><b>' + legs.length + " LEG</b>" +
           (odds ? '<b class="btkodds">' + h(odds) + "</b>" : "") + "</div>" +
-          '<div class="btkmoney">' + (+bet.wager ? "<div><small>WAGER</small><b>" + money(bet.wager) + "</b></div><div><small>PAYOUT</small><b>" + money(bet.topay || 0) + "</b></div>" : "") +
+          '<div class="btkmoney">' + (+bet.wager ? "<div><small>WAGER</small><b>" + money(bet.wager) + "</b></div><div><small>PAYOUT</small><b>" + money(bet.topay || 0) + "</b></div>" +
+            (known ? "<div><small>WORTH</small><b>" + money(worth) + "</b></div>" : "") : "") +
           "<div><small>HIT</small><b>" + hit + " / " + legs.length + "</b></div></div>" +
           rows.map(function (x) { return rowHtml(x.lg, x.o); }).join("") + "</section>";
       }).join("");

@@ -868,6 +868,9 @@
   .btkql b { position: absolute; left: 0; right: 0; top: -21px; text-align: center; font: 800 15px "Barlow Condensed", "Arial Narrow", sans-serif; color: #fff; white-space: nowrap; }
   .btkql small { position: absolute; left: 0; right: 0; top: 9px; text-align: center; font: 700 9px Barlow, sans-serif; color: #8e8e93; }
   /* the double-double: three short bars within the face's height */
+  .btkddw { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+  .btkddw .btkpct { flex: none; min-width: 44px; text-align: right; }
+  .btkmoney { gap: 22px; }
   .btkdd3 { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; height: 54px; margin-left: 8px; }
   .btkdd3 div { display: flex; align-items: center; gap: 8px; }
   .btkdd3 small { width: 24px; font: 700 10px Barlow, sans-serif; color: #8e8e93; }
