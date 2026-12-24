@@ -3149,21 +3149,42 @@
       return 0.5 * (1 + (z < 0 ? -erf : erf));
     }
     /* the chance one count still gets `need` more with `f` of the game left */
-    function statP(par, K, f, need) {
+    function statP(par, K, f, need, mm) {
       var c = f >= 1 ? 1 : Math.min(1, K[1] + K[2] * f);
       if (K[0] === "P") {
-        var lam = par * f * c, term = Math.exp(-lam), sum = 0;
+        var lam = par * f * c * (mm || 1), term = Math.exp(-lam), sum = 0;
         for (var i = 0; i < need; i++) { sum += term; term *= lam / (i + 1); }
         return 1 - sum;
       }
       return 1 - phi((need - 0.5 - par[0] * f * c) / (par[1] * Math.sqrt(f)));
+    }
+    /* a lopsided game takes the rest of a starter's night: from the half
+       on, what the clock leaves him is cut by the lead (livepct.json
+       "_lead", build/nba_quarters_live.py: each six-minute mark from the
+       half has [base, at 15 apart, at 25 apart]; nothing at 5 or less, a
+       straight line between, and between the marks). Only the stats the
+       file names; a bench man keeps the clock's number */
+    function leadMult(T, v) {
+      var R = ((LP.d || {})._lead || {})[v.k], m = ((LP.d || {})[v.g] || {})[String(v.p.id)] || {};
+      if (!R || T.state !== "in") return 1;
+      var per = T.per || 1;
+      var x = (/half/i.test(T.detail || "") ? 1440 : per > 4 ? 2880 : (per - 1) * 720 + (720 - Math.min(720, secsOf(T.clock)))) / 360;
+      if (x <= 3) return 1;
+      var lead = Math.abs((+T.sc[0] || 0) - (+T.sc[1] || 0));
+      var at = function (b) {
+        var w = b < 4 ? null : R[String(Math.min(7, b))];
+        if (!w) return 0;
+        return w[0] + (!m.st || lead <= 5 ? 0 : lead <= 15 ? w[1] * (lead - 5) / 10 : w[1] + (w[2] - w[1]) * (Math.min(lead, 25) - 15) / 10);
+      };
+      var lo = Math.floor(x), fr = x - lo;
+      return Math.exp(at(lo) * (1 - fr) + at(lo + 1) * fr);
     }
     function propPct(T, v, have) {
       var par = (((LP.d || {})[v.g] || {})[String(v.p.id)] || {})[v.k], K = LPK[v.k], need = v.n - have;
       if (par == null || !K || need <= 0) return null;
       var f = leftOf(T);
       if (f <= 0) return null;
-      return Math.max(1, Math.min(99, Math.round(statP(par, K, f, need) * 100)));
+      return Math.max(1, Math.min(99, Math.round(statP(par, K, f, need, leadMult(T, v)) * 100)));
     }
     /* a double-double: each of the three counts' chance of ten, then two of
        the three; before the tip, the board's own pregame chance */

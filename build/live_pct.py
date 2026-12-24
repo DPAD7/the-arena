@@ -8,7 +8,8 @@
    threes and are wider than that, so they fit a mean and a spread (a normal
    through the rungs). Written for the games not yet settled only, as
    site/livepct.json: {game: {man: {tpm: rate, ast: rate, reb: rate,
-   pts: [mean, spread], pr: [..], pa: [..], pra: [..], dd: chance}}} -- a few kilobytes,
+   pts: [mean, spread], pr: [..], pa: [..], pra: [..], dd: chance, st: 1 for a starter}}}
+   and "_lead", the blowout rule (lead() below) -- a few kilobytes,
    so the phone never reads the eight-megabyte ticket for it
    (Jose, Dec 23, 2026: "build it with the percents").
 
@@ -88,12 +89,33 @@ def shapes(ticket):
     return out
 
 
+def lead(out):
+    """the blowout rule beside the shapes (build/nba_quarters.py, data/nba_quarters.json "live"): "_lead"
+       {stat: {six-minute mark: [base, at 15 apart, at 25 apart]}} for the stats it is on for, and "st": 1
+       on each man who has started more than half his games this season"""
+    try:
+        Q = json.load(open(os.path.join(D, "data", "nba_quarters.json")))
+    except (OSError, ValueError):
+        return out
+    L = Q.get("live") or {}
+    rule = {k: v for k, v in (L.get("rule") or {}).items() if k in (L.get("on") or [])}
+    if not rule:
+        return out
+    men = Q.get("men") or {}
+    for gid, g in out.items():
+        for pid, m in g.items():
+            if str((men.get(pid) or {}).get("role") or "").endswith("1"):
+                m["st"] = 1
+    out["_lead"] = rule
+    return out
+
+
 def write(ticket):
-    out = shapes(ticket)
+    out = lead(shapes(ticket))
     json.dump(out, open(OUT, "w"), separators=(",", ":"), sort_keys=True)
     return out
 
 
 if __name__ == "__main__":
     o = write(json.load(open(os.path.join(D, "site", "ticket.json"))))
-    print("livepct: %d games, %d men" % (len(o), sum(len(v) for v in o.values())))
+    print("livepct: %d games, %d men" % (len([g for g in o if not g.startswith("_")]), sum(len(v) for g, v in o.items() if not g.startswith("_"))))

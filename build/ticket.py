@@ -426,6 +426,7 @@ def nba_props(gid, G):
     CALLS = CG.get("props") or {}
     HQ, TQ = CG.get("h2h") or {}, CG.get("tog") or {}      # build/nba_more.py, the markets whose gate passed
     R = load("data", "nba_props", "%s.json" % gid)
+    TH = load("data", "nba_threes.json") or {}
     men = R.get("men") or {}
     rows = []
     name = {}
@@ -442,8 +443,18 @@ def nba_props(gid, G):
                     p = mn.get("%s%s" % (k, v), NP.p_at(me["sf"][k], int(v))) if me else None
                     p = NP.cal(p, (slot or [None])[0], k)       # the hit map at -200 to +200 (nba_props.py cal())
                     q = ((CALLS.get(pid) or {}).get(k) or {}).get(str(v))       # build/nba_calls.py: every rung, every price
-                    if q is not None:
-                        rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, loop_word(LW, slot, word_q(q, k)), q) + [pid])
+                    # made threes, 2+ and 3+: the model built around them alone (build/nba_threes.py) gates the
+                    # word while its blind walk says so ("on"). The board's own TAKE stands; past that the word
+                    # is the threes model's -- TAKE at its take line, LEAN at its lean line, with its number --
+                    # and a rung it reads under the lean line is a PASS, whatever the older lines said
+                    t3 = ((TH.get("games") or {}).get(str(gid)) or {}).get(pid) if k == "tpm" and str(v) in ("2", "3") and TH.get("on") else None
+                    tq = (t3 or {}).get(str(v))
+                    if q is not None or tq is not None:
+                        w = loop_word(LW, slot, word_q(q, k)) if q is not None else "pass"
+                        if tq is not None and w != "take":
+                            w = "take" if tq >= TH.get("take", 75) else "lean" if tq >= TH.get("lean", 60) else "pass"
+                            q = tq if w != "pass" or q is None else q
+                        rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, w, q) + [pid])
                         continue
                     rows.append(row("%s %s+" % (NBK[k], v), side, pl.get("name"), slot, "pass" if k in CALLED else prop_call(p, (slot or [None])[0], k, int(v)),
                                     None if p is None else round(100 * p, 1)) + [pid])

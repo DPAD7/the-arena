@@ -448,7 +448,7 @@ FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "nb
         "alerts.py", "lineups.py", "qbwire.py", "anim_rebuild.py", "guard.py", "qb_search.py", "fav_index.py",
         "qb_clips.py", "ask_fold.py", "networks.py", "birthdays.py", "faces.py", "mirror.py", "face_frame.py",
         "records_mma.py", "ufc_records.py", "bfo_odds.py", "h2h_week.py", "nfl_reads.py",
-        "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_com.py", "nba_sql.py", "nba_match.py", "nba_bp_prices.py", "nba_dk_fold.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "nba_loop.py", "nba_learn.py", "nba_ml_read.py", "ticket.py", "log_reads.py", "covered.py")
+        "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_quarters.py", "nba_com.py", "nba_sql.py", "nba_match.py", "nba_bp_prices.py", "nba_dk_fold.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "nba_threes.py", "nba_loop.py", "nba_learn.py", "nba_ml_read.py", "ticket.py", "log_reads.py", "covered.py")
 # fav_index.py writes site/favindex.json, every club and rostered man for the
 # Add favorites sheet; it reads ESPN once a day and does nothing on the other
 # sweeps (Dec 19, 2026)
@@ -461,7 +461,7 @@ FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "nb
 # order as FULL.
 PREGAME = ("nba.py", "nba_final.py", "news.py", "wire.py", "depth.py", "starters.py", "dk_people.py", "fill_week.py", "nba_cards.py", "close_prices.py",
            "fill_fights.py", "dk_kicks.py", "dk_settle.py", "books.py", "alerts.py", "lineups.py", "guard.py", "h2h_week.py", "nfl_reads.py",
-           "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "nba_loop.py", "nba_learn.py", "nba_ml_read.py", "ticket.py", "log_reads.py")
+           "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "nba_threes.py", "nba_loop.py", "nba_learn.py", "nba_ml_read.py", "ticket.py", "log_reads.py")
 # nba_sql.py and nba_match.py (FULL only, Dec 22, 2026), behind nba_com.py: every
 # file NBA.com gave becomes one SQLite database (data/nba_com.db, rebuilt each
 # run and not in the repo), and who is likely to guard each of tonight's men is
@@ -499,6 +499,14 @@ PREGAME = ("nba.py", "nba_final.py", "news.py", "wire.py", "depth.py", "starters
 # kept prices (data/nba_prices/) and says which markets may TAKE; then
 # nba_props.py reads every man on the cards still to tip, and ticket.py puts a
 # call on every NBA price (Jose, Dec 16, 2026)
+# nba_quarters.py (FULL only, Dec 24, 2026), behind nba_box.py: each new
+# final's play-by-play off ESPN cut in six-minute stretches (data/nba_q/),
+# every man's quarter-by-quarter profile (data/nba_quarters.json) and the
+# tracker's blowout rule, which live_pct.py folds into site/livepct.json.
+# nba_threes.py (Dec 24, 2026), behind nba_calls.py: the model of made
+# threes alone, refitted on every run from the box scores and data/nba_q/,
+# each man's chance of 2+ and 3+ tonight in data/nba_threes.json; ticket.py
+# reads it for those two rungs only while data/nba_threes/status.json says on
 # rush_td.py rides behind cfb_reads.py, which keeps the college rushing
 # history (data/cfb_hist/rtd.parquet) with its own tables: it reads every
 # card passer's 1+ rushing TD chance on the football games still to start
