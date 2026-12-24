@@ -830,6 +830,11 @@
   .btkbr .btkbar { flex: 1; margin: 0 4px 0 12px; }
   .btkbr .btkbar s i { top: 14px; }
   .btkbr .btkbar:last-child { margin-right: 18px; }
+  /* at the bar's end: the count, and the chance under it */
+  .btkend { flex: none; align-self: flex-start; display: flex; flex-direction: column; align-items: flex-end; min-width: 30px; }
+  .btkend .btkcnt { line-height: 28px; min-height: 28px; white-space: nowrap; }
+  .btkpct { font: 800 24px/26px "Barlow Condensed", "Arial Narrow", sans-serif; color: #fff; }
+  .btkgap { flex: 1; }
   .btkface { position: relative; width: 54px; height: 54px; flex: none; }
   .btkface img { width: 54px; height: 54px; border-radius: 12px; background: #2c2c2e; object-fit: cover; border: 2px solid var(--c); box-sizing: border-box; display: block; }
   .btkface--logo img { object-fit: contain; padding: 5px; }

@@ -36,7 +36,59 @@ import whoname
 import dk_kicks
 
 SITE = "https://the-arenasports.pages.dev/push"
-LEAGUES = {"nfl": 88808, "ncaaf": 87637}
+LEAGUES = {"nfl": 88808, "ncaaf": 87637, "nba": 42648}
+NBA_HOURS = 3.5      # a tip is on, or about to be, for this long
+
+
+def nba_games():
+    """DraftKings' event id for each NBA game on the cards, to ESPN's id and
+       its tip (site/nba_cards.json, where each game carries "dk")."""
+    try:
+        games = json.load(open(os.path.join(D, "site", "nba_cards.json"))).get("games") or {}
+    except (OSError, ValueError):
+        return {}
+    return {str(g.get("dk")): (str(gid), g.get("when") or "") for gid, g in games.items() if g.get("dk")}
+
+
+def nba_state(games, e):
+    """One DraftKings NBA event as the board reads a game: the score, the
+       clock ("5:55 - 4th", the football shape), and each quarter's points,
+       away first (Jose, Dec 23, 2026: "the DK clock")."""
+    if (e.get("status") or "") not in ("STARTED", "SUSPENDED"):
+        return None, None
+    hit = games.get(str(e.get("id")))
+    by_role = {(p.get("venueRole") or "").lower(): p for p in e.get("participants") or []}
+    away, home = by_role.get("away"), by_role.get("home")
+    if not hit or not away or not home:
+        return None, None
+    first = sorted(e.get("participants") or [], key=lambda p: p.get("sortOrder") or 0)[0]
+
+    def pair(c):
+        try:
+            a, b = int(c.get("firstTeamScore") or 0), int(c.get("secondTeamScore") or 0)
+        except (TypeError, ValueError):
+            a, b = 0, 0
+        return [a, b] if first is away else [b, a]
+    card = e.get("eventScorecard") or {}
+    live = e.get("liveGameState") or {}
+    secs, per = live.get("gameTime"), period(live.get("period"))
+    clock = ("%d:%02d - %s" % (secs // 60, secs % 60, per)) if isinstance(secs, int) and per not in ("Half",) else per
+    qs = [pair(c) for c in sorted(card.get("scorecards") or [], key=lambda c: c.get("intervalNumber") or 0)
+          if isinstance(c.get("intervalNumber"), int) and c.get("intervalNumber") < 100]
+    return hit[0], {"sc": pair(card.get("mainScorecard") or {}), "clock": clock, "qs": qs,
+                    "running": bool(live.get("isClockRunning")), "nba": 1}
+
+
+def nba_due(games):
+    now = dt.datetime.now(dt.timezone.utc)
+    for gid, when in games.values():
+        try:
+            k = dt.datetime.fromisoformat(when.replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if -NBA_HOURS * 3600 < (now - k).total_seconds() < QUIET:
+            return True
+    return False
 EVERY = 3            # seconds between reads
 QUIET = 30 * 60      # nothing on or due this long: stop
 LIMIT = 5.6 * 3600   # GitHub stops a job at six hours
@@ -268,11 +320,22 @@ def main():
     sent, t0, quiet_since, gone = {}, time.time(), None, {}
     kicks, kicked_at, said_at = {}, 0, {}
     posted_at, pend, boxes = 0, {}, {}
+    nba = nba_games()
     while time.time() - t0 < LIMIT:
         moved, on, seen = {}, False, set()
         for lg, lid in LEAGUES.items():
             d = ask(None, None, "/sportscontent/dkusmd/v1/leagues/%d" % lid) or {}
             for e in d.get("events") or []:
+                # the NBA: the score, the clock and the quarters, nothing more
+                if lg == "nba":
+                    gid, st = nba_state(nba, e)
+                    if gid:
+                        on = True
+                        seen.add(gid)
+                        if sent.get(gid) != st or time.time() - said_at.get(gid, 0) > 30:
+                            moved[gid] = st
+                            said_at[gid] = time.time()
+                    continue
                 gid, st = state_of(board, e)
                 if not gid:
                     continue
@@ -344,7 +407,7 @@ def main():
                 sent.update(moved)
             except Exception as ex:
                 print("post failed:", ex)
-        if on or due_soon(board):
+        if on or due_soon(board) or nba_due(nba):
             quiet_since = None
         else:
             quiet_since = quiet_since or time.time()

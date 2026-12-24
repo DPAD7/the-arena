@@ -675,13 +675,38 @@
     return { id: String(e.id), kick: kick, away: side("away"), home: side("home"),
              state: st.state || "pre", detail: st.shortDetail || "", net: nat && nat.names ? nat.names[0] : "" };
   }
+  /* DraftKings' score and clock over ESPN's, while its reader has sent one in
+     the last minute and a half: the football cards' rule (dkPatch), on the
+     row every NBA card and the tracker read. ESPN keeps the box score and
+     the final word (Jose, Dec 23, 2026: "the DK clock") */
+  function nbaDkOf(id) {
+    var dk = (window.DKLIVE || {})[String(id)];
+    return dk && dk.sc && Date.now() - dk.at < (dk.final ? 30 * 60000 : 90000) ? dk : null;
+  }
+  function nbaDk(r) {
+    var dk = r && r.state !== "post" ? nbaDkOf(r.id) : null;
+    if (!dk) return r;
+    r.state = dk.final ? "post" : "in";
+    r.detail = dk.final ? "Final" : dk.clock === "Half" ? "Halftime" : (dk.clock || r.detail);
+    r.away.score = String(dk.sc[0]); r.home.score = String(dk.sc[1]);
+    return r;
+  }
+  /* the live line brought a game's state: its row and its card take it now */
+  window._nbaDkIn = function (ids) {
+    var hit = false;
+    Object.keys(NBA.rows).forEach(function (y) {
+      (NBA.rows[y] || []).forEach(function (r) { if (ids.indexOf(String(r.id)) >= 0 && nbaDkOf(r.id)) { nbaDk(r); hit = true; } });
+    });
+    if (hit && (sport === "nba" || sport === "all")) nbaPaint();
+    return hit;
+  };
   function nbaLoad(ymd, done) {
     if (!ymd || NBA.ask[ymd]) return;
     NBA.ask[ymd] = 1;
     fetch(NBAURL + ymd, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       NBA.ask[ymd] = 0;
       if (!j) return;
-      NBA.rows[ymd] = (j.events || []).map(nbaRow);
+      NBA.rows[ymd] = (j.events || []).map(nbaRow).map(nbaDk);
       /* a game over, or one DraftKings took down at the tip: the price the
          sweep kept, shown as a closing line (no selection id) */
       NBA.rows[ymd].forEach(function (r) {

@@ -375,7 +375,10 @@ export class Clock {
     } catch (e) {}
     /* football on or about to be, and DraftKings' reader not heard from:
        start it, at most once in five minutes */
-    const footy = sched.some(r => r[0] === "game" && Date.parse(r[2]) <= now + 10 * MIN && now - Date.parse(r[2]) < 4.5 * 60 * MIN);
+    /* and an NBA tip the same: its score, clock and quarters come from the
+       same reader (Jose, Dec 23, 2026: "the DK clock") */
+    const footy = sched.some(r => (r[0] === "game" && Date.parse(r[2]) <= now + 10 * MIN && now - Date.parse(r[2]) < 4.5 * 60 * MIN) ||
+      (r[0] === "tip" && Date.parse(r[2]) <= now + 10 * MIN && now - Date.parse(r[2]) < 3.5 * 60 * MIN));
     if (footy) {
       const beat = (await this.ctx.storage.get("dkbeat")) || 0, woke = (await this.ctx.storage.get("dkwoke")) || 0;
       if (now - beat > 90000 && now - woke > 5 * MIN) {

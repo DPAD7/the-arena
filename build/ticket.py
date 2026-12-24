@@ -881,6 +881,13 @@ def main():
     print("ticket: %d games (%s), %d graded now" % (len(out), ", ".join("%s %d" % (s, sum(1 for e in out.values() if e["sp"] == s)) for s in ("nfl", "cfb", "nba", "ufc")), graded))
     if not DRY:
         json.dump(out, open(OUT, "w"), separators=(",", ":"), sort_keys=True)
+        # the tracker's live percent reads each man's pregame shape from a
+        # file of its own, a few kilobytes (build/live_pct.py)
+        try:
+            import live_pct
+            live_pct.write(out)
+        except Exception as ex:
+            print("livepct failed:", ex)
 
 
 if __name__ == "__main__":

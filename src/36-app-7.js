@@ -55,6 +55,8 @@
       (j.changed || []).forEach(function (id) {
         document.querySelectorAll('.gcard[data-espn="' + id + '"]').forEach(function (c) { reads.push(refresh(c)); });
       });
+      /* an NBA game's: its card's clock and score, and the tracker's rows */
+      if (j.dk && window._nbaDkIn && window._nbaDkIn(Object.keys(j.dk)) && window._btkSync) window._btkSync();
       /* on the readings themselves, not 1.2 and 1.4 seconds on (Oct 12, 2026) */
       if ((j.changed || []).length) {
         Promise.all(reads).then(function () { sinkDone(); placedState(); });
@@ -2974,7 +2976,22 @@
       Object.keys(NBA.rows || {}).forEach(function (y) { (NBA.rows[y] || []).forEach(function (x) { if (String(x.id) === String(gid)) r = x; }); });
       return r;
     }
+    /* DraftKings' score, clock and quarters over ESPN's while its reader is
+       sending (the cards' own rule, nbaDkOf); ESPN keeps the box score, the
+       plays and the final word */
     function nbNow(gid, v) {
+      var T = nbBase(gid, v), dk = T.state !== "post" ? nbaDkOf(gid) : null;
+      if (!dk) return T;
+      var o = Object.assign({}, T), m = /^(\d+:\d\d) - (\w+)/.exec(dk.clock || "");
+      o.state = dk.final ? "post" : "in";
+      o.sc = [String(dk.sc[0]), String(dk.sc[1])];
+      if (dk.final) o.detail = "Final";
+      else if (m) { o.clock = m[1]; o.per = { "1st": 1, "2nd": 2, "3rd": 3, "4th": 4, "OT": 5 }[m[2]] || T.per; o.detail = dk.clock; }
+      else if (dk.clock === "Half") { o.clock = "0:00"; o.per = 2; o.detail = "Halftime"; }
+      if (dk.qs && dk.qs.length) o.ls = dk.qs;
+      return o;
+    }
+    function nbBase(gid, v) {
       var t = TB[gid];
       if (t && t.state) return t;
       var r = nbRowOf(gid), G = nbG(gid) || {}, A = G.away || {}, H = G.home || {}, x = (v && v.lg) || {};
@@ -2989,7 +3006,7 @@
     function nbRead(gid, v) {
       var t = TB[gid] || (TB[gid] = { at: 0 });
       if (t.busy || t.done || Date.now() - t.at < 20000) return;
-      var now = nbNow(gid, v);
+      var now = nbBase(gid, v);
       /* not near the tip yet: nothing to read */
       if (now.state === "pre" && now.kick && Date.parse(now.kick) > Date.now() + 5 * 60000) return;
       t.busy = true; t.at = Date.now();
@@ -3024,11 +3041,24 @@
             var P = pl.participants || [], n = (pl.period || {}).number || 0, tx = String(pl.text || "");
             var a0 = String(((P[0] || {}).athlete || {}).id || ""), a1 = String(((P[1] || {}).athlete || {}).id || "");
             if (!n || !a0) return;
-            if (/three point/i.test(tx)) { var r = at(a0, n); r.a += 1; if (pl.scoringPlay) r.m += 1; }
+            /* a made three is the basket worth three -- ESPN writes some
+               of them with no "three point" in the words (a step back) */
+            var made3 = !!pl.scoringPlay && +pl.scoreValue === 3 && !/free throw/i.test(tx);
+            if (made3 || /three point/i.test(tx)) { var r = at(a0, n); r.a += 1; if (made3) r.m += 1; }
             if (pl.scoringPlay) at(a0, n).pts += +pl.scoreValue || 0;
             if (/rebound/i.test(tx)) at(a0, n).reb += 1;
             if (pl.scoringPlay && a1 && /assists\)/i.test(tx)) at(a1, n).ast += 1;
           });
+          /* each quarter's score, away first, and ESPN's chance for the
+             home side */
+          var ls = [];
+          (comp.competitors || []).forEach(function (c) {
+            (c.linescores || []).forEach(function (x, n) {
+              (ls[n] = ls[n] || [0, 0])[c.homeAway === "home" ? 1 : 0] = parseInt(x.displayValue != null ? x.displayValue : x.value, 10) || 0;
+            });
+          });
+          var wp = j.winprobability || [], hp = wp.length ? +wp[wp.length - 1].homeWinPercentage : NaN;
+          t.ls = ls; t.wp = isNaN(hp) ? null : hp;
           t.clock = String((comp.status || {}).displayClock || "");
           t.state = st.state || "pre"; t.detail = st.shortDetail || ""; t.per = +(comp.status || {}).period || 0;
           t.kick = comp.date || ""; t.sc = sc; t.ab = ab; t.logo = logo; t.name = name; t.box = box; t.q = q;
@@ -3051,23 +3081,84 @@
        and as far into the one being played as its clock has run; each
        quarter's own count over its stretch, none over one not yet played;
        a fifth stretch only for a game that went to overtime */
-    function quarters(T, fin, pid, say) {
-      if (!T.q) return "";
-      var qq = T.q[String(pid)] || {}, per = T.per || 0, none = { m: 0, a: 0, pts: 0, reb: 0, ast: 0 };
-      var cs = String(T.clock || "").split(":"), left = cs.length > 1 ? (+cs[0] || 0) * 60 + (parseFloat(cs[1]) || 0) : parseFloat(cs[0]) || 0;
-      var ran = function (len) { return Math.max(0, Math.min(100, Math.round(100 * (len - left) / len))); };
-      var seg = function (lab, r, fill, played) {
-        return '<span><u style="width:' + fill + '%"></u><b>' + (played ? h(say(r)) : "") + "</b><small>" + lab + "</small></span>";
+    function secsOf(clock) {
+      var cs = String(clock || "").split(":");
+      return cs.length > 1 ? (+cs[0] || 0) * 60 + (parseFloat(cs[1]) || 0) : parseFloat(cs[0]) || 0;
+    }
+    /* say(n): what quarter n reads; n is 5 for the whole of overtime.
+       len and otLen: a quarter's and an overtime's seconds */
+    function qline(per, clock, fin, len, otLen, say) {
+      var left = secsOf(clock);
+      var ran = function (L) { return Math.max(0, Math.min(100, Math.round(100 * (L - left) / L))); };
+      var seg = function (lab, n, fill, played) {
+        return '<span><u style="width:' + fill + '%"></u><b>' + (played ? h(say(n)) : "") + "</b><small>" + lab + "</small></span>";
       };
       var out = [1, 2, 3, 4].map(function (n) {
-        return seg("Q" + n, qq[n] || none, fin || n < per ? 100 : n === per ? ran(720) : 0, fin || n <= per);
+        return seg("Q" + n, n, fin || n < per ? 100 : n === per ? ran(len) : 0, fin || n <= per);
       });
-      if (per > 4) {
-        var ot = { m: 0, a: 0, pts: 0, reb: 0, ast: 0 };
-        Object.keys(qq).forEach(function (n) { if (+n > 4) Object.keys(ot).forEach(function (k) { ot[k] += qq[n][k]; }); });
-        out.push(seg("OT", ot, fin ? 100 : ran(300), true));
-      }
+      if (per > 4) out.push(seg("OT", 5, fin ? 100 : ran(otLen), true));
       return '<div class="btkql">' + out.join("") + "</div>";
+    }
+    function quarters(T, fin, pid, say) {
+      if (!T.q) return "";
+      var qq = T.q[String(pid)] || {}, none = { m: 0, a: 0, pts: 0, reb: 0, ast: 0 };
+      return qline(T.per || 0, T.clock, fin, 720, 300, function (n) {
+        if (n < 5) return say(qq[n] || none);
+        var ot = { m: 0, a: 0, pts: 0, reb: 0, ast: 0 };
+        Object.keys(qq).forEach(function (k) { if (+k > 4) Object.keys(ot).forEach(function (x) { ot[x] += qq[k][x]; }); });
+        return say(ot);
+      });
+    }
+    /* each quarter's score, his club first; ls: [[away, home], ...] */
+    function scoreLine(ls, me, per, clock, fin, len, otLen) {
+      if (!ls || !ls.length) return "";
+      return qline(per || 0, clock, fin, len, otLen, function (n) {
+        var a = 0, b = 0;
+        ls.forEach(function (x, i) { if (x && (n < 5 ? i === n - 1 : i > 3)) { a += +x[me] || 0; b += +x[1 - me] || 0; } });
+        return a + "-" + b;
+      });
+    }
+    /* ---- the chance an open leg still lands ----
+       A moneyline's is ESPN's own. A count's is ours: each man's pregame
+       shape for the stat (site/livepct.json, build/live_pct.py), the share
+       of the game left, and what he still needs. Threes, rebounds and
+       assists are counts (Poisson); points and the sums are wider (a
+       normal). What is left is trimmed as the game runs down -- late
+       minutes are worth less than early ones. Read only while the sheet
+       is up. */
+    var LP = { at: 0, d: null, ask: false };
+    function lpLoad() {
+      if (LP.ask || Date.now() - LP.at < 300000) return;
+      LP.ask = true;
+      fetch("livepct.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { LP.ask = false; LP.at = Date.now(); if (j) { LP.d = j; draw(); } })
+        .catch(function () { LP.ask = false; });
+    }
+    var LPK = { tpm: ["P", 1, 0], ast: ["P", 0.75, 0.3], reb: ["P", 0.7, 0.3], pts: ["N", 0.65, 0.5],
+                pr: ["N", 0.75, 0.3], pa: ["N", 0.75, 0.3], pra: ["N", 0.75, 0.3] };
+    function leftOf(T) {
+      if (T.state === "pre") return 1;
+      if (T.state === "post") return 0;
+      if (/half/i.test(T.detail || "")) return 0.5;
+      var per = T.per || 1, secs = secsOf(T.clock);
+      return per <= 4 ? ((4 - per) * 720 + Math.min(720, secs)) / 2880 : Math.min(300, secs) / 2880;
+    }
+    function phi(z) {
+      var x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
+      var erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+      return 0.5 * (1 + (z < 0 ? -erf : erf));
+    }
+    function propPct(T, v, have) {
+      var par = (((LP.d || {})[v.g] || {})[String(v.p.id)] || {})[v.k], K = LPK[v.k], need = v.n - have;
+      if (par == null || !K || need <= 0) return null;
+      var f = leftOf(T), c = f >= 1 ? 1 : Math.min(1, K[1] + K[2] * f), p;
+      if (f <= 0) return null;
+      if (K[0] === "P") {
+        var lam = par * f * c, term = Math.exp(-lam), sum = 0;
+        for (var i = 0; i < need; i++) { sum += term; term *= lam / (i + 1); }
+        p = 1 - sum;
+      } else p = 1 - phi((need - 0.5 - par[0] * f * c) / (par[1] * Math.sqrt(f)));
+      return Math.max(1, Math.min(99, Math.round(p * 100)));
     }
     /* two scores as one bar, the gap in the square */
     function share(me, him) {
@@ -3089,7 +3180,15 @@
       if (v.k === "ml") {
         var me = v.s, d = (+T.sc[me] || 0) - (+T.sc[1 - me] || 0);
         o.big = "ML"; o.nm = club(T.name[me] || T.ab[me]); o.img = img(T.logo[me]); o.logo = true;
-        if (!pre) { o.bar = share(T.sc[me], T.sc[1 - me]); if (fin && d) o.state = d > 0 ? "hit" : "lost"; }
+        if (!pre) {
+          /* the lead on the bar, the score at its end with his club first,
+             ESPN's chance under it, and each quarter's score */
+          o.bar = share(T.sc[me], T.sc[1 - me]);
+          o.cnt = (+T.sc[me] || 0) + "-" + (+T.sc[1 - me] || 0);
+          if (T.wp != null) o.pct = Math.max(1, Math.min(99, Math.round(100 * (me === 1 ? T.wp : 1 - T.wp))));
+          o.mid = scoreLine(T.ls, me, T.per, T.clock, fin, 720, 300);
+          if (fin && d) o.state = d > 0 ? "hit" : "lost";
+        }
         return o;
       }
       var p = v.p, b = T.box[String(p.id)] || {};
@@ -3109,12 +3208,13 @@
         return o;
       }
       o.big = v.n + "+ " + (STATW[v.k] || v.k.toUpperCase());
-      if (pre) return o;
+      if (pre) { o.pct = propPct(T, v, 0); return o; }
       var have = v.k === "pra" ? (+b.pts || 0) + (+b.reb || 0) + (+b.ast || 0) : v.k === "pr" ? (+b.pts || 0) + (+b.reb || 0)
                : v.k === "pa" ? (+b.pts || 0) + (+b.ast || 0) : +b[v.k] || 0;
       if (have >= v.n) o.state = "hit"; else if (fin) o.state = "lost";
       o.bar = bar(have, v.n);
       o.cnt = String(have);
+      o.pct = propPct(T, v, have);
       if (v.k === "tpm" && !isNaN(parseInt(b.tpa, 10))) o.cnt = have + "/" + parseInt(b.tpa, 10);
       o.mid = quarters(T, fin, p.id, function (r) {
         return v.k === "tpm" ? r.m + "/" + r.a : v.k === "pra" ? r.pts + r.reb + r.ast : v.k === "pr" ? r.pts + r.reb : v.k === "pa" ? r.pts + r.ast : r[v.k];
@@ -3147,7 +3247,13 @@
       o.game = line([g[3], g[4]], sc, pre, pre ? hm(g[2]) : fin ? "Final" : /half/i.test(r.detail || "") ? "Half" : String(r.detail || "").replace(" - ", " "));
       if (v.k === "ml") {
         o.big = "ML"; o.nm = ["", String(g[3 + v.s] || "")]; o.img = img(pic(g[3 + v.s])); o.logo = true;
-        if (!pre) o.bar = share(sc[v.s], sc[1 - v.s]);
+        if (!pre) {
+          o.bar = share(sc[v.s], sc[1 - v.s]); o.cnt = (+sc[v.s] || 0) + "-" + (+sc[1 - v.s] || 0);
+          var fl = r.ls && r.ls.away ? r.ls.away.map(function (x, i) { return [x, (r.ls.home || [])[i] || 0]; }) : null;
+          o.mid = scoreLine(fl, v.s, +r.period || 0, /half/i.test(r.detail || "") ? "0:00" : r.clock, fin, 900, 600);
+        }
+        /* ESPN's chance, and before kickoff its projection */
+        if (r && r.wp != null && (pre || trkFresh(r))) o.pct = Math.max(1, Math.min(99, Math.round(100 * (v.s === 1 ? r.wp : 1 - r.wp))));
       } else if (v.k === "h2h") {
         var me = v.s === 0 ? [g[5], g[6]] : [g[7], g[8]], him = v.s === 0 ? [g[7], g[8]] : [g[5], g[6]];
         var ym = r && r.qb[String(me[1])] ? +r.qb[String(me[1])].yd || 0 : 0, yh = r && r.qb[String(him[1])] ? +r.qb[String(him[1])].yd || 0 : 0;
@@ -3203,11 +3309,15 @@
       var big = String(o.big || ""), cut = big.indexOf(" "), a = cut < 0 ? big : big.slice(0, cut), b = cut < 0 ? "" : big.slice(cut + 1);
       if (b.charAt(0) === "/") { a = ""; b = big; }
       var od = shortOdds(lg.odds || ""), nm = o.nm || ["", ""];
+      /* at the bar's end: the count, and under it the chance the leg still
+         lands -- on an open leg only, never one that has hit or lost */
+      var cnt = o.cnt && /\D/.test(o.cnt) ? h(o.cnt) : "", pct = o.pct != null && o.state !== "hit" && o.state !== "lost" ? o.pct + "%" : "";
+      var end = cnt || pct ? '<span class="btkend"><span class="btkcnt">' + cnt + "</span>" + (pct ? '<b class="btkpct">' + pct + "</b>" : "") + "</span>" : "";
       return '<div class="btkleg btk--' + o.state + '"><div class="btkleft"><div class="btkface' + (o.logo ? " btkface--logo" : "") + '">' + (o.img || "<img alt=\"\" style=\"visibility:hidden\">") + (o.state === "hit" ? CHK : "") + "</div>" +
         (a ? '<b class="btkbig' + (a.replace(/&[a-z]+;/g, "x").length > 4 ? " btkbig--long" : "") + '">' + a + "</b>" : "") + (b ? '<small class="btkstat">' + b + "</small>" : "") +
         (od ? '<span class="btkod">' + h(od) + "</span>" : "") + "</div>" +
         '<div class="btkbody"><div class="btkband"><div class="btknm">' + (nm[0] ? "<span>" + h(nm[0]) + "</span>" : "") + (nm[1] ? "<b>" + h(nm[1]) + "</b>" : "") + "</div>" +
-        (o.side ? o.side : !o.bar ? "" : '<div class="btkbr">' + o.bar + (o.cnt && /\D/.test(o.cnt) ? '<span class="btkcnt">' + h(o.cnt) + "</span>" : "") + "</div>") + "</div>" +
+        (o.side ? o.side : !o.bar && !end ? "" : '<div class="btkbr">' + (o.bar || '<i class="btkgap"></i>') + end + "</div>") + "</div>" +
         o.mid + (o.game ? '<div class="btkgame"><span class="btkdot"></span>' + o.game + "</div>" : "") + "</div></div>";
     }
     /* a name wider than its seat shrinks to fit: never a third line, never cut */
@@ -3255,6 +3365,7 @@
        summary here, the rest by the wallet's own reader (trkPull) */
     function beat() {
       if (!dlg || !dlg.open || document.visibilityState !== "visible") return;
+      lpLoad();
       btkOpenBets().forEach(function (bet) {
         (bet.legs || []).forEach(function (lg) { var v = nbLeg(lg); if (v) nbRead(v.g, v); });
       });

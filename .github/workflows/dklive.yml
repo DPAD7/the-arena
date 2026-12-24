@@ -29,6 +29,7 @@ jobs:
             src
             site/prices.json
             site/wire.json
+            site/nba_cards.json
           sparse-checkout-cone-mode: false
 
       - uses: actions/setup-python@v5
