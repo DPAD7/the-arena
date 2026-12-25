@@ -1,5 +1,5 @@
 {
-"at": "2026-12-25T01:08Z",
+"at": "2026-12-25T01:15Z",
 "games": [
 "401909097",
 "401909098",
@@ -8,78 +8,6 @@
 "401909101"
 ],
 "log": [
-[
-"2026-12-22T14:08Z",
-"4432194",
-null,
-"out",
-"score",
-"Right Hip"
-],
-[
-"2026-12-22T14:08Z",
-"4395723",
-null,
-"out",
-"espn",
-"Right Hamstring Strain"
-],
-[
-"2026-12-22T14:08Z",
-"4873201",
-null,
-"out",
-"score",
-"Left Toe"
-],
-[
-"2026-12-22T14:08Z",
-"4592829",
-null,
-"out",
-"score",
-"Foot Fracture"
-],
-[
-"2026-12-22T14:08Z",
-"5101845",
-null,
-"out",
-"score",
-"Right Knee Surgery"
-],
-[
-"2026-12-22T14:08Z",
-"4065733",
-null,
-"out",
-"espn",
-"Right Hamstring Strain"
-],
-[
-"2026-12-22T14:08Z",
-"4578893",
-null,
-"out",
-"score",
-"Left Ankle"
-],
-[
-"2026-12-22T14:08Z",
-"3914044",
-null,
-"out",
-"score",
-"Right Calf"
-],
-[
-"2026-12-22T14:08Z",
-"4576087",
-null,
-"out",
-"score",
-"Back Soreness"
-],
 [
 "2026-12-22T14:08Z",
 "4432848",
@@ -3279,6 +3207,38 @@ null,
 "questionable",
 "nba",
 "Injury/Illness - Right Foot / Heel Injury Management"
+],
+[
+"2026-12-25T01:15Z",
+"4432171",
+"out",
+"available",
+"nba",
+""
+],
+[
+"2026-12-25T01:15Z",
+"5060631",
+null,
+"available",
+"nba",
+"Injury/Illness - Face Mask"
+],
+[
+"2026-12-25T01:15Z",
+"3945274",
+"questionable",
+"out",
+"nba",
+"Injury/Illness - Right Quadriceps Contusion"
+],
+[
+"2026-12-25T01:15Z",
+"4397014",
+null,
+"available",
+"nba",
+"Injury/Illness - Right Finger Splint"
 ]
 ],
 "men": {
@@ -3417,17 +3377,19 @@ null,
 "3945274": {
 "all": {
 "espn": "questionable",
+"nba": "out",
 "score": "questionable"
 },
 "club": "LAL",
 "grp": "soft",
 "said": {
 "espn": "Right Quadriceps Bruise",
+"nba": "Injury/Illness - Right Quadriceps Contusion",
 "score": "Right Quadriceps Bruise"
 },
-"src": "score",
-"st": "questionable",
-"why": "Right Quadriceps Bruise"
+"src": "nba",
+"st": "out",
+"why": "Injury/Illness - Right Quadriceps Contusion"
 },
 "3975": {
 "all": {
@@ -3494,12 +3456,12 @@ null,
 "said": {
 "dk": "Knee",
 "espn": "Left Knee Soreness",
-"nba": "Injury/Illness - Left Knee Injury Management",
+"nba": "Injury/Illness - Left Knee Injury",
 "score": "Left Knee Soreness"
 },
 "src": "nba",
 "st": "out",
-"why": "Injury/Illness - Left Knee Injury Management"
+"why": "Injury/Illness - Left Knee Injury"
 },
 "4395723": {
 "all": {
@@ -3519,6 +3481,19 @@ null,
 "src": "nba",
 "st": "out",
 "why": "Injury/Illness - Right Hamstring Strain"
+},
+"4397014": {
+"all": {
+"nba": "available"
+},
+"club": "LAL",
+"grp": "other",
+"said": {
+"nba": "Injury/Illness - Right Finger Splint"
+},
+"src": "nba",
+"st": "available",
+"why": "Injury/Illness - Right Finger Splint"
 },
 "4431823": {
 "all": {
@@ -3543,7 +3518,6 @@ null,
 "all": {
 "dk": "out",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "GS",
@@ -3551,12 +3525,11 @@ null,
 "said": {
 "dk": "Knee",
 "espn": "Left Knee Surgery",
-"nba": "Injury/Illness - Left Patellar Tendon Repair / Surgery",
 "score": "Left Knee Surgery"
 },
 "src": "nba",
-"st": "out",
-"why": "Injury/Illness - Left Patellar Tendon Repair / Surgery"
+"st": "available",
+"why": ""
 },
 "4432823": {
 "all": {
@@ -3793,6 +3766,19 @@ null,
 "st": "out",
 "why": "Injury/Illness - Left Knee/ Torn ACL- MCL"
 },
+"5060631": {
+"all": {
+"nba": "available"
+},
+"club": "LAL",
+"grp": "other",
+"said": {
+"nba": "Injury/Illness - Face Mask"
+},
+"src": "nba",
+"st": "available",
+"why": "Injury/Illness - Face Mask"
+},
 "5061603": {
 "all": {
 "dk": "out",
@@ -3937,7 +3923,7 @@ null,
 "n": {
 "dk": 23,
 "espn": 114,
-"nba": 33,
+"nba": 35,
 "score": 32,
 "start": 0
 },
@@ -4991,10 +4977,6 @@ null,
 3,
 32
 ],
-"Over 1.5 3-Pointers": [
-24,
-32
-],
 "Over 15.5 Points": [
 20,
 32
@@ -5009,6 +4991,10 @@ null,
 ],
 "To Record A Triple Double": [
 0,
+32
+],
+"Under 2.5 3-Pointers": [
+17,
 32
 ],
 "Under 5.5 Rebounds": [
@@ -5119,16 +5105,16 @@ null,
 ]
 },
 "5174983": {
-"Over 1.5 Assists": [
-16,
-25
-],
 "To Record A Double Double": [
 7,
 25
 ],
 "Under 13.5 Points": [
 17,
+25
+],
+"Under 2.5 Assists": [
+18,
 25
 ],
 "Under 24.5 Points, Rebounds & Assists": [
@@ -5191,8 +5177,8 @@ null,
 15,
 30
 ],
-"Under 8.5 Points": [
-16,
+"Under 7.5 Points": [
+15,
 30
 ]
 },
@@ -5271,10 +5257,11 @@ null,
 ]
 }
 },
-"report": "2026-12-24_08_00PM",
-"sig": "c5ccc72a23592eb34cab30db86569fa285e51f2b",
+"report": "2026-12-24_08_15PM",
+"sig": "8ddf1e6944d279e0e51d003426e6f717cd8309ce",
 "start": {},
 "untied": [
-"Kristaps Porzingis|DEN"
+"Kristaps Porzingis|DEN",
+"Moses Moody|DEN"
 ]
 }
