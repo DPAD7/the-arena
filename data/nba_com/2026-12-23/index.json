@@ -2606,6 +2606,151 @@
      "bytes": 0
     }
    ]
+  },
+  {
+   "at": "2026-12-25T02:09Z",
+   "from": "github",
+   "said": {
+    "DET@ATL": "kept",
+    "CHA@ORL": "kept",
+    "CLE@WAS": "kept",
+    "POR@BOS": "kept",
+    "SAS@BKN": "kept",
+    "CHI@MIA": "kept",
+    "UTA@NYK": "kept",
+    "HOU@PHI": "kept",
+    "TOR@MEM": "kept",
+    "MIN@MIL": "partial (empty: traditional, advanced, misc, scoring, usage, fourfactors, tracking, hustle, defense, matchups)",
+    "OKC@NOP": "kept",
+    "IND@PHX": "kept",
+    "DEN@LAL": "partial (empty: tracking, defense, matchups)",
+    "DAL@SAC": "kept",
+    "GSW@LAC": "kept",
+    "men": "30 of 30 rosters",
+    "stats": "stats.nba.com did not answer"
+   },
+   "reads": [
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 7773739
+    },
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 7773739
+    },
+    {
+     "what": "MIN@MIL traditional box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 853562
+    },
+    {
+     "what": "MIN@MIL advanced box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 853556
+    },
+    {
+     "what": "MIN@MIL misc box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 853548
+    },
+    {
+     "what": "MIN@MIL scoring box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 853554
+    },
+    {
+     "what": "MIN@MIL usage box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 853550
+    },
+    {
+     "what": "MIN@MIL fourfactors box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 853562
+    },
+    {
+     "what": "MIN@MIL tracking box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 853556
+    },
+    {
+     "what": "MIN@MIL hustle box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 853552
+    },
+    {
+     "what": "MIN@MIL defense box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 853554
+    },
+    {
+     "what": "MIN@MIL matchups box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 853556
+    },
+    {
+     "what": "DEN@LAL tracking box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 667286
+    },
+    {
+     "what": "DEN@LAL tracking box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 667286
+    },
+    {
+     "what": "DEN@LAL tracking box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 667286
+    },
+    {
+     "what": "DEN@LAL defense box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 672519
+    },
+    {
+     "what": "DEN@LAL defense box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 672519
+    },
+    {
+     "what": "DEN@LAL defense box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 672519
+    },
+    {
+     "what": "DEN@LAL matchups box",
+     "status": 200,
+     "secs": 4.9,
+     "bytes": 341423
+    },
+    {
+     "what": "stats ptstats Drives Player",
+     "status": 0,
+     "secs": 8.0,
+     "bytes": 0
+    }
+   ]
   }
  ]
 }
