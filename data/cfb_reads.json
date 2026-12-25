@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T19:03:19Z",
+ "at": "2026-12-25T19:23:32Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -493,7 +493,7 @@
     "pick": "Carlos Del Rio-Wilson",
     "pick_id": "4432691",
     "team": "MRSH",
-    "p": 0.528369,
+    "p": 0.528365,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -551,7 +551,7 @@
     "pick": "Alonza Barnett III",
     "pick_id": "4911929",
     "team": "UCF",
-    "p": 0.572639,
+    "p": 0.572635,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1228,16 +1228,16 @@
    "kick": "2027-01-01T00:30Z",
    "ml": {
     "pick": "MIZ",
-    "p": 0.61248,
+    "p": 0.618312,
     "call": null,
     "why": [
      "Rushing yards allowed per game: MIZ 116, BAY 152",
      "Average margin: MIZ +3.2, BAY +4.3",
      "Last 3 games, average margin: MIZ -5.3, BAY -11.3",
-     "Points per game: MIZ 27.1, BAY 26.1"
+     "BAY is starting a backup QB"
     ],
     "qbs": [
-     "DJ Lagway",
+     "Nate Bennett",
      "Austin Simmons"
     ]
    },
@@ -1245,13 +1245,13 @@
     "pick": "Austin Simmons",
     "pick_id": "5141684",
     "team": "MIZ",
-    "p": 0.551239,
+    "p": 0.534033,
     "call": null,
     "has_line": true,
     "qbs": [
      [
-      "5079555",
-      "DJ Lagway"
+      "5145459",
+      "Nate Bennett"
      ],
      [
       "5141684",
@@ -1269,12 +1269,12 @@
      "take2": false,
      "has_line": true
     },
-    "5079555": {
-     "name": "DJ Lagway",
+    "5145459": {
+     "name": "Nate Bennett",
      "team": "BAY",
-     "p1": 0.749414,
+     "p1": 0.654671,
      "take1": false,
-     "p2": 0.442656,
+     "p2": 0.354426,
      "take2": false,
      "has_line": true
     }
