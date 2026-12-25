@@ -1,5 +1,5 @@
 {
-"at": "2026-12-25T23:04Z",
+"at": "2026-12-25T23:18Z",
 "games": [
 "401909100",
 "401909101",
@@ -13,46 +13,6 @@
 "401910194"
 ],
 "log": [
-[
-"2026-12-22T23:03Z",
-"3133628",
-"out",
-"available",
-"nba",
-""
-],
-[
-"2026-12-22T23:03Z",
-"3134907",
-"questionable",
-null,
-"off the report",
-""
-],
-[
-"2026-12-22T23:03Z",
-"4397688",
-"available",
-null,
-"off the report",
-""
-],
-[
-"2026-12-22T23:03Z",
-"5101761",
-"available",
-null,
-"off the report",
-""
-],
-[
-"2026-12-22T23:15Z",
-"4596528",
-"questionable",
-"available",
-"nba",
-""
-],
 [
 "2026-12-22T23:15Z",
 "4432823",
@@ -3252,6 +3212,14 @@ null,
 "available",
 "nba",
 "Injury/Illness - Right Thumb Splint"
+],
+[
+"2026-12-25T23:18Z",
+"3934673",
+"questionable",
+"available",
+"nba",
+"Injury/Illness - Right Achilles Tendon Repair / Surgery"
 ]
 ],
 "men": {
@@ -3356,23 +3324,25 @@ null,
 "3155526": {
 "all": {
 "espn": "out",
+"nba": "out",
 "score": "out"
 },
 "club": "PHX",
 "grp": "knee",
 "said": {
 "espn": "Left Knee Strain",
+"nba": "Injury/Illness - Left Knee Tendon Strain",
 "score": "Left Knee Strain"
 },
-"src": "espn",
+"src": "nba",
 "st": "out",
-"why": "Left Knee Strain"
+"why": "Injury/Illness - Left Knee Tendon Strain"
 },
 "3934673": {
 "all": {
 "dk": "questionable",
 "espn": "out",
-"nba": "questionable",
+"nba": "available",
 "score": "questionable"
 },
 "club": "MIN",
@@ -3384,7 +3354,7 @@ null,
 "score": "Right Achilles Surgery"
 },
 "src": "nba",
-"st": "questionable",
+"st": "available",
 "why": "Injury/Illness - Right Achilles Tendon Repair / Surgery"
 },
 "3975": {
@@ -3511,17 +3481,19 @@ null,
 "4278585": {
 "all": {
 "espn": "out",
+"nba": "questionable",
 "score": "questionable"
 },
 "club": "PHX",
 "grp": "ankle",
 "said": {
 "espn": "Right Ankle Sprain",
+"nba": "Injury/Illness - Right Ankle Sprain",
 "score": "Right Ankle Sprain"
 },
-"src": "score",
+"src": "nba",
 "st": "questionable",
-"why": "Right Ankle Sprain"
+"why": "Injury/Illness - Right Ankle Sprain"
 },
 "4278594": {
 "all": {
@@ -4267,17 +4239,19 @@ null,
 "4701232": {
 "all": {
 "espn": "out",
+"nba": "out",
 "score": "out"
 },
 "club": "PHX",
 "grp": "other",
 "said": {
 "espn": "Left Shoulder Surgery",
+"nba": "Injury/Illness - Left Shoulder Surgery",
 "score": "Left Shoulder Surgery"
 },
-"src": "score",
+"src": "nba",
 "st": "out",
-"why": "Left Shoulder Surgery"
+"why": "Injury/Illness - Left Shoulder Surgery"
 },
 "4703115": {
 "all": {
@@ -4447,17 +4421,19 @@ null,
 "5041953": {
 "all": {
 "espn": "out",
+"nba": "out",
 "score": "out"
 },
 "club": "PHX",
 "grp": "ankle",
 "said": {
 "espn": "Left Ankle",
+"nba": "Injury/Illness - Left Ankle Boney Edema",
 "score": "Left Ankle"
 },
-"src": "score",
+"src": "nba",
 "st": "out",
-"why": "Left Ankle"
+"why": "Injury/Illness - Left Ankle Boney Edema"
 },
 "5041955": {
 "all": {
@@ -4958,7 +4934,7 @@ null,
 "n": {
 "dk": 22,
 "espn": 113,
-"nba": 72,
+"nba": 76,
 "score": 87,
 "start": 20
 },
@@ -5668,8 +5644,8 @@ null,
 ]
 }
 },
-"report": "2026-12-25_06_00PM",
-"sig": "bb64633e3463f491c43ee865e5f6e1688630db0f",
+"report": "2026-12-25_06_15PM",
+"sig": "ab0c44308ed4c338dae7cb1eee13ee551fd1d68b",
 "start": {
 "2991350": "Expected",
 "3032976": "Expected",
