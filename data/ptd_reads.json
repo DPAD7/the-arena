@@ -1,31 +1,7 @@
 {
- "at": "2026-12-24",
+ "at": "2026-12-25",
  "note": "1+ passing TD model (research/nfl_ptd): trained 2016-21, no odds; blind: 80+ hit 84-86%, 75-79 hit 75%, under 75 hit 63-72%",
  "reads": {
-  "4432577": {
-   "p": 0.785,
-   "name": "C.J. Stroud"
-  },
-  "4685201": {
-   "p": 0.701,
-   "name": "Tanner McKee"
-  },
-  "4036378": {
-   "p": 0.804,
-   "name": "Jordan Love"
-  },
-  "4431611": {
-   "p": 0.841,
-   "name": "Caleb Williams"
-  },
-  "3918298": {
-   "p": 0.795,
-   "name": "Josh Allen"
-  },
-  "4426338": {
-   "p": 0.804,
-   "name": "Bo Nix"
-  },
   "12483": {
    "p": 0.794,
    "name": "Matthew Stafford"
@@ -129,6 +105,30 @@
   "3046779": {
    "p": 0.854,
    "name": "Jared Goff"
+  },
+  "4432577": {
+   "p": 0.785,
+   "name": "C.J. Stroud"
+  },
+  "4685201": {
+   "p": 0.701,
+   "name": "Tanner McKee"
+  },
+  "4036378": {
+   "p": 0.804,
+   "name": "Jordan Love"
+  },
+  "4431611": {
+   "p": 0.841,
+   "name": "Caleb Williams"
+  },
+  "3918298": {
+   "p": 0.795,
+   "name": "Josh Allen"
+  },
+  "4426338": {
+   "p": 0.804,
+   "name": "Bo Nix"
   }
  },
  "by_game": {
@@ -304,6 +304,16 @@
    "3915511": {
     "p": 0.869,
     "name": "Joe Burrow"
+   }
+  },
+  "401873160": {
+   "4426348": {
+    "p": 0.696,
+    "name": "Jayden Daniels"
+   },
+   "4360310": {
+    "p": 0.877,
+    "name": "Trevor Lawrence"
    }
   }
  }
