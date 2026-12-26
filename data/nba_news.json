@@ -1,5 +1,5 @@
 {
-"at": "2026-12-26T18:15Z",
+"at": "2026-12-26T18:37Z",
 "games": [
 "401910188",
 "401910189",
@@ -22,14 +22,6 @@
 "401910206"
 ],
 "log": [
-[
-"2026-12-23T18:05Z",
-"4997538",
-"questionable",
-"out",
-"nba",
-"Injury/Illness - Left Achilles Tendinitis"
-],
 [
 "2026-12-23T18:05Z",
 "4395628",
@@ -3229,6 +3221,22 @@ null,
 "out",
 "nba",
 "G League - Two-Way"
+],
+[
+"2026-12-26T18:37Z",
+"5095151",
+"probable",
+"available",
+"nba",
+""
+],
+[
+"2026-12-26T18:37Z",
+"4397449",
+null,
+"out",
+"nba",
+"G League - Two-Way"
 ]
 ],
 "men": {
@@ -3809,6 +3817,19 @@ null,
 "src": "nba",
 "st": "out",
 "why": "Injury/Illness - Left Calf Strain"
+},
+"4397449": {
+"all": {
+"nba": "out"
+},
+"club": "DET",
+"grp": "none",
+"said": {
+"nba": "G League - Two-Way"
+},
+"src": "nba",
+"st": "out",
+"why": "G League - Two-Way"
 },
 "4431684": {
 "all": {
@@ -4772,7 +4793,6 @@ null,
 "all": {
 "dk": "questionable",
 "espn": "out",
-"nba": "probable",
 "score": "questionable"
 },
 "club": "CHI",
@@ -4780,12 +4800,11 @@ null,
 "said": {
 "dk": "Hand",
 "espn": "Right Hand",
-"nba": "Injury/Illness - Right Metacarpal Fracture",
 "score": "Right Hand"
 },
 "src": "nba",
-"st": "probable",
-"why": "Injury/Illness - Right Metacarpal Fracture"
+"st": "available",
+"why": ""
 },
 "5101845": {
 "all": {
@@ -5454,14 +5473,18 @@ null,
 18,
 30
 ],
-"Under 38.5 Points, Rebounds & Assists": [
-22,
+"Under 37.5 Points, Rebounds & Assists": [
+20,
 30
 ]
 },
 "3138160": {
 "First Basket": [
 1,
+22
+],
+"Over 2.5 Assists": [
+13,
 22
 ],
 "To Record A Double Double": [
@@ -5474,10 +5497,6 @@ null,
 ],
 "Under 15.5 Points, Rebounds & Assists": [
 14,
-22
-],
-"Under 3.5 Assists": [
-13,
 22
 ],
 "Under 3.5 Rebounds": [
@@ -5558,8 +5577,8 @@ null,
 11,
 17
 ],
-"Under 23.5 Points, Rebounds & Assists": [
-12,
+"Under 22.5 Points, Rebounds & Assists": [
+10,
 17
 ],
 "Under 4.5 Rebounds": [
@@ -5594,6 +5613,10 @@ null,
 6,
 25
 ],
+"Over 1.5 Assists": [
+14,
+25
+],
 "Over 10.5 Rebounds": [
 14,
 25
@@ -5602,7 +5625,11 @@ null,
 13,
 25
 ],
-"Under 12.5 Points": [
+"Under 13.5 Points": [
+14,
+25
+],
+"Under 25.5 Points, Rebounds & Assists": [
 13,
 25
 ]
@@ -5690,7 +5717,7 @@ null,
 19,
 30
 ],
-"Over 25.5 Points, Rebounds & Assists": [
+"Over 24.5 Points, Rebounds & Assists": [
 16,
 30
 ],
@@ -6098,6 +6125,14 @@ null,
 17,
 27
 ],
+"Under 2.5 Assists": [
+17,
+27
+],
+"Under 21.5 Points, Rebounds & Assists": [
+17,
+27
+],
 "Under 3.5 Rebounds": [
 14,
 27
@@ -6162,8 +6197,8 @@ null,
 19,
 27
 ],
-"Under 3.5 Rebounds": [
-16,
+"Under 4.5 Rebounds": [
+20,
 27
 ]
 },
@@ -6232,8 +6267,8 @@ null,
 11,
 21
 ],
-"Under 25.5 Points, Rebounds & Assists": [
-12,
+"Under 24.5 Points, Rebounds & Assists": [
+11,
 21
 ]
 },
@@ -6278,10 +6313,6 @@ null,
 1,
 21
 ],
-"Over 1.5 3-Pointers": [
-11,
-21
-],
 "Over 4.5 Rebounds": [
 14,
 21
@@ -6294,11 +6325,15 @@ null,
 0,
 21
 ],
-"Under 16.5 Points": [
+"Under 17.5 Points": [
 15,
 21
 ],
-"Under 27.5 Points, Rebounds & Assists": [
+"Under 2.5 3-Pointers": [
+15,
+21
+],
+"Under 28.5 Points, Rebounds & Assists": [
 13,
 21
 ],
@@ -6382,8 +6417,8 @@ null,
 0,
 32
 ],
-"Under 15.5 Points": [
-21,
+"Under 16.5 Points": [
+23,
 32
 ],
 "Under 2.5 3-Pointers": [
@@ -6600,10 +6635,6 @@ null,
 1,
 29
 ],
-"Over 7.5 Rebounds": [
-18,
-29
-],
 "To Record A Double Double": [
 10,
 29
@@ -6621,6 +6652,10 @@ null,
 29
 ],
 "Under 5.5 Assists": [
+16,
+29
+],
+"Under 8.5 Rebounds": [
 16,
 29
 ]
@@ -6772,8 +6807,8 @@ null,
 19,
 28
 ],
-"Under 10.5 Points": [
-15,
+"Under 11.5 Points": [
+16,
 28
 ],
 "Under 26.5 Points, Rebounds & Assists": [
@@ -6798,8 +6833,8 @@ null,
 19,
 31
 ],
-"Over 20.5 Points, Rebounds & Assists": [
-18,
+"Over 21.5 Points, Rebounds & Assists": [
+17,
 31
 ],
 "Over 4.5 Rebounds": [
@@ -7302,8 +7337,8 @@ null,
 ]
 }
 },
-"report": "2026-12-26_01_15PM",
-"sig": "6d632d05e98c5cef8231bbf27e2d683962f5debb",
+"report": "2026-12-26_01_30PM",
+"sig": "e3c82c7d1884ba94cd0197153a8fc9f85352b029",
 "start": {
 "2595516": "Expected",
 "3064290": "Expected",
@@ -7387,6 +7422,7 @@ null,
 "6478": "Expected"
 },
 "untied": [
+"Caleb Wilson|DET",
 "Darryn Peterson|IND",
 "Franz Wagner|TOR",
 "Gregory Jackson II|MEM",
