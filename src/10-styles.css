@@ -866,6 +866,13 @@
   .btk--hit .btkbar u, .btk--hit .btkbar em { background: #17c257; }
   .btk--lost .btkbar u, .btk--lost .btkbar em { background: #ff453a; }
   .btkbar--ml em { min-width: 34px; margin-left: -17px; }
+  /* a leg not started draws its whole layout empty and gray, so it fills in
+     place at the start with no change of height (Dec 25, 2026) */
+  .btk--pre .btkbar u { background: #48484a; }
+  .btk--pre .btkbar em { background: #3a3a3f; color: #8e8e93; }
+  .btkql--pre b { color: #636366; }
+  .btkql--pre span, .btkql--pre span:last-child { border-color: #48484a; }
+  .btkql--pre span::before, .btkql--pre span:last-child::after { background: #48484a; }
   /* the quarters: one line cut in four by ticks, each count over its stretch */
   .btkql { display: flex; margin: 26px 0 20px; height: 6px; }
   .btkql span { position: relative; flex: 1; background: #3a3a3f; border-left: 2px solid #8e8e93; height: 6px; }

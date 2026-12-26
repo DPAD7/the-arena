@@ -1349,6 +1349,34 @@
         });
       });
     });
+    /* each man's touchdowns by quarter, off ESPN's scoring plays: thrown
+       ("... pass from Sam Darnold") and scored (the name the line opens
+       with). The line carries a full name and no id, so the name is tied to
+       the one man in this game's own box score who is written that way;
+       a name two men share is given to neither (Dec 25, 2026) */
+    out.tdq = {};
+    var named = function (nm) {
+      var k = String(nm || "").trim(), hit = out.men[k] ? [out.men[k]] : [];
+      if (!hit.length) {
+        var f0 = k.toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z]/g, "");
+        hit = Object.keys(out.men).filter(function (n) { return n.toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z]/g, "") === f0; }).map(function (n) { return out.men[n]; });
+      }
+      return hit.length === 1 && hit[0].id ? hit[0].id : "";
+    };
+    /* a settled game's file keeps a scoring play's words and id only: its
+       quarter is the same play's in the drives */
+    var perOf = {};
+    (((d.drives || {}).previous) || []).concat((d.drives || {}).current ? [(d.drives || {}).current] : []).forEach(function (dr) {
+      (dr.plays || []).forEach(function (pl) { if (pl.id) perOf[String(pl.id)] = (pl.period || {}).number || 0; });
+    });
+    (d.scoringPlays || []).forEach(function (sp) {
+      var tx = String(sp.text || ""), n = (sp.period || {}).number || perOf[String(sp.id)] || 0, ty = String((sp.type || {}).text || "");
+      if (!n || /field goal|safety/i.test(ty + " " + tx) || !(/touchdown/i.test(ty) || /^.+?\s+\d+\s+Yds?\b/i.test(tx))) return;
+      var add = function (id, k) { if (!id) return; var m = out.tdq[id] = out.tdq[id] || {}, q = m[k] = m[k] || {}; q[n] = (q[n] || 0) + 1; };
+      var thrown = /\bpass from (.+?)(?:\s*\(|$)/i.exec(tx), who = /^(.+?)\s+\d+\s+Yds?\b/i.exec(tx);
+      if (thrown) add(named(thrown[1]), "ptd");
+      if (who) add(named(who[1]), /rush|run/i.test(ty + " " + tx) && !thrown ? "rtd" : "td");
+    });
     /* each play with its quarter and clock, for a leg that asks when; who
        threw each club's last pass; who has the ball and how far out */
     out.plays = []; out.lp = {};
@@ -3129,20 +3157,54 @@
     }
     /* say(n): what quarter n reads; n is 5 for the whole of overtime.
        len and otLen: a quarter's and an overtime's seconds */
-    function qline(per, clock, fin, len, otLen, say) {
-      var left = secsOf(clock);
+    /* One line for every leg in every sport (Dec 25, 2026: "built for
+       everything that's in season"). opt.pre: not started, every period
+       empty with a dash over it; opt.n and opt.lab: a fight's rounds in
+       place of four quarters; opt.end: the period a finished game stopped
+       in (a fight ended early). A period not reached reads nothing, never
+       0, and say() may answer null where there is no count by period */
+    function qline(per, clock, fin, len, otLen, say, opt) {
+      opt = opt || {};
+      var left = secsOf(clock), N = opt.n || 4, lab = opt.lab || "Q", end = opt.end || 0;
       var ran = function (L) { return Math.max(0, Math.min(100, Math.round(100 * (L - left) / L))); };
-      var seg = function (lab, n, fill, played) {
-        return '<span><u style="width:' + fill + '%"></u><b>' + (played ? h(say(n)) : "") + "</b><small>" + lab + "</small></span>";
+      var seg = function (name, n, fill, played) {
+        var t = opt.pre ? "\u2013" : played && say ? say(n) : "";
+        return '<span><u style="width:' + fill + '%"></u><b>' + h(t == null ? "" : t) + "</b><small>" + name + "</small></span>";
       };
-      var out = [1, 2, 3, 4].map(function (n) {
-        return seg("Q" + n, n, fin || n < per ? 100 : n === per ? ran(len) : 0, fin || n <= per);
+      var out = [];
+      for (var n = 1; n <= N; n++) {
+        var done = !opt.pre && (end ? n < end : fin || n < per), now = !opt.pre && (end ? n === end : !fin && n === per);
+        out.push(seg(lab + n, n, done ? 100 : now ? (opt.fill != null ? opt.fill : ran(len)) : 0, done || now));
+      }
+      if (!opt.pre && !opt.n && per > 4) out.push(seg("OT", 5, fin ? 100 : ran(otLen), true));
+      return '<div class="btkql' + (opt.pre ? " btkql--pre" : "") + '">' + out.join("") + "</div>";
+    }
+    /* the quarters must add up to the score beside them: when the line
+       score trails the score, the running quarter takes the difference */
+    function lsFix(ls, sc, per, fin) {
+      var out = (ls || []).map(function (x) { return [+(x || [])[0] || 0, +(x || [])[1] || 0]; });
+      var i = Math.max(0, fin || !per ? out.length - 1 : per - 1);
+      while (out.length <= i) out.push([0, 0]);
+      [0, 1].forEach(function (s) {
+        var sum = out.reduce(function (a, x) { return a + x[s]; }, 0), d = (+sc[s] || 0) - sum;
+        if (d > 0) out[i][s] += d;
       });
-      if (per > 4) out.push(seg("OT", 5, fin ? 100 : ran(otLen), true));
-      return '<div class="btkql">' + out.join("") + "</div>";
+      return out;
+    }
+    /* a count by quarter that adds up to the count shown: by: {quarter: n} */
+    function countLine(by, have, per, clock, fin, len, otLen) {
+      by = by || {};
+      var sum = 0; Object.keys(by).forEach(function (k) { sum += by[k]; });
+      var extra = Math.max(0, have - sum), cur = fin || !per ? 0 : Math.min(per, 5);
+      return qline(per, clock, fin, len, otLen, function (n) {
+        var v = 0;
+        Object.keys(by).forEach(function (k) { if (n < 5 ? +k === n : +k > 4) v += by[k]; });
+        if (extra && (cur ? n === cur : n === Math.min(5, Math.max(4, per)))) v += extra;
+        return String(v);
+      });
     }
     function quarters(T, fin, pid, say) {
-      if (!T.q) return "";
+      if (!T.q) return qline(T.per || 0, T.clock, fin, 720, 300, null);
       var qq = T.q[String(pid)] || {}, none = { m: 0, a: 0, pts: 0, reb: 0, ast: 0 };
       return qline(T.per || 0, T.clock, fin, 720, 300, function (n) {
         if (n < 5) return say(qq[n] || none);
@@ -3265,9 +3327,9 @@
           o.bar = share(T.sc[me], T.sc[1 - me]);
           o.cnt = (+T.sc[me] || 0) + "-" + (+T.sc[1 - me] || 0);
           if (T.wp != null) o.pct = Math.max(1, Math.min(99, Math.round(100 * (me === 1 ? T.wp : 1 - T.wp))));
-          o.mid = scoreLine(T.ls, me, T.per, T.clock, fin, 720, 300);
+          o.mid = T.ls && T.ls.length ? scoreLine(lsFix(T.ls, T.sc, T.per, fin), me, T.per, T.clock, fin, 720, 300) : qline(T.per || 0, T.clock, fin, 720, 300, null);
           if (fin && d) o.state = d > 0 ? "hit" : "lost";
-        }
+        } else { o.bar = share(0, 0); o.mid = qline(0, "", false, 720, 300, null, { pre: true }); }
         return o;
       }
       var p = v.p, b = T.box[String(p.id)] || {};
@@ -3285,11 +3347,11 @@
           o.mid = quarters(T, fin, p.id, function (r) { return r.pts + "-" + r.reb + "-" + r.ast; });
           if (got >= v.n) o.state = "hit"; else if (fin) o.state = "lost";
           if (o.pct != null && o.state === "live") o.side = '<div class="btkddw">' + o.side + '<b class="btkpct">' + o.pct + "%</b></div>";
-        }
+        } else o.mid = qline(0, "", false, 720, 300, null, { pre: true });
         return o;
       }
       o.big = v.n + "+ " + (STATW[v.k] || v.k.toUpperCase());
-      if (pre) { o.pct = propPct(T, v, 0); return o; }
+      if (pre) { o.pct = propPct(T, v, 0); o.bar = bar(0, v.n); o.mid = qline(0, "", false, 720, 300, null, { pre: true }); return o; }
       var have = v.k === "pra" ? (+b.pts || 0) + (+b.reb || 0) + (+b.ast || 0) : v.k === "pr" ? (+b.pts || 0) + (+b.reb || 0)
                : v.k === "pa" ? (+b.pts || 0) + (+b.ast || 0) : +b[v.k] || 0;
       if (have >= v.n) o.state = "hit"; else if (fin) o.state = "lost";
@@ -3320,31 +3382,47 @@
         o.img = img(pic(me0) || (/^box:/.test(fid) ? "faces/box/" + fid.slice(4) + ".jpg" : "") || lg.img || "");
         o.game = h(lastName(two[0]) || two[0]) + " v " + h(lastName(two[1]) || two[1]) + " \u00b7 " +
           h(pre0 ? hm(g[2]) : r0.state === "post" ? "Final" : !r0.period ? "Up next" : "R" + r0.period + " " + (r0.clock || ""));
+        /* the rounds it is scheduled for, filled to the round and its
+           clock; the board holds no count by round, so none is written */
+        var rds = parseInt(((typeof FPROPS === "object" && FPROPS[v.g]) || {}).rounds, 10) || 3, rl = /^zb-/.test(String(v.g)) ? 180 : 300;
+        var rp = pre0 ? 0 : +r0.period || 0, over = !pre0 && r0.state === "post";
+        o.mid = qline(rp, "", over, rl, rl, null, pre0 ? { pre: true, n: rds, lab: "R" }
+          : { n: Math.max(rds, rp), lab: "R", end: over ? Math.max(1, rp) : 0,
+              fill: Math.max(0, Math.min(100, Math.round(100 * ((+r0.gone || 0) - (Math.max(1, rp) - 1) * rl) / rl))) });
         return o;
       }
       var r = TRKD[v.g] || null, pre = !r || r.state === "pre", fin = !!r && r.state === "post";
       var sc = r ? [r.sc.away || 0, r.sc.home || 0] : ["", ""];
+      /* the quarter and its clock, and the empty line of a game not started */
+      var fper = r ? +r.period || 0 : 0, fclk = r && /half/i.test(r.detail || "") ? "0:00" : r ? r.clock : "";
+      var blank = function () { return qline(0, "", false, 900, 600, null, { pre: true }); };
+      var plain = function () { return pre ? blank() : qline(fper, fclk, fin, 900, 600, null); };
       o.state = pre ? "pre" : "live";
       o.game = line([g[3], g[4]], sc, pre, pre ? hm(g[2]) : fin ? "Final" : /half/i.test(r.detail || "") ? "Half" : String(r.detail || "").replace(" - ", " "));
       if (v.k === "ml") {
         o.big = "ML"; o.nm = ["", String(g[3 + v.s] || "")]; o.img = img(pic(g[3 + v.s])); o.logo = true;
         if (!pre) {
           o.bar = share(sc[v.s], sc[1 - v.s]); o.cnt = (+sc[v.s] || 0) + "-" + (+sc[1 - v.s] || 0);
-          var fl = r.ls && r.ls.away ? r.ls.away.map(function (x, i) { return [x, (r.ls.home || [])[i] || 0]; }) : null;
-          o.mid = scoreLine(fl, v.s, +r.period || 0, /half/i.test(r.detail || "") ? "0:00" : r.clock, fin, 900, 600);
-        }
+          var fl = r.ls && r.ls.away ? r.ls.away.map(function (x, i) { return [x, (r.ls.home || [])[i] || 0]; }) : [];
+          o.mid = fl.length ? scoreLine(lsFix(fl, sc, fper, fin), v.s, fper, fclk, fin, 900, 600) : plain();
+        } else { o.bar = share(0, 0); o.mid = blank(); }
         /* ESPN's chance, and before kickoff its projection */
         if (r && r.wp != null && (pre || trkFresh(r))) o.pct = Math.max(1, Math.min(99, Math.round(100 * (v.s === 1 ? r.wp : 1 - r.wp))));
       } else if (v.k === "h2h") {
         var me = v.s === 0 ? [g[5], g[6]] : [g[7], g[8]], him = v.s === 0 ? [g[7], g[8]] : [g[5], g[6]];
         var ym = r && r.qb[String(me[1])] ? +r.qb[String(me[1])].yd || 0 : 0, yh = r && r.qb[String(him[1])] ? +r.qb[String(him[1])].yd || 0 : 0;
         o.big = "H2H"; o.nm = [famName(me[0]), "v " + famName(him[0])]; o.img = img(pic(me[0]));
-        if (!pre) { o.cnt = ym + "\u2013" + yh; o.bar = share(ym, yh); }
+        if (!pre) { o.cnt = ym + "\u2013" + yh; o.bar = share(ym, yh); } else o.bar = share(0, 0);
+        /* ESPN's summary gives no yards by quarter: the line and the clock, no numbers */
+        o.mid = plain();
       } else if (v.k === "ptd" || v.k === "atd") {
         var qb = v.s === 0 ? [g[5], g[6]] : [g[7], g[8]], q = (r && r.qb[String(qb[1])]) || { ptd: 0, rtd: 0 };
         var n = v.n || 1, have = v.k === "ptd" ? q.ptd : q.rtd;
         o.big = n + "+ " + (v.k === "ptd" ? "PTD" : "RTD"); o.nm = whoNm(qb[0]); o.img = img(pic(qb[0]));
-        if (!pre) { o.cnt = String(have); o.bar = bar(have, n); }
+        if (!pre) {
+          o.cnt = String(have); o.bar = bar(have, n);
+          o.mid = countLine(((r.tdq || {})[String(qb[1])] || {})[v.k === "ptd" ? "ptd" : "rtd"], +have || 0, fper, fclk, fin, 900, 600);
+        } else { o.bar = bar(0, n); o.mid = blank(); }
       } else if (v.k === "prop") {
         var P = propParse(lg), man = propMan(r, P.who);
         var stat = PROPSTAT.filter(function (p) { return p[0].test(P.what || "") || p[0].test(P.mk || ""); })[0];
@@ -3359,10 +3437,16 @@
             got += parseFloat(x) || 0;
           });
           o.big = h((P.over === false ? "U" + (P.line || P.n) : P.n + "+") + " " + stat[2]);
-          if (!pre) { o.cnt = String(Math.round(got * 10) / 10); o.bar = bar(got, P.n); }
+          if (!pre) { o.cnt = String(Math.round(got * 10) / 10); o.bar = bar(got, P.n); } else o.bar = bar(0, P.n);
+          /* a touchdown counted by quarter where the scoring plays name the
+             man; any other count has no quarters in the feed, so the line
+             and the clock stand without numbers */
+          var tdk = /pass.*td|passing td/i.test(stat[2] + " " + (P.what || "")) ? "ptd" : /rush.*td/i.test(stat[2] + " " + (P.what || "")) ? "rtd" : "";
+          o.mid = !pre && tdk && man && man.id && r.tdq ? countLine((r.tdq[man.id] || {})[tdk], Math.round(got), fper, fclk, fin, 900, 600) : plain();
         }
       } else if (v.k === "htft") {
         o.big = "HT/FT"; o.nm = ["", String(lg.pick || lg.label || "").split(" \u00b7 ")[0]];
+        o.mid = plain();
       }
       return o;
     }
