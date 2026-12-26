@@ -486,6 +486,320 @@
      "bytes": 0
     }
    ]
+  },
+  {
+   "at": "2026-12-26T04:33Z",
+   "from": "github",
+   "said": {
+    "SAS@NYK": "partial (empty: tracking, defense, matchups)",
+    "MIA@BOS": "partial (empty: tracking, defense, matchups)",
+    "PHI@LAL": "partial (empty: tracking, defense, matchups)",
+    "OKC@MIN": "partial (empty: tracking, defense, matchups)",
+    "men": "8 of 8 rosters",
+    "stats": "stats.nba.com did not answer"
+   },
+   "reads": [
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 7775403
+    },
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 7775403
+    },
+    {
+     "what": "SAS@NYK tracking box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 674368
+    },
+    {
+     "what": "SAS@NYK tracking box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 674368
+    },
+    {
+     "what": "SAS@NYK tracking box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 674368
+    },
+    {
+     "what": "SAS@NYK defense box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 679144
+    },
+    {
+     "what": "SAS@NYK defense box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 679144
+    },
+    {
+     "what": "SAS@NYK defense box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 679144
+    },
+    {
+     "what": "SAS@NYK matchups box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 674410
+    },
+    {
+     "what": "SAS@NYK matchups box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 674410
+    },
+    {
+     "what": "SAS@NYK matchups box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 674410
+    },
+    {
+     "what": "MIA@BOS tracking box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 661161
+    },
+    {
+     "what": "MIA@BOS tracking box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 661161
+    },
+    {
+     "what": "MIA@BOS tracking box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 661161
+    },
+    {
+     "what": "MIA@BOS defense box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 666329
+    },
+    {
+     "what": "MIA@BOS defense box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 666329
+    },
+    {
+     "what": "MIA@BOS defense box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 666329
+    },
+    {
+     "what": "MIA@BOS matchups box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 661203
+    },
+    {
+     "what": "MIA@BOS matchups box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 661203
+    },
+    {
+     "what": "MIA@BOS matchups box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 661203
+    },
+    {
+     "what": "PHI@LAL tracking box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 678550
+    },
+    {
+     "what": "PHI@LAL tracking box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 678550
+    },
+    {
+     "what": "PHI@LAL tracking box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 678550
+    },
+    {
+     "what": "PHI@LAL defense box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 683399
+    },
+    {
+     "what": "PHI@LAL defense box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 683399
+    },
+    {
+     "what": "PHI@LAL defense box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 683399
+    },
+    {
+     "what": "PHI@LAL matchups box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 678592
+    },
+    {
+     "what": "PHI@LAL matchups box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 678592
+    },
+    {
+     "what": "PHI@LAL matchups box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 678592
+    },
+    {
+     "what": "OKC@MIN traditional box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 690087
+    },
+    {
+     "what": "OKC@MIN advanced box",
+     "status": 200,
+     "secs": 1.3,
+     "bytes": 692309
+    },
+    {
+     "what": "OKC@MIN misc box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 684888
+    },
+    {
+     "what": "OKC@MIN scoring box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 690507
+    },
+    {
+     "what": "OKC@MIN usage box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 692639
+    },
+    {
+     "what": "OKC@MIN fourfactors box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 685607
+    },
+    {
+     "what": "OKC@MIN tracking box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 672446
+    },
+    {
+     "what": "OKC@MIN tracking box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 672446
+    },
+    {
+     "what": "OKC@MIN tracking box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 672446
+    },
+    {
+     "what": "OKC@MIN hustle box",
+     "status": 200,
+     "secs": 1.0,
+     "bytes": 674114
+    },
+    {
+     "what": "OKC@MIN defense box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 676982
+    },
+    {
+     "what": "OKC@MIN defense box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 676982
+    },
+    {
+     "what": "OKC@MIN defense box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 676982
+    },
+    {
+     "what": "OKC@MIN matchups box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 672488
+    },
+    {
+     "what": "OKC@MIN matchups box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 672488
+    },
+    {
+     "what": "OKC@MIN matchups box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 672488
+    },
+    {
+     "what": "OKC@MIN play-by-play",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 410541
+    },
+    {
+     "what": "OKC@MIN cdn box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 40686
+    },
+    {
+     "what": "roster 1610612750",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 549700
+    },
+    {
+     "what": "roster 1610612760",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 569209
+    },
+    {
+     "what": "stats ptstats Drives Player",
+     "status": 0,
+     "secs": 8.0,
+     "bytes": 0
+    }
+   ]
   }
  ]
 }
