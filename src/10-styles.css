@@ -2425,6 +2425,23 @@
   .gcard .ptdside--r :is(.price, .pnum).placed:not(dialog *)[data-tg]::before, .gcard .ptdside--r :is(.price, .pnum).placed:not(dialog *)[data-tg]::after,
   .gcard--nba.gcard--nbalive .gline > .gh2h:last-child:has(button.placed) .nbn[data-tg]::before, .gcard--nba.gcard--nbalive .gline > .gh2h:last-child:has(button.placed) .nbn[data-tg]::after {
     left: auto !important; right: calc(100% + 1px - 16px * var(--ts, 1)) !important; }
+  /* the same box and tag on a price inside a sheet (Dec 26, 2026: "where is
+     the ticket" -- the sheets still wore the old blue edge) */
+  dialog .mktrow { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
+  dialog .mktrow > :last-child { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round' transform='scale(-1 1)'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
+  dialog .mktrow:has(.price.placed[data-tg]) { isolation: isolate; }
+  dialog .mktrow .price.placed.placed.placed:not(.won):not(.lost):not(.paid) { border-color: #fff !important; box-shadow: 0 0 0 .5px #fff !important; }
+  dialog .mktrow .price.placed { position: relative; overflow: visible; }
+  dialog .mktrow .price.placed:not([data-tg])::after { display: none !important; }
+  dialog .mktrow .price.placed.placed.placed[data-tg]::before, dialog .mktrow .price.placed.placed.placed[data-tg]::after {
+    content: "" !important; display: block !important; position: absolute; z-index: -1; pointer-events: none; width: 42.667px; height: 42.667px;
+    top: calc(75% - 21.333px) !important; bottom: auto !important; right: auto !important; left: calc(100% - 15px) !important;
+    margin: 0; padding: 0; border: 0 !important; border-radius: 0 !important; transform: none; opacity: 1; filter: none; box-shadow: none;
+    background: var(--tgi) center / 100% 100% no-repeat; }
+  dialog .mktrow .price.placed.placed.placed[data-tg]::after { z-index: 4; background-image: var(--tgr) !important; }
+  dialog .mktrow > .price.placed.placed.placed[data-tg]:last-child::before, dialog .mktrow > .price.placed.placed.placed[data-tg]:last-child::after,
+  dialog .mktrow > :last-child .price.placed.placed.placed[data-tg]::before, dialog .mktrow > :last-child .price.placed.placed.placed[data-tg]::after {
+    left: auto !important; right: calc(100% - 15px) !important; }
   /* scaled to the row it hangs in */
   .gcard .gline:first-child > .gh2h > .pnum.placed[data-tg] { --ts: 1.05; --ty: 84%; }
   .gcard :is(.ptdrow, .gyds) .pnum.placed[data-tg] { --ts: .92; }

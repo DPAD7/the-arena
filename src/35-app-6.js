@@ -1848,6 +1848,8 @@
       }
       h += '<div class="gpfoot"></div>';
       root.innerHTML = h;
+      /* his placed prices wear their box and tag here from the first look (Dec 26, 2026) */
+      if (typeof markSaved === "function") markSaved(root);
       /* the NBA's tabs and rows: each price wears the prop read's call,
          found by the price's own id (build/nba_props.py through ticket.py;
          TAKE and LEAN by the model's own blind hit bands). A price the
