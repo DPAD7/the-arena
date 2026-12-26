@@ -1,5 +1,5 @@
 {
-"at": "2026-12-26T22:05Z",
+"at": "2026-12-26T22:15Z",
 "games": [
 "401910190",
 "401910191",
@@ -20,94 +20,6 @@
 "401910206"
 ],
 "log": [
-[
-"2026-12-23T18:34Z",
-"5105462",
-"out",
-"available",
-"nba",
-""
-],
-[
-"2026-12-23T18:34Z",
-"5231919",
-"out",
-"available",
-"nba",
-""
-],
-[
-"2026-12-23T18:34Z",
-"5037878",
-null,
-"out",
-"nba",
-"G League - Two-Way"
-],
-[
-"2026-12-23T19:15Z",
-"5112087",
-"available",
-"questionable",
-"nba",
-"Injury/Illness - Neck Soreness"
-],
-[
-"2026-12-23T19:15Z",
-"4396818",
-"out",
-"available",
-"nba",
-""
-],
-[
-"2026-12-23T19:15Z",
-"5105462",
-"available",
-"out",
-"nba",
-"Injury/Illness - Right Knee Surgery"
-],
-[
-"2026-12-23T19:15Z",
-"5041953",
-"out",
-"available",
-"nba",
-""
-],
-[
-"2026-12-23T19:15Z",
-"4701232",
-"out",
-"available",
-"nba",
-""
-],
-[
-"2026-12-23T19:15Z",
-"4278585",
-"questionable",
-"available",
-"nba",
-""
-],
-[
-"2026-12-23T19:15Z",
-"3155526",
-"out",
-"available",
-"nba",
-""
-],
-[
-"2026-12-23T19:15Z",
-"4432170",
-"out",
-"available",
-"nba",
-""
-],
 [
 "2026-12-23T19:15Z",
 "4593016",
@@ -3307,6 +3219,86 @@ null,
 null,
 "off the report",
 ""
+],
+[
+"2026-12-26T22:15Z",
+"4432848",
+"questionable",
+"out",
+"nba",
+"Injury/Illness - Left Ankle Synovitis"
+],
+[
+"2026-12-26T22:15Z",
+"4395725",
+"questionable",
+"available",
+"nba",
+""
+],
+[
+"2026-12-26T22:15Z",
+"4997526",
+null,
+"out",
+"nba",
+"Injury/Illness - Left Finger Fracture Injury Management"
+],
+[
+"2026-12-26T22:15Z",
+"5105623",
+null,
+"questionable",
+"nba",
+"Injury/Illness - Left Hamstring Soreness"
+],
+[
+"2026-12-26T22:15Z",
+"5164559",
+"questionable",
+"available",
+"nba",
+""
+],
+[
+"2026-12-26T22:15Z",
+"4697268",
+null,
+"out",
+"nba",
+"G League - Two-Way"
+],
+[
+"2026-12-26T22:15Z",
+"4683747",
+"out",
+"available",
+"nba",
+""
+],
+[
+"2026-12-26T22:15Z",
+"3134907",
+null,
+"out",
+"nba",
+"Injury/Illness - Abdominal Soreness"
+],
+[
+"2026-12-26T22:15Z",
+"2991043",
+"questionable",
+"probable",
+"nba",
+"Injury/Illness - Left Patellar Tendinopathy"
+],
+[
+"2026-12-26T22:15Z",
+"5106261",
+"out",
+null,
+"off the report",
+""
 ]
 ],
 "men": {
@@ -3347,17 +3339,19 @@ null,
 "2991043": {
 "all": {
 "espn": "out",
+"nba": "probable",
 "score": "questionable"
 },
 "club": "MIL",
 "grp": "knee",
 "said": {
 "espn": "Left Knee",
+"nba": "Injury/Illness - Left Patellar Tendinopathy",
 "score": "Left Knee"
 },
-"src": "score",
-"st": "questionable",
-"why": "Left Knee"
+"src": "nba",
+"st": "probable",
+"why": "Injury/Illness - Left Patellar Tendinopathy"
 },
 "3059318": {
 "all": {
@@ -3407,17 +3401,32 @@ null,
 "3133628": {
 "all": {
 "espn": "out",
+"nba": "out",
 "score": "out"
 },
 "club": "MIL",
 "grp": "knee",
 "said": {
 "espn": "Right Knee Sprain",
+"nba": "Injury/Illness - Right MCL Sprain",
 "score": "Right Knee Sprain"
 },
-"src": "score",
+"src": "nba",
 "st": "out",
-"why": "Right Knee Sprain"
+"why": "Injury/Illness - Right MCL Sprain"
+},
+"3134907": {
+"all": {
+"nba": "out"
+},
+"club": "MIL",
+"grp": "other",
+"said": {
+"nba": "Injury/Illness - Abdominal Soreness"
+},
+"src": "nba",
+"st": "out",
+"why": "Injury/Illness - Abdominal Soreness"
 },
 "3134908": {
 "all": {
@@ -3704,7 +3713,7 @@ null,
 "all": {
 "espn": "questionable",
 "nba": "out",
-"score": "questionable"
+"score": "out"
 },
 "club": "SAC",
 "grp": "ankle",
@@ -3758,9 +3767,9 @@ null,
 "espn": "Back Spasms",
 "score": "Back Spasms"
 },
-"src": "score",
-"st": "questionable",
-"why": "Back Spasms"
+"src": "nba",
+"st": "available",
+"why": ""
 },
 "4396818": {
 "all": {
@@ -4097,17 +4106,19 @@ null,
 "4432848": {
 "all": {
 "espn": "out",
+"nba": "out",
 "score": "questionable"
 },
 "club": "MIL",
 "grp": "ankle",
 "said": {
 "espn": "Left Ankle Inflammation",
+"nba": "Injury/Illness - Left Ankle Synovitis",
 "score": "Left Ankle Inflammation"
 },
-"src": "score",
-"st": "questionable",
-"why": "Left Ankle Inflammation"
+"src": "nba",
+"st": "out",
+"why": "Injury/Illness - Left Ankle Synovitis"
 },
 "4432907": {
 "all": {
@@ -4458,19 +4469,30 @@ null,
 "4683747": {
 "all": {
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "CLE",
 "grp": "ankle",
 "said": {
 "espn": "Right Ankle",
-"nba": "Injury/Illness - Right Ankle Injury Management",
 "score": "Right Ankle"
 },
 "src": "nba",
+"st": "available",
+"why": ""
+},
+"4697268": {
+"all": {
+"nba": "out"
+},
+"club": "MIL",
+"grp": "none",
+"said": {
+"nba": "G League - Two-Way"
+},
+"src": "nba",
 "st": "out",
-"why": "Injury/Illness - Right Ankle Injury Management"
+"why": "G League - Two-Way"
 },
 "4698719": {
 "all": {
@@ -4656,6 +4678,19 @@ null,
 "src": "score",
 "st": "out",
 "why": "Right Knee Surgery"
+},
+"4997526": {
+"all": {
+"nba": "out"
+},
+"club": "MIL",
+"grp": "rest",
+"said": {
+"nba": "Injury/Illness - Left Finger Fracture Injury Management"
+},
+"src": "nba",
+"st": "out",
+"why": "Injury/Illness - Left Finger Fracture Injury Management"
 },
 "4997537": {
 "all": {
@@ -4873,6 +4908,19 @@ null,
 "st": "out",
 "why": "Right Knee"
 },
+"5105623": {
+"all": {
+"nba": "questionable"
+},
+"club": "MIL",
+"grp": "soft",
+"said": {
+"nba": "Injury/Illness - Left Hamstring Soreness"
+},
+"src": "nba",
+"st": "questionable",
+"why": "Injury/Illness - Left Hamstring Soreness"
+},
 "5105806": {
 "all": {
 "dk": "out",
@@ -4910,19 +4958,6 @@ null,
 "src": "nba",
 "st": "doubtful",
 "why": "Injury/Illness - Right Ankle Impingement"
-},
-"5106261": {
-"all": {
-"nba": "out"
-},
-"club": "CLE",
-"grp": "none",
-"said": {
-"nba": "G League - Two-Way"
-},
-"src": "nba",
-"st": "out",
-"why": "G League - Two-Way"
 },
 "5106268": {
 "all": {
@@ -5012,9 +5047,9 @@ null,
 "espn": "Back",
 "score": "Back"
 },
-"src": "score",
-"st": "questionable",
-"why": "Back"
+"src": "nba",
+"st": "available",
+"why": ""
 },
 "5170947": {
 "all": {
@@ -5299,7 +5334,7 @@ null,
 "n": {
 "dk": 41,
 "espn": 107,
-"nba": 59,
+"nba": 64,
 "score": 99,
 "start": 80
 },
@@ -5891,7 +5926,7 @@ null,
 21,
 32
 ],
-"Over 15.5 Points, Rebounds & Assists": [
+"Over 16.5 Points, Rebounds & Assists": [
 24,
 32
 ],
@@ -5931,6 +5966,10 @@ null,
 2,
 21
 ],
+"Over 16.5 Points": [
+11,
+21
+],
 "Over 2.5 3-Pointers": [
 12,
 21
@@ -5945,10 +5984,6 @@ null,
 ],
 "To Record A Double Double": [
 0,
-21
-],
-"Under 17.5 Points": [
-11,
 21
 ],
 "Under 24.5 Points, Rebounds & Assists": [
@@ -6005,6 +6040,10 @@ null,
 ],
 "To Record A Triple Double": [
 1,
+29
+],
+"Under 0.5 3-Pointers": [
+21,
 29
 ],
 "Under 21.5 Points, Rebounds & Assists": [
@@ -6297,12 +6336,12 @@ null,
 ]
 },
 "4869780": {
-"Over 18.5 Points, Rebounds & Assists": [
-20,
+"Over 17.5 Points, Rebounds & Assists": [
+21,
 32
 ],
-"Over 6.5 Rebounds": [
-17,
+"Over 5.5 Rebounds": [
+19,
 32
 ],
 "Over 9.5 Points": [
@@ -6491,8 +6530,8 @@ null,
 3,
 20
 ],
-"Over 6.5 Rebounds": [
-11,
+"Over 5.5 Rebounds": [
+13,
 20
 ],
 "To Record A Double Double": [
@@ -6503,7 +6542,7 @@ null,
 11,
 20
 ],
-"Under 5.5 Points": [
+"Under 4.5 Points": [
 10,
 20
 ]
@@ -6673,8 +6712,8 @@ null,
 18,
 32
 ],
-"Under 25.5 Points, Rebounds & Assists": [
-20,
+"Under 24.5 Points, Rebounds & Assists": [
+18,
 32
 ],
 "Under 5.5 Assists": [
@@ -6793,8 +6832,8 @@ null,
 ]
 }
 },
-"report": "2026-12-26_05_00PM",
-"sig": "98892dabdcde1da95ae2e33f5ecc6210822f61a6",
+"report": "2026-12-26_05_15PM",
+"sig": "12b1939f2a5bd62ec4504a984c0c982f1b436162",
 "start": {
 "2595516": "Expected",
 "3032979": "Confirmed",
@@ -6879,11 +6918,13 @@ null,
 },
 "untied": [
 "Caleb Wilson|DET",
+"Ernest Udeh Jr.|WSH",
 "Franz Wagner|TOR",
 "Goga Bitadze|TOR",
 "Gregory Jackson II|MEM",
 "Izaiyah Nelson|TOR",
 "Jase Richardson|TOR",
+"Jaylon Tyson|WSH",
 "Jonathan Isaac|TOR",
 "Noah Penda|TOR",
 "Patrick Williams|DET"

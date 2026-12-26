@@ -92,8 +92,8 @@
 "grp": "knee",
 "kind": "Tendinopathy",
 "last": "2026-12-26",
-"part": "Left Knee",
-"st": "questionable",
+"part": "Left Patellar",
+"st": "probable",
 "was": [
 {
 "back": "2026-12-22",
@@ -200,7 +200,7 @@
 "grp": "knee",
 "kind": "Sprain",
 "last": "2026-12-26",
-"part": "Right Knee",
+"part": "Right MCL",
 "st": "out",
 "was": [
 {
@@ -228,16 +228,28 @@
 "st": "available"
 },
 "3134907": {
-"back": "2026-12-22",
+"back": null,
 "club": "MIL",
+"days": 1,
+"first": "2026-12-26",
+"grade": null,
+"grp": "other",
+"kind": "Soreness",
+"last": "2026-12-26",
+"part": "Abdominal",
+"st": "out",
+"was": [
+{
+"back": "2026-12-22",
 "days": 1,
 "first": "2026-12-22",
 "grade": null,
 "grp": "soft",
 "kind": "",
 "last": "2026-12-22",
-"part": "Right Groin",
-"st": "available"
+"part": "Right Groin"
+}
+]
 },
 "3134908": {
 "back": null,
@@ -726,7 +738,7 @@
 "st": "out"
 },
 "4395725": {
-"back": null,
+"back": "2026-12-26",
 "club": "MIL",
 "days": 2,
 "first": "2026-12-23",
@@ -735,7 +747,7 @@
 "kind": "Spasms",
 "last": "2026-12-26",
 "part": "Back",
-"st": "questionable",
+"st": "available",
 "was": [
 {
 "back": "2026-12-22",
@@ -1090,10 +1102,10 @@
 "first": "2026-12-23",
 "grade": null,
 "grp": "ankle",
-"kind": "Inflammation",
+"kind": "Synovitis",
 "last": "2026-12-26",
 "part": "Left Ankle",
-"st": "questionable",
+"st": "out",
 "was": [
 {
 "back": "2026-12-22",
@@ -1464,7 +1476,7 @@
 "st": "out"
 },
 "4683747": {
-"back": null,
+"back": "2026-12-26",
 "club": "CLE",
 "days": 3,
 "first": "2026-12-22",
@@ -1473,7 +1485,7 @@
 "kind": "Injury Management",
 "last": "2026-12-26",
 "part": "Right Ankle",
-"st": "out"
+"st": "available"
 },
 "4698719": {
 "back": null,
@@ -1615,6 +1627,18 @@
 "kind": "Surgery",
 "last": "2026-12-26",
 "part": "Right Knee",
+"st": "out"
+},
+"4997526": {
+"back": null,
+"club": "MIL",
+"days": 1,
+"first": "2026-12-26",
+"grade": null,
+"grp": "rest",
+"kind": "Fracture Injury Management",
+"last": "2026-12-26",
+"part": "Left Finger",
 "st": "out"
 },
 "4997537": {
@@ -1853,6 +1877,18 @@
 }
 ]
 },
+"5105623": {
+"back": null,
+"club": "MIL",
+"days": 1,
+"first": "2026-12-26",
+"grade": null,
+"grp": "soft",
+"kind": "Soreness",
+"last": "2026-12-26",
+"part": "Left Hamstring",
+"st": "questionable"
+},
 "5105637": {
 "back": "2026-12-25",
 "club": "PHI",
@@ -1998,7 +2034,7 @@
 "st": "available"
 },
 "5164559": {
-"back": null,
+"back": "2026-12-26",
 "club": "MIL",
 "days": 3,
 "first": "2026-12-22",
@@ -2007,7 +2043,7 @@
 "kind": "Spine Spasm",
 "last": "2026-12-26",
 "part": "Back",
-"st": "questionable"
+"st": "available"
 },
 "5174563": {
 "back": null,
