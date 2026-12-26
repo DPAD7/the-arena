@@ -57,6 +57,7 @@
       if (had.classList.contains(c)) b.classList.add(c);
     });
     if (had.dataset && had.dataset.oid && !b.dataset.oid) b.dataset.oid = had.dataset.oid;
+    if (had.dataset && had.dataset.tg) b.dataset.tg = had.dataset.tg;
   }
   function seatProps(card, pr) {
     if (!card || !pr) return;

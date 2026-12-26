@@ -541,6 +541,27 @@
       else if (t[0] === 2) two[sel] = 1;
       else if (t[0] === 3) three[sel] = 1;
     });
+    /* each ticket's number, for the tag on its legs: its place among the
+       tickets placed the same day (a day turns at 6 a.m. Eastern, so a late
+       game does not split one), earliest first. It is read off the ticket
+       alone, never off what is still open, so a ticket that settles does
+       not renumber the others (Dec 25, 2026: "Bet 1 will be the bets I took
+       that are one bet") */
+    var dayOf = function (bet) {
+      try { return new Date((Date.parse(bet.placed) || 0) - 6 * 3600000).toLocaleDateString("en-US", {timeZone: "America/New_York"}); } catch (e) { return ""; }
+    };
+    var seen = {}, num = {};
+    DKB.bets.slice().sort(function (x, y) { return (Date.parse(x.placed) || 0) - (Date.parse(y.placed) || 0); })
+      .forEach(function (bet) {
+        var d = dayOf(bet), n = seen[d] = (seen[d] || 0) + 1;
+        (bet.legs || []).forEach(function (lg) {
+          if (!lg.sel) return;
+          var t = num[lg.sel] || (num[lg.sel] = []);
+          if (t.indexOf(n) < 0) t.push(n);
+        });
+      });
+    Object.keys(num).forEach(function (k) { num[k].sort(function (a, b) { return a - b; }); });
+    window.SLIPNUM = num;
     window.SLIP2 = two; window.SLIP3 = three; window.SLIPMIX = mix;
     document.querySelectorAll("button.price[data-oid]").forEach(function (b) { window.slipPaint(b, b.dataset.oid); });
     DKB.bets.forEach(function (bet) {

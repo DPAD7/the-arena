@@ -2272,6 +2272,57 @@
   .gcell:has(> .mk.ok) .price.placed.price.placed:is(.sa1, .sa2, .sa3), .gteam:has(> .mk.ok) .price.placed.price.placed:is(.sa1, .sa2, .sa3) { border-color: var(--green); }
   .gcell:has(> .mk.no) .price.placed.price.placed:is(.sa1, .sa2, .sa3), .gteam:has(> .mk.no) .price.placed.price.placed:is(.sa1, .sa2, .sa3) { border-color: #e2564d; }
   .gcell:has(> .mk) .price.placed:is(.sb1, .sb2, .sb3)::after, .gteam:has(> .mk) .price.placed:is(.sb1, .sb2, .sb3)::after { display: none; }
+  /* ---- the tag on a placed price (Dec 25, 2026) ----
+     A price on one of his bets wears a bold white box while it is live and
+     a price tag on a white ring looped around the box's inside bar, the
+     edge facing the middle of the card: the front of the ring passes over
+     the bar and into the tag's hole, the back of it behind the bar and the
+     tag. The tag is the bet: gold with a 1 on every leg of the day's first
+     ticket, blue 2 on the second, orange 3 on the third. A price on two or
+     three tickets wears a tag for each, fanned from the one ring, the first
+     on top. When the leg lands the box and its tags go green, and red when
+     it misses, the numbers kept. One path for every sport, for the price
+     before the game and the number during it. The picture is drawn by
+     tagRule in the script and handed over in --tgi, --tgw and --tgl; it
+     sits in ::before, so it takes no room and no taps. */
+  .gcard :is(.price, .pnum).placed:not(dialog *):not(.won):not(.lost):not(.paid) { border-color: #fff !important;
+    box-shadow: 0 0 0 .5px #fff !important; }
+  .gcard .pnum.placed:not(dialog *):not(.won):not(.lost):not(.paid) { background: rgba(255,255,255,.06) !important; }
+  .gcard :is(.gcell, .gteam):has(> .mk.ok) .price.placed.placed:not(dialog *) { border-color: var(--green) !important;
+    box-shadow: 0 0 0 1px rgba(23,194,87,.40), 0 0 12px rgba(23,194,87,.45) !important; }
+  .gcard :is(.gcell, .gteam):has(> .mk.no) .price.placed.placed:not(dialog *) { border-color: #e2564d !important;
+    box-shadow: 0 0 0 1px rgba(226,86,77,.40), 0 0 12px rgba(226,86,77,.45) !important; }
+  .gcard :is(.price, .pnum).placed:not(dialog *):not([data-tg])::after { display: none !important; }
+  .gcard { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
+  .gcard .gline > .gh2h:last-child, .gcard .ptdside--r { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round' transform='scale(-1 1)'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
+  /* the tags hang behind the box and the front of the ring in front of
+     it, so the bar stays whole and only the ring crosses it: the tags are
+     ::before, under the box (its holder is made the layer they sit in),
+     and the ring's front half is ::after, over it */
+  .gcard :is(.gh2h, .gml, .ptdbtn):has(> :is(.price, .pnum).placed[data-tg]) { isolation: isolate; }
+  .gcard--nba.gcard--nbalive .gh2h:has(> button.placed:not(.won):not(.lost):not(.paid)) .nbn { box-shadow: inset 0 0 0 2px #fff; }
+  .gcard :is(.price, .pnum).placed:not(dialog *), .gcard--nba.gcard--nbalive .gh2h:has(button.placed) .nbn { position: relative; }
+  .gcard :is(.price, .pnum).placed:not(dialog *)[data-tg]::before, .gcard--nba.gcard--nbalive .gh2h:has(button.placed) .nbn[data-tg]::before, .gcard :is(.price, .pnum).placed:not(dialog *)[data-tg]::after, .gcard--nba.gcard--nbalive .gh2h:has(button.placed) .nbn[data-tg]::after {
+    content: "" !important; display: block !important; position: absolute; z-index: -1; pointer-events: none;
+    width: calc(42.667px * var(--ts, 1)); height: calc(42.667px * var(--ts, 1));
+    top: calc(var(--ty, 75%) - 21.333px * var(--ts, 1)) !important; bottom: auto !important; right: auto !important; left: calc(100% + 1px - 16px * var(--ts, 1)) !important;
+    margin: 0; padding: 0; border: 0 !important; border-radius: 0 !important; transform: none; opacity: 1; filter: none; box-shadow: none;
+    background: var(--tgi) center / 100% 100% no-repeat; }
+  .gcard :is(.price, .pnum).placed:not(dialog *)[data-tg]::after, .gcard--nba.gcard--nbalive .gh2h:has(button.placed) .nbn[data-tg]::after { z-index: 4; background-image: var(--tgr) !important; }
+  /* the right-hand price is the mirror of the left-hand one (the numerals
+     are drawn the right way round in its picture) */
+  .gcard .gline > .gh2h:last-child :is(.price, .pnum).placed:not(dialog *)[data-tg]::before, .gcard .gline > .gh2h:last-child :is(.price, .pnum).placed:not(dialog *)[data-tg]::after,
+  .gcard .ptdside--r :is(.price, .pnum).placed:not(dialog *)[data-tg]::before, .gcard .ptdside--r :is(.price, .pnum).placed:not(dialog *)[data-tg]::after,
+  .gcard--nba.gcard--nbalive .gline > .gh2h:last-child:has(button.placed) .nbn[data-tg]::before, .gcard--nba.gcard--nbalive .gline > .gh2h:last-child:has(button.placed) .nbn[data-tg]::after {
+    left: auto !important; right: calc(100% + 1px - 16px * var(--ts, 1)) !important; }
+  .gcard :is(.price, .pnum).placed:not(dialog *)[data-tg]:is(.won, .paid)::before, .gcard :is(.gcell, .gteam):has(> .mk.ok) .price.placed.placed:not(dialog *)[data-tg]::before,
+  .gcard--nba.gcard--nbalive .gh2h:has(button.placed.won) .nbn[data-tg]::before { background-image: var(--tgw); }
+  .gcard :is(.price, .pnum).placed:not(dialog *)[data-tg].lost::before, .gcard :is(.gcell, .gteam):has(> .mk.no) .price.placed.placed:not(dialog *)[data-tg]::before,
+  .gcard--nba.gcard--nbalive .gh2h:has(button.placed.lost) .nbn[data-tg]::before { background-image: var(--tgl); }
+  /* scaled to the row it hangs in */
+  .gcard .gline:first-child > .gh2h > .pnum.placed[data-tg] { --ts: 1.05; --ty: 84%; }
+  .gcard :is(.ptdrow, .gyds) .pnum.placed[data-tg] { --ts: .92; }
+  .gcard .nbarow .pnum.placed[data-tg] { --ts: .86; }
   .gcard.gcard--v3 .pnum.won { border-color: var(--green); color: var(--green);
     box-shadow: 0 0 0 1px rgba(23,194,87,.35), 0 0 10px rgba(23,194,87,.30); }
   .gcard.gcard--v3 .pnum.lost { border-color: #e2564d; color: #e2564d;
