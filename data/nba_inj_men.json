@@ -120,16 +120,28 @@
 "st": "available"
 },
 "2991350": {
-"back": "2026-12-24",
+"back": null,
 "club": "OKC",
+"days": 1,
+"first": "2026-12-26",
+"grade": null,
+"grp": "ankle",
+"kind": "Soreness",
+"last": "2026-12-26",
+"part": "Left Ankle",
+"st": "out",
+"was": [
+{
+"back": "2026-12-24",
 "days": 3,
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
 "kind": "Sprain",
 "last": "2026-12-24",
-"part": "Ankle",
-"st": "available"
+"part": "Ankle"
+}
+]
 },
 "3059318": {
 "back": null,
@@ -273,7 +285,7 @@
 "kind": "Inflammation",
 "last": "2026-12-26",
 "part": "Right Knee",
-"st": "out"
+"st": "questionable"
 },
 "3155526": {
 "back": null,
@@ -571,6 +583,30 @@
 "part": "Illness",
 "st": "questionable"
 },
+"4222252": {
+"back": null,
+"club": "OKC",
+"days": 1,
+"first": "2026-12-26",
+"grade": null,
+"grp": "back",
+"kind": "Soreness",
+"last": "2026-12-26",
+"part": "Low Back",
+"st": "out"
+},
+"4278073": {
+"back": null,
+"club": "OKC",
+"days": 1,
+"first": "2026-12-26",
+"grade": null,
+"grp": "ankle",
+"kind": "Sprain",
+"last": "2026-12-26",
+"part": "Right Ankle",
+"st": "out"
+},
 "4278078": {
 "back": null,
 "club": "DAL",
@@ -723,7 +759,7 @@
 "kind": "Strain",
 "last": "2026-12-26",
 "part": "Left Groin",
-"st": "out"
+"st": "questionable"
 },
 "4395723": {
 "back": null,
@@ -1069,7 +1105,7 @@
 "kind": "",
 "last": "2026-12-26",
 "part": "Illness",
-"st": "questionable",
+"st": "out",
 "was": [
 {
 "back": null,
@@ -1189,7 +1225,7 @@
 "kind": "Symptoms",
 "last": "2026-12-26",
 "part": "Concussion",
-"st": "out"
+"st": "questionable"
 },
 "4433255": {
 "back": null,
@@ -1329,12 +1365,22 @@
 "days": 1,
 "first": "2026-12-26",
 "grade": null,
+"grp": "ankle",
+"kind": "Surgery",
+"last": "2026-12-26",
+"part": "Left Ankle",
+"st": "out",
+"was": [
+{
+"back": null,
+"days": 1,
+"first": "2026-12-26",
+"grade": null,
 "grp": "other",
 "kind": "Fracture",
 "last": "2026-12-26",
-"part": "Left Leg",
-"st": "out",
-"was": [
+"part": "Left Leg"
+},
 {
 "back": null,
 "days": 2,
@@ -1354,16 +1400,6 @@
 "kind": "Fracture",
 "last": "2026-12-24",
 "part": "Left Leg"
-},
-{
-"back": null,
-"days": 1,
-"first": "2026-12-23",
-"grade": null,
-"grp": "ankle",
-"kind": "Surgery",
-"last": "2026-12-23",
-"part": "Left Ankle"
 }
 ]
 },
@@ -1600,9 +1636,9 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Torn ACL- MCL",
+"kind": "Torn ACL/ MCL",
 "last": "2026-12-26",
-"part": "Left Knee",
+"part": "Left Knee-",
 "st": "out"
 },
 "4903027": {
@@ -1734,7 +1770,7 @@
 "grp": "knee",
 "kind": "Surgery",
 "last": "2026-12-26",
-"part": "Knee",
+"part": "Right Knee",
 "st": "out"
 },
 "5095151": {
@@ -2067,7 +2103,7 @@
 "kind": "Soreness",
 "last": "2026-12-26",
 "part": "Right Groin",
-"st": "out",
+"st": "questionable",
 "was": [
 {
 "back": "2026-12-25",
@@ -2295,7 +2331,7 @@
 "kind": "Soreness",
 "last": "2026-12-26",
 "part": "Back",
-"st": "out"
+"st": "questionable"
 },
 "6589": {
 "back": "2026-12-25",
