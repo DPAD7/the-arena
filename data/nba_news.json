@@ -1,5 +1,5 @@
 {
-"at": "2026-12-26T00:04Z",
+"at": "2026-12-26T00:38Z",
 "games": [
 "401909100",
 "401909101",
@@ -13,126 +13,6 @@
 "401910194"
 ],
 "log": [
-[
-"2026-12-22T23:15Z",
-"4903027",
-null,
-"questionable",
-"nba",
-"Injury/Illness - Neck Soreness"
-],
-[
-"2026-12-22T23:15Z",
-"5112087",
-"questionable",
-"available",
-"nba",
-""
-],
-[
-"2026-12-22T23:15Z",
-"4593016",
-"questionable",
-"out",
-"nba",
-"Injury/Illness - Left Ankle Sprain"
-],
-[
-"2026-12-23T00:06Z",
-"4017837",
-null,
-"questionable",
-"nba",
-"Injury/Illness - Left Ankle Soreness"
-],
-[
-"2026-12-23T00:06Z",
-"5157066",
-null,
-"questionable",
-"nba",
-"Injury/Illness - Left Knee Injury Management"
-],
-[
-"2026-12-23T00:06Z",
-"4432737",
-"out",
-null,
-"off the report",
-""
-],
-[
-"2026-12-23T00:06Z",
-"5144126",
-"available",
-null,
-"off the report",
-""
-],
-[
-"2026-12-23T00:06Z",
-"5238230",
-"available",
-null,
-"off the report",
-""
-],
-[
-"2026-12-23T00:15Z",
-"3155526",
-"questionable",
-"out",
-"nba",
-"Injury/Illness - Left Knee Tendon Strain"
-],
-[
-"2026-12-23T00:15Z",
-"5041953",
-"questionable",
-"out",
-"nba",
-"Injury/Illness - Left Ankle Boney Edema"
-],
-[
-"2026-12-23T00:15Z",
-"4066383",
-null,
-"questionable",
-"nba",
-"Injury/Illness - Left Foot/Ankle Sprain"
-],
-[
-"2026-12-23T00:35Z",
-"3908845",
-"questionable",
-"available",
-"nba",
-"Injury/Illness - Right Hamstring Tightness / Soreness"
-],
-[
-"2026-12-23T01:04Z",
-"5254165",
-null,
-"out",
-"nba",
-"Injury/Illness - Left Adductor / Groin Soreness / Tightness"
-],
-[
-"2026-12-23T01:04Z",
-"5105592",
-null,
-"out",
-"nba",
-"G League - Two-Way"
-],
-[
-"2026-12-23T01:04Z",
-"4396907",
-"questionable",
-"available",
-"nba",
-""
-],
 [
 "2026-12-23T01:04Z",
 "4698719",
@@ -3371,12 +3251,16 @@ null,
 },
 "3102530": {
 "all": {
-"nba": "questionable"
+"espn": "questionable",
+"nba": "questionable",
+"score": "questionable"
 },
 "club": "UTAH",
 "grp": "ankle",
 "said": {
-"nba": "Injury/Illness - Right Foot injury management"
+"espn": "Right Foot",
+"nba": "Injury/Illness - Right Foot injury management",
+"score": "Right Foot"
 },
 "src": "nba",
 "st": "questionable",
@@ -3537,12 +3421,16 @@ null,
 },
 "4066336": {
 "all": {
-"nba": "questionable"
+"espn": "questionable",
+"nba": "questionable",
+"score": "questionable"
 },
 "club": "UTAH",
 "grp": "soft",
 "said": {
-"nba": "Injury/Illness - Left Calf Contusion"
+"espn": "Left Calf Bruise",
+"nba": "Injury/Illness - Left Calf Contusion",
+"score": "Left Calf Bruise"
 },
 "src": "nba",
 "st": "questionable",
@@ -5094,9 +4982,9 @@ null,
 },
 "n": {
 "dk": 22,
-"espn": 111,
+"espn": 113,
 "nba": 88,
-"score": 85,
+"score": 87,
 "start": 20
 },
 "rec": {
@@ -5435,8 +5323,8 @@ null,
 0,
 29
 ],
-"Under 31.5 Points": [
-16,
+"Under 32.5 Points": [
+19,
 29
 ],
 "Under 4.5 Assists": [
@@ -5817,25 +5705,25 @@ null,
 ]
 }
 },
-"report": "2026-12-25_07_00PM",
-"sig": "e2eb9278c2182299fd2c3cfec117a639027256be",
+"report": "2026-12-25_07_30PM",
+"sig": "16ad37f7d31c5468966e0890cf8159e9fd3ba0fa",
 "start": {
-"2991350": "Expected",
-"3032976": "Expected",
+"2991350": "Confirmed",
+"3032976": "Confirmed",
 "3112335": "Expected",
-"3133626": "Expected",
+"3133626": "Confirmed",
 "3138196": "Expected",
-"3934673": "Expected",
 "3936099": "Expected",
 "3936299": "Expected",
 "3975": "Expected",
-"4222252": "Expected",
-"4278073": "Expected",
-"4397002": "Expected",
-"4431671": "Expected",
+"4222252": "Confirmed",
+"4278073": "Confirmed",
+"4397002": "Confirmed",
+"4431671": "Confirmed",
 "4431767": "Expected",
-"4432816": "Expected",
-"4683778": "Expected",
+"4432247": "Confirmed",
+"4432816": "Confirmed",
+"4683778": "Confirmed",
 "4709138": "Expected",
 "4997536": "Expected",
 "5175737": "Expected",
