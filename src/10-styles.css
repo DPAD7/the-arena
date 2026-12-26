@@ -852,6 +852,17 @@
   .btk--pre .btkface img { border-color: #3a3a3f; }
   .btk--lost .btkface img { border-color: #ff453a; }
   .btkchk { position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; border: 2px solid #1c1c1e; border-radius: 50%; }
+  /* Claude's own calls: the logo on the picture's corner, and what a tap on
+     it opens; a leg that hit moves its check to the top corner */
+  .btkrec { all: unset; position: absolute; right: -7px; bottom: -7px; width: 20px; height: 20px; border-radius: 7px; background: #d97757; border: 2px solid #1c1c1e; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .btkrec::after { content: ""; position: absolute; inset: -12px; }
+  .btkrec svg { width: 14px; height: 14px; fill: #fff; display: block; }
+  .btkface--rec .btkchk { bottom: auto; top: -6px; }
+  .btksaid { margin: 12px 0 0; padding: 13px 14px; border-radius: 12px; background: #2a2a2c; color: #b4b6bc; font: 600 17px/22px "Barlow Condensed", "Arial Narrow", sans-serif; }
+  .btksaid[hidden] { display: none; }
+  .btksaid b { display: block; color: #fff; font-weight: 800; font-size: 19px; }
+  .btksaid p { margin: 7px 0 0; }
+  .btksaid u { text-decoration: none; color: #fff; font-weight: 800; white-space: nowrap; }
   .btkbody { flex: 1; min-width: 0; }
   .btkod { font: 800 15px/16px "Barlow Condensed", "Arial Narrow", sans-serif; margin-top: 3px; white-space: nowrap; }
   .btkcnt { font: 800 18px "Barlow Condensed", "Arial Narrow", sans-serif; color: var(--c); flex: none; min-width: 30px; text-align: right; }
