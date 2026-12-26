@@ -2,14 +2,6 @@
  "at": "2026-12-26",
  "note": "1+ passing TD model (research/nfl_ptd): trained 2016-21, no odds; blind: 80+ hit 84-86%, 75-79 hit 75%, under 75 hit 63-72%",
  "reads": {
-  "12483": {
-   "p": 0.794,
-   "name": "Matthew Stafford"
-  },
-  "3912547": {
-   "p": 0.793,
-   "name": "Sam Darnold"
-  },
   "3915511": {
    "p": 0.855,
    "name": "Joe Burrow"
@@ -106,6 +98,18 @@
    "p": 0.854,
    "name": "Jared Goff"
   },
+  "12483": {
+   "p": 0.817,
+   "name": "Matthew Stafford"
+  },
+  "3918298": {
+   "p": 0.784,
+   "name": "Josh Allen"
+  },
+  "3912547": {
+   "p": 0.774,
+   "name": "Sam Darnold"
+  },
   "4432577": {
    "p": 0.785,
    "name": "C.J. Stroud"
@@ -121,10 +125,6 @@
   "4431611": {
    "p": 0.841,
    "name": "Caleb Williams"
-  },
-  "3918298": {
-   "p": 0.795,
-   "name": "Josh Allen"
   },
   "4426338": {
    "p": 0.804,
@@ -324,6 +324,86 @@
    "4038941": {
     "p": 0.722,
     "name": "Justin Herbert"
+   }
+  },
+  "401873159": {
+   "12483": {
+    "p": 0.817,
+    "name": "Matthew Stafford"
+   },
+   "3052587": {
+    "p": 0.778,
+    "name": "Baker Mayfield"
+   }
+  },
+  "401873164": {
+   "4426339": {
+    "p": 0.677,
+    "name": "Spencer Rattler"
+   },
+   "3917792": {
+    "p": 0.708,
+    "name": "Daniel Jones"
+   }
+  },
+  "401873162": {
+   "4429084": {
+    "p": 0.644,
+    "name": "Anthony Richardson Sr."
+   },
+   "4432762": {
+    "p": 0.77,
+    "name": "Shedeur Sanders"
+   }
+  },
+  "401873165": {
+   "4433970": {
+    "p": 0.716,
+    "name": "J.J. McCarthy"
+   },
+   "2577417": {
+    "p": 0.822,
+    "name": "Dak Prescott"
+   }
+  },
+  "401873166": {
+   "4429955": {
+    "p": 0.827,
+    "name": "Will Howard"
+   },
+   "4688380": {
+    "p": 0.799,
+    "name": "Cam Ward"
+   }
+  },
+  "401873161": {
+   "3918298": {
+    "p": 0.784,
+    "name": "Josh Allen"
+   },
+   "4242512": {
+    "p": 0.628,
+    "name": "Malik Willis"
+   }
+  },
+  "401873163": {
+   "14880": {
+    "p": 0.785,
+    "name": "Kirk Cousins"
+   },
+   "15864": {
+    "p": 0.817,
+    "name": "Geno Smith"
+   }
+  },
+  "401873167": {
+   "3912547": {
+    "p": 0.774,
+    "name": "Sam Darnold"
+   },
+   "4685720": {
+    "p": 0.86,
+    "name": "Bryce Young"
    }
   }
  }

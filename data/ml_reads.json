@@ -114,6 +114,28 @@
    "kick": "2026-12-27T01:00Z"
   },
   {
+   "gid": "401873146",
+   "away": "TB",
+   "home": "ATL",
+   "pick": "TB",
+   "model": 63,
+   "book": 61,
+   "bookpick": "TB",
+   "agree": true,
+   "won": 67,
+   "n": 78,
+   "call": "lean",
+   "rank": 6,
+   "why": [
+    "ATL is starting a backup QB",
+    "Points per game: TB 22.6, ATL 18.7",
+    "Points allowed per game: TB 23.1, ATL 25.3",
+    "Last 3 games, win %: TB 67%, ATL 33%"
+   ],
+   "week": 16,
+   "kick": "2026-12-27T18:00Z"
+  },
+  {
    "gid": "401873141",
    "away": "GB",
    "home": "CHI",
@@ -125,7 +147,7 @@
    "won": 67,
    "n": 78,
    "call": "lean",
-   "rank": 6,
+   "rank": 7,
    "why": [
     "Points per game: CHI 27.5, GB 24.1",
     "Points allowed per game: CHI 21.3, GB 22.4",
@@ -136,34 +158,12 @@
    "kick": "2026-12-25T18:00Z"
   },
   {
-   "gid": "401873146",
-   "away": "TB",
-   "home": "ATL",
-   "pick": "TB",
-   "model": 63,
-   "book": 57,
-   "bookpick": "TB",
-   "agree": true,
-   "won": 66,
-   "n": 61,
-   "call": "lean",
-   "rank": 7,
-   "why": [
-    "ATL is starting a backup QB",
-    "Points per game: TB 22.6, ATL 18.7",
-    "Points allowed per game: TB 23.1, ATL 25.3",
-    "Last 3 games, win %: TB 67%, ATL 33%"
-   ],
-   "week": 16,
-   "kick": "2026-12-27T18:00Z"
-  },
-  {
    "gid": "401873151",
    "away": "NE",
    "home": "NYJ",
    "pick": "NYJ",
    "model": 63,
-   "book": 58,
+   "book": 56,
    "bookpick": "NYJ",
    "agree": true,
    "won": 66,
@@ -356,6 +356,28 @@
    "kick": "2026-12-27T18:00Z"
   },
   {
+   "gid": "401873161",
+   "away": "BUF",
+   "home": "MIA",
+   "pick": "BUF",
+   "model": 79,
+   "book": 90,
+   "bookpick": "BUF",
+   "agree": true,
+   "won": 84,
+   "n": 50,
+   "call": "take",
+   "rank": 1,
+   "why": [
+    "Points per game: BUF 29.9, MIA 14.9",
+    "Last 3 games, win %: BUF 100%, MIA 0%",
+    "Points allowed per game: BUF 21.9, MIA 26.5",
+    "Win % this season: BUF 87%, MIA 7%"
+   ],
+   "week": 17,
+   "kick": "2027-01-03T18:00Z"
+  },
+  {
    "gid": "401873156",
    "away": "BAL",
    "home": "CIN",
@@ -367,7 +389,7 @@
    "won": 84,
    "n": 25,
    "call": "take",
-   "rank": 1,
+   "rank": 2,
    "why": [
     "Points per game: CIN 26.9, BAL 22.1",
     "Points allowed per game: CIN 22.6, BAL 26.1",
@@ -389,7 +411,7 @@
    "won": 77,
    "n": 47,
    "call": "take",
-   "rank": 2,
+   "rank": 3,
    "why": [
     "Points allowed per game: JAX 16.6, WSH 23.4",
     "Points per game: JAX 26.9, WSH 22.0",
@@ -411,7 +433,7 @@
    "won": 77,
    "n": 47,
    "call": "take",
-   "rank": 3,
+   "rank": 4,
    "why": [
     "Points allowed per game: KC 17.1, LAC 26.4",
     "Points per game: KC 24.1, LAC 18.0",
@@ -420,6 +442,160 @@
    ],
    "week": 17,
    "kick": "2027-01-03T01:00Z"
+  },
+  {
+   "gid": "401873162",
+   "away": "IND",
+   "home": "CLE",
+   "pick": "CLE",
+   "model": 67,
+   "book": 69,
+   "bookpick": "CLE",
+   "agree": true,
+   "won": 64,
+   "n": 64,
+   "call": "take",
+   "rank": 5,
+   "why": [
+    "Points allowed per game: CLE 20.0, IND 25.1",
+    "Last 3 games, win %: CLE 67%, IND 33%",
+    "Win % this season: CLE 57%, IND 29%",
+    "Passing offense (EPA): CLE +0.05, IND -0.15"
+   ],
+   "week": 17,
+   "kick": "2027-01-03T18:00Z"
+  },
+  {
+   "gid": "401873166",
+   "away": "PIT",
+   "home": "TEN",
+   "pick": "TEN",
+   "model": 61,
+   "book": 56,
+   "bookpick": "PIT",
+   "agree": false,
+   "won": 30,
+   "n": 23,
+   "call": "lean",
+   "rank": 6,
+   "why": [
+    "PIT is starting a backup QB",
+    "Pass defense, EPA allowed: TEN +0.20, PIT -0.02",
+    "Defense, EPA allowed per play: TEN +0.11, PIT -0.04",
+    "Last 3 games, win %: TEN 67%, PIT 50%"
+   ],
+   "week": 17,
+   "kick": "2027-01-03T18:00Z"
+  },
+  {
+   "gid": "401873159",
+   "away": "LAR",
+   "home": "TB",
+   "pick": "LAR",
+   "model": 56,
+   "book": 63,
+   "bookpick": "LAR",
+   "agree": true,
+   "won": 61,
+   "n": 119,
+   "call": null,
+   "rank": 7,
+   "why": [
+    "Points allowed per game: LAR 19.1, TB 23.1",
+    "QB play (EPA per dropback): LAR +0.08, TB -0.04",
+    "Last 3 games, point margin: LAR -5.0, TB -1.0",
+    "Win % this season: LAR 53%, TB 36%"
+   ],
+   "week": 17,
+   "kick": "2027-01-03T18:00Z"
+  },
+  {
+   "gid": "401873167",
+   "away": "SEA",
+   "home": "CAR",
+   "pick": "SEA",
+   "model": 55,
+   "book": 63,
+   "bookpick": "SEA",
+   "agree": true,
+   "won": 61,
+   "n": 119,
+   "call": null,
+   "rank": 8,
+   "why": [
+    "Points allowed per game: SEA 16.3, CAR 26.7",
+    "Last 3 games, win %: SEA 100%, CAR 67%",
+    "Win % this season: SEA 67%, CAR 57%",
+    "Rushing offense (EPA): SEA -0.10, CAR +0.03"
+   ],
+   "week": 17,
+   "kick": "2027-01-03T18:00Z"
+  },
+  {
+   "gid": "401873163",
+   "away": "MIN",
+   "home": "NYJ",
+   "pick": "MIN",
+   "model": 52,
+   "book": 65,
+   "bookpick": "MIN",
+   "agree": true,
+   "won": 61,
+   "n": 119,
+   "call": null,
+   "rank": 9,
+   "why": [
+    "Points allowed per game: MIN 16.3, NYJ 23.4",
+    "Win % this season: MIN 71%, NYJ 36%",
+    "Last 3 games, point margin: MIN +3.7, NYJ +10.0",
+    "QB play (EPA per dropback): MIN +0.08, NYJ +0.06"
+   ],
+   "week": 17,
+   "kick": "2027-01-03T18:00Z"
+  },
+  {
+   "gid": "401873165",
+   "away": "NYG",
+   "home": "DAL",
+   "pick": "DAL",
+   "model": 56,
+   "book": 57,
+   "bookpick": "DAL",
+   "agree": true,
+   "won": 58,
+   "n": 153,
+   "call": null,
+   "rank": 10,
+   "why": [
+    "Points per game: DAL 29.1, NYG 22.4",
+    "QB play (EPA per dropback): DAL +0.16, NYG +0.01",
+    "Offense success rate: DAL 51%, NYG 43%",
+    "Defense, EPA allowed per play: DAL +0.14, NYG +0.05"
+   ],
+   "week": 17,
+   "kick": "2027-01-03T18:00Z"
+  },
+  {
+   "gid": "401873164",
+   "away": "NO",
+   "home": "ATL",
+   "pick": "ATL",
+   "model": 51,
+   "book": 52,
+   "bookpick": "ATL",
+   "agree": true,
+   "won": 58,
+   "n": 153,
+   "call": null,
+   "rank": 11,
+   "why": [
+    "Points allowed per game: ATL 25.3, NO 27.2",
+    "Last 3 games, point margin: ATL -7.0, NO -6.0",
+    "Offense success rate: ATL 42%, NO 42%",
+    "Sacks taken per dropback: ATL 3.0%, NO 4.4%"
+   ],
+   "week": 17,
+   "kick": "2027-01-03T18:00Z"
   }
  ]
 }
