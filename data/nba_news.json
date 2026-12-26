@@ -1,7 +1,6 @@
 {
-"at": "2026-12-26T20:08Z",
+"at": "2026-12-26T20:38Z",
 "games": [
-"401910188",
 "401910189",
 "401910190",
 "401910191",
@@ -22,30 +21,6 @@
 "401910206"
 ],
 "log": [
-[
-"2026-12-23T18:05Z",
-"5041953",
-"available",
-"out",
-"nba",
-"Injury/Illness - Left Ankle Boney Edema"
-],
-[
-"2026-12-23T18:05Z",
-"4700818",
-"questionable",
-"available",
-"nba",
-"G League - Two-Way"
-],
-[
-"2026-12-23T18:15Z",
-"4279888",
-"doubtful",
-"out",
-"nba",
-"Injury/Illness - Nasal Fracture"
-],
 [
 "2026-12-23T18:34Z",
 "5105571",
@@ -3245,27 +3220,31 @@ null,
 "out",
 "nba",
 "G League - Two-Way"
+],
+[
+"2026-12-26T20:38Z",
+"4684443",
+"out",
+null,
+"off the report",
+""
 ]
 ],
 "men": {
 "2490149": {
 "all": {
-"dk": "out",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "ATL",
 "grp": "soft",
 "said": {
-"dk": "Calf",
 "espn": "Left Calf Strain",
-"nba": "Injury/Illness - Left Calf Strain",
 "score": "Left Calf Strain"
 },
-"src": "nba",
+"src": "score",
 "st": "out",
-"why": "Injury/Illness - Left Calf Strain"
+"why": "Left Calf Strain"
 },
 "2990962": {
 "all": {
@@ -3386,22 +3365,18 @@ null,
 },
 "3135045": {
 "all": {
-"dk": "questionable",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "CHA",
 "grp": "knee",
 "said": {
-"dk": "Knee",
 "espn": "Right Knee Inflammation",
-"nba": "Injury/Illness - Right Knee Inflammation",
 "score": "Right Knee Inflammation"
 },
-"src": "nba",
+"src": "score",
 "st": "out",
-"why": "Injury/Illness - Right Knee Inflammation"
+"why": "Right Knee Inflammation"
 },
 "3138160": {
 "all": {
@@ -3684,22 +3659,18 @@ null,
 },
 "4395651": {
 "all": {
-"dk": "out",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "CHA",
 "grp": "soft",
 "said": {
-"dk": "Groin",
 "espn": "Left Groin Strain",
-"nba": "Injury/Illness - Left Groin Strain",
 "score": "Left Groin Strain"
 },
-"src": "nba",
+"src": "espn",
 "st": "out",
-"why": "Injury/Illness - Left Groin Strain"
+"why": "Left Groin Strain"
 },
 "4395723": {
 "all": {
@@ -3790,22 +3761,18 @@ null,
 },
 "4397183": {
 "all": {
-"dk": "out",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "ATL",
 "grp": "ankle",
 "said": {
-"dk": "Achilles",
 "espn": "Left Achilles Tendinitis",
-"nba": "Injury/Illness - Left Achilles Tendinitis / Tendinopathy",
 "score": "Left Achilles Tendinitis"
 },
-"src": "nba",
+"src": "score",
 "st": "out",
-"why": "Injury/Illness - Left Achilles Tendinitis / Tendinopathy"
+"why": "Left Achilles Tendinitis"
 },
 "4397189": {
 "all": {
@@ -4160,22 +4127,18 @@ null,
 },
 "4433249": {
 "all": {
-"dk": "out",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "CHA",
 "grp": "other",
 "said": {
-"dk": "Concussion",
 "espn": "Concussion",
-"nba": "Injury/Illness - Concussion-Like Symptoms",
 "score": "Concussion"
 },
-"src": "nba",
+"src": "score",
 "st": "out",
-"why": "Injury/Illness - Concussion-Like Symptoms"
+"why": "Concussion"
 },
 "4433255": {
 "all": {
@@ -4489,19 +4452,6 @@ null,
 "st": "out",
 "why": "Injury/Illness - Right Ankle Injury Management"
 },
-"4684443": {
-"all": {
-"nba": "out"
-},
-"club": "ATL",
-"grp": "none",
-"said": {
-"nba": "G League - Two-Way"
-},
-"src": "nba",
-"st": "out",
-"why": "G League - Two-Way"
-},
 "4684682": {
 "all": {
 "nba": "out"
@@ -4532,22 +4482,18 @@ null,
 },
 "4701230": {
 "all": {
-"dk": "out",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "ATL",
 "grp": "ankle",
 "said": {
-"dk": "Ankle",
 "espn": "Left Ankle Sprain",
-"nba": "Injury/Illness - Left Ankle Sprain",
 "score": "Left Ankle Sprain"
 },
-"src": "nba",
+"src": "score",
 "st": "out",
-"why": "Injury/Illness - Left Ankle Sprain"
+"why": "Left Ankle Sprain"
 },
 "4701232": {
 "all": {
@@ -4622,22 +4568,18 @@ null,
 },
 "4712863": {
 "all": {
-"dk": "out",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "ATL",
 "grp": "ankle",
 "said": {
-"dk": "Foot",
 "espn": "Left Foot Fracture",
-"nba": "Injury/Illness - Left Foot Fracture",
 "score": "Left Foot Fracture"
 },
-"src": "nba",
+"src": "espn",
 "st": "out",
-"why": "Injury/Illness - Left Foot Fracture"
+"why": "Left Foot Fracture"
 },
 "4871141": {
 "all": {
@@ -4654,22 +4596,18 @@ null,
 },
 "4873201": {
 "all": {
-"dk": "out",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "ATL",
 "grp": "ankle",
 "said": {
-"dk": "Toe",
 "espn": "Left Toe",
-"nba": "Injury/Illness - Left Great Toe Surgery",
 "score": "Left Toe"
 },
-"src": "nba",
+"src": "score",
 "st": "out",
-"why": "Injury/Illness - Left Great Toe Surgery"
+"why": "Left Toe"
 },
 "4900671": {
 "all": {
@@ -4793,22 +4731,18 @@ null,
 },
 "5061575": {
 "all": {
-"dk": "out",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "CHA",
 "grp": "soft",
 "said": {
-"dk": "Hamstring",
 "espn": "Left Hamstring Strain",
-"nba": "Injury/Illness - Left Hamstring Strain",
 "score": "Left Hamstring Strain"
 },
-"src": "nba",
+"src": "score",
 "st": "out",
-"why": "Injury/Illness - Left Hamstring Strain"
+"why": "Left Hamstring Strain"
 },
 "5061603": {
 "all": {
@@ -4910,20 +4844,16 @@ null,
 },
 "5105571": {
 "all": {
-"dk": "out",
-"espn": "out",
-"nba": "out"
+"espn": "out"
 },
 "club": "ATL",
 "grp": "knee",
 "said": {
-"dk": "Knee",
-"espn": "Right Knee",
-"nba": "Injury/Illness - Right ACL Repair / Surgery"
+"espn": "Right Knee"
 },
-"src": "nba",
+"src": "espn",
 "st": "out",
-"why": "Injury/Illness - Right ACL Repair / Surgery"
+"why": "Right Knee"
 },
 "5105806": {
 "all": {
@@ -5334,9 +5264,9 @@ null,
 }
 },
 "n": {
-"dk": 58,
+"dk": 48,
 "espn": 108,
-"nba": 73,
+"nba": 62,
 "score": 100,
 "start": 80
 },
@@ -5363,36 +5293,6 @@ null,
 "Under 11.5 Points": [
 13,
 22
-]
-},
-"3032979": {
-"First Basket": [
-1,
-18
-],
-"To Record A Double Double": [
-0,
-18
-],
-"Under 0.5 3-Pointers": [
-10,
-18
-],
-"Under 10.5 Points": [
-13,
-18
-],
-"Under 19.5 Points, Rebounds & Assists": [
-14,
-18
-],
-"Under 2.5 Rebounds": [
-10,
-18
-],
-"Under 4.5 Assists": [
-11,
-18
 ]
 },
 "3064514": {
@@ -5807,36 +5707,6 @@ null,
 9
 ]
 },
-"4278039": {
-"First Basket": [
-3,
-29
-],
-"Over 2.5 Assists": [
-18,
-29
-],
-"To Record A Double Double": [
-0,
-29
-],
-"Under 22.5 Points": [
-19,
-29
-],
-"Under 28.5 Points, Rebounds & Assists": [
-17,
-29
-],
-"Under 3.5 3-Pointers": [
-19,
-29
-],
-"Under 3.5 Rebounds": [
-16,
-29
-]
-},
 "4278049": {
 "First Basket": [
 2,
@@ -5959,32 +5829,6 @@ null,
 "Under 10.5 Points": [
 13,
 24
-]
-},
-"4280151": {
-"To Record A Double Double": [
-1,
-22
-],
-"Under 1.5 Assists": [
-16,
-22
-],
-"Under 13.5 Points": [
-15,
-22
-],
-"Under 18.5 Points, Rebounds & Assists": [
-15,
-22
-],
-"Under 2.5 3-Pointers": [
-16,
-22
-],
-"Under 3.5 Rebounds": [
-15,
-22
 ]
 },
 "4395625": {
@@ -6181,70 +6025,6 @@ null,
 27
 ]
 },
-"4396971": {
-"First Basket": [
-1,
-29
-],
-"To Record A Double Double": [
-9,
-29
-],
-"To Record A Triple Double": [
-0,
-29
-],
-"Under 18.5 Points": [
-18,
-29
-],
-"Under 2.5 3-Pointers": [
-18,
-29
-],
-"Under 2.5 Assists": [
-15,
-29
-],
-"Under 31.5 Points, Rebounds & Assists": [
-17,
-29
-],
-"Under 8.5 Rebounds": [
-15,
-29
-]
-},
-"4397020": {
-"First Basket": [
-0,
-27
-],
-"To Record A Double Double": [
-0,
-27
-],
-"Under 1.5 3-Pointers": [
-14,
-27
-],
-"Under 1.5 Assists": [
-16,
-27
-],
-"Under 11.5 Points": [
-18,
-27
-],
-"Under 17.5 Points, Rebounds & Assists": [
-19,
-27
-],
-"Under 4.5 Rebounds": [
-20,
-27
-]
-},
 "4397136": {
 "Over 1.5 3-Pointers": [
 21,
@@ -6319,36 +6099,6 @@ null,
 "First Basket": [
 0,
 27
-]
-},
-"4431680": {
-"First Basket": [
-3,
-29
-],
-"Over 1.5 3-Pointers": [
-18,
-29
-],
-"Over 14.5 Points": [
-15,
-29
-],
-"Over 7.5 Rebounds": [
-17,
-29
-],
-"To Record A Double Double": [
-8,
-29
-],
-"Under 2.5 Assists": [
-18,
-29
-],
-"Under 24.5 Points, Rebounds & Assists": [
-15,
-29
 ]
 },
 "4432165": {
@@ -6460,8 +6210,8 @@ null,
 0,
 32
 ],
-"Under 15.5 Points": [
-21,
+"Under 16.5 Points": [
+23,
 32
 ],
 "Under 2.5 3-Pointers": [
@@ -6479,36 +6229,6 @@ null,
 "Under 6.5 Assists": [
 17,
 32
-]
-},
-"4433287": {
-"First Basket": [
-2,
-27
-],
-"Over 2.5 3-Pointers": [
-14,
-27
-],
-"To Record A Double Double": [
-2,
-27
-],
-"Under 21.5 Points": [
-16,
-27
-],
-"Under 3.5 Assists": [
-16,
-27
-],
-"Under 30.5 Points, Rebounds & Assists": [
-16,
-27
-],
-"Under 4.5 Rebounds": [
-16,
-27
 ]
 },
 "4433627": {
@@ -6573,32 +6293,6 @@ null,
 "Under 3.5 Assists": [
 16,
 29
-]
-},
-"4576060": {
-"First Basket": [
-1,
-28
-],
-"To Record A Double Double": [
-1,
-28
-],
-"Under 1.5 Assists": [
-17,
-28
-],
-"Under 18.5 Points, Rebounds & Assists": [
-24,
-28
-],
-"Under 8.5 Points": [
-26,
-28
-],
-"Under 8.5 Rebounds": [
-24,
-28
 ]
 },
 "4593125": {
@@ -6775,36 +6469,6 @@ null,
 "Under 12.5 Points": [
 13,
 25
-]
-},
-"4869342": {
-"First Basket": [
-1,
-29
-],
-"Over 7.5 Rebounds": [
-18,
-29
-],
-"To Record A Double Double": [
-7,
-29
-],
-"To Record A Triple Double": [
-0,
-29
-],
-"Under 24.5 Points, Rebounds & Assists": [
-15,
-29
-],
-"Under 6.5 Assists": [
-18,
-29
-],
-"Under 9.5 Points": [
-17,
-29
 ]
 },
 "4869780": {
@@ -7027,12 +6691,6 @@ null,
 28
 ]
 },
-"5060701": {
-"First Basket": [
-0,
-28
-]
-},
 "5061589": {
 "First Basket": [
 3,
@@ -7147,16 +6805,6 @@ null,
 31
 ]
 },
-"5106262": {
-"Over 3.5 Rebounds": [
-12,
-23
-],
-"Under 6.5 Points": [
-12,
-23
-]
-},
 "5107173": {
 "First Basket": [
 1,
@@ -7267,40 +6915,6 @@ null,
 "Under 5.5 Assists": [
 21,
 32
-]
-},
-"5149077": {
-"First Basket": [
-3,
-25
-],
-"To Record A Double Double": [
-1,
-25
-],
-"To Record A Triple Double": [
-0,
-25
-],
-"Under 0.5 3-Pointers": [
-15,
-25
-],
-"Under 11.5 Points": [
-17,
-25
-],
-"Under 21.5 Points, Rebounds & Assists": [
-20,
-25
-],
-"Under 3.5 Rebounds": [
-15,
-25
-],
-"Under 5.5 Assists": [
-15,
-25
 ]
 },
 "5149115": {
@@ -7414,8 +7028,8 @@ null,
 ]
 }
 },
-"report": "2026-12-26_03_00PM",
-"sig": "954292188b90e7a63e2b176848a09216b32543c7",
+"report": "2026-12-26_03_30PM",
+"sig": "8662334d0c04c784b8e557c1b82e3c2273f364e4",
 "start": {
 "2595516": "Expected",
 "3032979": "Confirmed",
