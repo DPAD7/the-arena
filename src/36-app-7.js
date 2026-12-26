@@ -3070,7 +3070,15 @@
       if (!k) return null;
       var men = ((G.players || {}).away || []).concat((G.players || {}).home || []);
       var fit = men.filter(function (p) { return lg.pid ? String(p.id) === String(lg.pid) : nbLast(p).toLowerCase() === who.toLowerCase(); });
-      return fit.length === 1 ? { g: gid, k: k, n: n, p: fit[0] } : null;
+      if (fit.length === 1) return { g: gid, k: k, n: n, p: fit[0] };
+      /* a man the card does not draw (it holds the starting five before the
+         tip) is still the leg's own man: his id is on the leg, and his name
+         opens its market, "Corey Kispert Three Pointers Made" (Dec 26, 2026:
+         two bench legs of nine drew as bare labels) */
+      if (fit.length || !lg.pid) return null;
+      var mk = String(lg.market || ""), at = foldN(mk).indexOf(foldN(who)), full = who;
+      if (at > 0) full = mk.split(" ").slice(0, foldN(mk).slice(0, at + foldN(who).length).split(" ").length).join(" ");
+      return { g: gid, k: k, n: n, p: { id: String(lg.pid), name: full, last: who } };
     }
     /* a past night's leg: the cards have let its game go, and the leg drew
        as its label alone ("SAC ML", Dec 23, 2026, two days on). Its own game
