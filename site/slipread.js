@@ -115,9 +115,10 @@
   /* ---- one screen, as the things it shows, in order ---- */
   function items(text, dk) {
     var out = [], rows = String(text || "").split(/\n+/).map(norm).filter(Boolean), i, m;
-    /* the book's own page around the card: its tabs above, and its floating
-       bar below, whose edge cuts the rows under it */
-    for (i = rows.length - 1; i >= 0; i--) if (/\bLive\s+My ?Bets\s+Rewards\b/i.test(rows[i])) { rows = rows.slice(0, i); break; }
+    /* the book's own page around the card: its tabs above and its floating
+       bar below. A row under the bar can be whole (Dec 25: the fifth leg
+       was read there), so only the bar's own line goes */
+    rows = rows.filter(function (x) { return !/\bLive\s+My ?Bets\s+Rewards\b/i.test(x); });
     for (i = 0; i < rows.length; i++) if (/\bOpen\b.*\bSettled\b.*\bWon\b/i.test(rows[i])) { rows = rows.slice(i + 1); break; }
     for (i = 0; i < rows.length; i++) {
       var r = rows[i];
@@ -343,7 +344,11 @@
     /* a leg whose market one screen cut off is the same leg read whole on another */
     legs = legs.filter(function (l) {
       if (l.market) return true;
-      return !legs.some(function (o) { return o !== l && o.market && fold(o.who) === fold(l.who) && o.line === l.line; });
+      if (legs.some(function (o) { return o !== l && o.market && fold(o.who) === fold(l.who) && o.line === l.line; })) return false;
+      /* a row the book's floating bar cut down to its count and price ("AN
+         2+ -220", the name hidden) is the leg read whole on another screen:
+         the same count and price in the same game's group */
+      return !(l.line && l.gk && legs.some(function (o) { return o !== l && o.market && o.gk === l.gk && o.line === l.line && o.odds === l.odds; }));
     });
     cs.forEach(function (c) {
       c.orphans.forEach(function (o) {

@@ -4317,7 +4317,7 @@
       addPut('<div class="abhd"><b>' + (it.said || legs.length) + " Leg" + (it.book ? " \u00b7 " + h(it.book) : "") + "</b>" + ABX + "</div>" +
         '<div class="abkv">' + kv("ODDS", b.odds ? h(odds1(b.odds)) : dash) + kv("WAGER", +b.wager ? money(b.wager) : dash) + kv("PAYOUT", +b.topay ? money(b.topay) : dash) + "</div>" +
         '<div class="ablegs">' + rows + "</div>" +
-        (it.notes || []).map(function (x) { return '<p class="abnote">' + h(x) + "</p>"; }).join("") +
+        (done ? [] : it.notes || []).map(function (x) { return '<p class="abnote">' + h(x) + "</p>"; }).join("") +
         (it.block && !done && (it.pick || []).length && ADDR ? '<button class="abmore" type="button" data-abmore>' + ABPL + "ADD LEG</button>" : "") +
         (done ? '<p class="absay absay--end">Already on the board</p>' : '<button class="abgo" type="button" data-abgo' + (it.block ? " disabled" : "") + ">ADD BET</button>"));
     }
