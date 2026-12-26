@@ -245,6 +245,11 @@ class Nba:
         t, out = fold(text), set()
         for ab, v in self.teams.items():
             names = {fold(v["full"]), fold(v["name"]), fold(ab + " " + v["name"]), fold(v["place"] + " " + v["name"])}
+            # the tags the books write for the club ("GSW", "NYK"), as recorded
+            for alt in v.get("also") or []:
+                names.add(fold(alt + " " + v["name"]))
+                if sure:
+                    names.add(fold(alt))
             if sure:
                 names |= {fold(v["place"]), fold(ab)}
             if t in names:
