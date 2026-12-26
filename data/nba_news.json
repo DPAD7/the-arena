@@ -1,5 +1,5 @@
 {
-"at": "2026-12-26T16:54Z",
+"at": "2026-12-26T17:06Z",
 "games": [
 "401910187",
 "401910188",
@@ -23,94 +23,6 @@
 "401910206"
 ],
 "log": [
-[
-"2026-12-23T17:04Z",
-"4432194",
-"questionable",
-"available",
-"nba",
-"Injury/Illness - Right Hip Impingement"
-],
-[
-"2026-12-23T17:04Z",
-"5105806",
-"out",
-"questionable",
-"score",
-"Right Knee Sprain"
-],
-[
-"2026-12-23T17:04Z",
-"3134908",
-"out",
-"questionable",
-"score",
-"Right Oblique Strain"
-],
-[
-"2026-12-23T17:04Z",
-"5148538",
-"out",
-"questionable",
-"score",
-"Right Heel Inflammation"
-],
-[
-"2026-12-23T17:04Z",
-"3059319",
-"available",
-null,
-"off the report",
-""
-],
-[
-"2026-12-23T17:04Z",
-"4431786",
-"questionable",
-null,
-"off the report",
-""
-],
-[
-"2026-12-23T17:04Z",
-"4683742",
-"out",
-null,
-"off the report",
-""
-],
-[
-"2026-12-23T17:04Z",
-"5106283",
-"questionable",
-null,
-"off the report",
-""
-],
-[
-"2026-12-23T18:05Z",
-"4396818",
-"available",
-"out",
-"nba",
-"Injury/Illness - Left Rotator Cuff Surgery"
-],
-[
-"2026-12-23T18:05Z",
-"4701232",
-"available",
-"out",
-"nba",
-"Injury/Illness - Left Shoulder Surgery"
-],
-[
-"2026-12-23T18:05Z",
-"5106283",
-null,
-"questionable",
-"nba",
-"G League - Two-Way"
-],
 [
 "2026-12-23T18:05Z",
 "5254165",
@@ -3310,6 +3222,38 @@ null,
 "questionable",
 "score",
 "Left Knee Soreness"
+],
+[
+"2026-12-26T17:06Z",
+"5174563",
+"questionable",
+"out",
+"nba",
+"Injury/Illness - Right Groin Soreness"
+],
+[
+"2026-12-26T17:06Z",
+"4278129",
+null,
+"questionable",
+"nba",
+"Injury/Illness - Illness"
+],
+[
+"2026-12-26T17:06Z",
+"5041955",
+"out",
+"available",
+"nba",
+""
+],
+[
+"2026-12-26T17:06Z",
+"6583",
+"questionable",
+"out",
+"nba",
+"Injury/Illness - Mid back soreness"
 ]
 ],
 "men": {
@@ -3677,6 +3621,19 @@ null,
 "st": "out",
 "why": "Injury/Illness - Left Fourth Finger Sprain"
 },
+"4278129": {
+"all": {
+"nba": "questionable"
+},
+"club": "WSH",
+"grp": "illness",
+"said": {
+"nba": "Injury/Illness - Illness"
+},
+"src": "nba",
+"st": "questionable",
+"why": "Injury/Illness - Illness"
+},
 "4278585": {
 "all": {
 "dk": "questionable",
@@ -3739,11 +3696,11 @@ null,
 "said": {
 "dk": "Shoulder",
 "espn": "Left Pectoral Ruptured",
-"nba": "Injury/Illness - Left Ruptured pectoral tendon"
+"nba": "Injury/Illness - Left Ruptured pectoral"
 },
 "src": "nba",
 "st": "out",
-"why": "Injury/Illness - Left Ruptured pectoral tendon"
+"why": "Injury/Illness - Left Ruptured pectoral"
 },
 "4395650": {
 "all": {
@@ -4856,7 +4813,6 @@ null,
 "all": {
 "dk": "out",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "UTAH",
@@ -4864,12 +4820,11 @@ null,
 "said": {
 "dk": "Groin",
 "espn": "Right Groin Strain",
-"nba": "Injury/Illness - Right Adductor Strain",
 "score": "Right Groin Strain"
 },
 "src": "nba",
-"st": "out",
-"why": "Injury/Illness - Right Adductor Strain"
+"st": "available",
+"why": ""
 },
 "5061575": {
 "all": {
@@ -5139,7 +5094,7 @@ null,
 "all": {
 "dk": "questionable",
 "espn": "questionable",
-"nba": "questionable",
+"nba": "out",
 "score": "questionable"
 },
 "club": "WSH",
@@ -5151,7 +5106,7 @@ null,
 "score": "Right Groin Soreness"
 },
 "src": "nba",
-"st": "questionable",
+"st": "out",
 "why": "Injury/Illness - Right Groin Soreness"
 },
 "5174655": {
@@ -5206,7 +5161,7 @@ null,
 "5239561": {
 "all": {
 "dk": "questionable",
-"espn": "questionable",
+"espn": "out",
 "score": "out"
 },
 "club": "ORL",
@@ -5377,7 +5332,7 @@ null,
 "all": {
 "dk": "questionable",
 "espn": "questionable",
-"nba": "questionable",
+"nba": "out",
 "score": "questionable"
 },
 "club": "WSH",
@@ -5389,7 +5344,7 @@ null,
 "score": "Back Soreness"
 },
 "src": "nba",
-"st": "questionable",
+"st": "out",
 "why": "Injury/Illness - Mid back soreness"
 },
 "6606": {
@@ -5420,8 +5375,8 @@ null,
 "start": 80
 },
 "rec": {},
-"report": "2026-12-26_11_45AM",
-"sig": "66d88a5b86d0c33a77e0083853ab059ad3fc9ba8",
+"report": "2026-12-26_12_00PM",
+"sig": "4c2452cdef8cac8324d09f630e6dcce7a57867b3",
 "start": {
 "2595516": "Expected",
 "3064290": "Expected",
@@ -5505,6 +5460,7 @@ null,
 "6583": "Expected"
 },
 "untied": [
+"Darryn Peterson|IND",
 "Franz Wagner|TOR",
 "Gregory Jackson II|MEM",
 "Izaiyah Nelson|TOR",
