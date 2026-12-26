@@ -266,16 +266,20 @@ class Nba:
             cands.append((k, (gid, a, h, iso)))
         return order(cands, bet, settled, wide=clubs is None)
 
-    def men(self, gid):
-        """id -> name for one game: the cards and the bench, else ESPN's box score."""
-        if gid in self._box:
+    def men(self, gid, deep=False):
+        """id -> name for one game: the cards and the bench, else ESPN's box
+           score; deep adds the box score to the cards (a man the cards dropped
+           once he was ruled out is still on his club's sheet)."""
+        if (gid, deep) in self._box:
+            return self._box[(gid, deep)]
+        if gid in self._box and not deep:
             return self._box[gid]
         m = {}
         for src in (self.cards.get(gid) or {}).get("players") or {}, self.bench.get(gid) or {}:
             for side in ("away", "home"):
                 for p in src.get(side) or []:
                     m[str(p.get("id"))] = p
-        if not m:
+        if not m or deep:
             try:
                 d = rq.get("https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=" + gid,
                            impersonate="chrome", timeout=20).json()
@@ -283,11 +287,22 @@ class Nba:
                     for st in t.get("statistics") or []:
                         for a in st.get("athletes") or []:
                             x = a.get("athlete") or {}
-                            if x.get("id"):
+                            if x.get("id") and str(x["id"]) not in m:
                                 m[str(x["id"])] = {"id": str(x["id"]), "name": x.get("displayName") or "", "last": ""}
             except Exception:
                 pass
-        self._box[gid] = m
+        if deep:
+            # and the two clubs' own rosters, ESPN's: a man out tonight is on neither the cards nor the box score
+            for ab in next(((r[2], r[3]) for r in self.rows if r[0] == gid), ()):
+                try:
+                    d = rq.get("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/%s/roster" % self.teams[ab]["id"],
+                               impersonate="chrome", timeout=20).json()
+                    for x in d.get("athletes") or []:
+                        if x.get("id") and str(x["id"]) not in m:
+                            m[str(x["id"])] = {"id": str(x["id"]), "name": x.get("displayName") or "", "last": ""}
+                except Exception:
+                    pass
+        self._box[(gid, deep) if deep else gid] = m
         return m
 
     def sel(self, gid, pid, k, n):
@@ -357,6 +372,9 @@ def nba_tie(board, bet, leg, out):
             # a spelling the book writes its own way, as recorded (data/nba_people.json)
             ids = {nba.people.get("%s|%s" % (who.strip(), ab)) for ab in (a, h)} - {None}
             fit = [men[i] for i in ids if i in men]
+        if not fit:
+            men = nba.men(gid, deep=True)
+            fit = [p for p in men.values() if fold(p.get("name")) == fold(who)]
         if len(fit) == 1:
             hits.append((gid, a, h, fit[0]))
         if hits and clubs:
@@ -535,7 +553,10 @@ def recorded(board, bet, leg):
         gs = nba.games(bet, two[0], two[1], done) if len(two) == 2 else nba.games(bet, two[0], None, done) if two else \
             nba.games(bet, None, None, done) if hint == "nba" or nba_stat(str(leg.get("market") or "")) else []
         for gid, a, h, iso in gs[:1] if two else gs:
-            names += [p.get("name") or "" for p in nba.men(gid).values()]
+            mine = [p.get("name") or "" for p in nba.men(gid).values()]
+            if two and not inside(who, mine):
+                mine = [p.get("name") or "" for p in nba.men(gid, deep=True).values()]
+            names += mine
             names += [nba.teams[ab]["full"] for ab in (a, h) if ab in nba.teams]
     if hint != "nba":
         clubs = set()
@@ -616,10 +637,44 @@ def gate(bet, pairs):
         # a placed slip counts its legs at its top: without it the count cannot be checked
         block = True
         notes.insert(0, "Top of slip missing")
+    if head and not int(head.get("n") or 0) and bet.get("edited") and full and not any(p[2] for p in pairs):
+        # a count that could not be read, on a slip he has put right by hand: his legs stand
+        said, block = n, False
+        notes = [x for x in notes if x != "Leg count not read"]
     if unread and not said:
         block = True
         notes += unread
     return block, notes[:8], said
+
+
+def choices(board, bet, legs):
+    """The games of the bet's night, each with its clubs and its men as the
+       record writes them: what a leg picked by hand is picked from."""
+    out, placed = [], bet["_placed"]
+    grp = {}
+    for l in legs:
+        if l.get("sgp") and l.get("evn"):
+            grp.setdefault(l["evn"], str(l["sgp"]))
+    nba = board.nba
+    for gid, a, h, iso in nba.games(bet, None, None, False):
+        evn = a + " @ " + h
+        out.append({"lg": "NBA", "evn": evn, "game": a + " at " + h, "group": grp.get(evn, ""), "kick": iso,
+                    "clubs": [nba.teams[x]["full"] for x in (a, h) if x in nba.teams],
+                    "men": sorted({p.get("name") or "" for p in nba.men(gid).values()} - {""})})
+    try:
+        full = {k.upper(): v.get("name") for k, v in json.load(open(D + "/data/clubs.json")).items()}
+        men = json.load(open(D + "/site/favindex.json"))["men"]["nfl"]
+    except (OSError, ValueError, KeyError, TypeError):
+        full, men = {}, {}
+    for g, lg in board.rows:
+        k = dt.datetime.fromisoformat(g[2].replace("Z", "+00:00"))
+        if lg != "nfl" or not -8 * 3600 < (k - placed).total_seconds() < 30 * 3600:
+            continue
+        evn = g[3] + " @ " + g[4]
+        names = {str(g[5] or ""), str(g[7] or "")} | {str(m[1]) for ab in (g[3], g[4]) for m in men.get(ab) or []}
+        out.append({"lg": "NFL", "evn": evn, "game": g[3] + " at " + g[4], "group": grp.get(evn, ""), "kick": g[2],
+                    "clubs": [full.get(x) or x for x in (g[3], g[4])], "men": sorted(names - {""})})
+    return sorted(out, key=lambda x: x["kick"])
 
 
 def money(x):
@@ -715,15 +770,18 @@ def build(board, bet, now):
     legs = [tie(board, bet, lg) for lg in raws]
     # one man, one market, one line in one game is one leg, however many
     # screens it was read off: judged here, once each leg is matched
-    seen, pairs = {}, []
-    for l, raw in zip(legs, raws):
+    seen, pairs, src = {}, [], {}
+    for i, (l, raw) in enumerate(zip(legs, raws)):
         k = l.get("sel")
         if k and k in seen:
             if not seen[k].get("odds") and l.get("odds"):
                 seen[k]["odds"] = l["odds"]
+            src[k].append(i)
             continue
         seen[k] = l
+        src[k] = [i]
         pairs.append((l, raw))
+    bet["_src"] = [src[l.get("sel")] for l, raw in pairs]
     legs, raws = [p[0] for p in pairs], [p[1] for p in pairs]
     bet["_gate"] = gate(bet, [(l, raw, bool(l.get("_loose"))) for l, raw in pairs])
     show, kicks = [], []
@@ -795,7 +853,12 @@ def main():
             # payout or odds and the slip shows it, only that is filled in.
             block, notes, said = bet.get("_gate") or (False, [], 0)
             item = {"book": book, "show": show, "have": False, "fill": [], "block": bool(block), "said": said,
-                    "notes": notes, "unplaced": bool(bet.get("unplaced"))}
+                    "notes": notes, "unplaced": bool(bet.get("unplaced")), "src": bet.get("_src") or []}
+            if block:
+                try:
+                    item["pick"] = choices(board, bet, sent["legs"])
+                except Exception:
+                    item["pick"] = []
             was = twin(sent, stored)
             if was:
                 item["have"] = True

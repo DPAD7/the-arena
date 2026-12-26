@@ -965,6 +965,27 @@
   .ablink { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: #fff; font: 700 18px Barlow, sans-serif; padding: 0; }
   .ablink::placeholder { color: #8e8e93; opacity: 1; }
   .absay { flex: none; margin: 0 0 12px; font: 700 16px/20px Barlow, sans-serif; color: #ff453a; }
+  /* a blocked slip put right by hand: a leg taken off, a leg picked from its game */
+  .abl.abl--ed { grid-template-columns: 46px 1fr auto 40px; }
+  .abrm { width: 40px; height: 40px; border: 0; border-radius: 10px; background: #2c2c2e; color: #ff453a; display: grid; place-items: center; padding: 0; cursor: pointer; }
+  .abrm svg { width: 18px; height: 18px; }
+  .abmore { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; margin: 10px 0; border: 0; border-radius: 14px;
+    background: #2c2c2e; color: #e3b341; font: 800 19px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .06em; cursor: pointer; }
+  .abmore svg { width: 18px; height: 18px; }
+  .abhd--pk { justify-content: flex-start; gap: 2px; margin-left: -10px; }
+  .abhd--pk b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .abpk { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .abpk button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; height: 52px; padding: 0 14px; margin-bottom: 8px; border: 0; border-radius: 12px;
+    background: #2c2c2e; color: #fff; text-align: left; cursor: pointer; }
+  .abpk b { font: 800 20px "Barlow Condensed", "Arial Narrow", sans-serif; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .abpk small { font: 700 12px Barlow, sans-serif; letter-spacing: .08em; color: #8e8e93; }
+  .abmk { flex: none; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .abmk button { height: 52px; border: 0; border-radius: 12px; background: #2c2c2e; color: #fff; font: 800 19px "Barlow Condensed", "Arial Narrow", sans-serif; cursor: pointer; }
+  .abmk button[aria-pressed="true"] { background: #e3b341; color: #000; }
+  .abst { flex: none; display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 16px; }
+  .abst button { width: 52px; height: 52px; border: 0; border-radius: 12px; background: #2c2c2e; color: #fff; display: grid; place-items: center; padding: 0; cursor: pointer; }
+  .abst svg { width: 22px; height: 22px; }
+  .abst b { min-width: 76px; text-align: center; font: 800 32px "Barlow Condensed", "Arial Narrow", sans-serif; }
   /* a slip whose legs do not add up to what it says cannot be added */
   .abgo:disabled { background: #2c2c2e; color: #8e8e93; }
   /* what the reader could not make out on the slip, said as it is */

@@ -3950,6 +3950,7 @@
           if (c("[data-abadd]")) { addPick(""); return; }
           if (c("[data-abx]")) { addShut(); return; }
           if (c("[data-abgo]")) { addGo(c("[data-abgo]")); return; }
+          if (c("[data-abrm], [data-abmore], [data-abbk], [data-abpk], [data-abmk], [data-abst], [data-abok]")) { addTap(c); return; }
           if (c(".abpick")) return;
           foldTap(e, dlg, function (id) { return !!FOLD[id]; }, function (id, shut) {
             if (shut) FOLD[id] = 1; else delete FOLD[id];
@@ -3983,7 +3984,7 @@
       p.hidden = false;
     }
     function addShut() {
-      ADDN += 1; ADDQ = [];
+      ADDN += 1; ADDQ = []; PK = null;
       var p = dlg && dlg.querySelector(".abpick");
       if (p) { p.hidden = true; p.querySelector(".abpanel").innerHTML = ""; }
     }
@@ -4045,7 +4046,7 @@
               if (best > 35 * pt && all < 75 * pt) { if (ya < 0) ya = y; yb = y; }
             }
             if (ya >= 0 && yb - ya > 35 * pt && yb - ya < 90 * pt) {
-              var cy = (ya + yb) >> 1, rad = Math.floor((yb - ya) / 2 * 1.34) + 4, fx = -1, lx = -1;
+              var cy = (ya + yb) >> 1, rad = Math.floor((yb - ya) / 2 * 1.42) + 4, fx = -1, lx = -1;
               for (x = x0; x < x1; x++) if (lum(x, cy) > 235) { if (fx < 0) fx = x; lx = x; }
               var mx = (fx + lx) >> 1;
               if (fx >= 0 && mx - rad - 6 >= 0 && mx + rad + 6 < W)
@@ -4098,18 +4099,13 @@
         function (e) { if (w) w.terminate(); throw e; });
     }
     window._slipRead = addRead;
-    function addFiles(files) {
-      var list = [].slice.call(files || [], 0, 6);
-      if (!list.length) return;
+    var ADDR = null, PK = null;
+    function addSend(reading) {
       addWait();
       var n = ADDN, bad = function (say) { if (n === ADDN) addPick(say || "Could not read that slip"); };
-      addRead(list).then(function (reading) {
-        if (n !== ADDN) return null;
-        if (!reading || !reading.bets || !reading.bets.length) { bad("No bet on that screen"); return null; }
-        return fetch("slip?k=" + encodeURIComponent(ARENAKEY), { method: "POST", headers: { "content-type": "application/json" },
-          body: JSON.stringify({ reading: reading, hold: true }) }).then(function (r) { return r.json(); });
-      }).then(function (j) {
-        if (n !== ADDN || j === null) return;
+      fetch("slip?k=" + encodeURIComponent(ARENAKEY), { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ reading: reading, hold: true }) }).then(function (r) { return r.json(); }).then(function (j) {
+        if (n !== ADDN) return;
         if (!j || !j.hold) { bad(j && j.say); return; }
         var tries = 0;
         (function look() {
@@ -4127,6 +4123,84 @@
         })();
       }).catch(function () { bad(); });
     }
+    function addFiles(files) {
+      var list = [].slice.call(files || [], 0, 6);
+      if (!list.length) return;
+      addWait();
+      var n = ADDN;
+      ADDR = null; PK = null;
+      addRead(list).then(function (reading) {
+        if (n !== ADDN) return;
+        if (!reading || !reading.bets || !reading.bets.length) { addPick("No bet on that screen"); return; }
+        ADDR = reading;
+        addSend(reading);
+      }).catch(function () { if (n === ADDN) addPick("Could not read that slip"); });
+    }
+    /* A slip the count will not pass is put right by hand: a wrong leg taken
+       off, a missing one picked from its game's own clubs and men (the run
+       sends them). The reading goes back through the same tie and the same
+       count; a picked leg's price stays empty. */
+    var ABBK = '<button type="button" data-abbk aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+    var ABPL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+    var ABMN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+    var ABRM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    var PKM = { NBA: [["Three Pointers Made", "3PM", 2], ["Points", "PTS", 10], ["Rebounds", "REB", 4], ["Assists", "AST", 4], ["To Record a Double Double", "DBL DBL", 0], ["To Record a Triple Double", "TRP DBL", 0]],
+                NFL: [["Passing Touchdowns", "PASS TD", 2], ["Anytime Touchdown Scorer", "ANY TD", 0]] };
+    function addEdit(fn) {
+      var b = ADDR && ADDR.bets && ADDR.bets[0];
+      if (!b) return;
+      fn(b); b.edited = true; PK = null;
+      addSend(ADDR);
+    }
+    function addPk() {
+      var it = ADDQ[0], st = PK, games = (it && it.pick) || [];
+      if (!it || !st) return;
+      var hd = function (t) { return '<div class="abhd abhd--pk">' + ABBK + "<b>" + h(t) + "</b>" + ABX + "</div>"; };
+      var row = function (i, a, b2) { return '<button type="button" data-abpk="' + i + '"><b>' + h(a) + "</b><small>" + h(b2 || "") + "</small></button>"; };
+      if (st.g == null) { addPut(hd("Game") + '<div class="abpk">' + games.map(function (g, i) { return row(i, g.evn, g.lg); }).join("") + "</div>"); return; }
+      var g = games[st.g], ms = PKM[g.lg] || [];
+      if (st.who == null) {
+        addPut(hd(g.evn) + '<div class="abpk">' + g.clubs.map(function (c, i) { return row(i, c, "ML"); }).join("") +
+          (ms.length ? g.men.map(function (m, i) { return row(g.clubs.length + i, m, ""); }).join("") : "") + "</div>");
+        return;
+      }
+      addPut(hd(st.who) + '<div class="abmk">' + ms.map(function (m, i) { return '<button type="button" data-abmk="' + i + '"' + (st.m === i ? ' aria-pressed="true"' : "") + ">" + m[1] + "</button>"; }).join("") + "</div>" +
+        (ms[st.m][2] ? '<div class="abst"><button type="button" data-abst="-1" aria-label="Less">' + ABMN + "</button><b>" + st.n + '+</b><button type="button" data-abst="1" aria-label="More">' + ABPL + "</button></div>" : "") +
+        '<button class="abgo" type="button" data-abok>DONE</button>');
+    }
+    function addLeg(who, market, line) {
+      var it = ADDQ[0], g = it && it.pick && PK && it.pick[PK.g];
+      if (!g) return;
+      addEdit(function (b) {
+        b.legs.push({ who: who, team: "", market: market, line: line, odds: "", game: g.game, league: g.lg, group: g.group || "", when: "", status: "open", over: false });
+      });
+    }
+    function addTap(c) {
+      var it = ADDQ[0], el;
+      if (!it) return;
+      if ((el = c("[data-abrm]"))) {
+        var idx = ((it.src || [])[+el.getAttribute("data-abrm")] || []).slice().sort(function (x, y) { return y - x; });
+        if (idx.length) addEdit(function (b) { idx.forEach(function (j) { b.legs.splice(j, 1); }); });
+        return;
+      }
+      if (c("[data-abmore]")) { PK = { g: null, who: null, m: 0, n: 0 }; addPk(); return; }
+      if (!PK) return;
+      var g = PK.g == null ? null : (it.pick || [])[PK.g], ms = g ? PKM[g.lg] || [] : [];
+      if (c("[data-abbk]")) {
+        if (PK.who != null) PK.who = null; else if (PK.g != null) PK.g = null; else { PK = null; addCheck(); return; }
+        addPk(); return;
+      }
+      if ((el = c("[data-abpk]"))) {
+        var i = +el.getAttribute("data-abpk");
+        if (PK.g == null) { PK.g = i; addPk(); return; }
+        if (i < g.clubs.length) { addLeg(g.clubs[i], "Money Line", ""); return; }
+        PK.who = g.men[i - g.clubs.length]; PK.m = 0; PK.n = ms[0] ? ms[0][2] : 0;
+        addPk(); return;
+      }
+      if ((el = c("[data-abmk]"))) { PK.m = +el.getAttribute("data-abmk"); PK.n = ms[PK.m][2]; addPk(); return; }
+      if ((el = c("[data-abst]"))) { PK.n = Math.max(1, Math.min(60, PK.n + (+el.getAttribute("data-abst")))); addPk(); return; }
+      if (c("[data-abok]") && PK.who != null && ms[PK.m]) addLeg(PK.who, ms[PK.m][0], ms[PK.m][2] ? PK.n + "+" : "");
+    }
     function addLink(v) {
       v = String(v || "").trim();
       if (!/draftkings\.com\/social\/post\//.test(v) || !window._linkGo) return;
@@ -4143,15 +4217,17 @@
       if (!it || !it.bet) { addShut(); return; }
       var b = it.bet, legs = b.legs || [], dash = "\u2014";
       var kv = function (k, v) { return "<div><small>" + k + "</small><b>" + v + "</b></div>"; };
-      var rows = (it.show || []).map(function (x) {
-        return '<div class="abl"><span class="abim">' + (x.img ? '<img alt="" src="' + h(x.img) + '" onerror="this.remove()">' : "") + "</span><span><b>" + h(x.name || "") + "</b><small>" + h(x.sub || "") +
-          "</small></span><em>" + h(odds1(x.odds || "")) + "</em></div>";
+      var rows = (it.show || []).map(function (x, i) {
+        return '<div class="abl' + (it.block ? " abl--ed" : "") + '"><span class="abim">' + (x.img ? '<img alt="" src="' + h(x.img) + '" onerror="this.remove()">' : "") + "</span><span><b>" + h(x.name || "") + "</b><small>" + h(x.sub || "") +
+          "</small></span><em>" + (x.odds ? h(odds1(x.odds)) : dash) + "</em>" +
+          (it.block ? '<button class="abrm" type="button" data-abrm="' + i + '" aria-label="Remove">' + ABRM + "</button>" : "") + "</div>";
       }).join("");
       var done = it.have && !(it.fill || []).length;
       addPut('<div class="abhd"><b>' + (it.said || legs.length) + " Leg" + (it.book ? " \u00b7 " + h(it.book) : "") + "</b>" + ABX + "</div>" +
         '<div class="abkv">' + kv("ODDS", b.odds ? h(odds1(b.odds)) : dash) + kv("WAGER", +b.wager ? money(b.wager) : dash) + kv("PAYOUT", +b.topay ? money(b.topay) : dash) + "</div>" +
         '<div class="ablegs">' + rows + "</div>" +
         (it.notes || []).map(function (x) { return '<p class="abnote">' + h(x) + "</p>"; }).join("") +
+        (it.block && !done && (it.pick || []).length && ADDR ? '<button class="abmore" type="button" data-abmore>' + ABPL + "ADD LEG</button>" : "") +
         (done ? '<p class="absay absay--end">Already on the board</p>' : '<button class="abgo" type="button" data-abgo' + (it.block ? " disabled" : "") + ">ADD BET</button>"));
     }
     function addGo(btn) {

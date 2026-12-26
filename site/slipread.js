@@ -56,6 +56,11 @@
     /* the front of a market the books write longer is a market cut short, not a market */
     var low = m.toLowerCase();
     if (COUNTED.concat(PLAIN).some(function (v) { return v.length > m.length && v.toLowerCase().indexOf(low) === 0; })) return "";
+    /* and so is one that starts as a market the books write and ends as none ("Three Pc") */
+    var w0 = low.split(" ")[0];
+    if (COUNTED.concat(PLAIN).some(function (v) { return v.toLowerCase().split(" ")[0] === w0; })) return "";
+    /* loose letters are a line the reader broke, not a market ("Tice r vinci s made") */
+    if (/(^| )[b-zB-Z]( |$)/.test(m)) return "";
     return MARKET.test(m) && /^[A-Za-z0-9 +'\-\/.()&]+$/.test(m) ? m : "";
   }
   /* the markets the books write, as they write them: with a count ("2+") and without */
@@ -85,17 +90,24 @@
       /* "ALT Passing Touchdowns" and "Passing Touchdowns" are one market twice */
       return fits.filter(function (v) { return !fits.some(function (o) { return o !== v && ("alt " + o.toLowerCase()) === v.toLowerCase(); }); });
     };
-    var got = fit(parts);
-    /* the letter at the button's edge is half a letter: the rest must still fit one market only */
-    var tries = [], n = parts.length, last = parts[n - 1];
-    if (last.length > 1) tries.push(parts.slice(0, n - 1).concat([last.slice(0, -1)]));
-    if (n > 1) {
-      var mid = parts.slice();
-      if (mid[0].length > 1) mid[0] = mid[0].slice(0, -1);
-      mid[n - 1] = last.length > 2 ? last.slice(1) : last;
-      tries.push(mid);
-    }
-    for (var i = 0; !got.length && i < tries.length; i++) if (tries[i].join("").length >= 2) got = fit(tries[i]);
+    /* the letters at the button's two edges are half letters and its rim's
+       marks: the front may lose its last letter and the back its first few.
+       Every reading that fits anything must fit the same one market. */
+    var n = parts.length, first = parts[0], last = parts[n - 1], got = [], seen = {};
+    var fronts = n > 1 ? [first, first.slice(0, -1)] : [first];
+    var backs = n > 1 ? [last, last.slice(1), last.slice(2), last.slice(3), last.slice(0, -1), last.slice(0, -2)] : [last, last.slice(0, -1)];
+    /* the two ends as read settle it when they fit one market alone */
+    if (n > 1 && last.length >= 2) { var asread = fit([first].concat(parts.slice(1, n - 1), [last])); if (asread.length === 1) return asread[0]; }
+    fronts.forEach(function (f) {
+      backs.forEach(function (k) {
+        var ps = n > 1 ? [f].concat(parts.slice(1, n - 1), [k]) : [k];
+        ps = ps.filter(Boolean);
+        if (!ps.length || ps.join("").length < 2 || (n > 1 && (!f || !k || (k.length < 2 && last.indexOf(k) !== 0)))) return;
+        fit(ps).forEach(function (v) { if (!seen[v]) { seen[v] = 1; got.push(v); } });
+      });
+    });
+    /* nothing fits with the back as read: the back is the button's rim, and the front alone must do */
+    if (!got.length && n > 1 && first.length >= 3) got = fit([first]);
     return got.length === 1 ? got[0] : "";
   }
   function money(s) { var v = parseFloat(String(s).replace(/[$,]/g, "")); return isFinite(v) && v > 0 ? v : null; }
@@ -119,7 +131,7 @@
       }
       if (dk && /^(\W*(SGPx?|Parlay|Same Game Parlay\+?))+\W*$/i.test(r)) continue;
       if ((m = /^\W*(?:(?:SGPx?|Parlay|Same Game Parlay\+?)\W+)*(\d{1,2})\s*[lI|]?\s*(?:Legs?|Picks?)\b(.*)$/i.exec(r)) ||
-          (m = /^\W*([A-Za-z|!\d]{1,3})\s?(?:Legs?)\b(.*[+\-]\d{3,6}\s*)$/.exec(r))) {
+          (m = /^\W*([A-Za-z|!\d]{0,3})\s?(?:Legs?)\b(.*[+\-]\d{3,6}\s*)$/.exec(r))) {
         /* a count the reader could not make out ("TLeg +4464" for 11 Leg) is no count: 0 */
         var pr = PRICE.exec(m[2]);
         out.push({ t: "head", n: /^\d+$/.test(m[1]) ? +m[1] : 0, odds: pr ? pr[1] : "", raw: r });
@@ -169,13 +181,16 @@
         /* a stray mark between the line and its price ("2+ v -400") */
         var rest = r.slice(0, pm.index).trim(), stray = /^(.*\S)\s+[A-Za-z|]$/.exec(rest);
         if (stray && LINE.test(stray[1])) rest = stray[1];
+        /* the edge of the painted-out button between a count and its price ("2+ | h -120") */
+        var edge = /^(\W{0,3}\d{1,3}\+)\s+[^A-Za-z0-9]*(?:[A-Za-z|0-9]{1,2}[^A-Za-z0-9]*){0,2}$/.exec(rest);
+        if (edge && !LINE.test(rest)) rest = edge[1];
         var lm = LINE.exec(rest), line = lm ? lm[1].replace(/\s+/g, " ") : "";
         var who = name(lm ? rest.slice(0, lm.index) : rest);
         if (!lm && !who) { out.push({ t: "bad", raw: r }); continue; }
         var nx = rows[i + 1] || "";
         if (!who || who.length < 3) {
           /* "2+ -375" over "Duncan Robinson - Three Pointers Made" */
-          var cut = nx.indexOf(" - "), mk2 = cut > 0 ? known(nx.slice(cut + 3)) || covered(nx.slice(cut + 3), line) || market(nx.slice(cut + 3)) : "";
+          var cm = / [-\u2013\u2014]+ ?/.exec(nx), cut = cm ? cm.index : -1, aft = cm ? nx.slice(cut + cm[0].length) : "", mk2 = cut > 0 ? known(aft) || covered(aft, line) || market(aft) : "";
           if (cut > 0 && name(nx.slice(0, cut)) && mk2) {
             out.push({ t: "leg", who: name(nx.slice(0, cut)), market: mk2, line: line, odds: pm[1] }); i++;
           } else if (cut > 0 && name(nx.slice(0, cut)) && !PRICE.test(nx) && !GAME.test(nx)) {
