@@ -2437,6 +2437,10 @@
      and the ring's front half is ::after, over it */
   .gcard :is(.gh2h, .gml, .ptdbtn):has(> :is(.price, .pnum).placed[data-tg]) { isolation: isolate; }
   /* the outside tag reaches over the edge of the man's picture, never under it */
+  /* and the whole middle column stands over the pictures, tag or no tag: the
+     phone does not always work the :has() lines out again when a tag comes
+     in late, and the tag then hung behind the picture's shade (Dec 26, 2026) */
+  .gcard--v3 > .ghead > .gmid { z-index: 1; }
   .gcard .gline > .gh2h:has(.placed[data-tg], .nbn[data-tg]), .gcard .ptdside:has(.placed[data-tg]), .gcard .ptdrow:has(.placed[data-tg]), .gcard .gstack > :has(.ptdside .placed[data-tg]) { position: relative; z-index: 6; }
   .gcard--nba.gcard--nbalive .gh2h:has(> button.placed:not(.won):not(.lost):not(.paid)) .nbn { box-shadow: inset 0 0 0 2px #fff; }
   .gcard :is(.price, .pnum).placed:not(dialog *), .gcard--nba.gcard--nbalive .gh2h:has(button.placed) .nbn { position: relative; }
