@@ -223,6 +223,141 @@ export function looseState(l, g) {
   return "open";
 }
 
+/* ---- a basketball leg, off ESPN's own box score (Dec 26, 2026) ----
+   The clock's rows are football games and bouts, so a "2+ 3PM" leg had no
+   path here at all: a five-leg threes ticket sat open nine hours after DEN @
+   GS went final with Jokic at 0 (only the screenshot's own word had marked
+   its first two legs). Every NBA leg now settles here with no device open:
+   threes, points, rebounds, assists, the sums, a double-double, a
+   triple-double and the moneyline, whichever book the ticket came from.
+
+   The man is found by his ESPN id (the leg's pid); with none, by his name
+   only where exactly one man in that box score fits. A count leg is won the
+   moment the count is reached and lost only at the final. A man who did not
+   play is never won or lost -- the books void that leg -- so it stays open
+   and says why. */
+const HOOP_FOOT = /touchdown|\btds?\b|passing|rushing|receiving|yards|interception|field goal|tackle|completions|receptions|extra point|sack|kick|punt|carries|longest|attempts|round|decision|distance|knockout|submission|\bko\b/i;
+const HOOP_STATS = [
+  ["pra", /p(oin)?ts?\s*\+\s*reb\w*\s*\+\s*ast|points.*rebounds.*assists|\bpra\b/i, ["PTS", "REB", "AST"]],
+  ["pr", /points.*rebounds|pts\s*\+\s*reb|\bp\s*\+\s*r\b|\bpr\b/i, ["PTS", "REB"]],
+  ["pa", /points.*assists|pts\s*\+\s*ast|\bp\s*\+\s*a\b|\bpa\b/i, ["PTS", "AST"]],
+  ["td", /triple.?double/i, null], ["dd", /double.?double/i, null],
+  ["tpm", /three|3.?pointers?|3pm|3.?pt/i, ["3PT"]],
+  ["pts", /\bpoints?\b|\bpts\b/i, ["PTS"]], ["reb", /rebound|\breb\b/i, ["REB"]], ["ast", /assist|\bast\b/i, ["AST"]]
+];
+const hoopFold = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(jr|sr|ii|iii|iv)\b\.?/ig, "").replace(/[^a-z ]/ig, "").replace(/\s+/g, " ").trim().toLowerCase();
+export function hoopStat(l) {
+  for (const text of [String(l.market || ""), String(l.label || "")]) {
+    if (!text || HOOP_FOOT.test(text)) continue;
+    const hit = HOOP_STATS.find(x => x[1].test(text));
+    if (hit) return hit;
+  }
+  return null;
+}
+const hoopMl = l => /money\s*line/i.test(String(l.market || "")) || /(^|[\s\u2016])ML\b/.test(String(l.label || "") + " " + String(l.pick || ""));
+/* is this leg the NBA's? rows are the clock's football games and bouts, tips
+   the schedule's NBA rows, clubs the NBA's abbreviations. A game leaves the
+   schedule once it is played, so a late game's leg is known by what is
+   written on the leg itself: DraftKings' NBA league in its id, the tracker's
+   own nba: id, a basketball market, or a moneyline between two NBA clubs */
+export function isHoop(l, rows, tips, clubs) {
+  if (!l || !l.g || (rows && rows[String(l.g)])) return false;
+  if (l.lgx) return String(l.lgx).toLowerCase() === "nba";
+  const sel = String(l.sel || "");
+  if (/^nba:/.test(sel) || /L42648Q/.test(sel) || (tips && tips[String(l.g)])) return true;
+  if (hoopStat(l)) return true;
+  if (hoopMl(l) && clubs) {
+    const two = String(l.evn || "").split("@").map(t => t.trim().toUpperCase());
+    return two.length === 2 && clubs.has(two[0]) && clubs.has(two[1]);
+  }
+  return false;
+}
+/* {st: won|lost|open, why} for one leg against ESPN's summary of its game;
+   why is "dnp" when the game is over and the man never played */
+export function hoopState(l, d) {
+  const open = (why) => ({ st: "open", why: why || "" });
+  const comp = ((((d || {}).header || {}).competitions) || [])[0];
+  if (!comp) return open("nogame");
+  const state = (((comp.status || {}).type) || {}).state || "pre";
+  if (state === "pre") return open();
+  const post = state === "post";
+  const stat = hoopStat(l);
+  if (!stat) {
+    if (!hoopMl(l)) return open("nomarket");
+    if (!post) return open();
+    const cs = comp.competitors || [], ab = c => String(((c || {}).team || {}).abbreviation || "").toUpperCase();
+    const away = cs.find(c => c.homeAway === "away"), home = cs.find(c => c.homeAway === "home");
+    if (!away || !home) return open("nogame");
+    /* the side: the tracker's own (an lgx leg), else the club written on the
+       pick, else the club's full name in the market */
+    let side = -1;
+    if (l.lgx && (+l.side === 0 || +l.side === 1) && l.side !== "" && l.side != null) side = +l.side;
+    if (side < 0) {
+      const words = (String(l.pick || "") + " " + String(l.label || "")).toUpperCase().split(/[^A-Z0-9]+/);
+      const a = words.includes(ab(away)), h = words.includes(ab(home));
+      if (a !== h) side = a ? 0 : 1;
+    }
+    if (side < 0) {
+      const mk = hoopFold(l.market), nm = c => hoopFold(((c || {}).team || {}).displayName);
+      const a = !!nm(away) && mk.includes(nm(away)), h = !!nm(home) && mk.includes(nm(home));
+      if (a !== h) side = a ? 0 : 1;
+    }
+    if (side < 0) return open("noside");
+    const me = side ? home : away, him = side ? away : home;
+    if (me.winner === true || him.winner === true) return { st: me.winner === true ? "won" : "lost", why: "" };
+    const a = +me.score, b = +him.score;
+    if (!isFinite(a) || !isFinite(b) || a === b) return open("noscore");
+    return { st: a > b ? "won" : "lost", why: "" };
+  }
+  // the man, by id; by name only where exactly one man in this box fits
+  const men = [];
+  for (const t of ((d.boxscore || {}).players) || []) for (const s of t.statistics || [])
+    for (const a of s.athletes || []) men.push({ a, labels: s.labels || [] });
+  let fit = [];
+  const pid = String(l.pid || "");
+  if (pid) fit = men.filter(m => String((m.a.athlete || {}).id || "") === pid);
+  else {
+    const title = String(l.market || "").replace(/\b(three pointers?( made)?|3.?pointers?( made)?|points?|rebounds?|assists?|triple.?double|double.?double|made|o\/u|over\/under|milestones?|alt(ernate)?|total|player)\b|[+]/ig, " ");
+    const who = hoopFold(title);
+    if (who) fit = men.filter(m => hoopFold((m.a.athlete || {}).displayName) === who);
+    if (fit.length !== 1) {
+      /* the label's own surname ("Murray 2+ 3PM"), where one man has it */
+      const sur = hoopFold(String(l.label || "").split(/\s+\d|\s+(over|under|double|triple)\b/i)[0]);
+      const lastOf = m => { const w = hoopFold((m.a.athlete || {}).displayName).split(" "); return w[w.length - 1]; };
+      const by = sur ? men.filter(m => hoopFold((m.a.athlete || {}).displayName) === sur || lastOf(m) === sur.split(" ").pop()) : [];
+      fit = by.length === 1 ? by : fit.length > 1 ? fit : by;
+    }
+  }
+  if (fit.length !== 1) return open(post && pid && !fit.length ? "dnp" : "noman");
+  const m = fit[0], vals = m.a.stats || [];
+  if (m.a.didNotPlay || !vals.length) return open(post ? "dnp" : "");
+  const num = lab => { const i = m.labels.indexOf(lab); return i < 0 ? NaN : parseFloat(String(vals[i]).split("-")[0]); };
+  let have, need = 0, under = false, whole = false;
+  const pick = String(l.pick || "").split(" \u00b7 ")[0].trim(), words = pick + " " + String(l.label || "");
+  if (!stat[2]) {
+    // ten or more in two (or three) of the five counted columns
+    const tens = ["PTS", "REB", "AST", "STL", "BLK"].map(num);
+    if (tens.slice(0, 3).some(x => !isFinite(x))) return open("nostat");
+    have = tens.filter(x => x >= 10).length; need = stat[0] === "td" ? 3 : 2;
+    under = /\bno\b/i.test(pick);
+  } else {
+    have = 0;
+    for (const lab of stat[2]) { const x = num(lab); if (!isFinite(x)) return open("nostat"); have += x; }
+    let k;
+    if ((k = /(\d+)\s*\+/.exec(pick)) || (k = /(?:^|\s)(\d+)\s*\+/.exec(String(l.label || "")))) need = +k[1];
+    else if ((k = /\b(over|under|o|u)\s*(\d+(?:\.\d+)?)/i.exec(words))) {
+      under = /^u/i.test(k[1]);
+      const line = parseFloat(k[2]); whole = line === Math.floor(line);
+      need = Math.floor(line) + 1;
+    } else return open("noline");
+  }
+  if (!need) return open("noline");
+  /* a whole-number line landing exactly on it is a push: left open */
+  if (whole && post && have === need - 1) return open("push");
+  if (under) return have >= need ? { st: "lost", why: "" } : post ? { st: "won", why: "" } : open();
+  return have >= need ? { st: "won", why: "", sure: true } : post ? { st: "lost", why: "" } : open();
+}
+
 /* a leg's standing: won, lost or open */
 export function legState(v, g, other, row) {
   if (!v || !g) return "open";

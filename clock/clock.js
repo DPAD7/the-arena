@@ -28,24 +28,67 @@
    every build writes. A daily cron re-arms it in case an alarm is ever lost.
 */
 import { sendPush } from "./push.js";
-import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames } from "./watch.js";
+import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState } from "./watch.js";
 /* the money line of a game in a sport the board does not draw, read
    straight from ESPN's summary: won or lost once it is final, open before */
 const XPATH = { nba: "basketball/nba", wnba: "basketball/wnba", ncaab: "basketball/mens-college-basketball",
   nhl: "hockey/nhl", mlb: "baseball/mlb", mls: "soccer/usa.1" };
+/* and every NBA leg, the props too, off the same summary (hoopState in
+   watch.js; Dec 26, 2026). One read of a game serves every leg on it and is
+   kept: twenty seconds while it is played, ten minutes once it is final, and
+   nothing is asked before the tip. start is the leg's tip where it is known */
 const xSeen = {};
-async function xState(l) {
-  const path = XPATH[String(l.lgx).toLowerCase()]; if (!path) return "open";
+const X_GAME_MS = 6 * 3600000;
+async function xRead(l, now, start, posts) {
+  const path = XPATH[String(l.lgx || "nba").toLowerCase()]; if (!path) return null;
   const gid = String(l.g);
-  if (!xSeen[gid]) {
-    try { xSeen[gid] = await (await espnGet("https://site.api.espn.com/apis/site/v2/sports/" + path + "/summary?event=" + gid)).json(); }
-    catch (e) { return "open"; }
+  if (start && now < start - 5 * 60000) return null;
+  const had = xSeen[gid];
+  if (had) {
+    const st = had.state;
+    /* a game long over that ESPN will not give, or still calls unplayed: asked
+       again every half hour, not every look */
+    const stale = start ? now > start + 16 * 3600000 : true;
+    const keep = st === "post" ? (now - (posts[gid] || now) < 2 * 60000 ? 20000 : 10 * 60000) : st === "in" ? 20000 : stale ? 30 * 60000 : 60000;
+    if (now >= had.at && now - had.at < keep) return had.d;
   }
-  const c = (((xSeen[gid].header || {}).competitions) || [])[0] || {};
-  if ((((c.status || {}).type) || {}).state !== "post") { delete xSeen[gid]; return "open"; }
+  let d = null;
+  try {
+    const r = await espnGet("https://site.api.espn.com/apis/site/v2/sports/" + path + "/summary?event=" + gid);
+    d = r.ok ? await r.json() : null;
+  } catch (e) { d = null; }
+  const c = d && (((d.header || {}).competitions) || [])[0];
+  if (!c) d = null;
+  const state = c ? ((((c.status || {}).type) || {}).state || "pre") : "none";
+  xSeen[gid] = { at: now, d, state };
+  for (const k of Object.keys(xSeen)) if (now - xSeen[k].at > 3600000) delete xSeen[k];
+  return d;
+}
+/* {st, why, state}: the leg's standing and the game's own state.
+   posts: when each final was first seen, kept in the clock's own storage (its
+   memory does not outlive a quiet minute). A leg is not called lost on the
+   first look at a final -- the last basket can reach the box score a moment
+   after the horn -- but on a second read, ninety seconds on */
+async function xState(l, now, start, posts) {
+  const d = await xRead(l, now, start, posts);
+  const c = d && (((d.header || {}).competitions) || [])[0];
+  if (!c) return { st: "open", why: "", state: "" };
+  const state = (((c.status || {}).type) || {}).state || "pre";
+  if (state === "post" && !posts[String(l.g)]) { posts[String(l.g)] = now; posts._moved = true; }
+  if (String(l.lgx || "nba").toLowerCase() === "nba") {
+    const out = Object.assign(hoopState(l, d), { state });
+    const postAt = posts[String(l.g)] || now;
+    /* a count already reached cannot be taken back; everything else waits */
+    if (state === "post" && now - postAt < 90000 && !out.sure && (out.st !== "open" || out.why === "dnp"))
+      return { st: "open", why: "", state: "in" };
+    /* over half an hour and still no answer (no such man, a push): held,
+       and not asked about again */
+    if (state === "post" && out.st === "open" && out.why && out.why !== "dnp" && now - postAt > 30 * 60000) out.held = out.why;
+    return out;
+  }
+  if (state !== "post") return { st: "open", why: "", state };
   const me = (c.competitors || []).find(x => x.homeAway === (+l.side === 1 ? "home" : "away"));
-  if (!me) return "open";
-  return me.winner ? "won" : "lost";
+  return { st: !me ? "open" : me.winner ? "won" : "lost", why: "", state };
 }
 const SITE = "https://the-arenasports.pages.dev";
 // every kind of alert, on until he turns it off (the alert settings)
@@ -396,6 +439,8 @@ export class Clock {
     const beat = (await this.ctx.storage.get("dkbeat")) || 0;
     if (pushing === "fight" || live === "fight") next = Math.min(next, now + 15000);
     else if ((live || pushing) && now - beat > 90000) next = Math.min(next, now + 60000);
+    // an NBA leg still open: a look as its game tips, whoever else is awake
+    if (this.hoopNext && this.hoopNext > now) next = Math.min(next, this.hoopNext);
     if (watch.nextEnd && watch.nextEnd > now) next = Math.min(next, watch.nextEnd);
     await this.ctx.storage.setAlarm(Math.max(now + 15000, next));
   }
@@ -641,16 +686,36 @@ export class Clock {
     // the result written onto the slips he tracked himself, so every device
     // opens on it settled, not after its own reading of every game (Oct 3,
     // 2026: all six won and his phone still showed Smith open)
+    let hoopLive = false;
+    this.hoopNext = 0;
     try {
       let moved = false;
+      /* the NBA's rows and clubs, so a basketball leg is known as one */
+      const tips = {}, clubs = new Set();
+      for (const r of sched) if (r[0] === "tip") { tips[String(r[1])] = r; clubs.add(String(r[4]).toUpperCase()); clubs.add(String(r[5]).toUpperCase()); }
+      const posts = (await this.ctx.storage.get("xpost")) || {};
       for (const bet of sent) {
         for (const l of bet.legs || []) {
           /* a leg from a sport off the board (lgx: "nba" and the like) is
              settled from ESPN's own feed for that sport: the Celtics lost and
              his slip kept sending Ravens red-zone alerts (Nov 16, 2026) */
-          if (l.lgx && l.g && !idx[l.sel] && !/^(won|lost)$/i.test(String(l.status || ""))) {
-            const xs = await xState(l);
-            if (xs !== "open") { l.status = xs; moved = true; }
+          /* and every NBA leg, props and moneylines, a book's id or none:
+             they are no football game and no bout, so nothing here ever read
+             them (Dec 26, 2026: Jokic 0 threes, the ticket open nine hours) */
+          if ((l.lgx || isHoop(l, rows, tips, clubs)) && l.g && !idx[l.sel] && !/^(won|lost)$/i.test(String(l.status || ""))) {
+            /* a man who did not play: the books void the leg, so it is left
+               open for good and never asked about again */
+            if (l.dnp || l.held) continue;
+            const tip = tips[String(l.g)];
+            const start = Date.parse(l.kick || "") || (tip ? Date.parse(tip[2]) : 0) || 0;
+            if (start && now < start - 5 * MIN) { if (!this.hoopNext || start - 4 * MIN < this.hoopNext) this.hoopNext = start - 4 * MIN; continue; }
+            // a game ESPN never gave: let go after three days
+            if (now > (start || Date.parse(bet.placed || "") || now) + 3 * 86400000) continue;
+            const xs = await xState(l, now, start, posts);
+            if (xs.st !== "open") { l.status = xs.st; moved = true; }
+            else if (xs.why === "dnp") { l.dnp = 1; moved = true; }
+            else if (xs.held) { l.held = xs.held; moved = true; }
+            else if (xs.state === "in" || (xs.state === "pre" && start && now < start + X_GAME_MS)) hoopLive = true;
             continue;
           }
           const v = idx[l.sel], g = v ? games[v.gid] : games[String(l.g || "")], r = v && rows[v.gid];
@@ -667,9 +732,39 @@ export class Clock {
           if (bs === "won" || bs === "lost") bet.settledAt = Date.now();
         }
       }
+      if (posts._moved) {
+        delete posts._moved;
+        for (const k of Object.keys(posts)) if (now - posts[k] > 4 * 86400000) delete posts[k];
+        await this.ctx.storage.put("xpost", posts);
+      }
       if (moved) {
+        /* written onto the store as it is now, not as it was when this look
+           began: the reads above take seconds, and a bet added or taken off
+           in that time must not be undone. Only what was settled here goes
+           on -- each leg's result, the bet's, and its moment */
         const s1 = await this.ctx.storage.get("kv:dkbets:sent");
-        await this.ctx.storage.put("kv:dkbets:sent", { v: JSON.stringify(sent), exp: (s1 && s1.exp) || 0 });
+        let fresh = null;
+        try { fresh = s1 ? JSON.parse(s1.v || "[]") : null; } catch (e) { fresh = null; }
+        if (!Array.isArray(fresh)) fresh = sent;
+        else {
+          const mine = {};
+          for (const b of sent) mine[b.id] = b;
+          for (const b of fresh) {
+            const m = mine[b.id];
+            if (!m || (m.legs || []).length !== (b.legs || []).length) continue;
+            (b.legs || []).forEach((l, i) => {
+              const ml = m.legs[i];
+              if (String(ml.sel || "") !== String(l.sel || "")) return;
+              if (/^(won|lost)$/.test(String(ml.status || "")) && !/^(won|lost)$/i.test(String(l.status || ""))) l.status = ml.status;
+              if (ml.dnp && !l.dnp) l.dnp = ml.dnp;
+              if (ml.held && !l.held) l.held = ml.held;
+            });
+            const ls = (b.legs || []).map(l => String(l.status || "").toLowerCase());
+            const bs = ls.includes("lost") ? "lost" : ls.length && ls.every(x => x === "won") ? "won" : "open";
+            if (b.status !== bs) { b.status = bs; if (bs === "won" || bs === "lost") b.settledAt = m.settledAt || Date.now(); }
+          }
+        }
+        await this.ctx.storage.put("kv:dkbets:sent", { v: JSON.stringify(fresh), exp: (s1 && s1.exp) || 0 });
       }
     } catch (e) {}
     // changes on a leg after it was bet: a teammate ruled out, his passer
@@ -751,7 +846,7 @@ export class Clock {
        at a minute for sixteen hours (Oct 12, 2026) */
     const on = liveGames(slips, idx, rows, now);
     if ([...on].some(gid => rows[gid][0] === "bout" && games[gid] && games[gid].state === "in")) return "fight";
-    return [...on].some(gid => !games[gid] || games[gid].state === "in" || games[gid].state === "pre");
+    return [...on].some(gid => !games[gid] || games[gid].state === "in" || games[gid].state === "pre") || hoopLive;
   }
 
   /* The week's account (Jose, Oct 6, 2026): "if I mark something gold and it
