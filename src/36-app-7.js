@@ -516,6 +516,12 @@
      draws -- not only when a sync lands, which a reload lost -- and saved so
      the other devices see it (Jose, Sep 26, 2026: "why isn't it
      highlighting") */
+  /* the day a ticket was placed on: a day turns at 6 a.m. Eastern, so a
+     late game does not split one */
+  function betDay(bet) {
+    var t = bet && bet.placed ? Date.parse(bet.placed) || 0 : Date.now();
+    try { return new Date(t - 6 * 3600000).toLocaleDateString("en-US", {timeZone: "America/New_York"}); } catch (e) { return ""; }
+  }
   function dkGold() {
     if (!DKB || !DKB.bets) return;
     var added = false;
@@ -547,13 +553,12 @@
        alone, never off what is still open, so a ticket that settles does
        not renumber the others (Dec 25, 2026: "Bet 1 will be the bets I took
        that are one bet") */
-    var dayOf = function (bet) {
-      try { return new Date((Date.parse(bet.placed) || 0) - 6 * 3600000).toLocaleDateString("en-US", {timeZone: "America/New_York"}); } catch (e) { return ""; }
-    };
-    var seen = {}, num = {};
+    var dayOf = betDay;
+    var seen = {}, num = {}, betn = {};
     DKB.bets.slice().sort(function (x, y) { return (Date.parse(x.placed) || 0) - (Date.parse(y.placed) || 0); })
       .forEach(function (bet) {
         var d = dayOf(bet), n = seen[d] = (seen[d] || 0) + 1;
+        if (bet.id) betn[bet.id] = n;
         (bet.legs || []).forEach(function (lg) {
           if (!lg.sel) return;
           var t = num[lg.sel] || (num[lg.sel] = []);
@@ -561,7 +566,7 @@
         });
       });
     Object.keys(num).forEach(function (k) { num[k].sort(function (a, b) { return a - b; }); });
-    window.SLIPNUM = num;
+    window.SLIPNUM = num; window.BETNUM = betn;
     window.SLIP2 = two; window.SLIP3 = three; window.SLIPMIX = mix;
     document.querySelectorAll("button.price[data-oid]").forEach(function (b) { window.slipPaint(b, b.dataset.oid); });
     DKB.bets.forEach(function (bet) {
@@ -2930,6 +2935,16 @@
     return ((DKB && DKB.bets) || []).filter(function (b) { return b.status === "open"; })
       .sort(function (x, y) { return (Date.parse(x.placed) || 0) - (Date.parse(y.placed) || 0); });
   }
+  /* what the tracker's sheet lists: the open tickets, or with none open the
+     ones placed today, settled as they stand (Dec 25, 2026: the button
+     "should always be there") */
+  function btkShownBets() {
+    var open = btkOpenBets();
+    if (open.length) return open;
+    var today = betDay(null);
+    return ((DKB && DKB.bets) || []).filter(function (b) { return betDay(b) === today; })
+      .sort(function (x, y) { return (Date.parse(x.placed) || 0) - (Date.parse(y.placed) || 0); });
+  }
   (function () {
     var HUES = ["#e3b341", "#0A7CFF", "#FF8A1F"];
     var XO = '<svg width="24" height="22" viewBox="0 0 24 22" aria-hidden="true" fill="none" stroke="#e3b341" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
@@ -2941,8 +2956,14 @@
       return isNaN(t) ? "" : new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
     };
     var btn = document.createElement("button");
-    btn.id = "trkbtn"; btn.type = "button"; btn.setAttribute("aria-label", "Track"); btn.innerHTML = XO; btn.hidden = true;
+    btn.id = "trkbtn"; btn.type = "button"; btn.setAttribute("aria-label", "Track"); btn.innerHTML = XO;
     var dlg = null, timer = null, last = "";
+    /* a ticket folded to its header, kept on the device by the bet's id so
+       it stays folded through the sheet's redraws and its next opening
+       (Dec 25, 2026: "drop down arrow under the odds to shrink the legs") */
+    var FOLDKEY = "arena.btkfold", FOLD = {};
+    try { FOLD = JSON.parse(localStorage.getItem(FOLDKEY) || "{}") || {}; } catch (e) { FOLD = {}; }
+    var CHEV = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
     /* ---- the NBA: every price on the cards, by DraftKings' own id ---- */
     var IDX = { at: null, m: {} };
@@ -3390,8 +3411,13 @@
     function money(n) { return "$" + (+n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     function html() {
       var map = legMap();
-      return btkOpenBets().map(function (bet, bi) {
+      var shown = btkShownBets();
+      if (!shown.length) return '<p class="btknone">No open bets</p>';
+      return shown.map(function (bet, bi) {
         var legs = bet.legs || [], byEv = {}, hit = 0;
+        /* the card's color is its ticket's, the one its tags wear */
+        var hue = HUES[(((window.BETNUM || {})[bet.id] || bi + 1) - 1) % HUES.length];
+        if (bet.status === "won") hue = "#17c257"; else if (bet.status === "lost") hue = "#e2564d";
         legs.forEach(function (lg) { var v = map[lg.sel]; if (v && v.fight && lg.ev) byEv[lg.ev] = v.g; });
         /* the wallet's own tracker settles every football and fight leg as
            it draws (TRKST); it is run for that, and its picture left */
@@ -3414,13 +3440,14 @@
         });
         /* a leg that hit sinks to the bottom, in the order it was placed */
         rows.sort(function (a, b) { return ((a.o.state === "hit") - (b.o.state === "hit")) || a.i - b.i; });
-        var odds = shortOdds(bet.odds || "");
-        return '<section class="btkcard" style="--c:' + HUES[bi % HUES.length] + '"><div class="btkhd"><b>' + legs.length + " LEG</b>" +
+        var odds = shortOdds(bet.odds || ""), fid = String(bet.id || "n" + bi), shut = !!FOLD[fid];
+        return '<section class="btkcard' + (shut ? " btkcard--fold" : "") + '" style="--c:' + hue + '"><div class="btkhd"><b>' + legs.length + " LEG</b>" +
           (odds ? '<b class="btkodds">' + h(odds) + "</b>" : "") + "</div>" +
           '<div class="btkmoney">' + (+bet.wager ? "<div><small>WAGER</small><b>" + money(bet.wager) + "</b></div><div><small>PAYOUT</small><b>" + money(bet.topay || 0) + "</b></div>" +
             (known ? "<div><small>WORTH</small><b>" + money(worth) + "</b></div>" : "") : "") +
-          "<div><small>HIT</small><b>" + hit + " / " + legs.length + "</b></div></div>" +
-          rows.map(function (x) { return rowHtml(x.lg, x.o); }).join("") + "</section>";
+          "<div><small>HIT</small><b>" + hit + " / " + legs.length + "</b></div>" +
+          '<button class="btkfold" type="button" data-fold="' + h(fid) + '" aria-expanded="' + (shut ? "false" : "true") + '" aria-label="' + (shut ? "Show legs" : "Hide legs") + '">' + CHEV + "</button></div>" +
+          '<div class="btklegs">' + rows.map(function (x) { return rowHtml(x.lg, x.o); }).join("") + "</div></section>";
       }).join("");
     }
     function draw() {
@@ -3450,6 +3477,18 @@
           '<h2 class="sheet__title">My Bets</h2><span aria-hidden="true"></span></div><div class="sheet__scroll"><div class="btk"></div></div>';
         document.body.appendChild(dlg);
         dlg.addEventListener("close", function () { BTKON = false; clearInterval(timer); timer = null; });
+        dlg.addEventListener("click", function (e) {
+          var f = e.target.closest && e.target.closest(".btkfold");
+          if (!f) return;
+          e.stopPropagation();
+          var id = f.dataset.fold, shut = !FOLD[id];
+          if (shut) FOLD[id] = 1; else delete FOLD[id];
+          try { localStorage.setItem(FOLDKEY, JSON.stringify(FOLD)); } catch (e2) {}
+          f.closest(".btkcard").classList.toggle("btkcard--fold", shut);
+          f.setAttribute("aria-expanded", shut ? "false" : "true");
+          f.setAttribute("aria-label", shut ? "Show legs" : "Hide legs");
+          if (!shut) fit();
+        });
       }
       if (dlg.open) return;
       BTKON = true; last = "";
@@ -3461,13 +3500,12 @@
     btn.addEventListener("click", function (e) { e.stopPropagation(); show(); });
     document.addEventListener("visibilitychange", function () { if (BTKON) beat(); });
     /* seated on the left of TODAY, the parlay builder's button on its
-       right (Jose, Dec 23, 2026); shown only while a slip is open, its seat
-       kept either way so the day stays centered. Called every time the bets
-       are drawn. */
+       right (Jose, Dec 23, 2026), and always there, open slip or not
+       (Dec 25, 2026). Called every time the bets are drawn. */
     window._btkSync = function () {
       var bdc = document.querySelector("#betday .bdc");
       if (bdc && (btn.parentNode !== bdc || bdc.firstChild !== btn)) bdc.insertBefore(btn, bdc.firstChild);
-      btn.hidden = !btkOpenBets().length;
+      btn.hidden = false;
       if (BTKON) draw();
     };
     (function seat(n) { window._btkSync(); if (!btn.parentNode && n < 50) setTimeout(function () { seat(n + 1); }, 200); })(0);

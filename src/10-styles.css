@@ -802,12 +802,22 @@
   html.betsmode #trkbtn { display: none !important; }
   /* the tracker's sheet: a card a slip, a row a leg (the mock of Dec 23, 2026) */
   dialog.btksheet { background: #000; }
+  .btknone { margin: 48px 0; text-align: center; color: #8e8e93; font: 700 17px/1.2 Barlow, sans-serif; }
   .btksheet .sheet__scroll { padding: 12px 10px 14px; }
   .btkcard { background: #1c1c1e; border-radius: 14px; padding: 16px 14px 8px; margin-bottom: 14px; border-top: 4px solid var(--c); color: #fff; font-family: Barlow, sans-serif; }
   .btkcard:last-child { margin-bottom: 0; }
   .btkhd { display: flex; justify-content: space-between; align-items: center; }
   .btkhd b { font: 800 24px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .02em; }
-  .btkmoney { display: flex; gap: 26px; margin: 10px 0 6px; }
+  .btkmoney { display: flex; gap: 26px; margin: 10px 0 6px; align-items: center; }
+  /* the fold: a chevron under the odds, down while the legs show, right
+     once they are folded away; the seat is a full 44 without making the row
+     any taller */
+  .btkfold { margin: -6px -11px -6px auto; flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff;
+    display: grid; place-items: center; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .btkfold svg { transform: rotate(90deg); transition: transform .2s ease; }
+  .btkcard--fold .btkfold svg { transform: none; }
+  .btkcard--fold .btklegs { display: none; }
+  @media (prefers-reduced-motion: reduce) { .btkfold svg { transition: none; } }
   .btkmoney small { display: block; font: 700 11px Barlow, sans-serif; color: #8e8e93; letter-spacing: .08em; }
   .btkmoney b { font: 800 21px "Barlow Condensed", "Arial Narrow", sans-serif; }
   .btkleg { display: flex; gap: 12px; padding: 14px 0; border-top: 1px solid #2c2c2e; }
@@ -870,7 +880,7 @@
   /* the double-double: three short bars within the face's height */
   .btkddw { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
   .btkddw .btkpct { flex: none; min-width: 44px; text-align: right; }
-  .btkmoney { gap: 22px; }
+  .btkmoney { gap: 18px; }
   .btkdd3 { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; height: 54px; margin-left: 8px; }
   .btkdd3 div { display: flex; align-items: center; gap: 8px; }
   .btkdd3 small { width: 24px; font: 700 10px Barlow, sans-serif; color: #8e8e93; }
