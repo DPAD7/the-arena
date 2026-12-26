@@ -938,12 +938,32 @@
   /* ---- dressing a card: the men, the rows, the live numbers ---- */
   function nbList(card, w) {
     var G = nbG(card.dataset.nba);
-    return G ? ((G.players || {})[w === "l" ? "away" : "home"] || []) : [];
+    var L = G ? ((G.players || {})[w === "l" ? "away" : "home"] || []) : [];
+    L.forEach(function (p) { p._g = String(card.dataset.nba || ""); });
+    return L;
+  }
+  /* a man's prices for one stat, and the ones on his own tickets with them:
+     the card holds no prices for a man off the bench, so a leg on one had no
+     box and no tag (Dec 26, 2026: "Where's the tag on the toppin one"). The
+     leg carries his id, its game, its price and its number */
+  var NBLEGK = { tpm: "3PM", pts: "PTS", reb: "REB", ast: "AST", pra: "PRA", pr: "PR", pa: "PA" };
+  function nbDkOf(p, k) {
+    var d = p && p.dk && p.dk[k];
+    if (!p || !p._g || !NBLEGK[k] || Array.isArray(d) || typeof DKB !== "object" || !DKB) return d;
+    var add = null;
+    (DKB.bets || []).forEach(function (bet) {
+      (bet.legs || []).forEach(function (lg) {
+        if (!lg.sel || String(lg.pid || "") !== String(p.id) || String(lg.g || "") !== p._g) return;
+        var m = / (\d+)\+ ([A-Z0-9]+)$/.exec(String(lg.label || ""));
+        if (m && m[2] === NBLEGK[k] && !(d && d[m[1]])) (add = add || {})[m[1]] = [lg.odds || "", lg.sel];
+      });
+    });
+    return add ? Object.assign({}, d || {}, add) : d;
   }
   /* the rungs of one stat he has placed on a man, by id: every rung DraftKings
      posts, not only the ones the card draws */
   function nbMineAt(p, k) {
-    var d = (p && p.dk && p.dk[k]) || {}, at = 0, oid = "";
+    var d = nbDkOf(p, k) || {}, at = 0, oid = "";
     Object.keys(d).forEach(function (n) {
       var o = d[n] && d[n][1];
       if (o && legMine(null, o) && +n >= at) { at = +n; oid = o; }
@@ -951,7 +971,7 @@
     return at ? [at, oid] : null;
   }
   function nbMine(p) {
-    return !!(p && p.dk && Object.keys(p.dk).some(function (k) { return nbMineAt(p, k); }));
+    return !!(p && Object.keys(Object.assign({}, NBLEGK, p.dk || {})).some(function (k) { return nbMineAt(p, k); }));
   }
   /* the face follows the leg he placed, before the game and once it is on,
      until he swipes to another man himself (Jose, Dec 18, 2026: "I didn't
@@ -973,7 +993,7 @@
      priceHidden leaves out is left out of the card, the sheets and the ticket alike. A ladder comes back
      without its hidden rungs (it starts at the first one drawn); one with none left is no market */
   function nbDk(p, k, v) {
-    var d = p && p.dk && p.dk[k];
+    var d = nbDkOf(p, k);
     if (!d) return null;
     if (Array.isArray(d)) return priceHidden("nba", k, null, d) ? null : d;
     if (v != null) { var s = d[String(v)]; return s && priceHidden("nba", k, +v, s) ? null : s; }
