@@ -153,8 +153,16 @@
         out.push({ t: "box", over: /^\W*Final\b/i.test(r), game: two.length === 2 && two[0] && two[1] ? two[0] + " vs " + two[1] : "" });
         continue;
       }
-      if ((m = /^\W*\$([\d,]+\.\d{2})\s+\$([\d,]+\.\d{2})\b/.exec(r)) && i > 0 && /wager|fancash|fan cash|bonus|stake|payout/i.test(rows[i - 1])) {
-        out.push({ t: "amt", wager: money(m[1]), topay: money(m[2]) });
+      /* the money under the head, by where it sits whatever its label says:
+         the first amount is the wager, the payout the last one that is more
+         than it (a struck one before it is the unboosted payout, a small
+         reward chip at the right end is neither) */
+      var ams = /^\W*\$[\d,]+\.\d{2}\b/.test(r) ? r.match(/\$[\d,]+\.\d{2}/g) : null;
+      var lastT = out.length ? out[out.length - 1].t : "", last2 = out.length > 1 ? out[out.length - 2].t : "";
+      if (ams && ams.length >= 2 && i > 0 && (/wager|fancash|fan cash|bonus|stake|payout/i.test(rows[i - 1]) || lastT === "head" || (lastT === "bad" && last2 === "head"))) {
+        var wg = money(ams[0]), pays = ams.slice(1).map(money).filter(function (v) { return v && v > wg; });
+        if (lastT === "bad") out.pop();
+        out.push({ t: "amt", wager: wg, topay: pays.length ? pays[pays.length - 1] : null });
         continue;
       }
       /* the folded card's legs, each a picture over its market: "Money Money

@@ -656,6 +656,16 @@ def gate(bet, pairs):
     if unread and not said:
         block = True
         notes += unread
+    if not bet.get("unplaced"):
+        # a placed bet is kept with its price, its wager and its payout, as the slip writes them
+        d, w, p = dec(bet.get("odds")), money(bet.get("wager")), money(bet.get("topay"))
+        if not (d and w and p):
+            block = True
+            notes.insert(0, "Top of slip needed")
+        elif min(abs(w * d - p), abs(w * (d - 1) - p)) > max(0.05, 0.03 * p):
+            # the slip's own numbers: wager times price is the payout (a free stake is not paid back)
+            block = True
+            notes.insert(0, "Odds, wager and payout do not agree")
     return block, notes[:8], said
 
 
