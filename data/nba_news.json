@@ -1,5 +1,5 @@
 {
-"at": "2026-12-26T02:10Z",
+"at": "2026-12-26T02:35Z",
 "games": [
 "401909101",
 "401910187",
@@ -12,14 +12,6 @@
 "401910194"
 ],
 "log": [
-[
-"2026-12-23T01:15Z",
-"3907387",
-"out",
-"available",
-"nba",
-""
-],
 [
 "2026-12-23T01:15Z",
 "4395650",
@@ -3219,6 +3211,46 @@ null,
 null,
 "off the report",
 ""
+],
+[
+"2026-12-26T02:35Z",
+"5254165",
+null,
+"available",
+"nba",
+""
+],
+[
+"2026-12-26T02:35Z",
+"3975",
+"questionable",
+"available",
+"nba",
+"Injury/Illness - Right Elbow Injury Management"
+],
+[
+"2026-12-26T02:35Z",
+"4395628",
+null,
+"available",
+"nba",
+""
+],
+[
+"2026-12-26T02:35Z",
+"5108024",
+null,
+"available",
+"nba",
+""
+],
+[
+"2026-12-26T02:35Z",
+"6589",
+"probable",
+"available",
+"nba",
+"Injury/Illness - Left Abdominal Injury Management"
 ]
 ],
 "men": {
@@ -3292,6 +3324,7 @@ null,
 },
 "3134908": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "questionable",
 "score": "questionable"
@@ -3299,6 +3332,7 @@ null,
 "club": "TOR",
 "grp": "other",
 "said": {
+"dk": "Oblique",
 "espn": "Right Oblique Strain",
 "nba": "Injury/Illness - Right Oblique Strain",
 "score": "Right Oblique Strain"
@@ -3326,6 +3360,7 @@ null,
 },
 "3155526": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3333,6 +3368,7 @@ null,
 "club": "PHX",
 "grp": "knee",
 "said": {
+"dk": "Knee",
 "espn": "Left Knee Strain",
 "nba": "Injury/Illness - Left Knee Tendon Strain",
 "score": "Left Knee Strain"
@@ -3344,20 +3380,16 @@ null,
 "3975": {
 "all": {
 "dk": "questionable",
-"espn": "questionable",
-"nba": "questionable",
-"score": "questionable"
+"nba": "available"
 },
 "club": "GS",
 "grp": "rest",
 "said": {
 "dk": "Elbow",
-"espn": "Right Elbow",
-"nba": "Injury/Illness - Right Elbow Injury Management",
-"score": "Right Elbow"
+"nba": "Injury/Illness - Right Elbow Injury Management"
 },
 "src": "nba",
-"st": "questionable",
+"st": "available",
 "why": "Injury/Illness - Right Elbow Injury Management"
 },
 "3978": {
@@ -3381,6 +3413,7 @@ null,
 },
 "4065654": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3388,6 +3421,7 @@ null,
 "club": "ORL",
 "grp": "knee",
 "said": {
+"dk": "Knee",
 "espn": "Left Knee Not Specified",
 "nba": "Injury/Illness - Left Knee Injury Management",
 "score": "Left Knee Not Specified"
@@ -3398,6 +3432,7 @@ null,
 },
 "4065733": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3405,6 +3440,7 @@ null,
 "club": "MEM",
 "grp": "soft",
 "said": {
+"dk": "Hamstring",
 "espn": "Right Hamstring Strain",
 "nba": "Injury/Illness - Right Hamstring Strain",
 "score": "Right Hamstring Strain"
@@ -3468,12 +3504,14 @@ null,
 },
 "4278078": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
 "club": "DAL",
 "grp": "other",
 "said": {
+"dk": "Finger",
 "espn": "Left Finger Sprain",
 "score": "Left Finger Sprain"
 },
@@ -3483,6 +3521,7 @@ null,
 },
 "4278585": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "questionable",
 "score": "questionable"
@@ -3490,6 +3529,7 @@ null,
 "club": "PHX",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Right Ankle Sprain",
 "nba": "Injury/Illness - Right Ankle Sprain",
 "score": "Right Ankle Sprain"
@@ -3500,12 +3540,14 @@ null,
 },
 "4278594": {
 "all": {
+"dk": "questionable",
 "espn": "questionable",
 "score": "questionable"
 },
 "club": "DAL",
 "grp": "other",
 "said": {
+"dk": "Shoulder",
 "espn": "Right Shoulder Stinger",
 "score": "Right Shoulder Stinger"
 },
@@ -3528,18 +3570,33 @@ null,
 },
 "4348700": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out"
 },
 "club": "ORL",
 "grp": "other",
 "said": {
+"dk": "Shoulder",
 "espn": "Left Pectoral Ruptured",
 "nba": "Injury/Illness - Left Ruptured pectoral tendon"
 },
 "src": "nba",
 "st": "out",
 "why": "Injury/Illness - Left Ruptured pectoral tendon"
+},
+"4395628": {
+"all": {
+"dk": "questionable"
+},
+"club": "NO",
+"grp": "none",
+"said": {
+"dk": "Personal"
+},
+"src": "nba",
+"st": "available",
+"why": ""
 },
 "4395651": {
 "all": {
@@ -3560,6 +3617,7 @@ null,
 },
 "4396818": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3567,6 +3625,7 @@ null,
 "club": "LAC",
 "grp": "other",
 "said": {
+"dk": "Shoulder",
 "espn": "Left Shoulder Surgery",
 "nba": "Injury/Illness - Left Rotator Cuff Surgery",
 "score": "Left Shoulder Surgery"
@@ -3577,6 +3636,7 @@ null,
 },
 "4396907": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3584,6 +3644,7 @@ null,
 "club": "LAC",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Left Ankle Sprain",
 "nba": "Injury/Illness - Left Ankle Sprain",
 "score": "Left Ankle Sprain"
@@ -3594,6 +3655,7 @@ null,
 },
 "4396993": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3601,6 +3663,7 @@ null,
 "club": "IND",
 "grp": "soft",
 "said": {
+"dk": "Leg",
 "espn": "Left Hamstring Strain",
 "nba": "Injury/Illness - Left Hamstring Strain",
 "score": "Left Hamstring Strain"
@@ -3645,6 +3708,7 @@ null,
 },
 "4431684": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3652,6 +3716,7 @@ null,
 "club": "TOR",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Left Ankle Sprain",
 "nba": "Injury/Illness - Left Ankle Sprain",
 "score": "Left Ankle Sprain"
@@ -3679,6 +3744,7 @@ null,
 },
 "4431893": {
 "all": {
+"dk": "questionable",
 "espn": "questionable",
 "nba": "questionable",
 "score": "questionable"
@@ -3686,6 +3752,7 @@ null,
 "club": "TOR",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Left Ankle",
 "nba": "Injury/Illness - Left Ankle Sprain",
 "score": "Left Ankle"
@@ -3713,6 +3780,7 @@ null,
 },
 "4432170": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3720,6 +3788,7 @@ null,
 "club": "LAC",
 "grp": "illness",
 "said": {
+"dk": "Illness",
 "espn": "Illness",
 "nba": "Injury/Illness - Illness",
 "score": "Illness"
@@ -3747,6 +3816,7 @@ null,
 },
 "4432573": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3754,6 +3824,7 @@ null,
 "club": "ORL",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Right Ankle Sprain",
 "nba": "Injury/Illness - Right High Ankle Sprain",
 "score": "Right Ankle Sprain"
@@ -3777,6 +3848,7 @@ null,
 },
 "4432811": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3784,6 +3856,7 @@ null,
 "club": "UTAH",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Right Ankle Sprain",
 "nba": "Injury/Illness - Right Ankle Sprain",
 "score": "Right Ankle Sprain"
@@ -3811,6 +3884,7 @@ null,
 },
 "4433076": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3818,6 +3892,7 @@ null,
 "club": "IND",
 "grp": "knee",
 "said": {
+"dk": "Meniscus",
 "espn": "Left Knee",
 "nba": "Injury/Illness - Left Meniscus Tear",
 "score": "Left Knee"
@@ -3828,6 +3903,7 @@ null,
 },
 "4433134": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3835,6 +3911,7 @@ null,
 "club": "TOR",
 "grp": "knee",
 "said": {
+"dk": "Knee",
 "espn": "Right Knee",
 "nba": "Injury/Illness - Right Knee Strain",
 "score": "Right Knee"
@@ -3892,6 +3969,7 @@ null,
 },
 "4566434": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3899,6 +3977,7 @@ null,
 "club": "ORL",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Left Ankle Sprain",
 "nba": "Injury/Illness - Left Ankle Sprain",
 "score": "Left Ankle Sprain"
@@ -3945,6 +4024,7 @@ null,
 },
 "4592829": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3952,6 +4032,7 @@ null,
 "club": "IND",
 "grp": "ankle",
 "said": {
+"dk": "Foot",
 "espn": "Foot Fracture",
 "nba": "Injury/Illness - Left 5th Metatarsal Fracture (Jones Fracture)",
 "score": "Foot Fracture"
@@ -3962,6 +4043,7 @@ null,
 },
 "4593016": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3969,6 +4051,7 @@ null,
 "club": "MEM",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Left Ankle Sprain",
 "nba": "Injury/Illness - Left Ankle Sprain",
 "score": "Left Ankle Sprain"
@@ -4007,6 +4090,7 @@ null,
 },
 "4683634": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "questionable",
 "score": "questionable"
@@ -4014,6 +4098,7 @@ null,
 "club": "NO",
 "grp": "ankle",
 "said": {
+"dk": "Foot",
 "espn": "Left Foot Plantar Fasciitis",
 "nba": "Injury/Illness - Left Plantar Fasciitis",
 "score": "Left Foot Plantar Fasciitis"
@@ -4024,6 +4109,7 @@ null,
 },
 "4683688": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4031,6 +4117,7 @@ null,
 "club": "DAL",
 "grp": "ankle",
 "said": {
+"dk": "Foot",
 "espn": "Right Foot Surgery",
 "nba": "Injury/Illness - Right Foot Surgery",
 "score": "Right Foot Surgery"
@@ -4129,6 +4216,7 @@ null,
 },
 "4701232": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4136,6 +4224,7 @@ null,
 "club": "PHX",
 "grp": "other",
 "said": {
+"dk": "Shoulder",
 "espn": "Left Shoulder Surgery",
 "nba": "Injury/Illness - Left Shoulder Surgery",
 "score": "Left Shoulder Surgery"
@@ -4251,6 +4340,7 @@ null,
 },
 "4997538": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "questionable",
 "score": "questionable"
@@ -4258,6 +4348,7 @@ null,
 "club": "NO",
 "grp": "ankle",
 "said": {
+"dk": "Achilles",
 "espn": "Left Achilles Soreness",
 "nba": "Injury/Illness - Left Achilles Tendinitis",
 "score": "Left Achilles Soreness"
@@ -4294,6 +4385,7 @@ null,
 },
 "5041953": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4301,6 +4393,7 @@ null,
 "club": "PHX",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Left Ankle",
 "nba": "Injury/Illness - Left Ankle Boney Edema",
 "score": "Left Ankle"
@@ -4311,6 +4404,7 @@ null,
 },
 "5041955": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4318,6 +4412,7 @@ null,
 "club": "UTAH",
 "grp": "soft",
 "said": {
+"dk": "Groin",
 "espn": "Right Groin Strain",
 "nba": "Injury/Illness - Right Adductor Strain",
 "score": "Right Groin Strain"
@@ -4362,6 +4457,7 @@ null,
 },
 "5105462": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4369,6 +4465,7 @@ null,
 "club": "MEM",
 "grp": "knee",
 "said": {
+"dk": "Knee",
 "espn": "Right Knee Surgery",
 "nba": "Injury/Illness - Right Knee Surgery",
 "score": "Right Knee Surgery"
@@ -4411,6 +4508,7 @@ null,
 },
 "5105806": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4418,6 +4516,7 @@ null,
 "club": "DAL",
 "grp": "knee",
 "said": {
+"dk": "Knee",
 "espn": "Right Knee Sprain",
 "nba": "Injury/Illness - Right Knee Sprain",
 "score": "Right Knee Sprain"
@@ -4428,12 +4527,14 @@ null,
 },
 "5105854": {
 "all": {
+"dk": "questionable",
 "espn": "questionable",
 "score": "questionable"
 },
 "club": "IND",
 "grp": "illness",
 "said": {
+"dk": "Illness",
 "espn": "Illness",
 "score": "Not Specified Illness"
 },
@@ -4460,6 +4561,7 @@ null,
 },
 "5107251": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4467,6 +4569,7 @@ null,
 "club": "ORL",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Left Ankle Surgery",
 "nba": "Injury/Illness - Left Ankle injury recovery",
 "score": "Left Ankle Surgery"
@@ -4488,8 +4591,22 @@ null,
 "st": "out",
 "why": "G League - Two-Way"
 },
+"5108024": {
+"all": {
+"dk": "questionable"
+},
+"club": "LAC",
+"grp": "other",
+"said": {
+"dk": "Head"
+},
+"src": "nba",
+"st": "available",
+"why": ""
+},
 "5148538": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "questionable",
 "score": "questionable"
@@ -4497,6 +4614,7 @@ null,
 "club": "DAL",
 "grp": "ankle",
 "said": {
+"dk": "Heel",
 "espn": "Right Heel Inflammation",
 "nba": "Injury/Illness - Right Heel Bursitis",
 "score": "Right Heel Inflammation"
@@ -4548,6 +4666,7 @@ null,
 },
 "5214637": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4555,6 +4674,7 @@ null,
 "club": "ORL",
 "grp": "soft",
 "said": {
+"dk": "Hamstring",
 "espn": "Right Hamstring Strain",
 "nba": "Injury/Illness - Right Partially torn hamstring",
 "score": "Right Hamstring Strain"
@@ -4565,6 +4685,7 @@ null,
 },
 "5231919": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4572,6 +4693,7 @@ null,
 "club": "MEM",
 "grp": "soft",
 "said": {
+"dk": "Hamstring",
 "espn": "Right Hamstring Strain",
 "nba": "Injury/Illness - Right Hamstring Strain",
 "score": "Right Hamstring Strain"
@@ -4582,6 +4704,7 @@ null,
 },
 "5239561": {
 "all": {
+"dk": "questionable",
 "espn": "questionable",
 "nba": "questionable",
 "score": "questionable"
@@ -4589,6 +4712,7 @@ null,
 "club": "ORL",
 "grp": "illness",
 "said": {
+"dk": "Concussion",
 "espn": "Concussion",
 "nba": "Injury/Illness - Concussion Protocol",
 "score": "Concussion"
@@ -4627,8 +4751,22 @@ null,
 "st": "out",
 "why": "G League - On Assignment"
 },
+"5254165": {
+"all": {
+"dk": "questionable"
+},
+"club": "LAC",
+"grp": "soft",
+"said": {
+"dk": "Adductor"
+},
+"src": "nba",
+"st": "available",
+"why": ""
+},
 "5279130": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4636,6 +4774,7 @@ null,
 "club": "BKN",
 "grp": "soft",
 "said": {
+"dk": "Hamstring",
 "espn": "Right Hamstring Strain",
 "nba": "Injury/Illness - Right Hamstring Strain",
 "score": "Right Hamstring Strain"
@@ -4665,6 +4804,7 @@ null,
 },
 "6442": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4672,6 +4812,7 @@ null,
 "club": "DAL",
 "grp": "knee",
 "said": {
+"dk": "Knee",
 "espn": "Left Knee Not Specified",
 "nba": "Injury/Illness - Left Knee Injury Management",
 "score": "Left Knee Not Specified"
@@ -4682,6 +4823,7 @@ null,
 },
 "6450": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4689,6 +4831,7 @@ null,
 "club": "TOR",
 "grp": "knee",
 "said": {
+"dk": "Knee",
 "espn": "Left Knee Surgery",
 "nba": "Injury/Illness - Left Knee Surgery",
 "score": "Left Knee Surgery"
@@ -4699,6 +4842,7 @@ null,
 },
 "6580": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4706,6 +4850,7 @@ null,
 "club": "LAC",
 "grp": "knee",
 "said": {
+"dk": "Knee",
 "espn": "Right Knee Inflammation",
 "nba": "Injury/Illness - Right Knee Injury Management",
 "score": "Right Knee Inflammation"
@@ -4734,20 +4879,16 @@ null,
 "6589": {
 "all": {
 "dk": "questionable",
-"espn": "out",
-"nba": "probable",
-"score": "questionable"
+"nba": "available"
 },
 "club": "GS",
 "grp": "rest",
 "said": {
 "dk": "Abdomen",
-"espn": "Left Abdomen",
-"nba": "Injury/Illness - Left Abdominal Injury Management",
-"score": "Left Abdomen"
+"nba": "Injury/Illness - Left Abdominal Injury Management"
 },
 "src": "nba",
-"st": "probable",
+"st": "available",
 "why": "Injury/Illness - Left Abdominal Injury Management"
 },
 "6606": {
@@ -4769,15 +4910,19 @@ null,
 }
 },
 "n": {
-"dk": 10,
-"espn": 112,
+"dk": 52,
+"espn": 110,
 "nba": 85,
-"score": 76,
+"score": 74,
 "start": 10
 },
 "rec": {
 "2991139": {
 "Over 0.5 3-Pointers": [
+15,
+28
+],
+"Over 12.5 Points, Rebounds & Assists": [
 15,
 28
 ],
@@ -4791,10 +4936,6 @@ null,
 ],
 "To Record A Double Double": [
 0,
-28
-],
-"Under 13.5 Points, Rebounds & Assists": [
-16,
 28
 ],
 "Under 6.5 Points": [
@@ -4849,8 +4990,8 @@ null,
 0,
 25
 ],
-"Under 13.5 Points": [
-17,
+"Under 12.5 Points": [
+15,
 25
 ],
 "Under 19.5 Points, Rebounds & Assists": [
@@ -4935,7 +5076,7 @@ null,
 2,
 17
 ],
-"Over 26.5 Points": [
+"Over 27.5 Points": [
 9,
 17
 ],
@@ -4983,8 +5124,8 @@ null,
 ]
 },
 "4397886": {
-"Over 14.5 Points, Rebounds & Assists": [
-20,
+"Over 15.5 Points, Rebounds & Assists": [
+19,
 28
 ],
 "Over 5.5 Rebounds": [
@@ -5073,10 +5214,6 @@ null,
 18,
 28
 ],
-"Over 3.5 Assists": [
-16,
-28
-],
 "To Record A Double Double": [
 1,
 28
@@ -5087,6 +5224,10 @@ null,
 ],
 "Under 24.5 Points, Rebounds & Assists": [
 14,
+28
+],
+"Under 4.5 Assists": [
+18,
 28
 ],
 "Under 5.5 Rebounds": [
@@ -5149,7 +5290,7 @@ null,
 17,
 30
 ],
-"Under 29.5 Points, Rebounds & Assists": [
+"Under 30.5 Points, Rebounds & Assists": [
 15,
 30
 ],
@@ -5193,8 +5334,8 @@ null,
 ]
 }
 },
-"report": "2026-12-25_09_00PM",
-"sig": "8795cb176382b68ee9760d3abc0afc274a4fffa0",
+"report": "2026-12-25_09_30PM",
+"sig": "7661179409618544c3e584ca98777a4b9244a570",
 "start": {
 "3112335": "Expected",
 "3138196": "Expected",
@@ -5210,6 +5351,7 @@ null,
 "untied": [
 "Caleb Martin|PHX",
 "De'Anthony Melton|DEN",
+"Gregory Jackson II|MEM",
 "Jamir Watkins|POR",
 "Kristaps Porzingis|DEN",
 "Kyshawn George|POR",
