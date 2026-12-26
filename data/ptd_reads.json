@@ -2,18 +2,6 @@
  "at": "2026-12-26",
  "note": "1+ passing TD model (research/nfl_ptd): trained 2016-21, no odds; blind: 80+ hit 84-86%, 75-79 hit 75%, under 75 hit 63-72%",
  "reads": {
-  "3915511": {
-   "p": 0.855,
-   "name": "Joe Burrow"
-  },
-  "4429084": {
-   "p": 0.703,
-   "name": "Anthony Richardson Sr."
-  },
-  "3917792": {
-   "p": 0.721,
-   "name": "Daniel Jones"
-  },
   "4426348": {
    "p": 0.733,
    "name": "Jayden Daniels"
@@ -25,6 +13,10 @@
   "3052587": {
    "p": 0.726,
    "name": "Baker Mayfield"
+  },
+  "3917792": {
+   "p": 0.696,
+   "name": "Daniel Jones"
   },
   "4685720": {
    "p": 0.832,
@@ -98,9 +90,17 @@
    "p": 0.854,
    "name": "Jared Goff"
   },
+  "3915511": {
+   "p": 0.869,
+   "name": "Joe Burrow"
+  },
   "12483": {
    "p": 0.817,
    "name": "Matthew Stafford"
+  },
+  "4429084": {
+   "p": 0.644,
+   "name": "Anthony Richardson Sr."
   },
   "3918298": {
    "p": 0.784,
@@ -110,21 +110,21 @@
    "p": 0.774,
    "name": "Sam Darnold"
   },
+  "4431611": {
+   "p": 0.823,
+   "name": "Caleb Williams"
+  },
+  "4685201": {
+   "p": 0.618,
+   "name": "Tanner McKee"
+  },
   "4432577": {
    "p": 0.785,
    "name": "C.J. Stroud"
   },
-  "4685201": {
-   "p": 0.701,
-   "name": "Tanner McKee"
-  },
   "4036378": {
    "p": 0.804,
    "name": "Jordan Love"
-  },
-  "4431611": {
-   "p": 0.841,
-   "name": "Caleb Williams"
   },
   "4426338": {
    "p": 0.804,
@@ -414,6 +414,26 @@
    "4430841": {
     "p": 0.667,
     "name": "Carson Beck"
+   }
+  },
+  "401873169": {
+   "3046779": {
+    "p": 0.793,
+    "name": "Jared Goff"
+   },
+   "4431611": {
+    "p": 0.823,
+    "name": "Caleb Williams"
+   }
+  },
+  "401873170": {
+   "4685201": {
+    "p": 0.618,
+    "name": "Tanner McKee"
+   },
+   "4361741": {
+    "p": 0.905,
+    "name": "Brock Purdy"
    }
   }
  }

@@ -400,6 +400,28 @@
    "kick": "2027-01-01T01:15Z"
   },
   {
+   "gid": "401873170",
+   "away": "PHI",
+   "home": "SF",
+   "pick": "SF",
+   "model": 90,
+   "book": 90,
+   "bookpick": "SF",
+   "agree": true,
+   "won": 83,
+   "n": 81,
+   "call": "take",
+   "rank": 3,
+   "why": [
+    "Points per game: SF 30.5, PHI 18.3",
+    "Points allowed per game: SF 19.9, PHI 25.5",
+    "QB play (EPA per dropback): SF +0.30, PHI -0.12",
+    "Last 3 games, win %: SF 100%, PHI 0%"
+   ],
+   "week": 17,
+   "kick": "2027-01-03T21:25Z"
+  },
+  {
    "gid": "401873160",
    "away": "WSH",
    "home": "JAX",
@@ -411,7 +433,7 @@
    "won": 77,
    "n": 47,
    "call": "take",
-   "rank": 3,
+   "rank": 4,
    "why": [
     "Points allowed per game: JAX 16.6, WSH 23.4",
     "Points per game: JAX 26.9, WSH 22.0",
@@ -433,7 +455,7 @@
    "won": 77,
    "n": 47,
    "call": "take",
-   "rank": 4,
+   "rank": 5,
    "why": [
     "Points allowed per game: KC 17.1, LAC 26.4",
     "Points per game: KC 24.1, LAC 18.0",
@@ -455,7 +477,7 @@
    "won": 64,
    "n": 64,
    "call": "take",
-   "rank": 5,
+   "rank": 6,
    "why": [
     "Points allowed per game: CLE 20.0, IND 25.1",
     "Last 3 games, win %: CLE 67%, IND 33%",
@@ -477,7 +499,7 @@
    "won": 30,
    "n": 23,
    "call": "lean",
-   "rank": 6,
+   "rank": 7,
    "why": [
     "PIT is starting a backup QB",
     "Pass defense, EPA allowed: TEN +0.20, PIT -0.02",
@@ -499,7 +521,7 @@
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 7,
+   "rank": 8,
    "why": [
     "Points per game: LV 24.2, ARI 18.6",
     "QB play (EPA per dropback): LV -0.06, ARI -0.25",
@@ -521,7 +543,7 @@
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 8,
+   "rank": 9,
    "why": [
     "Points allowed per game: LAR 19.1, TB 23.1",
     "QB play (EPA per dropback): LAR +0.08, TB -0.04",
@@ -543,7 +565,7 @@
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 9,
+   "rank": 10,
    "why": [
     "Points allowed per game: SEA 16.3, CAR 26.7",
     "Last 3 games, win %: SEA 100%, CAR 67%",
@@ -552,6 +574,28 @@
    ],
    "week": 17,
    "kick": "2027-01-03T18:00Z"
+  },
+  {
+   "gid": "401873169",
+   "away": "DET",
+   "home": "CHI",
+   "pick": "CHI",
+   "model": 54,
+   "book": 62,
+   "bookpick": "CHI",
+   "agree": true,
+   "won": 61,
+   "n": 119,
+   "call": null,
+   "rank": 11,
+   "why": [
+    "Points allowed per game: CHI 21.1, DET 22.8",
+    "Last 3 games, point margin: CHI +0.7, DET +6.0",
+    "Win % this season: CHI 80%, DET 79%",
+    "Rushing offense (EPA): CHI -0.01, DET +0.02"
+   ],
+   "week": 17,
+   "kick": "2027-01-03T21:25Z"
   },
   {
    "gid": "401873163",
@@ -565,7 +609,7 @@
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 10,
+   "rank": 12,
    "why": [
     "Points allowed per game: MIN 16.3, NYJ 23.4",
     "Win % this season: MIN 71%, NYJ 36%",
@@ -587,7 +631,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 11,
+   "rank": 13,
    "why": [
     "Points per game: DAL 29.1, NYG 22.4",
     "QB play (EPA per dropback): DAL +0.16, NYG +0.01",
@@ -609,7 +653,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 12,
+   "rank": 14,
    "why": [
     "Points allowed per game: ATL 25.3, NO 27.2",
     "Last 3 games, point margin: ATL -7.0, NO -6.0",
