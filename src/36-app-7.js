@@ -528,11 +528,21 @@
   var FINSIG = "";
   window.finalMarks = function (now) {
     if (!window.stateV3) return;
-    var sig = Object.keys(placed).filter(function (k) { return placed[k]; }).sort().join() + JSON.stringify(window.SLIPNUM || {});
+    var sig = Object.keys(placed).filter(function (k) { return placed[k]; }).sort().join() + JSON.stringify(window.SLIPNUM || {}) + JSON.stringify(window.SLIPEND || {});
     if (sig === FINSIG && !now) return;
     FINSIG = sig;
     document.querySelectorAll('.gcard--on[data-v3="1"]').forEach(function (c) { window.stateV3(c); });
   };
+  /* how a whole ticket stands: "l" the moment one leg is lost, "w" when it
+     is paid or every leg is in, "" while it is open. A tag wears its
+     ticket's answer, the box its own leg's (Dec 25, 2026: "The lost one
+     should turn red. Won should turn green", open keeps the tag's color) */
+  function betEnd(bet) {
+    var L = (bet && bet.legs) || [];
+    if (bet.status === "lost" || L.some(function (l) { return l.status === "lost"; })) return "l";
+    if (bet.status === "won" || (L.length && L.every(function (l) { return l.status === "won"; }))) return "w";
+    return "";
+  }
   function dkGold() {
     if (!DKB || !DKB.bets) return;
     var added = false;
@@ -565,19 +575,21 @@
        not renumber the others (Dec 25, 2026: "Bet 1 will be the bets I took
        that are one bet") */
     var dayOf = betDay;
-    var seen = {}, num = {}, betn = {};
+    var seen = {}, num = {}, betn = {}, how = {};
     DKB.bets.slice().sort(function (x, y) { return (Date.parse(x.placed) || 0) - (Date.parse(y.placed) || 0); })
       .forEach(function (bet) {
         var d = dayOf(bet), n = seen[d] = (seen[d] || 0) + 1;
         if (bet.id) betn[bet.id] = n;
+        var end = betEnd(bet);
         (bet.legs || []).forEach(function (lg) {
           if (!lg.sel) return;
+          (how[lg.sel] || (how[lg.sel] = {}))[n] = end;
           var t = num[lg.sel] || (num[lg.sel] = []);
           if (t.indexOf(n) < 0) t.push(n);
         });
       });
     Object.keys(num).forEach(function (k) { num[k].sort(function (a, b) { return a - b; }); });
-    window.SLIPNUM = num; window.BETNUM = betn;
+    window.SLIPNUM = num; window.BETNUM = betn; window.SLIPEND = how;
     window.SLIP2 = two; window.SLIP3 = three; window.SLIPMIX = mix;
     document.querySelectorAll("button.price[data-oid]").forEach(function (b) { window.slipPaint(b, b.dataset.oid); });
     document.querySelectorAll(".pnum[data-leg]").forEach(function (b) { window.slipPaint(b, b.dataset.leg); });
@@ -2976,14 +2988,17 @@
     return ((DKB && DKB.bets) || []).filter(function (b) { return b.status === "open"; })
       .sort(function (x, y) { return (Date.parse(x.placed) || 0) - (Date.parse(y.placed) || 0); });
   }
-  /* what the tracker's sheet lists: the open tickets, or with none open the
-     ones placed today, settled as they stand (Dec 25, 2026: the button
-     "should always be there") */
+  /* what the tracker's sheet lists, by the day on the header: today, every
+     open ticket and every one placed today; any other day, the tickets
+     placed that day, as they settled (Dec 25, 2026: "if we go to the day we
+     can see the bets placed there") */
   function btkShownBets() {
-    var open = btkOpenBets();
-    if (open.length) return open;
-    var today = betDay(null);
-    return ((DKB && DKB.bets) || []).filter(function (b) { return betDay(b) === today; })
+    var today = betDay(null), now = dayKeyOf(new Date().toISOString());
+    var tab = document.querySelector('#daybar .dtab[aria-selected="true"]'), day = (tab && tab.dataset.day) || now;
+    return ((DKB && DKB.bets) || []).filter(function (b) {
+      if (day === now) return b.status === "open" || betDay(b) === today;
+      return !!b.placed && dayKeyOf(new Date(Date.parse(b.placed) - 6 * 3600000).toISOString()) === day;
+    })
       .sort(function (x, y) { return (Date.parse(x.placed) || 0) - (Date.parse(y.placed) || 0); });
   }
   (function () {
@@ -3509,12 +3524,11 @@
     function html() {
       var map = legMap();
       var shown = btkShownBets();
-      if (!shown.length) return '<p class="btknone">No open bets</p>';
+      if (!shown.length) return '<p class="btknone">No bets</p>';
       return shown.map(function (bet, bi) {
         var legs = bet.legs || [], byEv = {}, hit = 0;
         /* the card's color is its ticket's, the one its tags wear */
         var hue = HUES[(((window.BETNUM || {})[bet.id] || bi + 1) - 1) % HUES.length];
-        if (bet.status === "won") hue = "#17c257"; else if (bet.status === "lost") hue = "#e2564d";
         legs.forEach(function (lg) { var v = map[lg.sel]; if (v && v.fight && lg.ev) byEv[lg.ev] = v.g; });
         /* the wallet's own tracker settles every football and fight leg as
            it draws (TRKST); it is run for that, and its picture left */
@@ -3535,6 +3549,10 @@
           else if (x.o.pct == null) known = false;
           else worth *= x.o.pct / 100;
         });
+        /* the whole ticket's answer: red the moment a leg is lost, green
+           when it is paid or every leg is in, its own color till then */
+        var end = rows.some(function (x) { return x.o.state === "lost"; }) ? "l" : legs.length && hit === legs.length ? "w" : betEnd(bet);
+        if (end) hue = end === "w" ? "#17c257" : "#e2564d";
         /* a leg that hit sinks to the bottom, in the order it was placed */
         rows.sort(function (a, b) { return ((a.o.state === "hit") - (b.o.state === "hit")) || a.i - b.i; });
         var odds = shortOdds(bet.odds || ""), fid = String(bet.id || "n" + bi), shut = !!FOLD[fid];
