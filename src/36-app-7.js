@@ -4023,11 +4023,11 @@
     /* the parser is fetched again for every pick, by the site's build of
        that moment: an app left open for hours read the first slip of the
        night with the parser it had loaded before a fix (Dec 26, 2026) */
-    var PARSER = "";
+    var PARSER = null;
     function addTools() {
       return addStamp().then(function (v) {
         var jobs = [window.Tesseract ? 0 : addTool("lib/ocr/tesseract.min.js")];
-        if (!window.SlipRead || (v && v !== PARSER)) jobs.push(addTool("slipread.js?b=" + (v || Date.now())).then(function () { PARSER = v; }));
+        if (!window.SlipRead || PARSER === null || !PARSER || (v && v !== PARSER)) jobs.push(addTool("slipread.js?b=" + (v || Date.now())).then(function () { PARSER = v; }));
         return Promise.all(jobs);
       });
     }
