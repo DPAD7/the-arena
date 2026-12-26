@@ -486,10 +486,23 @@ def tie(board, bet, leg):
     mk = re.sub(r"\bpass(ing)?\s+tds?\b", "Passing Touchdowns", mk, flags=re.I)
     mk = re.sub(r"\brush(ing)?\s+tds?\b", "Rushing Touchdowns", mk, flags=re.I)
     leg = dict(leg, market=mk)
-    try:
-        sel, pid = prop_sel(board, lg, g, leg)
-    except Exception:
-        sel, pid = None, None
+    # a passer's N+ passing touchdowns is the card's own price where the card
+    # has one: DraftKings posts the same words under a second market, and a
+    # leg tied to that one wore no box or tag (Cousins 2+, Dec 26, 2026)
+    sel, pid = None, None
+    rung = re.match(r"(\d+)\+$", line)
+    side = 0 if fold(who) == fold(g[5]) else 1 if fold(who) == fold(g[7]) else -1
+    if rung and side >= 0 and re.fullmatch(r"\s*passing touchdowns\s*", mk, re.I):
+        try:
+            slot = board.prices["PROPS"][str(g[1])]["ptd"][side][int(rung.group(1)) - 1]
+            sel, pid = slot[1], str(g[6 + 2 * side])
+        except (KeyError, IndexError, TypeError):
+            sel, pid = None, None
+    if not sel:
+        try:
+            sel, pid = prop_sel(board, lg, g, leg)
+        except Exception:
+            sel, pid = None, None
     if not pid:
         pid = board.people.get(fold(who), "")
     if not pid:

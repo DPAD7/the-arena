@@ -706,6 +706,9 @@
      (--tgr), drawn over the box */
   function tagSvg(nums, ends, right) {
     var fan = TAGFAN[nums.length], k = fan[1];
+    /* a live tag with a settled one behind it takes the straight-down seat,
+       and the settled one leans out from under it */
+    if (!ends[0] && ends.some(function (e) { return e; })) fan = [fan[0].slice().reverse(), k];
     var ring = function (d) {
       return "<path d='" + d + "' stroke='#0c0c0c' stroke-width='7.5'/><path d='" + d + "' stroke='#fff' stroke-width='4.5'/>";
     };
@@ -736,7 +739,10 @@
   window.slipPaint = function (el, oid) {
     var m = (window.SLIPMIX || {})[oid];
     var how = (window.SLIPEND || {})[oid] || {};
-    var sig = window.tagNums(oid).slice(0, 3).map(function (n) { return n + (how[n] || ""); }).join("-"), box = el.closest && el.closest(".gh2h");
+    /* the live ticket's tag hangs in front, then a won one's, a lost one's
+       behind them (Dec 26, 2026) */
+    var rank = function (n) { return { w: 1, l: 2 }[how[n]] || 0; };
+    var sig = window.tagNums(oid).slice().sort(function (a, b) { return rank(a) - rank(b) || a - b; }).slice(0, 3).map(function (n) { return n + (how[n] || ""); }).join("-"), box = el.closest && el.closest(".gh2h");
     if (sig) tagRule(sig);
     /* the NBA card's live number is the box there, so it carries the tag */
     [el, box && box.querySelector(".nbn")].forEach(function (t) {

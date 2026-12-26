@@ -3004,7 +3004,12 @@
       if (day === now) return b.status === "open" || betDay(b) === today;
       return !!b.placed && dayKeyOf(new Date(Date.parse(b.placed) - 6 * 3600000).toISOString()) === day;
     })
-      .sort(function (x, y) { return (Date.parse(x.placed) || 0) - (Date.parse(y.placed) || 0); });
+      /* what is still alive on top, then what was won, the lost ones at the
+         bottom (his words, Dec 26, 2026); in the order placed within each */
+      .sort(function (x, y) {
+        var r = function (b) { return { "": 0, w: 1, l: 2 }[betEnd(b)] || 0; };
+        return r(x) - r(y) || (Date.parse(x.placed) || 0) - (Date.parse(y.placed) || 0);
+      });
   }
   (function () {
     var HUES = ["#e3b341", "#0A7CFF", "#FF8A1F"];
