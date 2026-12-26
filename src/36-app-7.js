@@ -522,6 +522,17 @@
     var t = bet && bet.placed ? Date.parse(bet.placed) || 0 : Date.now();
     try { return new Date(t - 6 * 3600000).toLocaleDateString("en-US", {timeZone: "America/New_York"}); } catch (e) { return ""; }
   }
+  /* a finished football card draws its numbers once, often before his marks
+     and his tickets have landed, and nothing draws it again: so when they
+     change, the ones already drawn take their boxes and tags (Dec 25, 2026) */
+  var FINSIG = "";
+  window.finalMarks = function (now) {
+    if (!window.stateV3) return;
+    var sig = Object.keys(placed).filter(function (k) { return placed[k]; }).sort().join() + JSON.stringify(window.SLIPNUM || {});
+    if (sig === FINSIG && !now) return;
+    FINSIG = sig;
+    document.querySelectorAll('.gcard--on[data-v3="1"]').forEach(function (c) { window.stateV3(c); });
+  };
   function dkGold() {
     if (!DKB || !DKB.bets) return;
     var added = false;
@@ -569,6 +580,7 @@
     window.SLIPNUM = num; window.BETNUM = betn;
     window.SLIP2 = two; window.SLIP3 = three; window.SLIPMIX = mix;
     document.querySelectorAll("button.price[data-oid]").forEach(function (b) { window.slipPaint(b, b.dataset.oid); });
+    document.querySelectorAll(".pnum[data-leg]").forEach(function (b) { window.slipPaint(b, b.dataset.leg); });
     DKB.bets.forEach(function (bet) {
       (bet.legs || []).forEach(function (lg) {
         if (!lg.sel) return;
@@ -579,6 +591,7 @@
         });
       });
     });
+    window.finalMarks();
     if (added) {
       try { localStorage.setItem(PLACEDKEY, JSON.stringify(placed)); } catch (e) {}
       if (typeof placedState === "function") placedState();

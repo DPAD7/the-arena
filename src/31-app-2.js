@@ -46,6 +46,9 @@
     var b = document.createElement("b");
     b.className = "pnum" + (on ? " on" : "") + (placed ? " placed" : "") +
       (won === true ? " won" : won === false ? " lost" : "");
+    /* the leg is kept on the number, so tickets that load after a finished
+       card is drawn still hang their tag on it (Dec 25, 2026) */
+    if (placed && oid) b.dataset.leg = oid;
     if (placed && oid && window.slipPaint) window.slipPaint(b, oid);
     b.appendChild(document.createTextNode(v === "" || v === null ? "\u2013" : String(v)));
     return b;

@@ -433,6 +433,9 @@
           }
         });
       });
+      /* the prices bring the ids a finished card's marks are found by, so
+         its boxes and tags are drawn again now (Dec 25, 2026) */
+      if (moved && window.finalMarks) window.finalMarks(true);
       /* when each bout starts, off the book's own board: our rows carry one
          block time for a whole prelim card, and a card that runs fast moves
          the rest of the night forward (Jose, Sep 18, 2026) */
