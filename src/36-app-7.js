@@ -3497,6 +3497,28 @@
       if (isNaN(t) || Date.now() - t < 86400000) return hm(iso);
       return new Date(t).toLocaleDateString("en-US", { month: "numeric", day: "numeric", timeZone: "America/New_York" });
     }
+    /* a football touchdown leg's chance: what its own price said before the
+       kickoff, less the book's cut, taken as a rate over sixty minutes, and
+       then what is left of it by the clock and the scores already in
+       (Dec 26, 2026: a ticket with one of these had no cash-out number) */
+    function priceP(od, cut) {
+      var n = parseInt(String(od || "").replace(/\u2212/g, "-").replace(/[^0-9\-]/g, ""), 10);
+      if (!n || Math.abs(n) < 100) return null;
+      return (n < 0 ? -n / (100 - n) : 100 / (100 + n)) / cut;
+    }
+    function atLeast(l, k) {
+      var t = Math.exp(-l), sum = 0;
+      for (var i = 0; i < k; i++) { sum += t; t *= l / (i + 1); }
+      return 1 - sum;
+    }
+    function tdPct(od, n, have, per, clk, pre, fin) {
+      var p = priceP(od, 1.06), need = n - have;
+      if (p == null || need <= 0 || fin) return null;
+      var lo = 0, hi = 12;
+      for (var i = 0; i < 40; i++) { var m = (lo + hi) / 2; if (atLeast(m, n) < p) lo = m; else hi = m; }
+      var f = pre || !per ? 1 : per > 4 ? secsOf(clk) / 3600 : ((4 - per) * 900 + Math.min(900, secsOf(clk))) / 3600;
+      return Math.max(1, Math.min(99, Math.round(100 * atLeast(lo * f, need))));
+    }
     function anyRow(lg, map, byEv) {
       var o = { state: "pre", big: "", cnt: "", nm: ["", String(lg.label || lg.pick || "")], img: lg.img ? img(lg.img) : "", mid: "", game: "", logo: false };
       var v = legV(lg, map, byEv);
@@ -3538,6 +3560,8 @@
         } else { o.bar = share(0, 0); o.mid = blank(); }
         /* ESPN's chance, and before kickoff its projection */
         if (r && r.wp != null && (pre || trkFresh(r))) o.pct = Math.max(1, Math.min(99, Math.round(100 * (v.s === 1 ? r.wp : 1 - r.wp))));
+        /* before the kickoff the cash-out number goes by the leg's price */
+        if (pre) o.val = priceP(lg.odds, 1.045);
       } else if (v.k === "h2h") {
         var me = v.s === 0 ? [g[5], g[6]] : [g[7], g[8]], him = v.s === 0 ? [g[7], g[8]] : [g[5], g[6]];
         var ym = r && r.qb[String(me[1])] ? +r.qb[String(me[1])].yd || 0 : 0, yh = r && r.qb[String(him[1])] ? +r.qb[String(him[1])].yd || 0 : 0;
@@ -3554,6 +3578,7 @@
           o.cnt = String(have); o.bar = bar(have, n);
           o.mid = countLine(((r.tdq || {})[String(qb[1])] || {})[v.k === "ptd" ? "ptd" : "rtd"], +have || 0, fper, fclk, fin, 900, 600);
         } else { o.bar = bar(0, n); o.mid = blank(); }
+        o.pct = tdPct(lg.odds, n, pre ? 0 : +have || 0, fper, fclk, pre, fin);
       } else if (v.k === "prop") {
         var P = propParse(lg), man = propMan(r, P.who);
         var stat = PROPSTAT.filter(function (p) { return p[0].test(P.what || "") || p[0].test(P.mk || ""); })[0];
@@ -3569,6 +3594,7 @@
           });
           o.big = h((P.over === false ? "U" + (P.line || P.n) : P.n + "+") + " " + stat[2]);
           if (!pre) { o.cnt = String(Math.round(got * 10) / 10); o.bar = bar(got, P.n); } else o.bar = bar(0, P.n);
+          if (/^(P|R)?TDS?$|PASS TD|RUSH TD|REC TD/i.test(stat[2]) && P.over !== false) o.pct = tdPct(lg.odds, P.n, pre ? 0 : got, fper, fclk, pre, fin);
           /* a touchdown counted by quarter where the scoring plays name the
              man; any other count has no quarters in the feed, so the line
              and the clock stand without numbers */
@@ -3695,12 +3721,15 @@
         if (o.state === "hit") hit += 1;
         return { i: i, o: o, lg: lg };
       });
-      /* what the ticket is worth this minute: its payout by every open
-         leg's chance; only when every open leg has one */
+      /* the cash-out mark (his words, Dec 26, 2026: "if offered a cash out
+         this is worth it. If less just let it ride"): the payout by every
+         open leg's chance this minute; only when every open leg has one,
+         and gone once a leg has lost */
       var worth = +bet.topay || 0, known = worth > 0 && !opt.past;
       rows.forEach(function (x) {
         if (x.o.state === "hit") return;
-        if (x.o.state === "lost") worth = 0;
+        if (x.o.state === "lost") known = false;
+        else if (x.o.val != null) worth *= x.o.val;
         else if (x.o.pct == null) known = false;
         else worth *= x.o.pct / 100;
       });
@@ -3718,7 +3747,7 @@
         (other ? '<small class="btkwas">' + h(other) + "</small>" : "") +
         (odds ? '<b class="btkodds">' + h(odds) + "</b>" : "") + "</div>" +
         '<div class="btkmoney">' + (+bet.wager || opt.past ? "<div><small>WAGER</small><b>" + (+bet.wager ? money(bet.wager) : "\u2014") + "</b></div><div><small>PAYOUT</small><b>" + (+bet.topay ? money(bet.topay) : "\u2014") + "</b></div>" +
-          (known ? "<div><small>WORTH</small><b>" + money(worth) + "</b></div>" : "") : "") +
+          (known && hit < legs.length ? "<div><small>CASH OUT</small><b>" + money(worth) + "+</b></div>" : "") : "") +
         "<div><small>HIT</small><b>" + hit + " / " + legs.length + "</b></div>" +
         '<button class="btkfold" type="button" data-fold="' + h(fid) + '" aria-expanded="' + (shut ? "false" : "true") + '" aria-label="' + (shut ? "Show legs" : "Hide legs") + '">' + CHEV + "</button></div>" +
         '<div class="btklegs">' + (lazy ? "" : rows.map(function (x) { return rowHtml(x.lg, x.o); }).join("")) + "</div></section>";
