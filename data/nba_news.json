@@ -1,5 +1,5 @@
 {
-"at": "2026-12-26T18:06Z",
+"at": "2026-12-26T18:15Z",
 "games": [
 "401910188",
 "401910189",
@@ -22,30 +22,6 @@
 "401910206"
 ],
 "log": [
-[
-"2026-12-23T18:05Z",
-"4837356",
-"questionable",
-"available",
-"nba",
-"G League - Two-Way"
-],
-[
-"2026-12-23T18:05Z",
-"4397424",
-"available",
-"probable",
-"nba",
-"Injury/Illness - Right Knee Contusion / Bone Bruise"
-],
-[
-"2026-12-23T18:05Z",
-"6583",
-null,
-"questionable",
-"nba",
-"Injury/Illness - Mid back Soreness"
-],
 [
 "2026-12-23T18:05Z",
 "4997538",
@@ -3245,6 +3221,14 @@ null,
 null,
 "off the report",
 ""
+],
+[
+"2026-12-26T18:15Z",
+"4684443",
+"questionable",
+"out",
+"nba",
+"G League - Two-Way"
 ]
 ],
 "men": {
@@ -4476,7 +4460,7 @@ null,
 },
 "4684443": {
 "all": {
-"nba": "questionable"
+"nba": "out"
 },
 "club": "ATL",
 "grp": "none",
@@ -4484,7 +4468,7 @@ null,
 "nba": "G League - Two-Way"
 },
 "src": "nba",
-"st": "questionable",
+"st": "out",
 "why": "G League - Two-Way"
 },
 "4684682": {
@@ -5376,7 +5360,7 @@ null,
 ]
 },
 "3133603": {
-"Over 13.5 Points": [
+"Over 12.5 Points": [
 16,
 28
 ],
@@ -5756,6 +5740,10 @@ null,
 ],
 "Under 13.5 Points": [
 5,
+9
+],
+"Under 20.5 Points, Rebounds & Assists": [
+6,
 9
 ],
 "Under 4.5 Rebounds": [
@@ -7314,8 +7302,8 @@ null,
 ]
 }
 },
-"report": "2026-12-26_01_00PM",
-"sig": "7409db51d5141a6a85088eb5f39bce6f852cabaf",
+"report": "2026-12-26_01_15PM",
+"sig": "6d632d05e98c5cef8231bbf27e2d683962f5debb",
 "start": {
 "2595516": "Expected",
 "3064290": "Expected",
