@@ -23,7 +23,7 @@ import { store } from "./_store.js";
    ADD BET on the board (Dec 26, 2026) is the same reader in two steps, for
    DraftKings and Fanatics, and for a slip that runs past one screen:
 
-     POST /slip?k=<key>   {"images": [<base64>, ...], "hold": true}
+     POST /slip?k=<key>   {"reading": {book, bets}, "hold": true}
                        -> {"hold": <key>}   read, kept, and the run started
                           with hold: it ties the legs, finds a bet already on
                           the board, and writes nothing
@@ -193,6 +193,63 @@ function idOf(book, betId) {
   return /fanatics/i.test(book || "") ? "board-fan-" + digits : "board-dk" + digits;
 }
 
+/* ADD BET (Dec 26, 2026): the phone reads its own screenshots (lib/ocr and
+   slipread.js) and sends only the reading; no picture comes here and no model
+   reads one. The reading is checked field by field, kept, and tied by the
+   run; nothing goes on the board from here. */
+const TXT = /^[\p{L}\p{N} .'\-+&\/()]*$/u;
+const PRICE = /^[+\-]\d{3,6}$/;
+function tidy(reading) {
+  const str = (v, n) => { const x = String(v == null ? "" : v).trim(); if (x.length > n || !TXT.test(x)) throw new Error("text"); return x; };
+  const cash = v => { if (v == null || v === "") return null; const x = Number(v); if (!isFinite(x) || x <= 0 || x > 1e6) throw new Error("money"); return Math.round(x * 100) / 100; };
+  const price = v => { const x = String(v || "").trim(); if (x && !PRICE.test(x)) throw new Error("price"); return x; };
+  const book = ["Fanatics", "DraftKings"].find(b => b === (reading && reading.book));
+  const list = reading && Array.isArray(reading.bets) ? reading.bets : [];
+  if (!book || !list.length || list.length > 6) throw new Error("bets");
+  return list.map(b => {
+    const legs = Array.isArray(b.legs) ? b.legs : [];
+    if (!legs.length || legs.length > 40) throw new Error("legs");
+    const id = String(b.bet_id || "");
+    if (id && !/^\d{8,24}$/.test(id)) throw new Error("id");
+    const type = ["Single", "Parlay", "SGP", "SGP+"].find(t => t === b.type);
+    if (!type) throw new Error("type");
+    const loose = !id || !!b.unplaced;
+    return {
+      bet_id: id, book: book, type: type, legs_said: Math.min(40, Math.max(0, parseInt(b.legs_said, 10) || 0)),
+      odds: price(b.odds), was: "", boost: "",
+      /* a slip not placed yet has no wager, whatever is sent */
+      wager: b.unplaced ? null : cash(b.wager), topay: b.unplaced ? null : cash(b.topay),
+      placed: "", placed_text: String(b.placed_text || "").replace(/[^\w :\/,.\-]/g, "").slice(0, 40), result: "open", unplaced: !!b.unplaced && loose,
+      notes: (Array.isArray(b.notes) ? b.notes : []).slice(0, 12).map(n => String(n).replace(/[<>&"]/g, " ").slice(0, 160)),
+      legs: legs.map(l => {
+        const who = str(l.who, 60), line = String(l.line || "").trim();
+        if (who.length < 2) throw new Error("who");
+        if (line && !/^(\d{1,3}\+|(Over|Under|O|U) ?\d{1,3}(\.\d)?)$/i.test(line)) throw new Error("line");
+        const group = String(l.group || "");
+        if (!/^\d{0,2}$/.test(group)) throw new Error("group");
+        const market = str(l.market, 60);
+        if (!market) throw new Error("market");
+        return { who: who, team: "", market: market, line: line, odds: price(l.odds), game: str(l.game, 90), league: str(l.league, 8),
+                 group: group, when: String(l.when || "").replace(/[^\w :\/,.\-]/g, "").slice(0, 40), status: "open", over: !!l.over };
+      })
+    };
+  });
+}
+
+async function held(request, env, body) {
+  if (!allowed(request, env)) return ok({ say: "Not allowed." }, 403);
+  let bets;
+  try { bets = tidy(body.reading); } catch (e) { return ok({ say: "Could not read that slip" }, 400); }
+  const dayKey = "slip:day:" + today();
+  const used = parseInt((await store(env).get(dayKey)) || "0", 10) || 0;
+  if (used >= DAY_CAP) return ok({ say: "Today's " + DAY_CAP + " slip readings are used up." }, 429);
+  await store(env).put(dayKey, String(used + 1), { expirationTtl: 3 * 86400 });
+  const key = "h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  await store(env).put("slip:read:" + key, JSON.stringify({ at: Date.now(), bets: bets }), { expirationTtl: 7 * 86400 });
+  try { await dispatch(env, key, true); } catch (e) { return ok({ say: "Could not read that slip" }, 502); }
+  return ok({ hold: key, bets: bets.length });
+}
+
 export async function onRequestPost({ request, env }) {
   let body = null;
   try { body = await request.json(); } catch (e) { return ok({ say: "That screenshot did not come through." }, 400); }
@@ -204,8 +261,8 @@ export async function onRequestPost({ request, env }) {
   }
   if (body && body.link) return fromLink(env, body.link);
   const hold = !!(body && body.hold);
-  if (hold && !allowed(request, env)) return ok({ say: "Not allowed." }, 403);
-  if (!env.ANTHROPIC_API_KEY) return ok({ say: hold ? "Slip reader has no key" : "The slip reader has no key yet." }, 500);
+  if (hold) return held(request, env, body);
+  if (!env.ANTHROPIC_API_KEY) return ok({ say: "The slip reader has no key yet." }, 500);
   const clean = x => String(x || "").replace(/^data:[^,]*,/, "").replace(/\s+/g, "");
   const list = (body && Array.isArray(body.images) ? body.images : [body && body.image]).map(clean).filter(x => x.length >= 1000).slice(0, 6);
   if (!list.length) return ok({ say: "That screenshot did not come through." }, 400);
@@ -216,22 +273,9 @@ export async function onRequestPost({ request, env }) {
   await store(env).put(dayKey, String(used + 1), { expirationTtl: 3 * 86400 });
 
   let got;
-  try { got = await read(env, list); } catch (e) { return ok({ say: hold ? "Could not read that slip" : "Could not read the slip: " + e.message }, 502); }
+  try { got = await read(env, list); } catch (e) { return ok({ say: "Could not read the slip: " + e.message }, 502); }
   const all = got && Array.isArray(got.bets) ? got.bets : [];
   all.forEach(b => { if (!b.book) b.book = got.book || "DraftKings"; });
-
-  /* ADD BET: every bet read, with or without a bet id, held for the run to
-     tie; nothing goes on the board from here */
-  if (hold) {
-    const bets = all.filter(b => Array.isArray(b.legs) && b.legs.length && b.legs.every(l => String((l && l.who) || "").trim()));
-    if (!bets.length) return ok({ say: "No bet on that screen" });
-    const short0 = bets.find(b => b.legs_said && b.legs.length < b.legs_said);
-    if (short0) return ok({ say: "Only " + short0.legs.length + " of " + short0.legs_said + " legs showed" });
-    const key = "h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    await store(env).put("slip:read:" + key, JSON.stringify({ at: Date.now(), bets: bets }), { expirationTtl: 7 * 86400 });
-    try { await dispatch(env, key, true); } catch (e) { return ok({ say: "Could not read that slip" }, 502); }
-    return ok({ hold: key, bets: bets.length });
-  }
 
   const bets = all.filter(b => /\d{8,}/.test(String(b.bet_id || "")));
   if (!bets.length) return ok({ say: "No placed DraftKings bet on that screen.", bets: 0 });

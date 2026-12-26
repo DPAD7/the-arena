@@ -3947,34 +3947,48 @@
     function addWait() {
       addPut('<div class="abhd"><b>Add Bet</b>' + ABX + '</div><div class="abwait" role="status" aria-label="Reading"><i></i><i></i><i></i></div>');
     }
-    /* a picture as the reader needs it: its long side 1,600 at most, a JPEG */
-    function addShrink(file) {
+    /* The slip is read on the phone (Dec 26, 2026: "we want it free and
+       easy"): the reader (lib/ocr) and the parser (slipread.js) are fetched
+       the first time he picks a screenshot and kept by the browser after.
+       The pictures never leave the phone; only the reading goes to be tied. */
+    var OCRJS = null;
+    function addTool(src) {
       return new Promise(function (ok, no) {
-        var url = URL.createObjectURL(file), im = new Image();
-        im.onload = function () {
-          try {
-            var k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
-            var cv = document.createElement("canvas");
-            cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
-            cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
-            URL.revokeObjectURL(url);
-            ok(cv.toDataURL("image/jpeg", 0.85).split(",")[1]);
-          } catch (e) { no(e); }
-        };
-        im.onerror = function () { URL.revokeObjectURL(url); no(new Error("image")); };
-        im.src = url;
+        var el = document.createElement("script");
+        el.src = src; el.onload = ok; el.onerror = function () { el.remove(); no(new Error(src)); };
+        document.head.appendChild(el);
       });
     }
+    function addTools() {
+      if (!OCRJS) OCRJS = Promise.all([window.Tesseract ? 0 : addTool("lib/ocr/tesseract.min.js"), window.SlipRead ? 0 : addTool("slipread.js")])
+        .catch(function (e) { OCRJS = null; throw e; });
+      return OCRJS;
+    }
+    function addRead(list) {
+      var at = new URL("lib/ocr/", location.href).href, texts = [], w = null;
+      return addTools().then(function () {
+        return window.Tesseract.createWorker("eng", 1, { workerPath: at + "worker.min.js", corePath: at.slice(0, -1), langPath: at.slice(0, -1), gzip: true, workerBlobURL: false });
+      }).then(function (worker) {
+        w = worker;
+        return list.reduce(function (p, f) {
+          return p.then(function () { return w.recognize(f); }).then(function (r) { texts.push((r && r.data && r.data.text) || ""); });
+        }, Promise.resolve());
+      }).then(function () { w.terminate(); return window.SlipRead.parse(texts); },
+        function (e) { if (w) w.terminate(); throw e; });
+    }
+    window._slipRead = addRead;
     function addFiles(files) {
       var list = [].slice.call(files || [], 0, 6);
       if (!list.length) return;
       addWait();
       var n = ADDN, bad = function (say) { if (n === ADDN) addPick(say || "Could not read that slip"); };
-      Promise.all(list.map(addShrink)).then(function (imgs) {
+      addRead(list).then(function (reading) {
+        if (n !== ADDN) return null;
+        if (!reading || !reading.bets || !reading.bets.length) { bad("No bet on that screen"); return null; }
         return fetch("slip?k=" + encodeURIComponent(ARENAKEY), { method: "POST", headers: { "content-type": "application/json" },
-          body: JSON.stringify({ images: imgs, hold: true }) });
-      }).then(function (r) { return r.json(); }).then(function (j) {
-        if (n !== ADDN) return;
+          body: JSON.stringify({ reading: reading, hold: true }) }).then(function (r) { return r.json(); });
+      }).then(function (j) {
+        if (n !== ADDN || j === null) return;
         if (!j || !j.hold) { bad(j && j.say); return; }
         var tries = 0;
         (function look() {
@@ -4016,6 +4030,7 @@
       addPut('<div class="abhd"><b>' + legs.length + " Leg" + (it.book ? " \u00b7 " + h(it.book) : "") + "</b>" + ABX + "</div>" +
         '<div class="abkv">' + kv("ODDS", b.odds ? h(odds1(b.odds)) : dash) + kv("WAGER", +b.wager ? money(b.wager) : dash) + kv("PAYOUT", +b.topay ? money(b.topay) : dash) + "</div>" +
         '<div class="ablegs">' + rows + "</div>" +
+        (it.notes || []).map(function (x) { return '<p class="abnote">' + h(x) + "</p>"; }).join("") +
         (done ? '<p class="absay absay--end">Already on the board</p>' : '<button class="abgo" type="button" data-abgo>ADD BET</button>'));
     }
     function addGo(btn) {

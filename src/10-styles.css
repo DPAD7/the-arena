@@ -962,6 +962,8 @@
   .ablink { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: #fff; font: 700 18px Barlow, sans-serif; padding: 0; }
   .ablink::placeholder { color: #8e8e93; opacity: 1; }
   .absay { flex: none; margin: 0 0 12px; font: 700 16px/20px Barlow, sans-serif; color: #ff453a; }
+  /* what the reader could not make out on the slip, said as it is */
+  .abnote { flex: none; margin: 8px 0 0; font: 700 14px/18px Barlow, sans-serif; color: #ff453a; overflow-wrap: anywhere; }
   .absay--end { margin: 14px 0 6px; text-align: center; color: #aeaeb2; }
   .abwait { display: flex; justify-content: center; gap: 10px; padding: 34px 0 44px; }
   .abwait i { width: 14px; height: 14px; border-radius: 4px; background: #e3b341; animation: abwait 1s ease-in-out infinite; }

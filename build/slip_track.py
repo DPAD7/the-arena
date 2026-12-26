@@ -225,6 +225,7 @@ class Nba:
             except (OSError, ValueError):
                 return d
         self.teams = load("/data/nba_teams.json", {})
+        self.people = load("/data/nba_people.json", {})
         sched = load("/site/nba.json", {})
         self.logos = sched.get("teams") or {}
         self.rows = []
@@ -302,7 +303,8 @@ class Nba:
 def nba_tie(board, bet, leg, out):
     """An NBA leg, tied to its game; None when it is not the NBA's or is no
        one game's and no one man's."""
-    nba, done = board.nba, leg.get("status") in ("won", "lost")
+    # "over": the slip shows the game finished, though not how the leg came out
+    nba, done = board.nba, leg.get("status") in ("won", "lost") or bool(leg.get("over"))
     who, mk, hint = str(leg.get("who") or ""), str(leg.get("market") or ""), fold(leg.get("league"))
     if hint and hint != "nba":
         return None
@@ -336,10 +338,20 @@ def nba_tie(board, bet, leg, out):
     n = 3 if k == "td" else 2 if k == "dd" else count_of(leg.get("line"))
     clubs = set().union(*side_clubs) if side_clubs else set()
     # with no game on the slip, only the bet's own night is looked through
-    gs = nba.games(bet, clubs, None, done) if clubs else nba.games(bet, None, None, done)
+    two = [c for c in side_clubs if c]
+    if len(two) == 2:
+        # the slip names both clubs: only a game between the two
+        gs = nba.games(bet, two[0], two[1], done)
+    else:
+        gs = nba.games(bet, clubs, None, done) if clubs else nba.games(bet, None, None, done)
     hits = []
     for gid, a, h, iso in gs:
-        fit = [p for p in nba.men(gid).values() if fold(p.get("name")) == fold(who)]
+        men = nba.men(gid)
+        fit = [p for p in men.values() if fold(p.get("name")) == fold(who)]
+        if not fit:
+            # a spelling the book writes its own way, as recorded (data/nba_people.json)
+            ids = {nba.people.get("%s|%s" % (who.strip(), ab)) for ab in (a, h)} - {None}
+            fit = [men[i] for i in ids if i in men]
         if len(fit) == 1:
             hits.append((gid, a, h, fit[0]))
         if hits and clubs:
@@ -422,7 +434,7 @@ def tie(board, bet, leg):
             other = side
     # the opponent as written only breaks a tie: DraftKings' "IND" is Indiana
     # on a college slip and the Colts on the board (Oct 17, 2026)
-    done = leg.get("status") in ("won", "lost")
+    done = leg.get("status") in ("won", "lost") or bool(leg.get("over"))
     g, lg = board.game(clubs, bet, other, done)
     if not g:
         g, lg = board.game(clubs, bet, "", done)
@@ -622,7 +634,8 @@ def main():
             # the two-step way: nothing is written here. A bet already on the
             # board is never added again; where the stored one has no wager,
             # payout or odds and the slip shows it, only that is filled in.
-            item = {"book": book, "show": show, "have": False, "fill": []}
+            item = {"book": book, "show": show, "have": False, "fill": [],
+                    "notes": [str(n)[:160] for n in (bet.get("notes") or [])][:12], "unplaced": bool(bet.get("unplaced"))}
             was = twin(sent, stored)
             if was:
                 item["have"] = True
