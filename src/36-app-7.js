@@ -3724,7 +3724,14 @@
       /* the cash-out mark (his words, Dec 26, 2026: "if offered a cash out
          this is worth it. If less just let it ride"): the payout by every
          open leg's chance this minute; only when every open leg has one,
-         and gone once a leg has lost */
+         and gone once a leg has lost. It is said only while the ticket is
+         shaky: a leg whose game is on has fallen to seven tenths or less of
+         the chance its price gave it. Before the games, or with every leg
+         on track, there is nothing to cash out for and it is not drawn */
+      var shaky = rows.some(function (x) {
+        var p0 = x.o.state === "live" && x.o.pct != null ? priceP(x.lg.odds, 1.05) : null;
+        return p0 != null && x.o.pct / 100 <= 0.7 * p0;
+      });
       var worth = +bet.topay || 0, known = worth > 0 && !opt.past;
       rows.forEach(function (x) {
         if (x.o.state === "hit") return;
@@ -3747,7 +3754,7 @@
         (other ? '<small class="btkwas">' + h(other) + "</small>" : "") +
         (odds ? '<b class="btkodds">' + h(odds) + "</b>" : "") + "</div>" +
         '<div class="btkmoney">' + (+bet.wager || opt.past ? "<div><small>WAGER</small><b>" + (+bet.wager ? money(bet.wager) : "\u2014") + "</b></div><div><small>PAYOUT</small><b>" + (+bet.topay ? money(bet.topay) : "\u2014") + "</b></div>" +
-          (known && hit < legs.length ? "<div><small>CASH OUT</small><b>" + money(worth) + "+</b></div>" : "") : "") +
+          (known && shaky && hit < legs.length ? "<div><small>CASH OUT</small><b>" + money(worth) + "+</b></div>" : "") : "") +
         "<div><small>HIT</small><b>" + hit + " / " + legs.length + "</b></div>" +
         '<button class="btkfold" type="button" data-fold="' + h(fid) + '" aria-expanded="' + (shut ? "false" : "true") + '" aria-label="' + (shut ? "Show legs" : "Hide legs") + '">' + CHEV + "</button></div>" +
         '<div class="btklegs">' + (lazy ? "" : rows.map(function (x) { return rowHtml(x.lg, x.o); }).join("")) + "</div></section>";
