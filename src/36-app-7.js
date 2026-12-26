@@ -4013,6 +4013,78 @@
         .catch(function (e) { OCRJS = null; throw e; });
       return OCRJS;
     }
+    /* A screenshot as the reader should see it: the round player photos and
+       club badges down the left of a placed card and the round share button
+       that floats over its last lines are painted out (they read as stray
+       letters and hid a market, Dec 26, 2026), and the faint grey lines are
+       brought up. Layout only: nothing is cut off the slip's own text. */
+    function addClean(file) {
+      return new Promise(function (ok) {
+        var url = URL.createObjectURL(file), im = new Image();
+        var raw = function () { URL.revokeObjectURL(url); ok(file); };
+        im.onerror = raw;
+        im.onload = function () {
+          try {
+            var W = im.naturalWidth, H = im.naturalHeight, cv = document.createElement("canvas");
+            cv.width = W; cv.height = H;
+            var cx = cv.getContext("2d", { willReadFrequently: true });
+            cx.drawImage(im, 0, 0);
+            var id = cx.getImageData(0, 0, W, H), d = id.data, pt = W >= 1080 ? 3 : 2;
+            var lum = function (x, y) { var i = (y * W + x) * 4; return (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000; };
+            /* a row from one pixel's colour to another's */
+            var fill = function (y, xa, xb, xl, xr) {
+              var l = (y * W + Math.max(0, xl)) * 4, r = (y * W + Math.min(W - 1, xr)) * 4, n = xb - xa, x, k, t;
+              for (x = xa; x < xb; x++) { t = (x - xa) / n; for (k = 0; k < 3; k++) d[(y * W + x) * 4 + k] = d[l + k] + (d[r + k] - d[l + k]) * t; }
+            };
+            var x, y, e;
+            /* the share button: a white disc in the middle of the lower half */
+            var x0 = Math.floor(W * 0.35), x1 = Math.floor(W * 0.65), ya = -1, yb = -1;
+            for (y = H >> 1; y < H; y++) {
+              var best = 0, cur = 0, all = 0;
+              for (x = x0; x < x1; x++) { if (lum(x, y) > 235) { cur++; all++; if (cur > best) best = cur; } else cur = 0; }
+              if (best > 35 * pt && all < 75 * pt) { if (ya < 0) ya = y; yb = y; }
+            }
+            if (ya >= 0 && yb - ya > 35 * pt && yb - ya < 90 * pt) {
+              var cy = (ya + yb) >> 1, rad = Math.floor((yb - ya) / 2 * 1.34) + 4, fx = -1, lx = -1;
+              for (x = x0; x < x1; x++) if (lum(x, cy) > 235) { if (fx < 0) fx = x; lx = x; }
+              var mx = (fx + lx) >> 1;
+              if (fx >= 0 && mx - rad - 6 >= 0 && mx + rad + 6 < W)
+                for (y = Math.max(0, cy - rad); y <= Math.min(H - 1, cy + rad); y++) fill(y, mx - rad, mx + rad + 1, mx - rad - 6, mx + rad + 6);
+            }
+            /* the photos: a paler disc at the card's left edge, its rim 30 points in */
+            var ref = 19 * pt, ca = 30 * pt, cb = 32 * pt, xa = 24 * pt, xb = Math.round(77.4 * pt), r2 = Math.round(24.7 * pt);
+            var hit = function (yy) {
+              var b = lum(ref, yy);
+              for (var q = ca; q < cb; q++) { var df = lum(q, yy) - b; if (df <= 10 || df >= 34) return false; }
+              return true;
+            };
+            if (xb + 2 < W) for (y = 0; y < H; y++) {
+              if (!hit(y)) continue;
+              for (e = y; e < H && hit(e); e++) {}
+              if (e - y >= 13 * pt && e - y <= 33 * pt) {
+                var c = (y + e) >> 1;
+                for (var yy = Math.max(0, c - r2); yy < Math.min(H, c + r2); yy++) fill(yy, xa, xb, ref, xb + 2);
+              }
+              y = e;
+            }
+            /* the faint lines (the bet id, a half-faded row) brought up */
+            var hist = new Uint32Array(256), cnt = 0, i;
+            for (i = 0; i < d.length; i += 28) { hist[Math.round((d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000)]++; cnt++; }
+            var acc = 0, bg = 0;
+            for (i = 0; i < 256; i++) { acc += hist[i]; if (acc * 2 >= cnt) { bg = i; break; } }
+            if (bg < 128) {
+              var lo = bg * 0.8, hi = Math.max(170, lo + 60), kk = 255 / (hi - lo), lut = new Uint8ClampedArray(256);
+              for (i = 0; i < 256; i++) lut[i] = (i - lo) * kk;
+              for (i = 0; i < d.length; i += 4) { d[i] = lut[d[i]]; d[i + 1] = lut[d[i + 1]]; d[i + 2] = lut[d[i + 2]]; }
+            }
+            cx.putImageData(id, 0, 0);
+            cv.toBlob(function (b) { URL.revokeObjectURL(url); ok(b || file); }, "image/png");
+          } catch (err) { raw(); }
+        };
+        im.src = url;
+      });
+    }
+    window._slipClean = addClean;
     function addRead(list) {
       var at = new URL("lib/ocr/", location.href).href, texts = [], w = null;
       return addTools().then(function () {
@@ -4020,9 +4092,9 @@
       }).then(function (worker) {
         w = worker;
         return list.reduce(function (p, f) {
-          return p.then(function () { return w.recognize(f); }).then(function (r) { texts.push((r && r.data && r.data.text) || ""); });
+          return p.then(function () { return addClean(f); }).then(function (pic) { return w.recognize(pic); }).then(function (r) { texts.push((r && r.data && r.data.text) || ""); });
         }, Promise.resolve());
-      }).then(function () { w.terminate(); return window.SlipRead.parse(texts); },
+      }).then(function () { w.terminate(); window._slipTexts = texts; return window.SlipRead.parse(texts); },
         function (e) { if (w) w.terminate(); throw e; });
     }
     window._slipRead = addRead;
@@ -4076,15 +4148,15 @@
           "</small></span><em>" + h(odds1(x.odds || "")) + "</em></div>";
       }).join("");
       var done = it.have && !(it.fill || []).length;
-      addPut('<div class="abhd"><b>' + legs.length + " Leg" + (it.book ? " \u00b7 " + h(it.book) : "") + "</b>" + ABX + "</div>" +
+      addPut('<div class="abhd"><b>' + (it.said || legs.length) + " Leg" + (it.book ? " \u00b7 " + h(it.book) : "") + "</b>" + ABX + "</div>" +
         '<div class="abkv">' + kv("ODDS", b.odds ? h(odds1(b.odds)) : dash) + kv("WAGER", +b.wager ? money(b.wager) : dash) + kv("PAYOUT", +b.topay ? money(b.topay) : dash) + "</div>" +
         '<div class="ablegs">' + rows + "</div>" +
         (it.notes || []).map(function (x) { return '<p class="abnote">' + h(x) + "</p>"; }).join("") +
-        (done ? '<p class="absay absay--end">Already on the board</p>' : '<button class="abgo" type="button" data-abgo>ADD BET</button>'));
+        (done ? '<p class="absay absay--end">Already on the board</p>' : '<button class="abgo" type="button" data-abgo' + (it.block ? " disabled" : "") + ">ADD BET</button>"));
     }
     function addGo(btn) {
       var it = ADDQ[0], n = ADDN;
-      if (!it || !it.bet || btn.disabled) return;
+      if (!it || !it.bet || it.block || btn.disabled) return;
       btn.disabled = true;
       fetch("bets?k=" + encodeURIComponent(ARENAKEY), { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ unsent: it.bet.id, sent: it.bet }) })

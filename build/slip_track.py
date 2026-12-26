@@ -505,6 +505,123 @@ def tie(board, bet, leg):
     return out
 
 
+def inside(raw, names):
+    """The recorded names whose words stand in the read text, whole and in
+       order ("EE KIRK COUSINS" holds Kirk Cousins). No near spelling counts.
+       A name inside a longer one that also fits gives way to it."""
+    toks = fold(raw).split()
+    hits = {}
+    for nm in names:
+        t = fold(nm).split()
+        if t and any(toks[i:i + len(t)] == t for i in range(len(toks) - len(t) + 1)):
+            hits[" ".join(t)] = nm
+    return [nm for k, nm in hits.items() if not any(k != o and (" " + k + " ") in (" " + o + " ") for o in hits)]
+
+
+def recorded(board, bet, leg):
+    """The leg's man or club as the record writes it, found inside what the
+       reader made of the slip: among the clubs and the men of the leg's own
+       game when the slip names it, else of the bet's night. Two that fit is
+       no one, and the leg keeps its read words."""
+    who = str(leg.get("who") or "")
+    if not who.strip():
+        return
+    nba, names = board.nba, []
+    hint = fold(leg.get("league"))
+    sides = [x for x in re.split(r"\s+(?:vs\.?|v|@|at)\s+", str(leg.get("game") or ""), flags=re.I) if x.strip()]
+    done = leg.get("status") in ("won", "lost") or bool(leg.get("over"))
+    if hint in ("", "nba"):
+        two = [c for c in (nba.club(x, True) for x in sides) if c]
+        gs = nba.games(bet, two[0], two[1], done) if len(two) == 2 else nba.games(bet, two[0], None, done) if two else \
+            nba.games(bet, None, None, done) if hint == "nba" or nba_stat(str(leg.get("market") or "")) else []
+        for gid, a, h, iso in gs[:1] if two else gs:
+            names += [p.get("name") or "" for p in nba.men(gid).values()]
+            names += [nba.teams[ab]["full"] for ab in (a, h) if ab in nba.teams]
+    if hint != "nba":
+        clubs = set()
+        for x in sides:
+            clubs |= board.clubs(x)
+        for g, lg in board.rows:
+            if clubs & {g[3], g[4]}:
+                names += [str(g[5] or ""), str(g[7] or "")]
+        try:
+            men = json.load(open(D + "/site/favindex.json"))["men"]["nfl"]
+            for ab in clubs:
+                names += [str(m[1]) for m in men.get(ab) or []]
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    names = [n for n in names if n and n.strip()]
+    if fold(who) in {fold(n) for n in names}:
+        return
+    hits = inside(who, names)
+    if len({fold(h) for h in hits}) == 1:
+        leg["who"] = hits[0]
+
+
+def dec(o):
+    try:
+        n = int(str(o).replace("\u2212", "-"))
+    except (TypeError, ValueError):
+        return 0
+    return 0 if not n else 1 + n / 100 if n > 0 else 1 + 100 / -n
+
+
+def gate(bet, pairs):
+    """Does what was matched agree with what the slip itself says it holds:
+       its own "N Leg" and each same-game group's count. pairs: (tied leg, read
+       leg, untied?). Returns (block, notes, said): notes in a few plain words."""
+    notes, block = [], False
+    head, groups = bet.get("head") or None, bet.get("groups") or []
+    full = True
+    for g in groups:
+        mine = [l for l, raw, loose in pairs if str(raw.get("group") or "") == str(g.get("id"))]
+        want = int(g.get("n") or 0)
+        if want and len(mine) != want:
+            full = False
+            game = next((l["evn"] for l in mine if l.get("evn")), "") or str(g.get("game") or "")
+            if game or mine:
+                block = True
+                notes.append("%d of %d legs%s" % (len(mine), want, ": " + game if game else ""))
+    for l, raw, loose in pairs:
+        if loose:
+            block = True
+            notes.append("Not matched: " + str(raw.get("who") or "")[:40])
+    n, said = len(pairs), 0
+    # the slip's price is every group's price times every lone leg's: a second witness to the count
+    proof = False
+    if head and dec(head.get("odds")) and full and n > 1:
+        prod, sure = 1.0, True
+        for g in groups:
+            d = dec(g.get("odds"))
+            sure, prod = sure and bool(d), prod * (d or 1)
+        for l, raw, loose in pairs:
+            if not str(raw.get("group") or ""):
+                d = dec(l.get("odds"))
+                sure, prod = sure and bool(d), prod * (d or 1)
+        proof = sure and abs(prod - dec(head["odds"])) / dec(head["odds"]) < 0.015
+    unread = [str(x)[:120] for x in bet.get("notes") or []]
+    if head:
+        hn = int(head.get("n") or 0)
+        if hn == n:
+            said = n
+        elif proof and (not hn or str(hn) in str(n)):
+            said = n          # the count was misread ("1 Leg" for 11): the price says every leg is here
+        elif hn:
+            said, block = hn, True
+            notes.insert(0, "%d of %d legs" % (n, hn))
+        else:
+            block = True
+            notes.insert(0, "Leg count not read")
+    elif n > 1 and not bet.get("unplaced"):
+        # a placed slip counts its legs at its top: without it the count cannot be checked
+        block = True
+        notes.insert(0, "Top of slip missing")
+    if unread and not said:
+        block = True
+        notes += unread
+    return block, notes[:8], said
+
+
 def money(x):
     """An amount as the slip shows it; nothing when it shows none."""
     try:
@@ -591,9 +708,26 @@ def build(board, bet, now):
         else:
             seed = json.dumps([[l.get("who"), l.get("market"), l.get("line"), l.get("odds")] for l in bet.get("legs") or []]) + str(bet.get("odds"))
             bet["id"] = "board-%s-%s-%s" % (book, placed.strftime("%Y%m%d"), hashlib.md5(seed.encode()).hexdigest()[:6])
-    legs = [tie(board, bet, lg) for lg in bet.get("legs") or []]
+    raws = [dict(lg) for lg in bet.get("legs") or []]
+    for lg in raws:
+        lg["_read"] = lg.get("who")
+        recorded(board, bet, lg)
+    legs = [tie(board, bet, lg) for lg in raws]
+    # one man, one market, one line in one game is one leg, however many
+    # screens it was read off: judged here, once each leg is matched
+    seen, pairs = {}, []
+    for l, raw in zip(legs, raws):
+        k = l.get("sel")
+        if k and k in seen:
+            if not seen[k].get("odds") and l.get("odds"):
+                seen[k]["odds"] = l["odds"]
+            continue
+        seen[k] = l
+        pairs.append((l, raw))
+    legs, raws = [p[0] for p in pairs], [p[1] for p in pairs]
+    bet["_gate"] = gate(bet, [(l, raw, bool(l.get("_loose"))) for l, raw in pairs])
     show, kicks = [], []
-    for l, raw in zip(legs, bet.get("legs") or []):
+    for l, raw in zip(legs, raws):
         if l.get("_kick"):
             kicks.append(dt.datetime.fromisoformat(l["_kick"].replace("Z", "+00:00")))
         l.pop("_kick", None)
@@ -659,8 +793,9 @@ def main():
             # the two-step way: nothing is written here. A bet already on the
             # board is never added again; where the stored one has no wager,
             # payout or odds and the slip shows it, only that is filled in.
-            item = {"book": book, "show": show, "have": False, "fill": [],
-                    "notes": [str(n)[:160] for n in (bet.get("notes") or [])][:12], "unplaced": bool(bet.get("unplaced"))}
+            block, notes, said = bet.get("_gate") or (False, [], 0)
+            item = {"book": book, "show": show, "have": False, "fill": [], "block": bool(block), "said": said,
+                    "notes": notes, "unplaced": bool(bet.get("unplaced"))}
             was = twin(sent, stored)
             if was:
                 item["have"] = True

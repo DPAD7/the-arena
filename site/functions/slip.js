@@ -220,6 +220,13 @@ function tidy(reading) {
       /* a slip not placed yet has no wager, whatever is sent */
       wager: b.unplaced ? null : cash(b.wager), topay: b.unplaced ? null : cash(b.topay),
       placed: "", placed_text: String(b.placed_text || "").replace(/[^\w :\/,.\-]/g, "").slice(0, 40), result: "open", unplaced: !!b.unplaced && loose,
+      /* what the slip says it holds: the run checks the matched legs against it */
+      head: b.head && typeof b.head === "object" ? { n: Math.min(40, Math.max(0, parseInt(b.head.n, 10) || 0)), odds: price(b.head.odds) } : null,
+      groups: (Array.isArray(b.groups) ? b.groups : []).slice(0, 20).map(g => {
+        const gid = String((g && g.id) || "");
+        if (!/^\d{1,2}$/.test(gid)) throw new Error("group");
+        return { id: gid, n: Math.min(40, Math.max(0, parseInt(g.n, 10) || 0)), odds: price(g.odds), game: str(g.game, 90) };
+      }),
       notes: (Array.isArray(b.notes) ? b.notes : []).slice(0, 12).map(n => String(n).replace(/[<>&"]/g, " ").slice(0, 160)),
       legs: legs.map(l => {
         const who = str(l.who, 60), line = String(l.line || "").trim();

@@ -52,7 +52,51 @@
     var t = norm(s).split(" ");
     while (t.length > 1 && (!/^[A-Za-z0-9+'\-\/.]+$/.test(t[0]) || (t[0].length <= 2 && !/^(to|1st|2nd|3rd|4th|\d+\+?)$/i.test(t[0])))) t.shift();
     var m = t.join(" ").replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9+)]+$/g, "");
+    if (known(m)) return known(m);
+    /* the front of a market the books write longer is a market cut short, not a market */
+    var low = m.toLowerCase();
+    if (COUNTED.concat(PLAIN).some(function (v) { return v.length > m.length && v.toLowerCase().indexOf(low) === 0; })) return "";
     return MARKET.test(m) && /^[A-Za-z0-9 +'\-\/.()&]+$/.test(m) ? m : "";
+  }
+  /* the markets the books write, as they write them: with a count ("2+") and without */
+  var COUNTED = ["Three Pointers Made", "Points", "Rebounds", "Assists", "Steals", "Blocks", "Points + Rebounds", "Points + Assists",
+    "Rebounds + Assists", "Points + Rebounds + Assists", "Passing Touchdowns", "ALT Passing Touchdowns", "Passing Yards", "ALT Passing Yards",
+    "Rushing Yards", "ALT Rushing Yards", "Receiving Yards", "ALT Receiving Yards", "Receptions", "ALT Receptions", "Rushing Touchdowns",
+    "Pass TDs", "Rush TDs", "Passing Completions", "Rushing Attempts", "Touchdowns"];
+  var PLAIN = ["Money Line", "Moneyline", "To Record a Double Double", "To Record a Triple Double", "Anytime Touchdown Scorer", "First Touchdown Scorer"];
+  /* a market with a picture's marks ahead of it ("167 Money Line") */
+  function known(s) {
+    var t = " " + fold(s), best = "";
+    COUNTED.concat(PLAIN).forEach(function (v) {
+      var f = " " + fold(v);
+      if (t.length >= f.length && t.slice(-f.length) === f && v.length > best.length) best = v;
+    });
+    return best;
+  }
+  /* a market the share button covers ("Th...ade", "Three Po"): the one
+     market of its kind the readable letters fit, or none */
+  function covered(s, line) {
+    var parts = norm(s).split(" ").map(function (x) { return x.replace(/[^A-Za-z+]/g, ""); }).filter(Boolean);
+    if (!parts.length || !/^[A-Z]/.test(parts[0])) return "";
+    var list = line ? COUNTED : PLAIN;
+    var fit = function (ps) {
+      var re = new RegExp("^" + ps.map(function (x) { return x.toLowerCase().replace(/\+/g, "\\+"); }).join(".*") + ".*$");
+      var fits = list.filter(function (v) { return re.test(v.toLowerCase()); });
+      /* "ALT Passing Touchdowns" and "Passing Touchdowns" are one market twice */
+      return fits.filter(function (v) { return !fits.some(function (o) { return o !== v && ("alt " + o.toLowerCase()) === v.toLowerCase(); }); });
+    };
+    var got = fit(parts);
+    /* the letter at the button's edge is half a letter: the rest must still fit one market only */
+    var tries = [], n = parts.length, last = parts[n - 1];
+    if (last.length > 1) tries.push(parts.slice(0, n - 1).concat([last.slice(0, -1)]));
+    if (n > 1) {
+      var mid = parts.slice();
+      if (mid[0].length > 1) mid[0] = mid[0].slice(0, -1);
+      mid[n - 1] = last.length > 2 ? last.slice(1) : last;
+      tries.push(mid);
+    }
+    for (var i = 0; !got.length && i < tries.length; i++) if (tries[i].join("").length >= 2) got = fit(tries[i]);
+    return got.length === 1 ? got[0] : "";
   }
   function money(s) { var v = parseFloat(String(s).replace(/[$,]/g, "")); return isFinite(v) && v > 0 ? v : null; }
 
@@ -74,9 +118,11 @@
         if (w1 || w2) { out.push({ t: "amt", wager: w1 ? money(w1[1]) : null, topay: w2 ? money(w2[1]) : null, part: true }); continue; }
       }
       if (dk && /^(\W*(SGPx?|Parlay|Same Game Parlay\+?))+\W*$/i.test(r)) continue;
-      if ((m = /^\W*(?:(?:SGPx?|Parlay|Same Game Parlay\+?)\W+)*(\d{1,2})\s*[lI|]?\s*(?:Legs?|Picks?)\b(.*)$/i.exec(r))) {
+      if ((m = /^\W*(?:(?:SGPx?|Parlay|Same Game Parlay\+?)\W+)*(\d{1,2})\s*[lI|]?\s*(?:Legs?|Picks?)\b(.*)$/i.exec(r)) ||
+          (m = /^\W*([A-Za-z|!\d]{1,3})\s?(?:Legs?)\b(.*[+\-]\d{3,6}\s*)$/.exec(r))) {
+        /* a count the reader could not make out ("TLeg +4464" for 11 Leg) is no count: 0 */
         var pr = PRICE.exec(m[2]);
-        out.push({ t: "head", n: +m[1], odds: pr ? pr[1] : "", raw: r });
+        out.push({ t: "head", n: /^\d+$/.test(m[1]) ? +m[1] : 0, odds: pr ? pr[1] : "", raw: r });
         continue;
       }
       if ((m = GAME.exec(r))) {
@@ -84,7 +130,7 @@
         continue;
       }
       /* the score box under a placed leg: its two clubs are the leg's game */
-      if (/Q[1lI]\s+Q2\s+\S{1,2}3\s+Q4\s+T\s*$/i.test(r)) {
+      if (/Q[1lI]\s+Q2\s+\S{1,3}\s+\S{1,3}\s+T\s*$/i.test(r)) {
         var two = [];
         while (two.length < 2 && i + 1 < rows.length && (m = /^(.*?)((?:\s+\d{1,3}){3,7})\s*$/.exec(rows[i + 1]))) { two.push(name(m[1])); i++; }
         out.push({ t: "box", over: /^\W*Final\b/i.test(r), game: two.length === 2 && two[0] && two[1] ? two[0] + " vs " + two[1] : "" });
@@ -129,14 +175,17 @@
         var nx = rows[i + 1] || "";
         if (!who || who.length < 3) {
           /* "2+ -375" over "Duncan Robinson - Three Pointers Made" */
-          var cut = nx.lastIndexOf(" - ");
-          if (cut > 0 && name(nx.slice(0, cut)) && market(nx.slice(cut + 3))) {
-            out.push({ t: "leg", who: name(nx.slice(0, cut)), market: market(nx.slice(cut + 3)), line: line, odds: pm[1] }); i++;
+          var cut = nx.indexOf(" - "), mk2 = cut > 0 ? known(nx.slice(cut + 3)) || covered(nx.slice(cut + 3), line) || market(nx.slice(cut + 3)) : "";
+          if (cut > 0 && name(nx.slice(0, cut)) && mk2) {
+            out.push({ t: "leg", who: name(nx.slice(0, cut)), market: mk2, line: line, odds: pm[1] }); i++;
+          } else if (cut > 0 && name(nx.slice(0, cut)) && !PRICE.test(nx) && !GAME.test(nx)) {
+            out.push({ t: "leg", who: name(nx.slice(0, cut)), market: "", line: line, odds: pm[1], raw: nx }); i++;
           } else out.push({ t: "cut", line: line, odds: pm[1], raw: r });
           continue;
         }
         /* "Chicago Bears -130" over "Money Line"; "Josh Allen 2+ -150" over its market */
-        if (market(nx) && !PRICE.test(nx)) { out.push({ t: "leg", who: who, market: market(nx), line: line, odds: pm[1] }); i++; }
+        var mk3 = PRICE.test(nx) || GAME.test(nx) ? "" : market(nx) || (/^[A-Za-z .+]+$/.test(nx) ? covered(nx, line) : "");
+        if (mk3) { out.push({ t: "leg", who: who, market: mk3, line: line, odds: pm[1] }); i++; }
         else out.push({ t: "leg", who: who, market: "", line: line, odds: pm[1], raw: r });
         continue;
       }
@@ -160,6 +209,10 @@
       if (x.t === "card") { if (cur.legs.length || cur.heads.length || cur.id) fresh(); return; }
       if (x.t === "slip") { cur.slip = true; return; }
       if (x.t === "head") {
+        /* the head over the wager is the bet's own: its leg count and its price */
+        var j = i + 1;
+        while (its[j] && its[j].t === "labels") j++;
+        if (its[j] && its[j].t === "amt") { cur.own = { n: x.n, odds: x.odds }; grp = null; since = []; return; }
         grp = { n: x.n, odds: x.odds, game: "", league: "", when: "", k: "h" + cur.heads.length };
         cur.heads.push(grp); since = [];
         return;
@@ -197,7 +250,7 @@
       if (x.t === "amt") { if (x.wager || !x.part) cur.wager = x.wager; if (x.topay || !x.part) cur.topay = x.topay; return; }
       if (x.t === "id") { cur.id = x.id; cur.dk = x.dk; cur.placed = x.placed; fresh(); }
     });
-    return out.filter(function (c) { return c.legs.length || c.heads.length || c.id || c.orphans.length; });
+    return out.filter(function (c) { return c.legs.length || c.heads.length || c.id || c.orphans.length || c.own; });
   }
 
   function parse(texts) {
@@ -212,7 +265,8 @@
     /* the cards with legs are the slip; a folded card (a price, a wager, a
        bet id, pictures for legs) only says what its own bet cost */
     var open = all.filter(function (c) { return c.legs.length || c.orphans.length; });
-    var shut = all.filter(function (c) { return !c.legs.length && !c.orphans.length && c.heads.length; });
+    var shut = all.filter(function (c) { return !c.legs.length && !c.orphans.length && (c.own || c.heads.length); });
+    shut.forEach(function (c) { if (!c.own) c.own = { n: c.heads[0].n, odds: c.heads[0].odds }; });
     var ids = {}, order = [];
     open.forEach(function (c) { if (c.id && !ids[c.id]) { ids[c.id] = 1; order.push(c.id); } });
     /* one upload is one slip: screens with no bet id on them are the rest of
@@ -230,14 +284,14 @@
   }
 
   function build(cs, id, shut, slip) {
-    var legs = [], seen = {}, groups = {}, gorder = [], notes = [], heads = [], cuts = 0;
+    var legs = [], seen = {}, groups = {}, gorder = [], notes = [], heads = [], head = null;
     var wager = null, topay = null, placed = "", labels = null, dk = false;
     cs.forEach(function (c) {
-      cuts += c.cuts;
       if (c.wager) wager = c.wager;
       if (c.topay) topay = c.topay;
       if (c.placed) placed = c.placed;
       if (c.dk) dk = true;
+      if (c.own && !head) head = c.own;
       c.heads.forEach(function (h) { heads.push(h); });
       c.bad.forEach(function (r) { notes.push("Could not read: " + r); });
       c.legs.forEach(function (l) {
@@ -245,6 +299,7 @@
         if (l.grp) {
           var gk = l.grp.k.charAt(0) === "g" ? l.grp.k : l.grp.k + ":" + l.grp.n + ":" + l.grp.odds;
           if (!groups[gk]) { groups[gk] = { n: l.grp.n, odds: l.grp.odds, game: l.grp.game, legs: 0 }; gorder.push(gk); }
+          if (!groups[gk].odds && l.grp.odds) groups[gk].odds = l.grp.odds;
           l.gk = gk;
         }
         if (was) {
@@ -268,14 +323,11 @@
       });
     });
     legs.forEach(function (l) { if (l.gk) groups[l.gk].legs += 1; });
-    /* a group whose legs are all off the screens: its head still counts them,
-       unless it is a group read whole on another screen */
+    /* a group whose legs are all off the screens still counts them, when its
+       game was read; a head with no game and no legs says nothing */
     heads.forEach(function (h) {
-      var gk = h.k.charAt(0) === "g" ? h.k : h.k + ":" + h.n + ":" + h.odds;
-      if (groups[gk]) return;
-      if (!h.game && gorder.some(function (k) { return groups[k].n === h.n && groups[k].odds === h.odds; })) return;
-      if (h.n === legs.length && legs.length > 1) return;       /* the bet's own head */
-      groups[gk] = { n: h.n, odds: h.odds, game: h.game, legs: 0 }; gorder.push(gk);
+      if (h.k.charAt(0) !== "g" || groups[h.k]) return;
+      groups[h.k] = { n: h.n, odds: h.odds, game: h.game, legs: 0 }; gorder.push(h.k);
     });
     /* a leg on its own with its name off the screen, and on no other screen */
     cs.forEach(function (c) {
@@ -283,36 +335,31 @@
         if (!legs.some(function (l) { return !l.gk && l.line === x.line && l.odds === x.odds; })) notes.push("Could not read: " + x.raw);
       });
     });
-    /* a head that counts every leg is the bet's own; the rest are its groups */
-    var own = null;
-    heads.forEach(function (h) { if (!own && h.n === legs.length && legs.length > 1 && (gorder.length !== 1 || heads.length === 1)) own = h; });
-    var units = gorder.filter(function (gk) { return !(own && groups[gk].n === own.n && groups[gk].odds === own.odds && gorder.length > 1); });
     /* the folded card of the same bet: by its bet id, else the one card whose
        leg count and markets are this slip's */
     var mlN = legs.filter(function (l) { return /money\s*line/i.test(l.market); }).length;
     var mine = id ? shut.filter(function (c) { return c.id === id; }) : [];
     var fits = mine.length ? mine : shut.filter(function (c) {
       if (id && c.id) return false;
-      var h = c.heads[0];
-      if (!h || h.n !== legs.length) return false;
-      if (c.labels && c.labels.length === h.n) {
-        var known = legs.filter(function (l) { return l.market; });
+      if (c.own.n !== legs.length) return false;
+      if (c.labels && c.labels.length === c.own.n) {
+        var kn = legs.filter(function (l) { return l.market; });
         return c.labels.filter(function (x) { return x === "Money Line"; }).length >= mlN &&
-          known.length - mlN <= c.labels.filter(function (x) { return x !== "Money Line"; }).length;
+          kn.length - mlN <= c.labels.filter(function (x) { return x !== "Money Line"; }).length;
       }
       return true;
     });
     var card = fits.length === 1 ? fits[0] : null;
-    var odds = "", said = 0;
-    if (card && card.heads[0]) {
-      odds = card.heads[0].odds; said = card.heads[0].n;
+    if (card) {
+      if (!head) head = card.own;
       if (card.wager) { wager = card.wager; topay = card.topay; }
       if (card.id) id = card.id;
       if (card.placed) placed = card.placed;
       if (card.dk) dk = true;
       labels = card.labels && card.labels.length === legs.length ? card.labels : null;
-    } else if (own) { odds = own.odds; said = own.n; }
-    else if (heads.length === 1 && units.length === 1 && groups[units[0]].legs === legs.length) { odds = heads[0].odds; said = heads[0].n; }
+    }
+    /* one same-game parlay and nothing else: its head is the bet's */
+    if (!head && heads.length === 1 && gorder.length === 1 && groups[gorder[0]].legs === legs.length && !slip) head = { n: heads[0].n, odds: heads[0].odds };
     /* a market the opened card cut off, read off the folded card's own label for that leg */
     legs.forEach(function (l, i) {
       if (l.market) return;
@@ -320,26 +367,16 @@
       else notes.push("Could not read: " + (l.raw || l.who));
     });
     legs = legs.filter(function (l) { return l.market; });
-    /* does what was read agree with what the slip says */
-    if (said && said !== legs.length) notes.push(legs.length + " of " + said + " legs read");
-    units.forEach(function (gk) {
-      var g = groups[gk];
-      if (g.legs < g.n) notes.push(g.legs + " of " + g.n + " legs read" + (g.game ? ": " + g.game : ""));
-    });
-    if (odds && legs.length > 1) {
-      var prod = 1, sure = true;
-      units.forEach(function (gk) { var d = dec(groups[gk].odds); if (!d || groups[gk].legs !== groups[gk].n) sure = false; prod *= d || 1; });
-      legs.forEach(function (l) { if (l.gk && units.indexOf(l.gk) >= 0) return; var d = dec(l.odds); if (!d) sure = false; prod *= d || 1; });
-      var want = dec(odds);
-      if (sure && want && Math.abs(prod - want) / want > 0.03 && !(units.length === 1 && groups[units[0]].legs === legs.length)) notes.push("Price does not match the legs");
-    }
     var gnum = {};
-    units.forEach(function (gk, i) { gnum[gk] = String(i + 1); });
+    gorder.forEach(function (gk, i) { gnum[gk] = String(i + 1); });
     var lone = legs.some(function (l) { return !gnum[l.gk]; });
-    var type = legs.length < 2 ? "Single" : !units.length ? "Parlay" : units.length === 1 && !lone ? "SGP" : "SGP+";
+    var type = legs.length < 2 ? "Single" : !gorder.length ? "Parlay" : gorder.length === 1 && !lone ? "SGP" : "SGP+";
     return {
-      bet_id: id || "", book: dk ? "DraftKings" : "", type: type, legs_said: said || legs.length, odds: odds, was: "", boost: "",
+      bet_id: id || "", book: dk ? "DraftKings" : "", type: type, legs_said: head ? head.n : 0, odds: head ? head.odds : "", was: "", boost: "",
       wager: slip ? null : wager, topay: slip ? null : topay, placed: "", placed_text: placed, result: "open", unplaced: !!slip && !id,
+      /* what the slip itself says it holds, for the count to be checked against once the legs are matched */
+      head: head ? { n: head.n, odds: head.odds } : null,
+      groups: gorder.map(function (gk) { return { id: gnum[gk], n: groups[gk].n, odds: groups[gk].odds, game: groups[gk].game || "" }; }),
       legs: legs.map(function (l) {
         return { who: l.who, team: "", market: l.market, line: l.line, odds: l.odds, game: l.game || "", league: l.league || "", group: gnum[l.gk] || "", when: l.when || "", status: "open", over: !!l.over };
       }),
