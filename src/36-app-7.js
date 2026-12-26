@@ -3952,7 +3952,7 @@
         });
         dlg.addEventListener("click", function (e) {
           var t = e.target, c = function (q) { return t.closest && t.closest(q); };
-          if (c("[data-abadd]")) { addPick(""); return; }
+          if (c("[data-abadd]")) { addOpen(); return; }
           if (c("[data-abx]")) { addShut(); return; }
           if (c("[data-abgo]")) { addGo(c("[data-abgo]")); return; }
           if (c("[data-abrm], [data-abmore], [data-abbk], [data-abpk], [data-abmk], [data-abst], [data-abok]")) { addTap(c); return; }
@@ -4014,11 +4014,41 @@
         document.head.appendChild(el);
       });
     }
-    function addTools() {
-      if (!OCRJS) OCRJS = Promise.all([window.Tesseract ? 0 : addTool("lib/ocr/tesseract.min.js"), window.SlipRead ? 0 : addTool("slipread.js")])
-        .catch(function (e) { OCRJS = null; throw e; });
-      return OCRJS;
+    /* the site's build at this moment, off the network and never the page's own */
+    function addStamp() {
+      var slow = new Promise(function (ok) { setTimeout(function () { ok(""); }, 4000); });
+      return Promise.race([slow, fetch("build.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; })
+        .then(function (t) { t = String(t || "").trim().split(/\s+/)[0] || ""; return /^\d{14}$/.test(t) ? t : ""; }).catch(function () { return ""; })]);
     }
+    /* the parser is fetched again for every pick, by the site's build of
+       that moment: an app left open for hours read the first slip of the
+       night with the parser it had loaded before a fix (Dec 26, 2026) */
+    var PARSER = "";
+    function addTools() {
+      return addStamp().then(function (v) {
+        var jobs = [window.Tesseract ? 0 : addTool("lib/ocr/tesseract.min.js")];
+        if (!window.SlipRead || (v && v !== PARSER)) jobs.push(addTool("slipread.js?b=" + (v || Date.now())).then(function () { PARSER = v; }));
+        return Promise.all(jobs);
+      });
+    }
+    /* Add Bet opens on the site's newest code: where the page is an older
+       build, it is taken first and Add Bet opened again on it, before any
+       picture is picked */
+    function addOpen() {
+      addWait();
+      var n = ADDN;
+      addStamp().then(function (v) {
+        if (n !== ADDN) return;
+        var tried = "";
+        try { tried = sessionStorage.getItem("arena.tried") || ""; } catch (e) {}
+        if (v && /^\d{14}$/.test(BUILT) && v !== BUILT && tried !== v) {
+          try { sessionStorage.setItem("arena.addbet", "1"); sessionStorage.setItem("arena.quiet", "1"); } catch (e) {}
+          freshPage(v); return;
+        }
+        addPick("");
+      });
+    }
+    window._addStamp = function () { return { page: BUILT, parser: PARSER }; };
     /* A screenshot as the reader should see it: the round player photos and
        club badges down the left of a placed card and the round share button
        that floats over its last lines are painted out (they read as stray
@@ -4031,10 +4061,15 @@
         im.onerror = raw;
         im.onload = function () {
           try {
-            var W = im.naturalWidth, H = im.naturalHeight, cv = document.createElement("canvas");
+            /* a picture the phone handed over smaller than the screen it
+               was taken on is brought back up to a phone's width: at half
+               size the reader lost eight legs of twelve (Dec 26, 2026) */
+            var NW = im.naturalWidth, NH = im.naturalHeight, UP = NW && NW < 1100 ? 1290 / NW : 1;
+            var W = Math.round(NW * UP), H = Math.round(NH * UP), cv = document.createElement("canvas");
             cv.width = W; cv.height = H;
             var cx = cv.getContext("2d", { willReadFrequently: true });
-            cx.drawImage(im, 0, 0);
+            cx.imageSmoothingQuality = "high";
+            cx.drawImage(im, 0, 0, NW, NH, 0, 0, W, H);
             var id = cx.getImageData(0, 0, W, H), d = id.data, pt = W >= 1080 ? 3 : 2;
             var lum = function (x, y) { var i = (y * W + x) * 4; return (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000; };
             /* a row from one pixel's colour to another's */
@@ -4100,10 +4135,61 @@
         return list.reduce(function (p, f) {
           return p.then(function () { return addClean(f); }).then(function (pic) { return w.recognize(pic); }).then(function (r) { texts.push((r && r.data && r.data.text) || ""); });
         }, Promise.resolve());
-      }).then(function () { w.terminate(); window._slipTexts = texts; return window.SlipRead.parse(texts); },
+      }).then(function () {
+        var rd = window.SlipRead.parse(texts);
+        var short = function (b) { return !b.unplaced && (!b.odds || !b.wager || !b.topay); };
+        if (!rd.bets.some(short)) return rd;
+        /* a placed slip whose price, wager or payout did not come off: the
+           top of each picture is read once more at twice the size, and only
+           those three numbers are taken from it */
+        var tops = [];
+        return list.reduce(function (p, f) {
+          return p.then(function () { return addTop(f); }).then(function (pic) { return pic ? w.recognize(pic) : null; }).then(function (r) { tops.push((r && r.data && r.data.text) || ""); });
+        }, Promise.resolve()).then(function () {
+          window._slipTops = tops;
+          var again = window.SlipRead.parse(texts.concat(tops));
+          rd.bets.forEach(function (b) {
+            if (!short(b)) return;
+            var o = again.bets.filter(function (x) { return x.bet_id === b.bet_id; })[0];
+            if (!o || again.bets.length !== rd.bets.length) return;
+            if (!b.odds && o.odds && o.head) { b.odds = o.odds; b.head = o.head; b.legs_said = o.legs_said; }
+            if (!b.wager && o.wager) b.wager = o.wager;
+            if (!b.topay && o.topay) b.topay = o.topay;
+          });
+          return rd;
+        }, function () { return rd; });
+      }).then(function (rd) { w.terminate(); window._slipTexts = texts; return rd; },
         function (e) { if (w) w.terminate(); throw e; });
     }
+    /* the top half of a picture, twice the size */
+    function addTop(file) {
+      return new Promise(function (ok) {
+        var url = URL.createObjectURL(file), im = new Image();
+        im.onerror = function () { URL.revokeObjectURL(url); ok(null); };
+        im.onload = function () {
+          try {
+            var W = im.naturalWidth, H = Math.round(im.naturalHeight * 0.5), k = W > 1400 ? 1.5 : 2, cv = document.createElement("canvas");
+            cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+            var cx = cv.getContext("2d"); cx.imageSmoothingQuality = "high";
+            cx.drawImage(im, 0, 0, W, H, 0, 0, cv.width, cv.height);
+            URL.revokeObjectURL(url);
+            cv.toBlob(function (b) { ok(b || null); }, "image/png");
+          } catch (e) { URL.revokeObjectURL(url); ok(null); }
+        };
+        im.src = url;
+      });
+    }
     window._slipRead = addRead;
+    try {
+      if (sessionStorage.getItem("arena.addbet")) {
+        sessionStorage.removeItem("arena.addbet");
+        setTimeout(function () {
+          var b = document.getElementById("trkbtn"); if (!b) return;
+          b.click();
+          setTimeout(function () { var a = document.querySelector("dialog.btksheet [data-abadd]"); if (a) a.click(); }, 700);
+        }, 1200);
+      }
+    } catch (e) {}
     var ADDR = null, PK = null;
     function addSend(reading) {
       addWait();
