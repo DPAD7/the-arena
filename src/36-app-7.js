@@ -2853,9 +2853,13 @@
           buildEnd();
         }, t1 + 3600);
       };
-      var linkGo = function () {
-        var v = (linkEl.value || "").trim();
-        if (!/draftkings\.com\/social\/post\//.test(v) || linkEl.classList.contains("busy")) return;
+      /* typed into the wallet's box, or handed over by ADD BET's panel
+         (v0, with cb(landed, say) for its own word on how it went) */
+      var linkGo = function (v0, cb) {
+        var own = typeof v0 === "string";
+        if (!own) cb = null;
+        var v = (own ? v0 : linkEl.value || "").trim();
+        if (!/draftkings\.com\/social\/post\//.test(v) || linkEl.classList.contains("busy")) { if (cb) cb(false, "That link didn't work"); return; }
         linkEl.classList.add("busy"); linkEl.blur();
         var had = {};
         ((DKB && DKB.sent) || []).forEach(function (b) { had[b.id] = 1; });
@@ -2865,22 +2869,23 @@
               body: JSON.stringify({ link: v }) })
           .then(function (r) { return r.json(); })
           .then(function (j) {
-            if (!j || !j.bets) { buildEnd(); done(); trackSay((j && j.say) || "That link didn't work"); return; }
+            if (!j || !j.bets) { buildEnd(); done(); if (cb) cb(false, (j && j.say) || "That link didn't work"); else trackSay((j && j.say) || "That link didn't work"); return; }
             stepTo(2);
             var tries = 0;
             var look = function () {
               tries++;
               Promise.resolve(dkPull()).then(function () {
                 var fresh = ((DKB && DKB.sent) || []).filter(function (b) { return !had[b.id]; })[0];
-                if (fresh) { done(); buildLand(fresh); }
-                else if (tries > 30) { done(); buildEnd(); }
+                if (fresh) { done(); buildLand(fresh); if (cb) cb(true); }
+                else if (tries > 30) { done(); buildEnd(); if (cb) cb(false, "That link didn't work"); }
                 else setTimeout(look, 4000);
               });
             };
             setTimeout(look, 15000);
           })
-          .catch(function () { done(); buildEnd(); });
+          .catch(function () { done(); buildEnd(); if (cb) cb(false, "That link didn't work"); });
       };
+      window._linkGo = linkGo;
       linkEl.addEventListener("input", function () { setTimeout(linkGo, 50); });
       linkEl.addEventListener("paste", function () { setTimeout(linkGo, 50); });
     }
@@ -3873,11 +3878,22 @@
       if (!dlg) {
         dlg = document.createElement("dialog");
         dlg.className = "sheet gsheet btksheet";
-        dlg.innerHTML = '<div class="sheet__head">' + BACK +
-          '<h2 class="sheet__title">My Bets</h2><span aria-hidden="true"></span></div><div class="sheet__scroll"><div class="btk"></div></div>';
+        dlg.innerHTML = '<div class="sheet__head sheet__head--add">' + BACK +
+          '<h2 class="sheet__title">My Bets</h2><button class="abadd" type="button" data-abadd>' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>ADD BET</button></div>' +
+          '<div class="sheet__scroll"><div class="btk"></div></div><div class="abpick" hidden><div class="bhscrim" data-abx></div><div class="abpanel"></div></div>';
         document.body.appendChild(dlg);
-        dlg.addEventListener("close", function () { BTKON = false; tick(); });
+        dlg.addEventListener("close", function () { BTKON = false; addShut(); tick(); });
+        dlg.addEventListener("change", function (e) { if (e.target.matches && e.target.matches(".abfile")) addFiles(e.target.files); });
+        ["input", "paste"].forEach(function (k) {
+          dlg.addEventListener(k, function (e) { if (e.target.matches && e.target.matches(".ablink")) { var el = e.target; setTimeout(function () { addLink(el.value); }, 50); } });
+        });
         dlg.addEventListener("click", function (e) {
+          var t = e.target, c = function (q) { return t.closest && t.closest(q); };
+          if (c("[data-abadd]")) { addPick(""); return; }
+          if (c("[data-abx]")) { addShut(); return; }
+          if (c("[data-abgo]")) { addGo(c("[data-abgo]")); return; }
+          if (c(".abpick")) return;
           foldTap(e, dlg, function (id) { return !!FOLD[id]; }, function (id, shut) {
             if (shut) FOLD[id] = 1; else delete FOLD[id];
             try { localStorage.setItem(FOLDKEY, JSON.stringify(FOLD)); } catch (e2) {}
@@ -3890,6 +3906,128 @@
       window.openSheet(dlg);
       draw(); beat();
       tick();
+    }
+    /* ---- ADD BET (Dec 26, 2026: "upload screenshot of bet slip") ----
+       A screenshot of a placed bet -- more than one for a slip that runs
+       past a screen -- is shrunk here and read by the site (slip.js, held:
+       nothing is written); the run on GitHub ties each leg to its game the
+       way every bet's legs are tied and answers with the bet as it would be
+       kept. That is what the check panel shows, a dash for anything the
+       slip does not show, and only ADD BET puts it on the board (/bets). A
+       bet already there is never added twice. A DraftKings link goes down
+       the wallet's own path (linkGo). */
+    var ABX = '<button type="button" data-abx aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>';
+    var ABPIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 18l5.5-5.5 3.5 3.5 3-3L21 17.5"/></svg>';
+    var ABLK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3.2-3.2a4 4 0 00-5.7-5.7L12 6.3M14 10a4 4 0 00-5.7 0l-3.2 3.2a4 4 0 005.7 5.7l1.2-1.2"/></svg>';
+    var ADDN = 0, ADDQ = [];
+    function addPut(html) {
+      var p = dlg.querySelector(".abpick");
+      p.querySelector(".abpanel").innerHTML = html;
+      p.hidden = false;
+    }
+    function addShut() {
+      ADDN += 1; ADDQ = [];
+      var p = dlg && dlg.querySelector(".abpick");
+      if (p) { p.hidden = true; p.querySelector(".abpanel").innerHTML = ""; }
+    }
+    function addPick(say) {
+      ADDN += 1; ADDQ = [];
+      addPut('<div class="abhd"><b>Add Bet</b>' + ABX + "</div>" + (say ? '<p class="absay">' + h(say) + "</p>" : "") +
+        '<label class="abrow">' + ABPIC + '<span>Choose screenshot</span><input class="abfile" type="file" accept="image/*" multiple hidden></label>' +
+        '<label class="abrow abrow--link">' + ABLK + '<input class="ablink" type="url" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Paste DraftKings link" aria-label="Paste DraftKings link"></label>');
+    }
+    function addWait() {
+      addPut('<div class="abhd"><b>Add Bet</b>' + ABX + '</div><div class="abwait" role="status" aria-label="Reading"><i></i><i></i><i></i></div>');
+    }
+    /* a picture as the reader needs it: its long side 1,600 at most, a JPEG */
+    function addShrink(file) {
+      return new Promise(function (ok, no) {
+        var url = URL.createObjectURL(file), im = new Image();
+        im.onload = function () {
+          try {
+            var k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+            var cv = document.createElement("canvas");
+            cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+            cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+            URL.revokeObjectURL(url);
+            ok(cv.toDataURL("image/jpeg", 0.85).split(",")[1]);
+          } catch (e) { no(e); }
+        };
+        im.onerror = function () { URL.revokeObjectURL(url); no(new Error("image")); };
+        im.src = url;
+      });
+    }
+    function addFiles(files) {
+      var list = [].slice.call(files || [], 0, 6);
+      if (!list.length) return;
+      addWait();
+      var n = ADDN, bad = function (say) { if (n === ADDN) addPick(say || "Could not read that slip"); };
+      Promise.all(list.map(addShrink)).then(function (imgs) {
+        return fetch("slip?k=" + encodeURIComponent(ARENAKEY), { method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ images: imgs, hold: true }) });
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (n !== ADDN) return;
+        if (!j || !j.hold) { bad(j && j.say); return; }
+        var tries = 0;
+        (function look() {
+          if (n !== ADDN) return;
+          tries += 1;
+          fetch("slip?k=" + encodeURIComponent(ARENAKEY) + "&tied=" + encodeURIComponent(j.hold), { cache: "no-store" })
+            .then(function (r) { return r.json(); })
+            .then(function (t) {
+              if (n !== ADDN) return;
+              if (t && t.bets && t.bets.length) { ADDQ = t.bets; addCheck(); }
+              else if (t && !t.wait) bad(t.error);
+              else if (tries > 60) bad();
+              else setTimeout(look, 3000);
+            }).catch(function () { if (tries > 60) bad(); else setTimeout(look, 3000); });
+        })();
+      }).catch(function () { bad(); });
+    }
+    function addLink(v) {
+      v = String(v || "").trim();
+      if (!/draftkings\.com\/social\/post\//.test(v) || !window._linkGo) return;
+      addWait();
+      var n = ADDN;
+      window._linkGo(v, function (landed, say) {
+        if (n !== ADDN) return;
+        if (landed) { addShut(); last = ""; draw(); } else addPick(say || "That link didn't work");
+      });
+    }
+    /* the bet as it would be kept, for his yes */
+    function addCheck() {
+      var it = ADDQ[0];
+      if (!it || !it.bet) { addShut(); return; }
+      var b = it.bet, legs = b.legs || [], dash = "\u2014";
+      var kv = function (k, v) { return "<div><small>" + k + "</small><b>" + v + "</b></div>"; };
+      var rows = (it.show || []).map(function (x) {
+        return '<div class="abl"><span class="abim">' + (x.img ? '<img alt="" src="' + h(x.img) + '" onerror="this.remove()">' : "") + "</span><span><b>" + h(x.name || "") + "</b><small>" + h(x.sub || "") +
+          "</small></span><em>" + h(odds1(x.odds || "")) + "</em></div>";
+      }).join("");
+      var done = it.have && !(it.fill || []).length;
+      addPut('<div class="abhd"><b>' + legs.length + " Leg" + (it.book ? " \u00b7 " + h(it.book) : "") + "</b>" + ABX + "</div>" +
+        '<div class="abkv">' + kv("ODDS", b.odds ? h(odds1(b.odds)) : dash) + kv("WAGER", +b.wager ? money(b.wager) : dash) + kv("PAYOUT", +b.topay ? money(b.topay) : dash) + "</div>" +
+        '<div class="ablegs">' + rows + "</div>" +
+        (done ? '<p class="absay absay--end">Already on the board</p>' : '<button class="abgo" type="button" data-abgo>ADD BET</button>'));
+    }
+    function addGo(btn) {
+      var it = ADDQ[0], n = ADDN;
+      if (!it || !it.bet || btn.disabled) return;
+      btn.disabled = true;
+      fetch("bets?k=" + encodeURIComponent(ARENAKEY), { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ unsent: it.bet.id, sent: it.bet }) })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j || !j.sent) throw new Error("no");
+          return dkPull();
+        })
+        .then(function () {
+          last = ""; draw(); beat();
+          if (n !== ADDN) return;
+          ADDQ.shift();
+          if (ADDQ.length) addCheck(); else addShut();
+        })
+        .catch(function () { if (n === ADDN) addPick("Could not add that bet"); });
     }
     function pick(on) {
       var p = hdlg.querySelector(".bhpick");

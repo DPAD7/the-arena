@@ -80,6 +80,7 @@ Rules: "who" is the team or person exactly as written; "team" is the club tag in
 "status": "won" for a green check, "lost" for a red mark, else "open". "result" is the whole bet as the slip says: "won", "lost", "cashed out", else "open".
 "placed" in ISO local time only if a full date and time is shown, else ""; "placed_text" is the placed line exactly as written ("Today 7:50pm"), else "".
 "odds", "wager" and "topay" are the bet's own price, stake and payout exactly as shown. Use "" or null for anything not visible. Never work out or guess a value that is not on the screen: no computed odds, wager or payout.
+A bet whose legs are shown only as icons (a folded card: no team or player name on any image) is left out entirely; a bet is read only where every leg's name can be seen.
 "bet_id" is the Bet ID as written, "" if none is visible. If the images show no placed bet, return {"book":"","bets":[]}.`;
 
 async function read(env, list) {
@@ -204,7 +205,7 @@ export async function onRequestPost({ request, env }) {
   if (body && body.link) return fromLink(env, body.link);
   const hold = !!(body && body.hold);
   if (hold && !allowed(request, env)) return ok({ say: "Not allowed." }, 403);
-  if (!env.ANTHROPIC_API_KEY) return ok({ say: "The slip reader has no key yet." }, 500);
+  if (!env.ANTHROPIC_API_KEY) return ok({ say: hold ? "Slip reader has no key" : "The slip reader has no key yet." }, 500);
   const clean = x => String(x || "").replace(/^data:[^,]*,/, "").replace(/\s+/g, "");
   const list = (body && Array.isArray(body.images) ? body.images : [body && body.image]).map(clean).filter(x => x.length >= 1000).slice(0, 6);
   if (!list.length) return ok({ say: "That screenshot did not come through." }, 400);
@@ -222,7 +223,7 @@ export async function onRequestPost({ request, env }) {
   /* ADD BET: every bet read, with or without a bet id, held for the run to
      tie; nothing goes on the board from here */
   if (hold) {
-    const bets = all.filter(b => Array.isArray(b.legs) && b.legs.length);
+    const bets = all.filter(b => Array.isArray(b.legs) && b.legs.length && b.legs.every(l => String((l && l.who) || "").trim()));
     if (!bets.length) return ok({ say: "No bet on that screen" });
     const short0 = bets.find(b => b.legs_said && b.legs.length < b.legs_said);
     if (short0) return ok({ say: "Only " + short0.legs.length + " of " + short0.legs_said + " legs showed" });
