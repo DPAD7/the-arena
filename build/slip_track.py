@@ -77,6 +77,19 @@ def minus(o):
     return str(o or "").replace("-", "−")
 
 
+def order(cands, bet, settled, wide=False):
+    """The games a leg could be on, likeliest first. cands: (kickoff, game).
+       A leg the slip shows settled, on a slip that gives no date, is on the
+       club's last game played; any other is on the game nearest the time the
+       bet was placed."""
+    placed, now = bet["_placed"], bet.get("_now") or bet["_placed"]
+    if settled and not bet.get("_explicit"):
+        past = [c for c in cands if c[0] < now and (now - c[0]).total_seconds() < (36 * 3600 if wide else 14 * 86400)]
+        return [c[1] for c in sorted(past, key=lambda c: c[0], reverse=True)]
+    win = [c for c in cands if -8 * 3600 < (c[0] - placed).total_seconds() < (30 * 3600 if wide else 9 * 86400)]
+    return [c[1] for c in sorted(win, key=lambda c: abs((c[0] - placed).total_seconds()))]
+
+
 class Board:
     def __init__(self):
         a = mirror.arrays()
@@ -87,6 +100,11 @@ class Board:
         self.cfb_school = json.load(open(D + "/data/cfb_schools.json"))
         self.people = {fold(k): v for k, v in json.load(open(D + "/data/cfb_people.json")).items()}
         self.dkp = json.load(open(D + "/data/dk_people.json"))
+        try:
+            self.cfb_teams = json.load(open(D + "/data/cfb_teams.json"))
+        except (OSError, ValueError):
+            self.cfb_teams = {}
+        self.nba = Nba()
         self.abbrs = {g[3] for g, _ in self.rows} | {g[4] for g, _ in self.rows}
         self._events = {}
 
@@ -104,22 +122,18 @@ class Board:
                 out.add(v)
         return out
 
-    def game(self, clubs, placed, other=""):
-        """The one board game with that club nearest after the bet was placed."""
+    def game(self, clubs, bet, other="", settled=False):
+        """The one board game with that club: see order()."""
         both = self.clubs(other) if other else set()
-        best = None
+        cands = []
         for g, lg in self.rows:
             if not clubs & {g[3], g[4]}:
                 continue
             if both and not both & {g[3], g[4]}:
                 continue
-            k = dt.datetime.fromisoformat(g[2].replace("Z", "+00:00"))
-            gap = (k - placed).total_seconds()
-            if gap < -8 * 3600 or gap > 9 * 86400:
-                continue
-            if best is None or abs(gap) < best[0]:
-                best = (abs(gap), g, lg)
-        return (best[1], best[2]) if best else (None, None)
+            cands.append((dt.datetime.fromisoformat(g[2].replace("Z", "+00:00")), (g, lg)))
+        best = order(cands, bet, settled)
+        return best[0] if best else (None, None)
 
     def event(self, lg, g):
         """DraftKings' own event for a board game, by both clubs' names."""
@@ -164,106 +178,468 @@ def prop_sel(board, lg, g, leg):
     return None, None
 
 
+NBA_STATS = (("pra", "PRA", "Points + Rebounds + Assists", r"p(oin)?ts?\s*\+\s*reb\w*\s*\+\s*ast|points.*rebounds.*assists|\bpra\b"),
+             ("pr", "PR", "Points + Rebounds", r"points.*rebounds|pts\s*\+\s*reb|\bp\+r\b"),
+             ("pa", "PA", "Points + Assists", r"points.*assists|pts\s*\+\s*ast|\bp\+a\b"),
+             ("td", "", "Triple-Double", r"triple.?double"),
+             ("dd", "", "Double-Double", r"double.?double"),
+             ("tpm", "3PM", "Three Pointers Made", r"three|3.?pointers?|3pm|3.?pt"),
+             ("pts", "PTS", "Points", r"\bpoints?\b|\bpts\b"),
+             ("reb", "REB", "Rebounds", r"rebound|\breb\b"),
+             ("ast", "AST", "Assists", r"assist|\bast\b"))
+FOOT_WORDS = r"touchdown|\btds?\b|passing|rushing|receiving|yards|interception|field goal|tackle|completions|receptions"
+LOGO = {"nfl": "https://a.espncdn.com/i/teamlogos/nfl/500/%s.png", "nba": "https://a.espncdn.com/i/teamlogos/nba/500/%s.png"}
+HEAD = "https://a.espncdn.com/i/headshots/%s/players/full/%s.png"
+
+
+def nba_stat(mk):
+    if re.search(FOOT_WORDS, mk, re.I):
+        return None
+    for k, short, title, rx in NBA_STATS:
+        if re.search(rx, mk, re.I):
+            return k, short, title
+    return None
+
+
+def count_of(line):
+    """"2+" is 2; "Over 1.5" is the same bet, 2 or more. Anything else has no count."""
+    line = str(line or "").strip()
+    m = re.fullmatch(r"(\d+)\s*\+", line)
+    if m:
+        return int(m.group(1))
+    m = re.fullmatch(r"(?:over|o)\s*(\d+)\.5", line, re.I)
+    return int(m.group(1)) + 1 if m else 0
+
+
+class Nba:
+    """The NBA as the board holds it: the season's games (site/nba.json), the
+       clubs' recorded names (data/nba_teams.json, ESPN's), and the men and
+       DraftKings ids on the cards and the bench (site/nba_cards.json,
+       data/nba_bench.json). A man off the cards is found in his own game's
+       box score, ESPN's, and nowhere else."""
+
+    def __init__(self):
+        def load(path, d):
+            try:
+                return json.load(open(D + path))
+            except (OSError, ValueError):
+                return d
+        self.teams = load("/data/nba_teams.json", {})
+        sched = load("/site/nba.json", {})
+        self.logos = sched.get("teams") or {}
+        self.rows = []
+        for day in (sched.get("days") or {}).values():
+            for r in day:
+                try:
+                    self.rows.append((str(r[0]), dt.datetime.fromisoformat(r[1].replace("Z", "+00:00")), r[5][0], r[6][0], r[1]))
+                except (IndexError, ValueError, TypeError):
+                    pass
+        self.cards = (load("/site/nba_cards.json", {}).get("games")) or {}
+        self.bench = (load("/data/nba_bench.json", {}).get("games")) or {}
+        self._box = {}
+
+    def club(self, text, sure=False):
+        """Every club the written name could be. A bare place or a bare tag
+           counts only when the slip itself says the leg is the NBA's."""
+        t, out = fold(text), set()
+        for ab, v in self.teams.items():
+            names = {fold(v["full"]), fold(v["name"]), fold(ab + " " + v["name"]), fold(v["place"] + " " + v["name"])}
+            if sure:
+                names |= {fold(v["place"]), fold(ab)}
+            if t in names:
+                out.add(ab)
+        return out
+
+    def games(self, bet, clubs=None, other=None, settled=False):
+        cands = []
+        for gid, k, a, h, iso in self.rows:
+            if clubs is not None and not clubs & {a, h}:
+                continue
+            if other and not other & {a, h}:
+                continue
+            cands.append((k, (gid, a, h, iso)))
+        return order(cands, bet, settled, wide=clubs is None)
+
+    def men(self, gid):
+        """id -> name for one game: the cards and the bench, else ESPN's box score."""
+        if gid in self._box:
+            return self._box[gid]
+        m = {}
+        for src in (self.cards.get(gid) or {}).get("players") or {}, self.bench.get(gid) or {}:
+            for side in ("away", "home"):
+                for p in src.get(side) or []:
+                    m[str(p.get("id"))] = p
+        if not m:
+            try:
+                d = rq.get("https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=" + gid,
+                           impersonate="chrome", timeout=20).json()
+                for t in (d.get("boxscore") or {}).get("players") or []:
+                    for st in t.get("statistics") or []:
+                        for a in st.get("athletes") or []:
+                            x = a.get("athlete") or {}
+                            if x.get("id"):
+                                m[str(x["id"])] = {"id": str(x["id"]), "name": x.get("displayName") or "", "last": ""}
+            except Exception:
+                pass
+        self._box[gid] = m
+        return m
+
+    def sel(self, gid, pid, k, n):
+        for src in (self.cards.get(gid) or {}).get("players") or {}, self.bench.get(gid) or {}:
+            for side in ("away", "home"):
+                for p in src.get(side) or []:
+                    if str(p.get("id")) != pid:
+                        continue
+                    v = (p.get("dk") or {}).get(k)
+                    if isinstance(v, list):
+                        return v[1] if len(v) > 1 else ""
+                    v = (v or {}).get(str(n))
+                    if v and len(v) > 1:
+                        return v[1]
+        return ""
+
+
+def nba_tie(board, bet, leg, out):
+    """An NBA leg, tied to its game; None when it is not the NBA's or is no
+       one game's and no one man's."""
+    nba, done = board.nba, leg.get("status") in ("won", "lost")
+    who, mk, hint = str(leg.get("who") or ""), str(leg.get("market") or ""), fold(leg.get("league"))
+    if hint and hint != "nba":
+        return None
+    sides = [x for x in re.split(r"\s+(?:vs\.?|v|@|at)\s+", str(leg.get("game") or ""), flags=re.I) if x.strip()]
+    side_clubs = [nba.club(x, True) for x in sides]
+    if re.fullmatch(r"\s*money\s*line\s*", mk, re.I):
+        clubs = nba.club(who, hint == "nba")
+        if len(clubs) != 1:
+            return None
+        ab = next(iter(clubs))
+        other = set().union(*[c for c in side_clubs if c and ab not in c]) if side_clubs else set()
+        gs = nba.games(bet, clubs, other, done) or nba.games(bet, clubs, None, done)
+        if not gs:
+            return None
+        gid, a, h, iso = gs[0]
+        s = 0 if ab == a else 1
+        card = (nba.cards.get(gid) or {}).get("ml") or {}
+        sel = (card.get("away" if s == 0 else "home") or ["", ""])[1] if card else ""
+        full = nba.teams[ab]["full"]
+        out.update(_kick=iso, g=gid, evn=a + " @ " + h, market=full + " Money Line", pick=ab + " ML", _show=(full, "ML", LOGO["nba"] % ab.lower()))
+        if sel:
+            out.update(sel=sel, label=ab + " ML")
+        else:
+            out.update(sel="nba:%s:%s" % (gid, ab), label=ab + " ‖ ML", lgx="nba", away=a, home=h, side=s, kick=iso,
+                       img=LOGO["nba"] % ab.lower())
+        return out
+    st = nba_stat(mk)
+    if not st:
+        return None
+    k, short, title = st
+    n = 3 if k == "td" else 2 if k == "dd" else count_of(leg.get("line"))
+    clubs = set().union(*side_clubs) if side_clubs else set()
+    # with no game on the slip, only the bet's own night is looked through
+    gs = nba.games(bet, clubs, None, done) if clubs else nba.games(bet, None, None, done)
+    hits = []
+    for gid, a, h, iso in gs:
+        fit = [p for p in nba.men(gid).values() if fold(p.get("name")) == fold(who)]
+        if len(fit) == 1:
+            hits.append((gid, a, h, fit[0]))
+        if hits and clubs:
+            break
+    # his club's next game; a second game he is also in is a later night's
+    if not hits or (not clubs and len({x[3]["id"] for x in hits}) > 1):
+        return None
+    gid, a, h, p = hits[0]
+    out["_kick"] = next(r[4] for r in nba.rows if r[0] == gid)
+    pid = str(p["id"])
+    last_nm = p.get("last") or " ".join(str(p.get("name") or who).split()[1:]) or who
+    out.update(g=gid, evn=a + " @ " + h, market=(p.get("name") or who) + " " + title, pid=pid)
+    words = {"tpm": "threes", "pts": "points", "reb": "rebounds", "ast": "assists"}.get(k, title.lower())
+    if not n:
+        # a line the tracker has no count for (an under, a whole number): its game and its man, its own words
+        line = str(leg.get("line") or "").strip()
+        out.update(sel="nba:%s:%s:%s" % (gid, pid, hashlib.md5((line + mk).encode()).hexdigest()[:8]),
+                   pick=line or who, label=(last_nm + " " + line + " " + (short or title)).strip(),
+                   _show=(p.get("name") or who, (line + " " + words).strip(), HEAD % ("nba", pid)))
+        return out
+    lab = last_nm + (" %d+ %s" % (n, short) if short else " " + title.upper())
+    out.update(sel=nba.sel(gid, pid, k, n) or "nba:%s:%s:%s%d" % (gid, pid, k, n), pick="%d+" % n if short else title, label=lab,
+               _show=(p.get("name") or who, ("%d+ %s" % (n, words)) if short else title, HEAD % ("nba", pid)))
+    return out
+
+
 def tie(board, bet, leg):
     placed = bet["_placed"]
     who, mk = str(leg.get("who") or ""), str(leg.get("market") or "")
+    typ = str(bet.get("type") or "").upper()
+    grp = str(leg.get("group") or "").strip()
     out = {"market": "", "odds": minus(leg.get("odds")), "status": leg.get("status") or "open",
-           "sgp": "1" if bet.get("type", "").upper().startswith("SGP") else ""}
+           "sgp": grp if typ.startswith("SGP+") or typ.startswith("SGPX") else "1" if typ.startswith("SGP") else ""}
+    hint = fold(leg.get("league"))
+    n0 = nba_tie(board, bet, leg, dict(out))
+    if n0:
+        return n0
     game_txt = str(leg.get("game") or "")
     sides = re.split(r"\s+(?:vs\.?|@|at)\s+", game_txt, flags=re.I)
     other = ""
-    # a fight: the bout by the man's surname, the night of the bet
-    for f in board.fights:
+    # a fight: the bout by the man's whole name (his surname when that is all
+    # the slip writes), the night of the bet; two bouts that fit are no bout
+    bouts = []
+    for f in board.fights if hint not in ("nba", "nfl", "ncaaf", "cfb") and not nba_stat(mk) and not re.search(FOOT_WORDS, mk, re.I) else []:
         k = dt.datetime.fromisoformat(f[2].replace("Z", "+00:00"))
         if not -8 * 3600 < (k - placed).total_seconds() < 9 * 86400:
             continue
-        s = 0 if last(f[3]) == last(who) else 1 if last(f[5]) == last(who) else -1
-        if s < 0:
-            continue
+        one = len(fold(who).split()) == 1
+        fits = lambda nm: fold(nm) == fold(who) or (one and last(nm) == last(who))
+        s = 0 if fits(f[3]) else 1 if fits(f[5]) else -1
+        if s >= 0:
+            bouts.append((f, s))
+    if len(bouts) == 1:
+        f, s = bouts[0]
         name = (f[3] if s == 0 else f[5]).split()[-1].upper()
-        if re.search(r"moneyline|to win", mk, re.I):
+        if re.search(r"money\s*line|to win", mk, re.I):
             out.update(sel=(f[9] if s == 0 else f[11]) or "dk-ml-%s-%d" % (f[1], s), label=name + " ‖ ML")
         else:
             out.update(sel="dk-" + hashlib.md5((bet["id"] + who + mk + str(leg.get("line"))).encode()).hexdigest()[:12],
                        label=name + " ‖ " + (leg.get("line") or mk).upper(), market=mk + " " + who)
-        out.update(pick=out["label"] + " · " + when(f[2]), g=str(f[1]), evn=f[3] + " vs " + f[5])
+        fid = str(f[4] if s == 0 else f[6])
+        pic = "faces/box/" + fid[4:] + ".jpg" if fid.startswith("box:") else HEAD % ("mma", fid) if fid.isdigit() else ""
+        out.update(_kick=f[2], pick=out["label"] + " · " + when(f[2]), g=str(f[1]), evn=f[3] + " vs " + f[5],
+                   _show=(f[3] if s == 0 else f[5], "ML" if out["label"].endswith("ML") else (leg.get("line") or mk), pic))
         return out
     # football: the club, from the man's tag or the club itself
-    clubs = board.clubs(leg.get("team") or who)
-    if not clubs:
+    is_ml = bool(re.fullmatch(r"\s*money\s*line\s*", mk, re.I)) and not leg.get("team")
+    clubs = set() if hint == "nba" or nba_stat(mk) else board.clubs(leg.get("team") or who)
+    if not clubs and not is_ml and hint != "nba" and not nba_stat(mk):
         for side in sides:
             clubs |= board.clubs(side)
+        # a passer the slip names with no club: the one game he is the passer in
+        if not clubs:
+            mine = {g[3] if fold(who) == fold(g[5]) else g[4] for g, lg in board.rows if fold(who) in (fold(g[5]), fold(g[7]))
+                    and abs((dt.datetime.fromisoformat(g[2].replace("Z", "+00:00")) - placed).total_seconds()) < 14 * 86400}
+            if len(mine) == 1:
+                clubs = mine
     for side in sides:
         if not board.clubs(side) & clubs:
             other = side
     # the opponent as written only breaks a tie: DraftKings' "IND" is Indiana
     # on a college slip and the Colts on the board (Oct 17, 2026)
-    g, lg = board.game(clubs, placed, other)
+    done = leg.get("status") in ("won", "lost")
+    g, lg = board.game(clubs, bet, other, done)
     if not g:
-        g, lg = board.game(clubs, placed)
+        g, lg = board.game(clubs, bet, "", done)
+    line = str(leg.get("line") or "").strip()
     if not g:
-        out.update(sel="dk-" + hashlib.md5((bet["id"] + who + mk).encode()).hexdigest()[:12],
-                   label=(who + " " + (leg.get("line") or mk)).strip(), pick=(leg.get("line") or who), market=who + " " + mk)
+        out.update(sel="dk-" + hashlib.md5((bet["id"] + who + mk + line).encode()).hexdigest()[:12],
+                   label=(who + " " + (line or mk)).strip(), pick=(line or who), market=who + " " + mk,
+                   _show=(who, (line + " " + mk).strip(), ""), _loose=True)
         return out
-    out.update(g=str(g[1]), evn=g[3] + " @ " + g[4])
+    out.update(_kick=g[2], g=str(g[1]), evn=g[3] + " @ " + g[4])
     t = when(g[2])
-    if re.fullmatch(r"\s*moneyline\s*", mk, re.I) and not leg.get("team"):
+    esp = "nfl" if lg == "nfl" else "college-football"
+    if is_ml:
         ab = (clubs & {g[3], g[4]}).pop()
         s = 0 if ab == g[3] else 1
         row = (board.prices.get("SCHED" if lg == "nfl" else "CFB") or {}).get(str(g[1])) or []
         sel = row[1 + 2 * s] if len(row) > 1 + 2 * s else ""
-        out.update(sel=sel or "dk-ml-%s-%s" % (g[1], ab), label=ab + " ML", pick=ab + " ML · " + t)
+        if not sel:
+            i = (10 if lg == "nfl" else 11) + 2 * s
+            sel = g[i] if len(g) > i and str(g[i]).startswith("0ML") else ""
+        logo = LOGO["nfl"] % ab.lower() if lg == "nfl" else (board.cfb_teams.get(ab) or {}).get("logo", "")
+        out.update(sel=sel or "dk-ml-%s-%s" % (g[1], ab), label=ab + " ML", pick=ab + " ML · " + t, _show=(who, "ML", logo))
         return out
-    sel, pid = prop_sel(board, lg, g, leg)
+    # the books' words for the same market, written DraftKings' way
+    mk = re.sub(r"^\s*alt\s+", "", mk, flags=re.I)
+    mk = re.sub(r"\bpass(ing)?\s+tds?\b", "Passing Touchdowns", mk, flags=re.I)
+    mk = re.sub(r"\brush(ing)?\s+tds?\b", "Rushing Touchdowns", mk, flags=re.I)
+    leg = dict(leg, market=mk)
+    try:
+        sel, pid = prop_sel(board, lg, g, leg)
+    except Exception:
+        sel, pid = None, None
     if not pid:
         pid = board.people.get(fold(who), "")
-    line = str(leg.get("line") or "").strip()
+    if not pid:
+        pid = g[6] if fold(who) == fold(g[5]) else g[8] if fold(who) == fold(g[7]) else ""
+    short = "PTD" if re.search(r"passing touchdown", mk, re.I) else "RTD" if re.search(r"rushing touchdown", mk, re.I) else mk
     out.update(sel=sel or "dk-" + hashlib.md5((bet["id"] + who + mk + line).encode()).hexdigest()[:12],
-               market=who + " " + mk, pick=line or who, label=(last(who).title() + " " + line + " " +
-               ("PTD" if re.search(r"passing touchdown", mk, re.I) else mk)).strip())
+               market=who + " " + mk, pick=line or who, label=(last(who).title() + " " + line + " " + short).strip(),
+               _show=(who, (line + " " + {"PTD": "pass TDs", "RTD": "rush TDs"}.get(short, mk)).strip(), HEAD % (esp, pid) if pid else ""))
     if pid:
         out["pid"] = str(pid)
     return out
 
 
 def money(x):
+    """An amount as the slip shows it; nothing when it shows none."""
     try:
-        return round(float(str(x).replace("$", "").replace(",", "")), 2)
+        v = round(float(str(x).replace("$", "").replace(",", "")), 2)
+        return v if v > 0 else None
+    except (ValueError, TypeError):
+        return None
+
+
+def placed_of(bet, now):
+    """When the slip says it was placed: "Today 7:50pm", "12/13/26 11:42pm", an ISO time; now when it says nothing."""
+    try:
+        t = dt.datetime.fromisoformat(str(bet.get("placed") or ""))
+        bet["_explicit"] = True
+        return t.replace(tzinfo=ET) if t.tzinfo is None else t
     except ValueError:
-        return 0.0
+        pass
+    txt = re.sub(r"^\s*placed:?\s*", "", str(bet.get("placed_text") or bet.get("placed") or ""), flags=re.I).strip()
+    m = re.search(r"(\d{1,2}):(\d{2})\s*([ap])\.?m", txt, re.I)
+    if not m:
+        return now
+    hh = int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0)
+    day = None
+    if re.search(r"today", txt, re.I):
+        day = now.date()
+    elif re.search(r"yesterday", txt, re.I):
+        day = now.date() - dt.timedelta(days=1)
+    else:
+        d = re.search(r"(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?", txt)
+        if d:
+            y = int(d.group(3)) if d.group(3) else now.year
+            day = dt.date(y + 2000 if y < 100 else y, int(d.group(1)), int(d.group(2)))
+        else:
+            d = re.search(r"([A-Za-z]{3})[a-z]*\.? (\d{1,2})(?:,? (\d{4}))?", txt)
+            mon = d and "jan feb mar apr may jun jul aug sep oct nov dec".split().index(d.group(1).lower()) + 1 \
+                if d and d.group(1).lower() in "jan feb mar apr may jun jul aug sep oct nov dec".split() else None
+            if mon:
+                day = dt.date(int(d.group(3)) if d.group(3) else now.year, mon, int(d.group(2)))
+    if not day:
+        return now
+    bet["_explicit"] = not re.search(r"today|yesterday", txt, re.I)
+    return dt.datetime(day.year, day.month, day.day, hh, int(m.group(2)), tzinfo=ET)
+
+
+REAL_ID = re.compile(r"^board-(?:fan-|dk)\d{12,}$")
+
+
+def book_of(i):
+    m = re.match(r"board-(fan|dk|[a-z]+)", str(i or ""))
+    return m.group(1) if m else ""
+
+
+def same_legs(a, b):
+    """Two bets with the same legs: each leg's game and its label, one for one."""
+    key = lambda l: (str(l.get("g") or ""), re.sub(r"\s*‖\s*", " ", str(l.get("label") or "")).strip().upper())
+    return sorted(map(key, a.get("legs") or [])) == sorted(map(key, b.get("legs") or []))
+
+
+def twin(sent, stored):
+    """The bet already on the board that this slip is, if any: the same bet id,
+       or -- for a stored bet that never had a real id -- the same type and
+       the same legs in the same games, exactly."""
+    for b in stored:
+        if b.get("id") == sent["id"]:
+            return b
+    for b in stored:
+        if REAL_ID.match(str(b.get("id") or "")) or book_of(b.get("id")) != book_of(sent["id"]):
+            continue
+        if str(b.get("type") or "").lower() == sent["type"].lower() and same_legs(b, sent):
+            return b
+    return None
+
+
+def build(board, bet, now):
+    placed = placed_of(bet, now)
+    bet["_placed"], bet["_now"] = placed, now
+    book = "fan" if re.search(r"fanatics", str(bet.get("book") or ""), re.I) else \
+           "dk" if re.search(r"draft", str(bet.get("book") or "DraftKings"), re.I) else \
+           (re.sub(r"[^a-z]", "", str(bet.get("book")).lower())[:3] or "dk")
+    digits = re.sub(r"\D", "", str(bet.get("bet_id") or ""))
+    if not bet.get("id"):
+        if len(digits) >= 8:
+            bet["id"] = "board-dk" + digits if book == "dk" else "board-%s-%s" % (book, digits)
+        else:
+            seed = json.dumps([[l.get("who"), l.get("market"), l.get("line"), l.get("odds")] for l in bet.get("legs") or []]) + str(bet.get("odds"))
+            bet["id"] = "board-%s-%s-%s" % (book, placed.strftime("%Y%m%d"), hashlib.md5(seed.encode()).hexdigest()[:6])
+    legs = [tie(board, bet, lg) for lg in bet.get("legs") or []]
+    show, kicks = [], []
+    for l, raw in zip(legs, bet.get("legs") or []):
+        if l.get("_kick"):
+            kicks.append(dt.datetime.fromisoformat(l["_kick"].replace("Z", "+00:00")))
+        l.pop("_kick", None)
+        nm, sub, img = l.pop("_show", (raw.get("who") or "", raw.get("market") or "", ""))
+        loose = bool(l.pop("_loose", False))
+        show.append({"name": nm, "sub": sub + (" · " + l["evn"] if l.get("evn") else ""), "img": img, "odds": l.get("odds") or "", "loose": loose})
+        if l.get("status") not in ("won", "lost"):
+            l["status"] = "open"
+    # a slip that shows no time at all goes on the day its first game was played
+    if kicks and not str(bet.get("placed") or bet.get("placed_text") or "").strip() and min(kicks) < now:
+        placed = min(kicks) - dt.timedelta(minutes=1)
+    typ = str(bet.get("type") or "")
+    typ = "Single" if len(legs) < 2 else "SGP+" if re.match(r"sgp\s*(\+|x)", typ, re.I) else "SGP" if typ.upper().startswith("SGP") else "Parlay"
+    res = str(bet.get("result") or "").lower()
+    status = "lost" if res == "lost" or any(l["status"] == "lost" for l in legs) else \
+             "won" if res == "won" or (legs and all(l["status"] == "won" for l in legs)) else "open"
+    sent = {"id": bet["id"], "type": typ, "odds": minus(bet.get("odds")), "was": minus(bet.get("was") or bet.get("odds")),
+            "wager": money(bet.get("wager")), "topay": money(bet.get("topay")), "boost": bet.get("boost") or "",
+            "boosted": bool(bet.get("boost")), "placed": placed.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "status": status, "from": "board", "legs": legs}
+    if status != "open":
+        sent["settledAt"] = int(now.timestamp() * 1000)
+    return sent, show, {"fan": "Fanatics", "dk": "DraftKings"}.get(book, str(bet.get("book") or ""))
 
 
 def main():
-    if "--file" in sys.argv:
-        reading = json.load(open(sys.argv[sys.argv.index("--file") + 1]))
-    else:
-        key = sys.argv[sys.argv.index("--key") + 1]
-        r = rq.get(SITE + "/slip?key=" + key, headers={"x-ask-secret": os.environ["ASK_SECRET"]}, impersonate="chrome", timeout=30)
-        r.raise_for_status()
-        reading = r.json()
-    board = Board()
-    for bet in reading.get("bets") or []:
-        try:
-            placed = dt.datetime.fromisoformat(bet.get("placed") or "")
-            placed = placed.replace(tzinfo=ET) if placed.tzinfo is None else placed
-        except ValueError:
-            placed = dt.datetime.now(ET)
-        bet["_placed"] = placed
-        bet["id"] = bet.get("id") or "board-dk" + re.sub(r"\D", "", str(bet.get("bet_id")))
-        legs = [tie(board, bet, lg) for lg in bet.get("legs") or []]
-        typ = str(bet.get("type") or "")
-        typ = "Single" if len(legs) < 2 else "SGP" if typ.upper().startswith("SGP") else "Parlay"
-        sent = {"id": bet["id"], "type": typ, "odds": minus(bet.get("odds")), "was": minus(bet.get("was") or bet.get("odds")),
-                "wager": money(bet.get("wager")), "topay": money(bet.get("topay")), "boost": bet.get("boost") or "",
-                "boosted": bool(bet.get("boost")), "placed": placed.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "status": "open", "from": "board", "legs": legs}
-        print(json.dumps(sent, ensure_ascii=False, indent=1))
-        loose = [l["label"] for l in legs if str(l.get("sel", "")).startswith("dk-")]
-        if loose:
-            print("kept by its words, no DraftKings id: " + ", ".join(loose))
-        if not DRY:
-            r = rq.post(BETS, json={"unsent": sent["id"], "sent": sent}, impersonate="chrome", timeout=30)
-            print("posted", sent["id"], r.status_code, r.text[:80])
+    hold = "--hold" in sys.argv
+    key = sys.argv[sys.argv.index("--key") + 1] if "--key" in sys.argv else ""
+    secret = {"x-ask-secret": os.environ.get("ASK_SECRET", "")}
+
+    def answer(result):
+        if hold and not DRY:
+            r = rq.post(SITE + "/slip", json={"tied": key, "result": result}, headers=secret, impersonate="chrome", timeout=30)
+            print("answered", r.status_code)
+    try:
+        if "--file" in sys.argv:
+            reading = json.load(open(sys.argv[sys.argv.index("--file") + 1]))
+        else:
+            r = rq.get(SITE + "/slip?key=" + key, headers=secret, impersonate="chrome", timeout=30)
+            r.raise_for_status()
+            reading = r.json()
+        board = Board()
+        now = dt.datetime.fromtimestamp((reading.get("at") or 0) / 1000, ET) if reading.get("at") else dt.datetime.now(ET)
+        stored = None
+        if hold or "--stored" in sys.argv:
+            if "--stored" in sys.argv:
+                stored = json.load(open(sys.argv[sys.argv.index("--stored") + 1]))
+            else:
+                stored = rq.get(BETS, impersonate="chrome", timeout=30).json()
+            stored = stored.get("sent") or []
+        out = []
+        for bet in reading.get("bets") or []:
+            sent, show, book = build(board, bet, now)
+            print(json.dumps(sent, ensure_ascii=False, indent=1))
+            loose = [l["label"] for l in sent["legs"] if str(l.get("sel", "")).startswith("dk-")]
+            if loose:
+                print("kept by its words, no DraftKings id: " + ", ".join(loose))
+            if stored is None:
+                if not DRY:
+                    r = rq.post(BETS, json={"unsent": sent["id"], "sent": sent}, impersonate="chrome", timeout=30)
+                    print("posted", sent["id"], r.status_code, r.text[:80])
+                continue
+            # the two-step way: nothing is written here. A bet already on the
+            # board is never added again; where the stored one has no wager,
+            # payout or odds and the slip shows it, only that is filled in.
+            item = {"book": book, "show": show, "have": False, "fill": []}
+            was = twin(sent, stored)
+            if was:
+                item["have"] = True
+                merged = dict(was)
+                for f in ("wager", "topay", "odds"):
+                    if not was.get(f) and sent.get(f):
+                        merged[f] = sent[f]
+                        item["fill"].append(f)
+                sent = merged
+            item["bet"] = sent
+            out.append(item)
+        if stored is not None:
+            print(json.dumps([{k: v for k, v in i.items() if k != "bet"} for i in out], ensure_ascii=False, indent=1))
+            answer({"bets": out})
+    except Exception as e:
+        answer({"error": "Could not read that slip"})
+        raise
 
 
 if __name__ == "__main__":

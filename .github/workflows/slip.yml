@@ -11,6 +11,10 @@ on:
       key:
         description: "the reading's key: the bet ids, joined by -"
         required: true
+      hold:
+        description: "1: tie the legs and answer the page; write nothing (ADD BET)"
+        required: false
+        default: ""
 
 concurrency:
   group: slip-${{ inputs.key }}
@@ -31,6 +35,8 @@ jobs:
             data
             src
             site/prices.json
+            site/nba.json
+            site/nba_cards.json
           sparse-checkout-cone-mode: false
 
       - uses: actions/setup-python@v5
@@ -44,4 +50,7 @@ jobs:
         env:
           ASK_SECRET: ${{ secrets.ASK_SECRET }}
           KEY: ${{ inputs.key }}
-        run: python build/slip_track.py --key "$KEY"
+          HOLD: ${{ inputs.hold }}
+        run: |
+          if [ -n "$HOLD" ]; then python build/slip_track.py --key "$KEY" --hold
+          else python build/slip_track.py --key "$KEY"; fi

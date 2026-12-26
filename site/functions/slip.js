@@ -20,6 +20,19 @@ import { store } from "./_store.js";
                        -> {"say": "OSU, NU, TEX · $100 pays $348", "bets": n}
      GET  /slip?key=<bet id>        x-ask-secret: S   (the run reads it back)
 
+   ADD BET on the board (Dec 26, 2026) is the same reader in two steps, for
+   DraftKings and Fanatics, and for a slip that runs past one screen:
+
+     POST /slip?k=<key>   {"images": [<base64>, ...], "hold": true}
+                       -> {"hold": <key>}   read, kept, and the run started
+                          with hold: it ties the legs, finds a bet already on
+                          the board, and writes nothing
+     GET  /slip?k=<key>&tied=<key>  -> {"wait": true} until the run answers,
+                          then {"bets": [{bet, show, book, have, fill}]} --
+                          the page posts the bet to /bets only when ADD BET
+                          is tapped
+     POST /slip  {"tied": <key>, "result": {...}}   x-ask-secret: S (the run)
+
    The model's key is ANTHROPIC_API_KEY, a Pages secret he set himself. At
    most DAY_CAP readings a day, so the month's free credit is never passed.
 */
@@ -50,22 +63,29 @@ function today() {
   }).format(new Date());
 }
 
-const ASK = `This is a screenshot of a DraftKings sportsbook bet (My Bets / My Activity, or the bet-placed receipt).
-Read every bet that shows a Bet ID. Return JSON only, no prose, in exactly this shape:
-{"bets":[{"bet_id":"DK639278387459988247","type":"Single|Parlay|SGP|SGPx","legs_said":3,
+const ASK = `These are screenshots of one sportsbook's placed bets (DraftKings or Fanatics Sportsbook: My Bets, or the bet-placed receipt). Several images may be the same bet scrolled or opened: put together what they show of each bet, matching by leg count, bet type and odds; never list one bet twice.
+Read every placed bet. Return JSON only, no prose, in exactly this shape:
+{"book":"DraftKings|Fanatics","bets":[{"bet_id":"DK639278387459988247","type":"Single|Parlay|SGP|SGPx|SGP+","legs_said":3,
   "odds":"+248","was":"+165","boost":"50% Parlay Boost","wager":100.00,"topay":348.00,
-  "placed":"2026-10-17T10:24:40","legs":[
-   {"who":"Ohio State","team":"","market":"Moneyline","line":"","odds":"-162","game":"OSU vs IND","when":"Today 12:00 PM","status":"open"},
-   {"who":"Julian Sayin","team":"OSU","market":"Passing Touchdowns","line":"2+","odds":"-155","game":"OSU vs IND","when":"","status":"open"}]}]}
+  "placed":"2026-10-17T10:24:40","placed_text":"Today 7:50pm","result":"open","legs":[
+   {"who":"Ohio State","team":"","market":"Moneyline","line":"","odds":"-162","game":"OSU vs IND","league":"","group":"","when":"Today 12:00 PM","status":"open"},
+   {"who":"Julian Sayin","team":"OSU","market":"Passing Touchdowns","line":"2+","odds":"-155","game":"OSU vs IND","league":"","group":"1","when":"","status":"open"}]}]}
 Rules: "who" is the team or person exactly as written; "team" is the club tag in brackets after a person, else "".
-"market" is the market as written (Moneyline, Spread, Total, Passing Touchdowns, Anytime Touchdown Scorer, Method of Victory...).
+"market" is the market as written (Moneyline, Money Line, Spread, Total, Passing Touchdowns, Three Pointers Made, Points, Rebounds, Assists, Anytime Touchdown Scorer, Method of Victory...).
 "line" is the pick's own line as written ("2+", "Over 47.5", "-3.5", "By KO/TKO"), "" for a moneyline.
-"was" is the price before a boost, "" if none. "boost" as written, "" if none. "legs_said" is the leg count the slip states ("3 PICK PARLAY"), else the legs you read.
-"status": "won" for a green check, "lost" for a red mark, else "open". "placed" in ISO local time if shown, else "".
-Use "" or null for anything not visible. Never guess a value that is not on the screen. If no Bet ID is visible, return {"bets":[]}.`;
+"game" is the leg's game as the slip shows it: the two clubs of the score box under the leg, or of its group's header ("DEN at GSW"), written "A vs B"; "" if not shown.
+"league" is the league only where the slip writes it (NBA, NFL, NCAAF, UFC, Boxing), else "".
+"group": on a slip made of several same-game groups ("2 Leg SGP", "3 Leg SGP" inside an SGP+ or SGPx), the number of the leg's group, "1", "2"...; "" for a leg in no group.
+"was" is the price before a boost, "" if none. "boost" as written, "" if none. "legs_said" is the leg count the slip states ("5 Leg", "3 PICK PARLAY"), else the legs you read.
+"status": "won" for a green check, "lost" for a red mark, else "open". "result" is the whole bet as the slip says: "won", "lost", "cashed out", else "open".
+"placed" in ISO local time only if a full date and time is shown, else ""; "placed_text" is the placed line exactly as written ("Today 7:50pm"), else "".
+"odds", "wager" and "topay" are the bet's own price, stake and payout exactly as shown. Use "" or null for anything not visible. Never work out or guess a value that is not on the screen: no computed odds, wager or payout.
+"bet_id" is the Bet ID as written, "" if none is visible. If the images show no placed bet, return {"book":"","bets":[]}.`;
 
-async function read(env, b64) {
-  const media = b64.startsWith("/9j/") ? "image/jpeg" : "image/png";
+async function read(env, list) {
+  const content = list.map(b64 => ({ type: "image", source: { type: "base64",
+    media_type: b64.startsWith("/9j/") ? "image/jpeg" : "image/png", data: b64 } }));
+  content.push({ type: "text", text: ASK });
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
@@ -73,21 +93,30 @@ async function read(env, b64) {
       "anthropic-version": "2023-06-01",
       "content-type": "application/json"
     },
+    /* thinking is the model's own (adaptive), so the room is for it and the
+       answer both; a long slip was cut off at 2,000 */
     body: JSON.stringify({
       model: MODEL,
-      max_tokens: 2000,
-      messages: [{ role: "user", content: [
-        { type: "image", source: { type: "base64", media_type: media, data: b64 } },
-        { type: "text", text: ASK }
-      ] }]
+      max_tokens: 12000,
+      output_config: { effort: "medium" },
+      messages: [{ role: "user", content: content }]
     })
   });
   if (!r.ok) throw new Error("Claude said " + r.status + ": " + (await r.text()).slice(0, 200));
   const d = await r.json();
-  const text = ((d.content || []).find(c => c.type === "text") || {}).text || "";
+  if (d.stop_reason === "refusal" || d.stop_reason === "max_tokens") throw new Error("the reading stopped (" + d.stop_reason + ")");
+  const text = (d.content || []).filter(c => c.type === "text").map(c => c.text || "").join("");
   const m = text.match(/\{[\s\S]*\}/);
   if (!m) throw new Error("no JSON in the reading");
   return JSON.parse(m[0]);
+}
+
+/* the board's key, the one /bets and /state ask for: the two-step way writes
+   to nothing, but it spends a reading */
+function allowed(request, env) {
+  if (!env.STATE_KEY) return true;
+  const said = new URL(request.url).searchParams.get("k") || request.headers.get("x-arena-key") || "";
+  return said === env.STATE_KEY;
 }
 
 async function sentIds(env) {
@@ -107,7 +136,7 @@ function short(bet) {
   return names + " · " + money(bet.wager) + " pays " + money(bet.topay);
 }
 
-async function dispatch(env, key) {
+async function dispatch(env, key, hold) {
   const r = await fetch("https://api.github.com/repos/" + REPO + "/actions/workflows/" + FLOW + "/dispatches", {
     method: "POST",
     headers: {
@@ -117,7 +146,7 @@ async function dispatch(env, key) {
       "user-agent": "the-arena-slip",
       "content-type": "application/json"
     },
-    body: JSON.stringify({ ref: "main", inputs: { key: key } })
+    body: JSON.stringify({ ref: "main", inputs: hold ? { key: key, hold: "1" } : { key: key } })
   });
   if (r.status !== 204 && r.status !== 200) throw new Error("GitHub said " + r.status);
 }
@@ -158,13 +187,27 @@ async function fromLink(env, link) {
                        : "Got it · in your wallet in a minute", bets: 1, id });
 }
 
+function idOf(book, betId) {
+  const digits = String(betId || "").replace(/\D/g, "");
+  return /fanatics/i.test(book || "") ? "board-fan-" + digits : "board-dk" + digits;
+}
+
 export async function onRequestPost({ request, env }) {
   let body = null;
   try { body = await request.json(); } catch (e) { return ok({ say: "That screenshot did not come through." }, 400); }
+  /* the run's answer to a held reading */
+  if (body && body.tied) {
+    if (!signed(request, env)) return ok({ error: "no" }, 403);
+    await store(env).put("slip:tied:" + String(body.tied), JSON.stringify(body.result || {}), { expirationTtl: 86400 });
+    return ok({ ok: true });
+  }
   if (body && body.link) return fromLink(env, body.link);
+  const hold = !!(body && body.hold);
+  if (hold && !allowed(request, env)) return ok({ say: "Not allowed." }, 403);
   if (!env.ANTHROPIC_API_KEY) return ok({ say: "The slip reader has no key yet." }, 500);
-  const b64 = String((body && body.image) || "").replace(/^data:[^,]*,/, "").replace(/\s+/g, "");
-  if (b64.length < 1000) return ok({ say: "That screenshot did not come through." }, 400);
+  const clean = x => String(x || "").replace(/^data:[^,]*,/, "").replace(/\s+/g, "");
+  const list = (body && Array.isArray(body.images) ? body.images : [body && body.image]).map(clean).filter(x => x.length >= 1000).slice(0, 6);
+  if (!list.length) return ok({ say: "That screenshot did not come through." }, 400);
 
   const dayKey = "slip:day:" + today();
   const used = parseInt((await store(env).get(dayKey)) || "0", 10) || 0;
@@ -172,14 +215,30 @@ export async function onRequestPost({ request, env }) {
   await store(env).put(dayKey, String(used + 1), { expirationTtl: 3 * 86400 });
 
   let got;
-  try { got = await read(env, b64); } catch (e) { return ok({ say: "Could not read the slip: " + e.message }, 502); }
-  const bets = (got && Array.isArray(got.bets) ? got.bets : []).filter(b => /\d{8,}/.test(String(b.bet_id || "")));
+  try { got = await read(env, list); } catch (e) { return ok({ say: hold ? "Could not read that slip" : "Could not read the slip: " + e.message }, 502); }
+  const all = got && Array.isArray(got.bets) ? got.bets : [];
+  all.forEach(b => { if (!b.book) b.book = got.book || "DraftKings"; });
+
+  /* ADD BET: every bet read, with or without a bet id, held for the run to
+     tie; nothing goes on the board from here */
+  if (hold) {
+    const bets = all.filter(b => Array.isArray(b.legs) && b.legs.length);
+    if (!bets.length) return ok({ say: "No bet on that screen" });
+    const short0 = bets.find(b => b.legs_said && b.legs.length < b.legs_said);
+    if (short0) return ok({ say: "Only " + short0.legs.length + " of " + short0.legs_said + " legs showed" });
+    const key = "h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    await store(env).put("slip:read:" + key, JSON.stringify({ at: Date.now(), bets: bets }), { expirationTtl: 7 * 86400 });
+    try { await dispatch(env, key, true); } catch (e) { return ok({ say: "Could not read that slip" }, 502); }
+    return ok({ hold: key, bets: bets.length });
+  }
+
+  const bets = all.filter(b => /\d{8,}/.test(String(b.bet_id || "")));
   if (!bets.length) return ok({ say: "No placed DraftKings bet on that screen.", bets: 0 });
 
   const have = await sentIds(env);
   const said = [], fresh = [];
   for (const bet of bets) {
-    const id = "board-dk" + String(bet.bet_id).replace(/\D/g, "");
+    const id = idOf(bet.book, bet.bet_id);
     bet.id = id;
     if (have.has(id)) { said.push("Already in the wallet: " + short(bet)); continue; }
     const n = (bet.legs || []).length;
@@ -191,7 +250,7 @@ export async function onRequestPost({ request, env }) {
     said.push(short(bet));
   }
   if (fresh.length) {
-    const key = fresh.map(b => b.id.replace("board-dk", "")).join("-");
+    const key = fresh.map(b => b.id.replace(/^board-(fan-|dk)/, "")).join("-");
     await store(env).put("slip:read:" + key, JSON.stringify({ at: Date.now(), bets: fresh }), { expirationTtl: 7 * 86400 });
     try { await dispatch(env, key); } catch (e) { return ok({ say: "Read it, but could not start the tracker: " + e.message }, 502); }
   }
@@ -199,8 +258,16 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestGet({ request, env }) {
+  const url = new URL(request.url);
+  /* the page, waiting on a held reading */
+  const tied = url.searchParams.get("tied");
+  if (tied) {
+    if (!allowed(request, env)) return ok({ error: "no" }, 403);
+    const got = await store(env).get("slip:tied:" + tied);
+    return got ? new Response(got, { headers: { "content-type": "application/json", "cache-control": "no-store" } }) : ok({ wait: true });
+  }
   if (!signed(request, env)) return ok({ error: "no" }, 403);
-  const key = new URL(request.url).searchParams.get("key") || "";
+  const key = url.searchParams.get("key") || "";
   const held = await store(env).get("slip:read:" + key);
   return held ? new Response(held, { headers: { "content-type": "application/json", "cache-control": "no-store" } }) : ok({ error: "none" }, 404);
 }
