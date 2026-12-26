@@ -1,5 +1,5 @@
 {
-"at": "2026-12-26T16:35Z",
+"at": "2026-12-26T16:54Z",
 "games": [
 "401910187",
 "401910188",
@@ -23,14 +23,6 @@
 "401910206"
 ],
 "log": [
-[
-"2026-12-23T17:04Z",
-"4433621",
-"out",
-"questionable",
-"score",
-"Right Hamstring"
-],
 [
 "2026-12-23T17:04Z",
 "4432194",
@@ -3230,6 +3222,94 @@ null,
 "questionable",
 "espn",
 "Back"
+],
+[
+"2026-12-26T16:54Z",
+"4395650",
+"out",
+"questionable",
+"score",
+"Left Ankle Soreness"
+],
+[
+"2026-12-26T16:54Z",
+"4432848",
+"out",
+"questionable",
+"score",
+"Left Ankle Inflammation"
+],
+[
+"2026-12-26T16:54Z",
+"3945274",
+"out",
+"questionable",
+"score",
+"Right Quadriceps Bruise"
+],
+[
+"2026-12-26T16:54Z",
+"4395725",
+"out",
+"questionable",
+"score",
+"Back Spasms"
+],
+[
+"2026-12-26T16:54Z",
+"4066648",
+"out",
+"questionable",
+"score",
+"Illness"
+],
+[
+"2026-12-26T16:54Z",
+"4592427",
+"out",
+"questionable",
+"score",
+"Left Thumb Sprain"
+],
+[
+"2026-12-26T16:54Z",
+"4432823",
+"out",
+"questionable",
+"score",
+"Illness"
+],
+[
+"2026-12-26T16:54Z",
+"4432639",
+"out",
+"questionable",
+"score",
+"Right Ankle Sprain"
+],
+[
+"2026-12-26T16:54Z",
+"2991043",
+"out",
+"questionable",
+"score",
+"Left Knee"
+],
+[
+"2026-12-26T16:54Z",
+"4698719",
+"out",
+"questionable",
+"score",
+"Right Thumb Sprain"
+],
+[
+"2026-12-26T16:54Z",
+"4066436",
+"out",
+"questionable",
+"score",
+"Left Knee Soreness"
 ]
 ],
 "men": {
@@ -3274,7 +3354,7 @@ null,
 "2991043": {
 "all": {
 "espn": "out",
-"score": "out"
+"score": "questionable"
 },
 "club": "MIL",
 "grp": "knee",
@@ -3283,7 +3363,7 @@ null,
 "score": "Left Knee"
 },
 "src": "score",
-"st": "out",
+"st": "questionable",
 "why": "Left Knee"
 },
 "3059318": {
@@ -3450,18 +3530,18 @@ null,
 },
 "3945274": {
 "all": {
-"espn": "out",
-"score": "out"
+"espn": "questionable",
+"score": "questionable"
 },
 "club": "LAL",
 "grp": "soft",
 "said": {
-"espn": "Right Quadriceps",
-"score": "Right Quadriceps"
+"espn": "Right Quadriceps Bruise",
+"score": "Right Quadriceps Bruise"
 },
 "src": "score",
-"st": "out",
-"why": "Right Quadriceps"
+"st": "questionable",
+"why": "Right Quadriceps Bruise"
 },
 "3978": {
 "all": {
@@ -3551,7 +3631,7 @@ null,
 "4066436": {
 "all": {
 "espn": "out",
-"score": "out"
+"score": "questionable"
 },
 "club": "GS",
 "grp": "knee",
@@ -3559,14 +3639,14 @@ null,
 "espn": "Left Knee Soreness",
 "score": "Left Knee Soreness"
 },
-"src": "espn",
-"st": "out",
+"src": "score",
+"st": "questionable",
 "why": "Left Knee Soreness"
 },
 "4066648": {
 "all": {
-"espn": "out",
-"score": "out"
+"espn": "questionable",
+"score": "questionable"
 },
 "club": "DEN",
 "grp": "illness",
@@ -3575,7 +3655,7 @@ null,
 "score": "Illness"
 },
 "src": "score",
-"st": "out",
+"st": "questionable",
 "why": "Illness"
 },
 "4278078": {
@@ -3667,8 +3747,8 @@ null,
 },
 "4395650": {
 "all": {
-"espn": "out",
-"score": "out"
+"espn": "questionable",
+"score": "questionable"
 },
 "club": "SAC",
 "grp": "ankle",
@@ -3676,8 +3756,8 @@ null,
 "espn": "Left Ankle Soreness",
 "score": "Left Ankle Soreness"
 },
-"src": "espn",
-"st": "out",
+"src": "score",
+"st": "questionable",
 "why": "Left Ankle Soreness"
 },
 "4395651": {
@@ -3717,7 +3797,7 @@ null,
 "4395725": {
 "all": {
 "espn": "out",
-"score": "out"
+"score": "questionable"
 },
 "club": "MIL",
 "grp": "back",
@@ -3726,7 +3806,7 @@ null,
 "score": "Back Spasms"
 },
 "src": "score",
-"st": "out",
+"st": "questionable",
 "why": "Back Spasms"
 },
 "4396818": {
@@ -3985,8 +4065,8 @@ null,
 },
 "4432639": {
 "all": {
-"espn": "out",
-"score": "out"
+"espn": "questionable",
+"score": "questionable"
 },
 "club": "HOU",
 "grp": "ankle",
@@ -3995,7 +4075,7 @@ null,
 "score": "Right Ankle Sprain"
 },
 "src": "score",
-"st": "out",
+"st": "questionable",
 "why": "Right Ankle Sprain"
 },
 "4432737": {
@@ -4033,7 +4113,7 @@ null,
 "4432823": {
 "all": {
 "espn": "out",
-"score": "out"
+"score": "questionable"
 },
 "club": "OKC",
 "grp": "illness",
@@ -4042,7 +4122,7 @@ null,
 "score": "Illness"
 },
 "src": "score",
-"st": "out",
+"st": "questionable",
 "why": "Illness"
 },
 "4432847": {
@@ -4063,7 +4143,7 @@ null,
 "4432848": {
 "all": {
 "espn": "out",
-"score": "out"
+"score": "questionable"
 },
 "club": "MIL",
 "grp": "ankle",
@@ -4071,8 +4151,8 @@ null,
 "espn": "Left Ankle Inflammation",
 "score": "Left Ankle Inflammation"
 },
-"src": "espn",
-"st": "out",
+"src": "score",
+"st": "questionable",
 "why": "Left Ankle Inflammation"
 },
 "4432907": {
@@ -4252,7 +4332,7 @@ null,
 "4592427": {
 "all": {
 "espn": "out",
-"score": "out"
+"score": "questionable"
 },
 "club": "DEN",
 "grp": "other",
@@ -4260,8 +4340,8 @@ null,
 "espn": "Left Thumb Sprain",
 "score": "Left Thumb Sprain"
 },
-"src": "espn",
-"st": "out",
+"src": "score",
+"st": "questionable",
 "why": "Left Thumb Sprain"
 },
 "4592492": {
@@ -4517,7 +4597,7 @@ null,
 "4698719": {
 "all": {
 "espn": "out",
-"score": "out"
+"score": "questionable"
 },
 "club": "DEN",
 "grp": "other",
@@ -4526,7 +4606,7 @@ null,
 "score": "Right Thumb Sprain"
 },
 "src": "score",
-"st": "out",
+"st": "questionable",
 "why": "Right Thumb Sprain"
 },
 "4701230": {
@@ -5030,7 +5110,7 @@ null,
 "5164559": {
 "all": {
 "espn": "questionable",
-"score": "out"
+"score": "questionable"
 },
 "club": "MIL",
 "grp": "back",
@@ -5038,7 +5118,7 @@ null,
 "espn": "Back",
 "score": "Back"
 },
-"src": "espn",
+"src": "score",
 "st": "questionable",
 "why": "Back"
 },
@@ -5127,7 +5207,7 @@ null,
 "all": {
 "dk": "questionable",
 "espn": "questionable",
-"score": "questionable"
+"score": "out"
 },
 "club": "ORL",
 "grp": "other",
@@ -5340,8 +5420,8 @@ null,
 "start": 80
 },
 "rec": {},
-"report": "2026-12-26_11_30AM",
-"sig": "b42e3ca10188704356e535df97b759abf8e2fd52",
+"report": "2026-12-26_11_45AM",
+"sig": "66d88a5b86d0c33a77e0083853ab059ad3fc9ba8",
 "start": {
 "2595516": "Expected",
 "3064290": "Expected",
