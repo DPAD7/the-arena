@@ -476,6 +476,26 @@ def tie(board, bet, leg):
         pid = board.people.get(fold(who), "")
     if not pid:
         pid = g[6] if fold(who) == fold(g[5]) else g[8] if fold(who) == fold(g[7]) else ""
+    # a touchdown scorer is a count of one: the wallet, the tracker and the
+    # clock all read "1+" off the pick, and the board writes it "Chase ATD"
+    # (Dec 26, 2026: a leg picked by the man's name could never be settled)
+    if re.search(r"anytime (touchdown|td)|touchdown scorer", mk, re.I) and not re.search(r"\b(first|1st|last)\b", mk, re.I):
+        n = re.match(r"(\d+)\+", line)
+        n = n.group(1) if n else "1"
+        # his id off the two clubs' own rosters; two who share the name is no one
+        if not pid and lg == "nfl":
+            try:
+                men = json.load(open(D + "/site/favindex.json"))["men"]["nfl"]
+                ids = {str(m[0]) for club in men.values() for m in club if fold(m[1]) == fold(who)}
+                pid = ids.pop() if len(ids) == 1 else ""
+            except (OSError, ValueError, KeyError, TypeError):
+                pid = ""
+        out.update(sel=sel or "dk-" + hashlib.md5((bet["id"] + who + mk + line).encode()).hexdigest()[:12],
+                   market=who + " Anytime Touchdown Scorer", pick=n + "+", label=last(who).title() + (" ATD" if n == "1" else " " + n + "+ TD"),
+                   _show=(who, "Anytime TD" if n == "1" else n + "+ TDs", HEAD % (esp, pid) if pid else ""))
+        if pid:
+            out["pid"] = str(pid)
+        return out
     short = "PTD" if re.search(r"passing touchdown", mk, re.I) else "RTD" if re.search(r"rushing touchdown", mk, re.I) else mk
     out.update(sel=sel or "dk-" + hashlib.md5((bet["id"] + who + mk + line).encode()).hexdigest()[:12],
                market=who + " " + mk, pick=line or who, label=(last(who).title() + " " + line + " " + short).strip(),
