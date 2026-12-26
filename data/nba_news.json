@@ -1,5 +1,5 @@
 {
-"at": "2026-12-26T17:06Z",
+"at": "2026-12-26T17:15Z",
 "games": [
 "401910187",
 "401910188",
@@ -23,38 +23,6 @@
 "401910206"
 ],
 "log": [
-[
-"2026-12-23T18:05Z",
-"5254165",
-"available",
-"out",
-"nba",
-"Injury/Illness - Left Adductor / Groin Soreness / Tightness"
-],
-[
-"2026-12-23T18:05Z",
-"4432170",
-"available",
-"out",
-"nba",
-"Injury/Illness - Illness"
-],
-[
-"2026-12-23T18:05Z",
-"3914044",
-"available",
-"out",
-"nba",
-"Injury/Illness - Right Calf Strain"
-],
-[
-"2026-12-23T18:05Z",
-"4702745",
-"available",
-"out",
-"nba",
-"Injury/Illness - Wisdom Teeth Extraction"
-],
 [
 "2026-12-23T18:05Z",
 "5239561",
@@ -3623,12 +3591,16 @@ null,
 },
 "4278129": {
 "all": {
-"nba": "questionable"
+"espn": "out",
+"nba": "questionable",
+"score": "questionable"
 },
 "club": "WSH",
 "grp": "illness",
 "said": {
-"nba": "Injury/Illness - Illness"
+"espn": "Illness",
+"nba": "Injury/Illness - Illness",
+"score": "Illness"
 },
 "src": "nba",
 "st": "questionable",
@@ -5093,9 +5065,9 @@ null,
 "5174563": {
 "all": {
 "dk": "questionable",
-"espn": "questionable",
+"espn": "out",
 "nba": "out",
-"score": "questionable"
+"score": "out"
 },
 "club": "WSH",
 "grp": "soft",
@@ -5331,9 +5303,9 @@ null,
 "6583": {
 "all": {
 "dk": "questionable",
-"espn": "questionable",
+"espn": "out",
 "nba": "out",
-"score": "questionable"
+"score": "out"
 },
 "club": "WSH",
 "grp": "back",
@@ -5369,14 +5341,14 @@ null,
 },
 "n": {
 "dk": 66,
-"espn": 110,
+"espn": 111,
 "nba": 79,
-"score": 102,
+"score": 103,
 "start": 80
 },
 "rec": {},
-"report": "2026-12-26_12_00PM",
-"sig": "4c2452cdef8cac8324d09f630e6dcce7a57867b3",
+"report": "2026-12-26_12_15PM",
+"sig": "147c78b1bb9c9474278671a21985a8e60924dd35",
 "start": {
 "2595516": "Expected",
 "3064290": "Expected",
@@ -5443,21 +5415,21 @@ null,
 "5060701": "Expected",
 "5061589": "Expected",
 "5101761": "Expected",
+"5104155": "Expected",
 "5105565": "Expected",
 "5107173": "Expected",
 "5107199": "Expected",
 "5112087": "Expected",
 "5142718": "Expected",
 "5144091": "Expected",
+"5144126": "Expected",
 "5149077": "Expected",
 "5149115": "Expected",
 "5160992": "Expected",
-"5174563": "Expected",
 "5203685": "Expected",
 "5211175": "Expected",
 "5254165": "Expected",
-"6478": "Expected",
-"6583": "Expected"
+"6478": "Expected"
 },
 "untied": [
 "Darryn Peterson|IND",
