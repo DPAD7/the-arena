@@ -915,6 +915,9 @@
      The tracker's own sheet and ticket; a range line over it that opens the
      ranges from the bottom, the range's totals, then the days (Dec 25, 2026) */
   .lghist .lgrow { touch-action: manipulation; }
+  /* closing a sheet hands the focus back to the row that opened it, and the
+     phone drew its blue outline on it (Dec 26, 2026) */
+  @media (hover: none) { .lgpage .lgrow, .lgpage .lgrow:focus, .lgpage .lgrow:focus-visible { outline: none !important; -webkit-tap-highlight-color: transparent; } }
   .lghist .lgchev { margin-right: 4px; }
   /* tall enough for the ranges to open over it, however few tickets it lists */
   dialog.sheet.bhsheet { min-height: min(470px, calc(100vh - var(--topstack) - var(--barstack))); }
