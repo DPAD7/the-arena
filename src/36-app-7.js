@@ -3691,6 +3691,16 @@
       });
     }
     function money(n) { return "$" + (+n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    /* when a leg's game starts */
+    function legKick(lg, map, byEv) {
+      var nv = nbLeg(lg), iso = "";
+      if (nv) iso = (nbBase(String(nv.g), nv) || {}).kick;
+      else {
+        var v = legV(lg, map, byEv), row = v && (v.fight ? trkFightRow(v.g) : trkRow(v.g));
+        iso = row ? row.g[2] : "";
+      }
+      return Date.parse(iso || lg.kick || lg.start || "") || 0;
+    }
     /* One ticket's card, for MY BETS and for the Bet History alike.
        opt.shut: folded to its header. opt.past: a settled ticket in the
        history -- its legs' answers are the ones it was settled with, so the
@@ -3747,8 +3757,11 @@
       if (opt.past) end = bet.status === "won" ? "w" : bet.status === "lost" ? "l" : "";
       if (other) hue = "#8e8e93";
       else if (end) hue = end === "w" ? "#17c257" : "#e2564d";
-      /* a leg that hit sinks to the bottom, in the order it was placed */
-      rows.sort(function (a, b) { return ((a.o.state === "hit") - (b.o.state === "hit")) || a.i - b.i; });
+      /* the legs run in the order their games start (his words, Dec 26,
+         2026: "Sort by date time"); a leg that hit sinks to the bottom, and
+         legs of one game, or with no time known, keep the slip's order */
+      if (!lazy) rows.forEach(function (x) { x.t = legKick(x.lg, map, byEv); });
+      rows.sort(function (a, b) { return ((a.o.state === "hit") - (b.o.state === "hit")) || ((a.t || Infinity) === (b.t || Infinity) ? 0 : (a.t || Infinity) - (b.t || Infinity)) || a.i - b.i; });
       var odds = odds1(bet.odds || ""), fid = String(bet.id || "n" + bi), shut = !!opt.shut;
       return '<section class="btkcard' + (shut ? " btkcard--fold" : "") + '" style="--c:' + hue + '"><div class="btkhd"><b>' + legs.length + " LEG</b>" +
         (other ? '<small class="btkwas">' + h(other) + "</small>" : "") +
