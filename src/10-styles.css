@@ -2431,24 +2431,23 @@
   .gcard :is(.price, .pnum).placed:not(dialog *):not([data-tg])::after { display: none !important; }
   .gcard { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round' transform='scale(-1 1)'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
   .gcard .gline > .gh2h:last-child, .gcard .ptdside--r { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
-  /* the tags hang behind the box and the front of the ring in front of
-     it, so the bar stays whole and only the ring crosses it: the tags are
-     ::before, under the box (its holder is made the layer they sit in),
-     and the ring's front half is ::after, over it */
+  /* the whole tag hangs in front of the box's line (Dec 26, 2026: "the tags
+     need to be over the box and not behind the blur"): the tags are ::before,
+     over the box, and the front of the ring is ::after, over the tags. Each
+     is a layer of its own (translateZ), because an iPhone paints a layered
+     picture over anything beside it that is not one */
   .gcard :is(.gh2h, .gml, .ptdbtn):has(> :is(.price, .pnum).placed[data-tg]) { isolation: isolate; }
   /* the outside tag reaches over the edge of the man's picture, never under it */
-  /* and the whole middle column stands over the pictures, tag or no tag: the
-     phone does not always work the :has() lines out again when a tag comes
-     in late, and the tag then hung behind the picture's shade (Dec 26, 2026) */
+  /* and the whole middle column stands over the pictures */
   .gcard--v3 > .ghead > .gmid { z-index: 1; }
   .gcard .gline > .gh2h:has(.placed[data-tg], .nbn[data-tg]), .gcard .ptdside:has(.placed[data-tg]), .gcard .ptdrow:has(.placed[data-tg]), .gcard .gstack > :has(.ptdside .placed[data-tg]) { position: relative; z-index: 6; }
   .gcard--nba.gcard--nbalive .gh2h:has(> button.placed:not(.won):not(.lost):not(.paid)) .nbn { box-shadow: inset 0 0 0 2px #fff; }
   .gcard :is(.price, .pnum).placed:not(dialog *), .gcard--nba.gcard--nbalive .gh2h:has(button.placed) .nbn { position: relative; }
   .gcard :is(.price, .pnum).placed:not(dialog *)[data-tg]::before, .gcard--nba.gcard--nbalive .gh2h:has(button.placed) .nbn[data-tg]::before, .gcard :is(.price, .pnum).placed:not(dialog *)[data-tg]::after, .gcard--nba.gcard--nbalive .gh2h:has(button.placed) .nbn[data-tg]::after {
-    content: "" !important; display: block !important; position: absolute; z-index: -1; pointer-events: none;
+    content: "" !important; display: block !important; position: absolute; z-index: 3; pointer-events: none;
     width: calc(42.667px * var(--ts, 1)); height: calc(42.667px * var(--ts, 1));
     top: calc(var(--ty, 75%) - 21.333px * var(--ts, 1)) !important; bottom: auto !important; left: auto !important; right: calc(100% + 1px - 16px * var(--ts, 1)) !important;
-    margin: 0; padding: 0; border: 0 !important; border-radius: 0 !important; transform: none; opacity: 1; filter: none; box-shadow: none;
+    margin: 0; padding: 0; border: 0 !important; border-radius: 0 !important; transform: translateZ(0); opacity: 1; filter: none; box-shadow: none;
     background: var(--tgi) center / 100% 100% no-repeat; }
   .gcard :is(.price, .pnum).placed:not(dialog *)[data-tg]::after, .gcard--nba.gcard--nbalive .gh2h:has(button.placed) .nbn[data-tg]::after { z-index: 4; background-image: var(--tgr) !important; }
   /* the right-hand price is the mirror of the left-hand one (the numerals
@@ -2466,9 +2465,9 @@
   dialog .mktrow .price.placed { position: relative; overflow: visible; }
   dialog .mktrow .price.placed:not([data-tg])::after { display: none !important; }
   dialog .mktrow .price.placed.placed.placed[data-tg]::before, dialog .mktrow .price.placed.placed.placed[data-tg]::after {
-    content: "" !important; display: block !important; position: absolute; z-index: -1; pointer-events: none; width: 42.667px; height: 42.667px;
+    content: "" !important; display: block !important; position: absolute; z-index: 3; pointer-events: none; width: 42.667px; height: 42.667px;
     top: calc(75% - 21.333px) !important; bottom: auto !important; right: auto !important; left: calc(100% - 15px) !important;
-    margin: 0; padding: 0; border: 0 !important; border-radius: 0 !important; transform: none; opacity: 1; filter: none; box-shadow: none;
+    margin: 0; padding: 0; border: 0 !important; border-radius: 0 !important; transform: translateZ(0); opacity: 1; filter: none; box-shadow: none;
     background: var(--tgi) center / 100% 100% no-repeat; }
   dialog .mktrow .price.placed.placed.placed[data-tg]::after { z-index: 4; background-image: var(--tgr) !important; }
   dialog .mktrow > .price.placed.placed.placed[data-tg]:last-child::before, dialog .mktrow > .price.placed.placed.placed[data-tg]:last-child::after,
@@ -5327,7 +5326,10 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .mkt .mktrow .price, .mkt .mktrow .ghost { font-size: 20px !important; }
 .gcard--nba .nbacar { position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 .gcard--nba .nbacar.drag { cursor: grabbing; }
-.gcard--nba .nbasl { position: absolute; inset: 0; transition: transform .3s cubic-bezier(.2,.8,.2,1); will-change: transform; }
+.gcard--nba .nbasl { position: absolute; inset: 0; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+/* a layer of its own only while a finger drags it: held as one at rest, the
+   picture was painted over the price tags on the iPhone (Dec 26, 2026) */
+.gcard--nba .nbacar.drag .nbasl { will-change: transform; }
 .gcard--nba .nbacar.drag .nbasl, .gcard--nba .nbasl.far { transition: none; }
 .gcard--nba .nbasl img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0%; pointer-events: none; -webkit-user-drag: none; }
 .gcard--nba .h2hnm .gschool { display: block; margin-top: 3px; }
