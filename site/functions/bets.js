@@ -61,10 +61,10 @@ export async function onRequest({ request, env }) {
       if (body.unsent) list = list.filter(b => b.id !== body.unsent);
       if (body.sent && typeof body.sent === "object" && Array.isArray(body.sent.legs)) {
         list.push(body.sent);
-        list = list.slice(-60);
+        list = list.slice(-3000);   /* bet history keeps them all (Dec 26, 2026) */
       }
       const txt = JSON.stringify(list);
-      if (txt.length > 200000) return ok({ error: "big" }, 400);
+      if (txt.length > 8000000) return ok({ error: "big" }, 400);
       await store(env).put("dkbets:sent", txt);
       return ok({ sent: list.length });
     }

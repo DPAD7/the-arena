@@ -2882,7 +2882,9 @@
     page.id = "lgpage"; page.className = "lgpage"; page.hidden = true;
     page.setAttribute("role", "region"); page.setAttribute("aria-label", "Leagues");
     page.innerHTML = '<div class="lgwrap"><div class="lghead"><h2>Leagues</h2><span class="lgsay" id="lgsay"></span></div>' +
-      '<div class="favstrip" id="lgfavs"></div><div class="lglist" id="lglist"></div><div class="lglist lgbooks" id="lgbooks"></div></div>';
+      '<div class="favstrip" id="lgfavs"></div><div class="lglist" id="lglist"></div><div class="lglist lgbooks" id="lgbooks"></div>' +
+      '<div class="lglist lghist" id="lghist"><div class="lgrow" role="button" tabindex="0"><span class="lgname">Bet History</span>' +
+      '<span class="lgchev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 6.5L15 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div></div>';
     document.body.appendChild(page);
     /* a finger on the page is the page's: the board's day swipe never sees it */
     ["touchstart", "touchmove", "touchend"].forEach(function (k) {
@@ -3239,6 +3241,10 @@
       if (e.target.closest(".lgtg") && window._bkSet) { window._bkSet(k, !window._bkOn(k), e); return; }
       if (e.target.closest(".lgrf") && window._bkRefresh) { window._bkRefresh(k); bkDraw(); }
     });
+    /* Bet History, a card of its own under Sportsbooks: every settled
+       ticket, by a range of days (Dec 25, 2026; the sheet is the tracker's,
+       36-app-7.js: window._betHistory) */
+    page.querySelector("#lghist").addEventListener("click", function () { if (window._betHistory) window._betHistory(); });
     window._lgBooks = function () { if (!page.hidden) bkDraw(); };
     window._lgSync = function () {
       var on = sport === "leagues";

@@ -3006,6 +3006,7 @@
     var XO = '<svg width="24" height="22" viewBox="0 0 24 22" aria-hidden="true" fill="none" stroke="#e3b341" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
       '<circle cx="6" cy="6" r="3.2"/><circle cx="18" cy="16" r="3.2"/><path d="M3 13l6 6M9 13l-6 6"/><path d="M13 9l6-6M14.5 3H19v4.5"/></svg>';
     var CHK = '<svg class="btkchk" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#17c257"/><path d="M5.5 10.4l3 3 6-6.4" fill="none" stroke="#04210f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var XMK = '<svg class="btkchk" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ff453a"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" fill="none" stroke="#2a0503" stroke-width="2.4" stroke-linecap="round"/></svg>';
     var h = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
     var hm = function (iso) {
       var t = Date.parse(iso);
@@ -3053,7 +3054,7 @@
       var gid = String(lg.g || ""), lab = String(lg.label || ""), m;
       if (lg.lgx === "nba" && gid) return { g: gid, k: "ml", s: +lg.side || 0, lg: lg };
       var G = gid && nbG(gid);
-      if (!G || !G.away || !G.home) return null;
+      if (!G || !G.away || !G.home) return gid ? nbPast(lg, gid) : null;
       if ((m = /^([A-Z]{2,4}) ML$/.exec(lab))) {
         var s = m[1] === G.away.ab ? 0 : m[1] === G.home.ab ? 1 : -1;
         return s < 0 ? null : { g: gid, k: "ml", s: s };
@@ -3065,6 +3066,36 @@
       var men = ((G.players || {}).away || []).concat((G.players || {}).home || []);
       var fit = men.filter(function (p) { return lg.pid ? String(p.id) === String(lg.pid) : nbLast(p).toLowerCase() === who.toLowerCase(); });
       return fit.length === 1 ? { g: gid, k: k, n: n, p: fit[0] } : null;
+    }
+    /* a past night's leg: the cards have let its game go, and the leg drew
+       as its label alone ("SAC ML", Dec 23, 2026, two days on). Its own game
+       id is still ESPN's, so the summary gives the clubs, the score, the
+       quarters and each man's line. The club is the one written with the
+       label's letters; the man is the leg's own id, else the one man in that
+       box score with the surname -- two who fit is no one. Not a football
+       game or a bout (those are on the page's own schedules), and nothing
+       once ESPN has twice had no such game. */
+    var foldN = function (x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(jr|sr|ii|iii|iv)\b\.?/ig, "").replace(/[^a-z ]/ig, "").replace(/\s+/g, " ").trim().toLowerCase(); };
+    var lastN = function (x) { return foldN(x).split(" ").pop(); };
+    function nbPast(lg, gid) {
+      if (trkRow(gid) || trkFightRow(gid)) return null;
+      var t = TB[gid] || {}, lab = String(lg.label || ""), m, k = "", n = 0, who = "";
+      if (!t.state && t.fail >= 2) return null;
+      if ((m = /^([A-Z]{2,4}) (?:\u2016 )?ML$/.exec(lab))) return t.state && t.ab.indexOf(m[1]) < 0 ? null : { g: gid, k: "ml", ab: m[1], past: 1 };
+      if ((m = /^(.+?) (\d+)\+ (3PM|PTS|REB|AST|PRA|PR|PA)$/i.exec(lab))) { who = m[1]; n = +m[2]; k = STATK[m[3].toUpperCase()]; }
+      else if ((m = /^(.+?) (DOUBLE|TRIPLE)-DOUBLE$/i.exec(lab))) { who = m[1]; k = /^t/i.test(m[2]) ? "td" : "dd"; n = k === "td" ? 3 : 2; }
+      if (!k) return null;
+      var id = lg.pid ? String(lg.pid) : "";
+      if (t.state) {
+        var box = t.box || {};
+        if (!id || !box[id]) {
+          var fits = Object.keys(box).filter(function (x) { var nm = foldN(box[x].n); return nm === foldN(who) || nm.split(" ").slice(1).join(" ") === foldN(who) || lastN(box[x].n) === foldN(who); });
+          if (fits.length !== 1) return id ? { g: gid, k: k, n: n, p: { id: id, name: who, last: who }, past: 1 } : null;
+          id = fits[0];
+        }
+        return { g: gid, k: k, n: n, p: { id: id, name: box[id].n || who, last: who }, past: 1 };
+      }
+      return { g: gid, k: k, n: n, p: { id: id, name: who, last: who }, past: 1 };
     }
     /* one NBA game as ESPN's summary has it: the score, the clock, each
        man's line, and every three tried, by quarter */
@@ -3103,7 +3134,7 @@
     }
     function nbRead(gid, v) {
       var t = TB[gid] || (TB[gid] = { at: 0 });
-      if (t.busy || t.done || Date.now() - t.at < 20000) return;
+      if (t.busy || t.done || t.fail >= 2 || Date.now() - t.at < 20000) return;
       var now = nbBase(gid, v);
       /* not near the tip yet: nothing to read */
       if (now.state === "pre" && now.kick && Date.parse(now.kick) > Date.now() + 5 * 60000) return;
@@ -3112,7 +3143,7 @@
         .then(function (x) { return x.ok ? x.json() : null; })
         .then(function (j) {
           t.busy = false;
-          if (!j) return;
+          if (!j) { t.fail = (t.fail || 0) + 1; draw(); return; }
           var comp = (((j.header || {}).competitions) || [])[0] || {}, st = (comp.status || {}).type || {};
           var sc = ["", ""], ab = ["", ""], logo = ["", ""], name = ["", ""];
           (comp.competitors || []).forEach(function (c) {
@@ -3127,7 +3158,7 @@
               var s = a.stats || [], g = function (n) { var i = L.indexOf(n); return i < 0 ? 0 : s[i]; };
               if (!s.length) return;
               var tp = String(g("3PT")).split("-");
-              box[String((a.athlete || {}).id)] = { pts: +g("PTS") || 0, reb: +g("REB") || 0, ast: +g("AST") || 0, tpm: parseInt(tp[0], 10) || 0, tpa: parseInt(tp[1], 10) };
+              box[String((a.athlete || {}).id)] = { n: String((a.athlete || {}).displayName || ""), pts: +g("PTS") || 0, reb: +g("REB") || 0, ast: +g("AST") || 0, tpm: parseInt(tp[0], 10) || 0, tpa: parseInt(tp[1], 10) };
             });
           });
           /* each man's quarter off the plays: threes made and tried, points
@@ -3162,10 +3193,12 @@
           t.kick = comp.date || ""; t.sc = sc; t.ab = ab; t.logo = logo; t.name = name; t.box = box; t.q = q;
           if (t.state === "post") t.done = true;
           draw();
-        }).catch(function () { t.busy = false; });
+        }).catch(function () { t.busy = false; t.fail = (t.fail || 0) + 1; draw(); });
     }
     /* the pieces of a row */
     function img(src, next) {
+      /* no picture is no image at all, never one with nothing to load */
+      if (!src && !next) return "";
       return '<img alt="" src="' + h(src || "") + '"' + (next ? ' data-next="' + h(next) + '"' : "") +
         ' onerror="if(this.dataset.next){this.src=this.dataset.next;this.dataset.next=\'\';}else{this.style.visibility=\'hidden\';}">';
     }
@@ -3345,9 +3378,13 @@
     function nbRow(lg, v) {
       var T = nbNow(v.g, v), pre = T.state === "pre", fin = T.state === "post";
       var o = { state: pre ? "pre" : "live", big: "", cnt: "", sub: "", img: "", mid: "", logo: false };
-      o.game = line(T.ab, T.sc, pre, pre ? hm(T.kick) : fin ? "Final" : String(T.detail || "").replace(" - ", " "));
+      o.game = !T.ab[0] && !T.ab[1] ? "" : line(T.ab, T.sc, pre, pre ? hm(T.kick) : fin ? "Final" : String(T.detail || "").replace(" - ", " "));
       if (v.k === "ml") {
-        var me = v.s, d = (+T.sc[me] || 0) - (+T.sc[1 - me] || 0);
+        /* a past night's leg names its club by its letters: its side is
+           ESPN's, once the game is read */
+        var me = v.ab ? T.ab.indexOf(v.ab) : v.s;
+        if (me < 0) { o.big = "ML"; o.nm = ["", v.ab]; o.wait = true; o.bar = share(0, 0); o.mid = qline(0, "", false, 720, 300, null, { pre: true }); return o; }
+        var d = (+T.sc[me] || 0) - (+T.sc[1 - me] || 0);
         o.big = "ML"; o.nm = club(T.name[me] || T.ab[me]); o.img = img(T.logo[me]); o.logo = true;
         if (!pre) {
           /* the lead on the bar, the score at its end with his club first,
@@ -3361,7 +3398,8 @@
         return o;
       }
       var p = v.p, b = T.box[String(p.id)] || {};
-      o.img = img(NBHS + p.id + ".png"); o.nm = whoNm(p.name || p.last || "", p.last);
+      o.img = p.id ? img(NBHS + p.id + ".png") : ""; o.nm = whoNm(p.name || p.last || "", p.last);
+      if (v.past && !T.ab[0]) o.wait = true;
       if (v.k === "dd" || v.k === "td") {
         o.big = v.k === "dd" ? "DD" : "TD";
         var vals = [+b.pts || 0, +b.reb || 0, +b.ast || 0], got = vals.filter(function (x) { return x >= 10; }).length;
@@ -3394,10 +3432,61 @@
     }
     /* football, a fight, a prop: what the wallet's own tracker knows of the
        leg (legMap, TRKD, the box score), in the same row */
+    /* A leg whose price has left the board is still its game's (Dec 25,
+       2026: a past day's legs drew as their labels alone). The leg carries
+       its game, and the label the board wrote says the rest: "BYU ML" is the
+       club written with those letters; "Mariota 2+ PTD" and "Shough H2H"
+       are the game's own passer by his id or his surname, and a passer the
+       schedule does not name is found in the game's box score; a bout's leg
+       is the man whose surname opens it. A name that fits both sides, or
+       neither, is no one. */
+    function pastV(lg) {
+      var gid = String(lg.g || ""), lab = String(lg.label || ""), m, s;
+      if (!gid) return null;
+      var fr = trkFightRow(gid);
+      if (fr) {
+        var two = lab.split(" \u2016 ");
+        if (two.length !== 2) return null;
+        var w = foldN(two[0]), fa = lastN(fr.g[3]), fb = lastN(fr.g[5]), wl = w.split(" ").pop();
+        s = wl === fa && wl !== fb ? 0 : wl === fb && wl !== fa ? 1 : -1;
+        return { g: gid, k: "fm", s: s, fight: 1, past: 1 };
+      }
+      var row = trkRow(gid);
+      if (!row) return null;
+      var g = row.g;
+      if ((m = /^(\S+) ML$/.exec(lab))) { s = m[1] === g[3] ? 0 : m[1] === g[4] ? 1 : -1; return s < 0 ? null : { g: gid, k: "ml", s: s, past: 1 }; }
+      if ((m = /^(.+?) (\d+)\+ PTD$/.exec(lab)) || (m = /^(\S+) H2H$/.exec(lab))) {
+        var h2h = !m[2], who = foldN(m[1]);
+        var is = function (i) { return lg.pid ? String(g[6 + 2 * i]) === String(lg.pid) : !!g[5 + 2 * i] && (lastN(g[5 + 2 * i]) === who || foldN(famName(g[5 + 2 * i])) === who); };
+        s = is(0) && !is(1) ? 0 : is(1) && !is(0) ? 1 : -1;
+        if (s >= 0) return { g: gid, k: h2h ? "h2h" : "ptd", s: s, n: +m[2] || 0, past: 1 };
+        return h2h ? null : { g: gid, k: "ptd", n: +m[2], who: m[1], past: 1 };
+      }
+      return null;
+    }
+    /* the passer a past leg names, in its game's own box score */
+    function pastQb(r, who, pid) {
+      var man = r && pid ? r.byId[String(pid)] : null;
+      if (!man && r && r.men) {
+        var fits = Object.keys(r.men).filter(function (n) { return r.men[n].st.passing && (lastN(n) === foldN(who) || foldN(n).split(" ").slice(1).join(" ") === foldN(who)); });
+        if (fits.length === 1) man = r.men[fits[0]];
+      }
+      return man ? [man.nm, man.id] : [who, pid ? String(pid) : ""];
+    }
+    function legV(lg, map, byEv) {
+      var v = map[lg.sel] || (lg.lgx && lg.g ? { g: String(lg.g), k: "ml", s: lg.side } : null) || trkFightOf(lg, byEv) || pastV(lg);
+      if (!v) { var pg = trkGameOf(lg); if (pg) v = { g: pg, k: /half ?time ?\/ ?full ?time/i.test(String(lg.market || "") + " " + String(lg.label || "")) ? "htft" : "prop" }; }
+      return v;
+    }
+    /* a game long over says its date where one to come says its hour */
+    function whenOf(iso) {
+      var t = Date.parse(iso);
+      if (isNaN(t) || Date.now() - t < 86400000) return hm(iso);
+      return new Date(t).toLocaleDateString("en-US", { month: "numeric", day: "numeric", timeZone: "America/New_York" });
+    }
     function anyRow(lg, map, byEv) {
       var o = { state: "pre", big: "", cnt: "", nm: ["", String(lg.label || lg.pick || "")], img: lg.img ? img(lg.img) : "", mid: "", game: "", logo: false };
-      var v = map[lg.sel] || (lg.lgx && lg.g ? { g: String(lg.g), k: "ml", s: lg.side } : null) || trkFightOf(lg, byEv);
-      if (!v) { var pg = trkGameOf(lg); if (pg) v = { g: pg, k: /half ?time ?\/ ?full ?time/i.test(String(lg.market || "") + " " + String(lg.label || "")) ? "htft" : "prop" }; }
+      var v = legV(lg, map, byEv);
       var row = v && (v.fight ? trkFightRow(v.g) : trkRow(v.g));
       if (!v || !row) return o;
       var g = row.g, pic = function (who) { var x = gamePic(v.g, who); return x ? x.src : ""; };
@@ -3405,11 +3494,11 @@
         var r0 = TRKD["f" + v.g] || null, two = [g[3], g[5]], words = String(lg.label || "").split(" \u2016 ");
         var pre0 = !r0 || r0.state === "pre", me0 = v.s === 0 || v.s === 1 ? two[v.s] : "";
         o.state = pre0 ? "pre" : "live";
-        o.big = h(words[1] || "ML"); o.nm = me0 ? whoNm(me0) : ["", String(lg.evn || "")];
+        o.big = h(words[1] || "ML"); o.nm = me0 ? whoNm(me0) : ["", String((v.past && words.length > 1 && words[0]) || lg.evn || "")];
         var fid = String(v.s === 0 ? g[4] : v.s === 1 ? g[6] : "");
         o.img = img(pic(me0) || (/^box:/.test(fid) ? "faces/box/" + fid.slice(4) + ".jpg" : "") || lg.img || "");
         o.game = h(lastName(two[0]) || two[0]) + " v " + h(lastName(two[1]) || two[1]) + " \u00b7 " +
-          h(pre0 ? hm(g[2]) : r0.state === "post" ? "Final" : !r0.period ? "Up next" : "R" + r0.period + " " + (r0.clock || ""));
+          h(pre0 ? whenOf(g[2]) : r0.state === "post" ? "Final" : !r0.period ? "Up next" : "R" + r0.period + " " + (r0.clock || ""));
         /* the rounds it is scheduled for, filled to the round and its
            clock; the board holds no count by round, so none is written */
         var rds = parseInt(((typeof FPROPS === "object" && FPROPS[v.g]) || {}).rounds, 10) || 3, rl = /^zb-/.test(String(v.g)) ? 180 : 300;
@@ -3426,9 +3515,9 @@
       var blank = function () { return qline(0, "", false, 900, 600, null, { pre: true }); };
       var plain = function () { return pre ? blank() : qline(fper, fclk, fin, 900, 600, null); };
       o.state = pre ? "pre" : "live";
-      o.game = line([g[3], g[4]], sc, pre, pre ? hm(g[2]) : fin ? "Final" : /half/i.test(r.detail || "") ? "Half" : String(r.detail || "").replace(" - ", " "));
+      o.game = line([g[3], g[4]], sc, pre, pre ? whenOf(g[2]) : fin ? "Final" : /half/i.test(r.detail || "") ? "Half" : String(r.detail || "").replace(" - ", " "));
       if (v.k === "ml") {
-        o.big = "ML"; o.nm = ["", String(g[3 + v.s] || "")]; o.img = img(pic(g[3 + v.s])); o.logo = true;
+        o.big = "ML"; o.nm = fbClub(g[3 + v.s], row.lg); o.img = img(pic(g[3 + v.s])); o.logo = true;
         if (!pre) {
           o.bar = share(sc[v.s], sc[1 - v.s]); o.cnt = (+sc[v.s] || 0) + "-" + (+sc[1 - v.s] || 0);
           var fl = r.ls && r.ls.away ? r.ls.away.map(function (x, i) { return [x, (r.ls.home || [])[i] || 0]; }) : [];
@@ -3444,9 +3533,10 @@
         /* ESPN's summary gives no yards by quarter: the line and the clock, no numbers */
         o.mid = plain();
       } else if (v.k === "ptd" || v.k === "atd") {
-        var qb = v.s === 0 ? [g[5], g[6]] : [g[7], g[8]], q = (r && r.qb[String(qb[1])]) || { ptd: 0, rtd: 0 };
+        var qb = v.who ? pastQb(r, v.who, lg.pid) : v.s === 0 ? [g[5], g[6]] : [g[7], g[8]], q = (r && r.qb[String(qb[1])]) || { ptd: 0, rtd: 0 };
         var n = v.n || 1, have = v.k === "ptd" ? q.ptd : q.rtd;
-        o.big = n + "+ " + (v.k === "ptd" ? "PTD" : "RTD"); o.nm = whoNm(qb[0]); o.img = img(pic(qb[0]));
+        o.big = n + "+ " + (v.k === "ptd" ? "PTD" : "RTD"); o.nm = whoNm(qb[0]);
+        o.img = v.who ? (qb[1] ? img("face/" + row.lg + "/" + qb[1] + ".png", "https://a.espncdn.com/i/headshots/" + row.lg + "/players/full/" + qb[1] + ".png") : "") : img(pic(qb[0]));
         if (!pre) {
           o.cnt = String(have); o.bar = bar(have, n);
           o.mid = countLine(((r.tdq || {})[String(qb[1])] || {})[v.k === "ptd" ? "ptd" : "rtd"], +have || 0, fper, fclk, fin, 900, 600);
@@ -3486,6 +3576,37 @@
       var cut = full.indexOf(" ");
       return cut < 0 ? ["", full] : [full.slice(0, cut), full.slice(cut + 1)];
     }
+    /* a football club in full, its place over its nickname, the way the
+       NBA's legs read ("CHICAGO" / "BEARS", Dec 26, 2026). The NFL's from the
+       recorded club names (data/clubs.json); a school's place is ESPN's
+       (cfb_schools.json) and its nickname what is left of its full recorded
+       name (cfb_names.json), read once when a sheet first needs it. */
+    var NFLCLUB = {"ARI":["Arizona","Cardinals"],"ATL":["Atlanta","Falcons"],"BAL":["Baltimore","Ravens"],"BUF":["Buffalo","Bills"],"CAR":["Carolina","Panthers"],"CHI":["Chicago","Bears"],"CIN":["Cincinnati","Bengals"],"CLE":["Cleveland","Browns"],"DAL":["Dallas","Cowboys"],"DEN":["Denver","Broncos"],"DET":["Detroit","Lions"],"GB":["Green Bay","Packers"],"HOU":["Houston","Texans"],"IND":["Indianapolis","Colts"],"JAX":["Jacksonville","Jaguars"],"KC":["Kansas City","Chiefs"],"LAC":["Los Angeles","Chargers"],"LAR":["Los Angeles","Rams"],"LV":["Las Vegas","Raiders"],"MIA":["Miami","Dolphins"],"MIN":["Minnesota","Vikings"],"NE":["New England","Patriots"],"NO":["New Orleans","Saints"],"NYG":["New York","Giants"],"NYJ":["New York","Jets"],"PHI":["Philadelphia","Eagles"],"PIT":["Pittsburgh","Steelers"],"SEA":["Seattle","Seahawks"],"SF":["San Francisco","49ers"],"TB":["Tampa Bay","Buccaneers"],"TEN":["Tennessee","Titans"],"WSH":["Washington","Commanders"]};
+    var CFBNICK = null;
+    function fbClub(ab, lg) {
+      ab = String(ab || "");
+      if (lg !== "college-football") return NFLCLUB[ab] || ["", ab];
+      var sch = (typeof CFBNAME === "object" && CFBNAME && CFBNAME[ab]) || "";
+      if (!CFBNICK) {
+        CFBNICK = {};
+        fetch("cfb_names.json").then(function (r) { return r.json(); }).then(function (j) {
+          Object.keys(j || {}).forEach(function (nm) {
+            var a = j[nm], sc = (typeof CFBNAME === "object" && CFBNAME && CFBNAME[a]) || "";
+            if (sc && nm.length > sc.length + 1 && nm.slice(0, sc.length + 1) === sc + " ") CFBNICK[a] = nm.slice(sc.length + 1);
+          });
+          draw();
+        }).catch(function () {});
+      }
+      return !sch ? ["", ab] : CFBNICK[ab] ? [sch, CFBNICK[ab]] : ["", sch];
+    }
+    /* a ticket's prices: four figures in thousands, always with the decimal
+       ("+1.0k", Dec 26, 2026) */
+    function odds1(o) {
+      var t = String(o == null ? "" : o).trim().replace(/\u2212/g, "-");
+      if (!/^[+\-]?\d{4,}$/.test(t)) return shortOdds(o);
+      var n = parseInt(t, 10);
+      return (n < 0 ? "\u2212" : "+") + (Math.round(Math.abs(n) / 100) / 10).toFixed(1) + "k";
+    }
     function club(full) {
       full = String(full || "").trim();
       var m = /^(.+?) ((?:Trail )?\S+)$/.exec(full);
@@ -3501,12 +3622,21 @@
     function rowHtml(lg, o) {
       var big = String(o.big || ""), cut = big.indexOf(" "), a = cut < 0 ? big : big.slice(0, cut), b = cut < 0 ? "" : big.slice(cut + 1);
       if (b.charAt(0) === "/") { a = ""; b = big; }
-      var od = shortOdds(lg.odds || ""), nm = o.nm || ["", ""];
+      var od = odds1(lg.odds || ""), nm = o.nm || ["", ""];
       /* at the bar's end: the count, and under it the chance the leg still
          lands -- on an open leg only, never one that has hit or lost */
       var cnt = o.cnt && /\D/.test(o.cnt) ? h(o.cnt) : "", pct = o.pct != null && o.state !== "hit" && o.state !== "lost" ? o.pct + "%" : "";
       var end = cnt || pct ? '<span class="btkend"><span class="btkcnt">' + cnt + "</span>" + (pct ? '<b class="btkpct">' + pct + "</b>" : "") + "</span>" : "";
-      return '<div class="btkleg btk--' + o.state + '"><div class="btkleft"><div class="btkface' + (o.logo ? " btkface--logo" : "") + '">' + (o.img || "<img alt=\"\" style=\"visibility:hidden\">") + (o.state === "hit" ? CHK : "") + "</div>" +
+      /* a settled leg the board has no picture for wears its mark in the
+         face's place, never an empty box; one it holds nothing for at all
+         is one line: the mark, the leg as written, the price */
+      var mark = o.state === "hit" ? CHK : o.state === "lost" ? XMK : "";
+      if (!o.img && !o.wait && !big && !o.mid && !o.game)
+        return '<div class="btkleg btkleg--bare btk--' + o.state + '">' + (mark ? '<span class="btkmk">' + mark + "</span>" : "") +
+          '<b class="btkbl">' + h(nm[1] || nm[0] || lg.label || "") + "</b>" + (od ? '<span class="btkod">' + h(od) + "</span>" : "") + "</div>";
+      var face = o.img ? '<div class="btkface' + (o.logo ? " btkface--logo" : "") + '">' + o.img + (o.state === "hit" ? CHK : "") + "</div>"
+        : mark && !o.wait ? '<div class="btkface btkface--none">' + mark + "</div>" : '<div class="btkface"><img alt="" style="visibility:hidden"></div>';
+      return '<div class="btkleg btk--' + o.state + '"><div class="btkleft">' + face +
         (a ? '<b class="btkbig' + (a.replace(/&[a-z]+;/g, "x").length > 4 ? " btkbig--long" : "") + '">' + a + "</b>" : "") + (b ? '<small class="btkstat">' + b + "</small>" : "") +
         (od ? '<span class="btkod">' + h(od) + "</span>" : "") + "</div>" +
         '<div class="btkbody"><div class="btkband"><div class="btknm">' + (nm[0] ? "<span>" + h(nm[0]) + "</span>" : "") + (nm[1] ? "<b>" + h(nm[1]) + "</b>" : "") + "</div>" +
@@ -3514,106 +3644,299 @@
         o.mid + (o.game ? '<div class="btkgame"><span class="btkdot"></span>' + o.game + "</div>" : "") + "</div></div>";
     }
     /* a name wider than its seat shrinks to fit: never a third line, never cut */
-    function fit() {
-      dlg.querySelectorAll(".btknm > *").forEach(function (el) {
+    function fit(root) {
+      if (!root) return;
+      root.querySelectorAll(".btknm > *").forEach(function (el) {
         el.style.fontSize = "";
         if (el.scrollWidth > el.clientWidth + 1) el.style.fontSize = Math.max(9, Math.floor(parseFloat(getComputedStyle(el).fontSize) * el.clientWidth / el.scrollWidth)) + "px";
       });
     }
     function money(n) { return "$" + (+n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    /* One ticket's card, for MY BETS and for the Bet History alike.
+       opt.shut: folded to its header. opt.past: a settled ticket in the
+       history -- its legs' answers are the ones it was settled with, so the
+       wallet's tracker is not run for it and it has no worth this minute; a
+       ticket that neither won nor lost (cashed out, a push) keeps a neutral
+       bar and says what it was. Folded there, its legs are not drawn at all
+       until it is opened. */
+    function ticket(bet, bi, map, opt) {
+      opt = opt || {};
+      var legs = bet.legs || [], byEv = {}, hit = 0;
+      /* the card's color is its ticket's, the one its tags wear */
+      var hue = HUES[(((window.BETNUM || {})[bet.id] || bi + 1) - 1) % HUES.length];
+      var lazy = !!(opt.past && opt.shut);
+      if (!lazy) legs.forEach(function (lg) { var v = map[lg.sel]; if (v && v.fight && lg.ev) byEv[lg.ev] = v.g; });
+      /* the wallet's own tracker settles every football and fight leg as
+         it draws (TRKST); it is run for that, and its picture left */
+      if (!opt.past) try { slipTrack(bet); } catch (e) {}
+      var rows = legs.map(function (lg, i) {
+        if (lazy) { var s0 = said(lg); if (s0 === "hit") hit += 1; return { i: i, o: { state: s0 || "pre" }, lg: lg }; }
+        var nv = nbLeg(lg), o = nv ? nbRow(lg, nv) : anyRow(lg, map, byEv);
+        var st = said(lg) || (!opt.past && !nv && TRKST[lg.sel] ? (TRKST[lg.sel] === "won" ? "hit" : "lost") : "");
+        if (st) o.state = st;
+        /* a leg the ticket was settled without (it was dead before the leg's
+           game was played) has no answer: it is not drawn as still running */
+        else if (opt.past && o.state === "live") o.state = "pre";
+        /* and a settled ticket has no chance left to show */
+        if (opt.past) o.pct = null;
+        if (o.state === "hit") hit += 1;
+        return { i: i, o: o, lg: lg };
+      });
+      /* what the ticket is worth this minute: its payout by every open
+         leg's chance; only when every open leg has one */
+      var worth = +bet.topay || 0, known = worth > 0 && !opt.past;
+      rows.forEach(function (x) {
+        if (x.o.state === "hit") return;
+        if (x.o.state === "lost") worth = 0;
+        else if (x.o.pct == null) known = false;
+        else worth *= x.o.pct / 100;
+      });
+      /* the whole ticket's answer: red the moment a leg is lost, green
+         when it is paid or every leg is in, its own color till then */
+      var end = rows.some(function (x) { return x.o.state === "lost"; }) ? "l" : legs.length && hit === legs.length ? "w" : betEnd(bet);
+      var other = opt.past && !/^(won|lost|open)$/.test(String(bet.status || "")) ? String(bet.status || "").replace(/[_-]+/g, " ") : "";
+      if (opt.past) end = bet.status === "won" ? "w" : bet.status === "lost" ? "l" : "";
+      if (other) hue = "#8e8e93";
+      else if (end) hue = end === "w" ? "#17c257" : "#e2564d";
+      /* a leg that hit sinks to the bottom, in the order it was placed */
+      rows.sort(function (a, b) { return ((a.o.state === "hit") - (b.o.state === "hit")) || a.i - b.i; });
+      var odds = odds1(bet.odds || ""), fid = String(bet.id || "n" + bi), shut = !!opt.shut;
+      return '<section class="btkcard' + (shut ? " btkcard--fold" : "") + '" style="--c:' + hue + '"><div class="btkhd"><b>' + legs.length + " LEG</b>" +
+        (other ? '<small class="btkwas">' + h(other) + "</small>" : "") +
+        (odds ? '<b class="btkodds">' + h(odds) + "</b>" : "") + "</div>" +
+        '<div class="btkmoney">' + (+bet.wager || opt.past ? "<div><small>WAGER</small><b>" + (+bet.wager ? money(bet.wager) : "\u2014") + "</b></div><div><small>PAYOUT</small><b>" + (+bet.topay ? money(bet.topay) : "\u2014") + "</b></div>" +
+          (known ? "<div><small>WORTH</small><b>" + money(worth) + "</b></div>" : "") : "") +
+        "<div><small>HIT</small><b>" + hit + " / " + legs.length + "</b></div>" +
+        '<button class="btkfold" type="button" data-fold="' + h(fid) + '" aria-expanded="' + (shut ? "false" : "true") + '" aria-label="' + (shut ? "Show legs" : "Hide legs") + '">' + CHEV + "</button></div>" +
+        '<div class="btklegs">' + (lazy ? "" : rows.map(function (x) { return rowHtml(x.lg, x.o); }).join("")) + "</div></section>";
+    }
     function html() {
       var map = legMap();
       var shown = btkShownBets();
       if (!shown.length) return '<p class="btknone">No bets</p>';
-      return shown.map(function (bet, bi) {
-        var legs = bet.legs || [], byEv = {}, hit = 0;
-        /* the card's color is its ticket's, the one its tags wear */
-        var hue = HUES[(((window.BETNUM || {})[bet.id] || bi + 1) - 1) % HUES.length];
-        legs.forEach(function (lg) { var v = map[lg.sel]; if (v && v.fight && lg.ev) byEv[lg.ev] = v.g; });
-        /* the wallet's own tracker settles every football and fight leg as
-           it draws (TRKST); it is run for that, and its picture left */
-        try { slipTrack(bet); } catch (e) {}
-        var rows = legs.map(function (lg, i) {
-          var nv = nbLeg(lg), o = nv ? nbRow(lg, nv) : anyRow(lg, map, byEv);
-          var st = said(lg) || (!nv && TRKST[lg.sel] ? (TRKST[lg.sel] === "won" ? "hit" : "lost") : "");
-          if (st) o.state = st;
-          if (o.state === "hit") hit += 1;
-          return { i: i, o: o, lg: lg };
-        });
-        /* what the ticket is worth this minute: its payout by every open
-           leg's chance; only when every open leg has one */
-        var worth = +bet.topay || 0, known = worth > 0;
-        rows.forEach(function (x) {
-          if (x.o.state === "hit") return;
-          if (x.o.state === "lost") worth = 0;
-          else if (x.o.pct == null) known = false;
-          else worth *= x.o.pct / 100;
-        });
-        /* the whole ticket's answer: red the moment a leg is lost, green
-           when it is paid or every leg is in, its own color till then */
-        var end = rows.some(function (x) { return x.o.state === "lost"; }) ? "l" : legs.length && hit === legs.length ? "w" : betEnd(bet);
-        if (end) hue = end === "w" ? "#17c257" : "#e2564d";
-        /* a leg that hit sinks to the bottom, in the order it was placed */
-        rows.sort(function (a, b) { return ((a.o.state === "hit") - (b.o.state === "hit")) || a.i - b.i; });
-        var odds = shortOdds(bet.odds || ""), fid = String(bet.id || "n" + bi), shut = !!FOLD[fid];
-        return '<section class="btkcard' + (shut ? " btkcard--fold" : "") + '" style="--c:' + hue + '"><div class="btkhd"><b>' + legs.length + " LEG</b>" +
-          (odds ? '<b class="btkodds">' + h(odds) + "</b>" : "") + "</div>" +
-          '<div class="btkmoney">' + (+bet.wager ? "<div><small>WAGER</small><b>" + money(bet.wager) + "</b></div><div><small>PAYOUT</small><b>" + money(bet.topay || 0) + "</b></div>" +
-            (known ? "<div><small>WORTH</small><b>" + money(worth) + "</b></div>" : "") : "") +
-          "<div><small>HIT</small><b>" + hit + " / " + legs.length + "</b></div>" +
-          '<button class="btkfold" type="button" data-fold="' + h(fid) + '" aria-expanded="' + (shut ? "false" : "true") + '" aria-label="' + (shut ? "Show legs" : "Hide legs") + '">' + CHEV + "</button></div>" +
-          '<div class="btklegs">' + rows.map(function (x) { return rowHtml(x.lg, x.o); }).join("") + "</div></section>";
-      }).join("");
+      return shown.map(function (bet, bi) { return ticket(bet, bi, map, { shut: !!FOLD[String(bet.id || "n" + bi)] }); }).join("");
+    }
+    /* ---- Bet History (Dec 25, 2026: "Under Sportsbook. Add a bet history
+       ... Select range") ----
+       Every settled ticket the site keeps, newest first under the day it was
+       placed on (betDay: a day turns at 6 a.m. Eastern), each the tracker's
+       own card, folded until it is tapped. The range is kept on the device:
+       the last 24 hours by the clock; 7 and 30 days as that many of the
+       board's days, today among them; or all of them. Over the list, the
+       range's own count: won and lost, and the money wagered and returned --
+       the money only when every ticket in the range carries both its wager
+       and its payout, never a guess for one that does not. An open ticket
+       is MY BETS', not history. */
+    var RANGES = [["24h", "Last 24 Hours"], ["7", "Last 7 Days"], ["30", "Last 30 Days"], ["all", "All"]];
+    var HRKEY = "arena.bhrange", HR = "7", HOPEN = {}, hdlg = null, hlast = "";
+    try { var hr0 = localStorage.getItem(HRKEY); if (RANGES.some(function (r) { return r[0] === hr0; })) HR = hr0; } catch (e) {}
+    var DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9l6.5 6.5L18.5 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    function dayN(bet) { var p = betDay(bet).split("/"); return Date.UTC(+p[2], +p[0] - 1, +p[1]) / 86400000; }
+    function histBets() {
+      var now = Date.now(), today = dayN(null);
+      return ((DKB && DKB.bets) || []).filter(function (b) {
+        var t = Date.parse(b.placed);
+        if (!b.status || b.status === "open" || isNaN(t)) return false;
+        if (HR === "all") return true;
+        if (HR === "24h") return now - t <= 86400000;
+        return today - dayN(b) < +HR;
+      }).sort(function (x, y) { return Date.parse(y.placed) - Date.parse(x.placed); });
+    }
+    function histHtml() {
+      var name = RANGES.filter(function (r) { return r[0] === HR; })[0][1];
+      var out = '<button class="bhrange" type="button" aria-haspopup="true"><b>' + name + DOWN + "</b><small>DATE RANGE</small></button>";
+      var list = histBets();
+      if (!list.length) return out + '<p class="btknone">No bets</p>';
+      /* WON is what the won tickets made over their wagers, LOST the wagers
+         that went, and the difference is one less the other. A ticket with
+         no amount saved counts in the record and adds no money. */
+      var won = 0, lost = 0, up = 0, down = 0, bare = 0;
+      list.forEach(function (b) {
+        var w = +b.wager || 0, p = +b.topay || 0;
+        if (b.status === "won") { won += 1; if (w && p) up += p - w; else bare += 1; }
+        else if (b.status === "lost") { lost += 1; if (w) down += w; else bare += 1; }
+      });
+      var net = Math.round((up - down) * 100) / 100, sg = function (n) { return (n > 0 ? "+" : n < 0 ? "\u2212" : "") + money(Math.abs(n)); };
+      out += '<div class="bhtot" data-n="' + list.length + '" data-bare="' + bare + '">' +
+        '<div class="w"><small>WON</small><span><b>' + won + "</b><em>" + sg(up) + "</em></span></div>" +
+        '<div class="l"><small>LOST</small><span><b>' + lost + "</b><em>" + sg(-down) + "</em></span></div>" +
+        '<div class="d ' + (net > 0 ? "w" : net < 0 ? "l" : "") + '"><small>DIFFERENCE</small><b>' + sg(net) + "</b></div></div>";
+      var map = legMap(), day = "", yr = betDay(null).split("/")[2];
+      list.forEach(function (bet, bi) {
+        var d = betDay(bet);
+        if (d !== day) {
+          day = d;
+          var t = new Date(Date.parse(bet.placed) - 6 * 3600000);
+          out += '<h3 class="bhday">' + h(t.toLocaleDateString("en-US", { weekday: "short", timeZone: "America/New_York" }).toUpperCase() + " " +
+            t.toLocaleDateString("en-US", d.split("/")[2] === yr ? { month: "numeric", day: "numeric", timeZone: "America/New_York" } : { month: "numeric", day: "numeric", year: "2-digit", timeZone: "America/New_York" })) + "</h3>";
+        }
+        out += ticket(bet, bi, map, { past: true, shut: !HOPEN[String(bet.id || "n" + bi)] });
+      });
+      return out;
     }
     function draw() {
-      if (!dlg || !dlg.open) return;
-      var out = html();
-      if (out === last) return;
-      last = out;
-      dlg.querySelector(".btk").innerHTML = out;
-      fit();
+      if (dlg && dlg.open) {
+        var out = html();
+        if (out !== last) { last = out; dlg.querySelector(".btk").innerHTML = out; fit(dlg); }
+      }
+      if (hdlg && hdlg.open) {
+        var out2 = histHtml();
+        if (out2 !== hlast) { hlast = out2; hdlg.querySelector(".btk").innerHTML = out2; fit(hdlg); }
+      }
+    }
+    /* a settled ticket's games, read once each: the NBA's off ESPN's summary
+       (nbRead), a football game's off its settled file (gameFeed asks
+       final/<id>.json first), a bout's off its night (fightPull). Asked
+       three times at most, and never again once it reads final. */
+    var PASTASK = {};
+    function pastAsk(k) {
+      var a = PASTASK[k] = PASTASK[k] || { n: 0, at: 0 };
+      if (a.n >= 3 || Date.now() - a.at < 20000) return false;
+      a.n += 1; a.at = Date.now();
+      return true;
+    }
+    function pastRead(bet, map) {
+      var byEv = {};
+      (bet.legs || []).forEach(function (lg) { var v = map[lg.sel]; if (v && v.fight && lg.ev) byEv[lg.ev] = v.g; });
+      (bet.legs || []).forEach(function (lg) {
+        var nv = nbLeg(lg);
+        if (nv) { nbRead(nv.g, nv); return; }
+        var v = legV(lg, map, byEv);
+        if (!v) return;
+        if (v.fight) {
+          var fr = trkFightRow(v.g), r0 = TRKD["f" + v.g];
+          if (fr && !(r0 && r0.state === "post") && Date.parse(fr.g[2]) < Date.now() && pastAsk("f" + v.g)) fightPull(fr.g);
+          return;
+        }
+        var gid = String(v.g), row = trkRow(gid), r = TRKD[gid];
+        /* the settled file keeps the passers' lines and the defense's, not
+           every runner and receiver: a prop on a man it does not hold asks
+           ESPN's own summary for the game, once */
+        if (row && r && r.state === "post" && !r.full && v.k === "prop" && !propMan(r, propParse(lg).who) && pastAsk("w" + gid)) {
+          fetch(espnUrl("https://site.web.api.espn.com/apis/site/v2/sports/football/" + (row.lg === "college-football" ? "college-football" : "nfl") + "/summary?event=" + gid))
+            .then(function (x) { return x.ok ? x.json() : null; })
+            .then(function (d) {
+              if (!d || !d.boxscore) return;
+              var x = trkRead(d);
+              if (x.state !== "post") return;
+              x.at = Date.now(); x.full = 1; TRKD[gid] = x;
+              draw();
+            }).catch(function () {});
+          return;
+        }
+        if (!row || (r && r.state === "post") || !(Date.parse(row.g[2]) < Date.now()) || !pastAsk(gid)) return;
+        gameFeed(gid, row.lg).then(function (d) {
+          TRKD[gid] = trkRead(typeof dkPatch === "function" ? dkPatch(gid, d) : d);
+          TRKD[gid].at = Date.now();
+          draw();
+        }).catch(function () {});
+      });
     }
     /* every game an open slip rides, read again: the NBA's off ESPN's
-       summary here, the rest by the wallet's own reader (trkPull) */
+       summary here, the rest by the wallet's own reader (trkPull); and the
+       games of each settled ticket whose legs are showing, in either sheet */
     function beat() {
-      if (!dlg || !dlg.open || document.visibilityState !== "visible") return;
-      lpLoad();
-      btkOpenBets().forEach(function (bet) {
-        (bet.legs || []).forEach(function (lg) { var v = nbLeg(lg); if (v) nbRead(v.g, v); });
-      });
-      try { trkPull(); } catch (e) {}
+      var my = !!(dlg && dlg.open), hi = !!(hdlg && hdlg.open);
+      if ((!my && !hi) || document.visibilityState !== "visible") return;
+      var past = [];
+      if (my) {
+        lpLoad();
+        btkOpenBets().forEach(function (bet) {
+          (bet.legs || []).forEach(function (lg) { var v = nbLeg(lg); if (v) nbRead(v.g, v); });
+        });
+        try { trkPull(); } catch (e) {}
+        btkShownBets().forEach(function (bet, bi) { if (bet.status !== "open" && !FOLD[String(bet.id || "n" + bi)]) past.push(bet); });
+      }
+      if (hi) histBets().forEach(function (bet, bi) { if (HOPEN[String(bet.id || "n" + bi)]) past.push(bet); });
+      if (past.length) { var map = legMap(); past.forEach(function (bet) { pastRead(bet, map); }); }
+    }
+    var BACK = '<button class="sheet__x" type="button" data-shut aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' +
+      '<path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+    function tick() {
+      clearInterval(timer); timer = null;
+      if ((dlg && dlg.open) || (hdlg && hdlg.open)) timer = setInterval(beat, 25000);
+    }
+    /* the fold arrow of a ticket, in either sheet: kept(id, shut) remembers it */
+    function foldTap(e, root, isShut, keep) {
+      var f = e.target.closest && e.target.closest(".btkfold");
+      if (!f) return false;
+      e.stopPropagation();
+      var id = f.dataset.fold, shut = !isShut(id);
+      keep(id, shut);
+      f.closest(".btkcard").classList.toggle("btkcard--fold", shut);
+      f.setAttribute("aria-expanded", shut ? "false" : "true");
+      f.setAttribute("aria-label", shut ? "Show legs" : "Hide legs");
+      if (!shut) fit(root);
+      return true;
     }
     function show() {
       if (!dlg) {
         dlg = document.createElement("dialog");
         dlg.className = "sheet gsheet btksheet";
-        dlg.innerHTML = '<div class="sheet__head"><button class="sheet__x" type="button" data-shut aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' +
-          '<path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+        dlg.innerHTML = '<div class="sheet__head">' + BACK +
           '<h2 class="sheet__title">My Bets</h2><span aria-hidden="true"></span></div><div class="sheet__scroll"><div class="btk"></div></div>';
         document.body.appendChild(dlg);
-        dlg.addEventListener("close", function () { BTKON = false; clearInterval(timer); timer = null; });
+        dlg.addEventListener("close", function () { BTKON = false; tick(); });
         dlg.addEventListener("click", function (e) {
-          var f = e.target.closest && e.target.closest(".btkfold");
-          if (!f) return;
-          e.stopPropagation();
-          var id = f.dataset.fold, shut = !FOLD[id];
-          if (shut) FOLD[id] = 1; else delete FOLD[id];
-          try { localStorage.setItem(FOLDKEY, JSON.stringify(FOLD)); } catch (e2) {}
-          f.closest(".btkcard").classList.toggle("btkcard--fold", shut);
-          f.setAttribute("aria-expanded", shut ? "false" : "true");
-          f.setAttribute("aria-label", shut ? "Show legs" : "Hide legs");
-          if (!shut) fit();
+          foldTap(e, dlg, function (id) { return !!FOLD[id]; }, function (id, shut) {
+            if (shut) FOLD[id] = 1; else delete FOLD[id];
+            try { localStorage.setItem(FOLDKEY, JSON.stringify(FOLD)); } catch (e2) {}
+            if (!shut) beat();
+          });
         });
       }
       if (dlg.open) return;
       BTKON = true; last = "";
       window.openSheet(dlg);
       draw(); beat();
-      clearInterval(timer);
-      timer = setInterval(beat, 25000);
+      tick();
     }
+    function pick(on) {
+      var p = hdlg.querySelector(".bhpick");
+      p.hidden = !on;
+      if (on) [].forEach.call(p.querySelectorAll(".bhopt"), function (b) { b.setAttribute("aria-checked", b.dataset.r === HR ? "true" : "false"); });
+    }
+    function showHist() {
+      if (!hdlg) {
+        hdlg = document.createElement("dialog");
+        hdlg.className = "sheet gsheet btksheet bhsheet";
+        hdlg.innerHTML = '<div class="sheet__head">' + BACK +
+          '<h2 class="sheet__title">Bet History</h2><span aria-hidden="true"></span></div><div class="sheet__scroll"><div class="btk"></div></div>' +
+          '<div class="bhpick" hidden><div class="bhscrim" data-bhx></div><div class="bhpanel" role="radiogroup" aria-label="Select Date Range">' +
+          '<div class="bhphd"><b>Select Date Range</b><button type="button" data-bhx aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">' +
+          '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>' +
+          RANGES.map(function (r) { return '<button class="bhopt" type="button" role="radio" data-r="' + r[0] + '">' + r[1] + "</button>"; }).join("") + "</div></div>";
+        document.body.appendChild(hdlg);
+        hdlg.addEventListener("close", function () { pick(false); tick(); });
+        hdlg.addEventListener("click", function (e) {
+          var t = e.target, c = function (q) { return t.closest && t.closest(q); };
+          if (c(".bhrange")) { pick(true); return; }
+          if (c("[data-bhx]")) { pick(false); return; }
+          var o = c(".bhopt");
+          if (o) {
+            HR = o.dataset.r;
+            try { localStorage.setItem(HRKEY, HR); } catch (e2) {}
+            pick(false); draw(); beat();
+            hdlg.querySelector(".sheet__scroll").scrollTop = 0;
+            return;
+          }
+          /* a ticket opened here draws its legs then, and its games are read */
+          foldTap(e, hdlg, function (id) { return !HOPEN[id]; }, function (id, shut) {
+            if (shut) delete HOPEN[id]; else HOPEN[id] = 1;
+            draw(); beat();
+          });
+        });
+      }
+      if (hdlg.open) return;
+      HOPEN = {}; hlast = "";
+      if (!DKB_T) dkPull().then(draw);
+      window.openSheet(hdlg);
+      draw(); beat();
+      tick();
+    }
+    window._betHistory = showHist;
     btn.addEventListener("click", function (e) { e.stopPropagation(); show(); });
-    document.addEventListener("visibilitychange", function () { if (BTKON) beat(); });
+    document.addEventListener("visibilitychange", function () { if (BTKON || (hdlg && hdlg.open)) beat(); });
     /* seated on the left of TODAY, the parlay builder's button on its
        right (Jose, Dec 23, 2026), and always there, open slip or not
        (Dec 25, 2026). Called every time the bets are drawn. */
@@ -3621,7 +3944,7 @@
       var bdc = document.querySelector("#betday .bdc");
       if (bdc && (btn.parentNode !== bdc || bdc.firstChild !== btn)) bdc.insertBefore(btn, bdc.firstChild);
       btn.hidden = false;
-      if (BTKON) draw();
+      draw();
     };
     (function seat(n) { window._btkSync(); if (!btn.parentNode && n < 50) setTimeout(function () { seat(n + 1); }, 200); })(0);
   })();
