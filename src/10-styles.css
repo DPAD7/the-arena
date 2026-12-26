@@ -2410,8 +2410,8 @@
   .gcell:has(> .mk) .price.placed:is(.sb1, .sb2, .sb3)::after, .gteam:has(> .mk) .price.placed:is(.sb1, .sb2, .sb3)::after { display: none; }
   /* ---- the tag on a placed price (Dec 25, 2026) ----
      A price on one of his bets wears a bold white box while it is live and
-     a price tag on a white ring looped around the box's inside bar, the
-     edge facing the middle of the card: the front of the ring passes over
+     a price tag on a white ring looped around the box's outside bar, the
+     edge facing the man (Dec 26, 2026: inside, it covered the marks): the front of the ring passes over
      the bar and into the tag's hole, the back of it behind the bar and the
      tag. The tag is the bet: gold with a 1 on every leg of the day's first
      ticket, blue 2 on the second, orange 3 on the third. A price on two or
@@ -2429,19 +2429,21 @@
   .gcard :is(.gcell, .gteam):has(> .mk.no) .price.placed.placed:not(dialog *) { border-color: #e2564d !important;
     box-shadow: 0 0 0 1px rgba(226,86,77,.40), 0 0 12px rgba(226,86,77,.45) !important; }
   .gcard :is(.price, .pnum).placed:not(dialog *):not([data-tg])::after { display: none !important; }
-  .gcard { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
-  .gcard .gline > .gh2h:last-child, .gcard .ptdside--r { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round' transform='scale(-1 1)'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
+  .gcard { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round' transform='scale(-1 1)'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
+  .gcard .gline > .gh2h:last-child, .gcard .ptdside--r { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
   /* the tags hang behind the box and the front of the ring in front of
      it, so the bar stays whole and only the ring crosses it: the tags are
      ::before, under the box (its holder is made the layer they sit in),
      and the ring's front half is ::after, over it */
   .gcard :is(.gh2h, .gml, .ptdbtn):has(> :is(.price, .pnum).placed[data-tg]) { isolation: isolate; }
+  /* the outside tag reaches over the edge of the man's picture, never under it */
+  .gcard .gline > .gh2h:has(.placed[data-tg], .nbn[data-tg]), .gcard .ptdside:has(.placed[data-tg]), .gcard .ptdrow:has(.placed[data-tg]), .gcard .gstack > :has(.ptdside .placed[data-tg]) { position: relative; z-index: 6; }
   .gcard--nba.gcard--nbalive .gh2h:has(> button.placed:not(.won):not(.lost):not(.paid)) .nbn { box-shadow: inset 0 0 0 2px #fff; }
   .gcard :is(.price, .pnum).placed:not(dialog *), .gcard--nba.gcard--nbalive .gh2h:has(button.placed) .nbn { position: relative; }
   .gcard :is(.price, .pnum).placed:not(dialog *)[data-tg]::before, .gcard--nba.gcard--nbalive .gh2h:has(button.placed) .nbn[data-tg]::before, .gcard :is(.price, .pnum).placed:not(dialog *)[data-tg]::after, .gcard--nba.gcard--nbalive .gh2h:has(button.placed) .nbn[data-tg]::after {
     content: "" !important; display: block !important; position: absolute; z-index: -1; pointer-events: none;
     width: calc(42.667px * var(--ts, 1)); height: calc(42.667px * var(--ts, 1));
-    top: calc(var(--ty, 75%) - 21.333px * var(--ts, 1)) !important; bottom: auto !important; right: auto !important; left: calc(100% + 1px - 16px * var(--ts, 1)) !important;
+    top: calc(var(--ty, 75%) - 21.333px * var(--ts, 1)) !important; bottom: auto !important; left: auto !important; right: calc(100% + 1px - 16px * var(--ts, 1)) !important;
     margin: 0; padding: 0; border: 0 !important; border-radius: 0 !important; transform: none; opacity: 1; filter: none; box-shadow: none;
     background: var(--tgi) center / 100% 100% no-repeat; }
   .gcard :is(.price, .pnum).placed:not(dialog *)[data-tg]::after, .gcard--nba.gcard--nbalive .gh2h:has(button.placed) .nbn[data-tg]::after { z-index: 4; background-image: var(--tgr) !important; }
@@ -2450,7 +2452,7 @@
   .gcard .gline > .gh2h:last-child :is(.price, .pnum).placed:not(dialog *)[data-tg]::before, .gcard .gline > .gh2h:last-child :is(.price, .pnum).placed:not(dialog *)[data-tg]::after,
   .gcard .ptdside--r :is(.price, .pnum).placed:not(dialog *)[data-tg]::before, .gcard .ptdside--r :is(.price, .pnum).placed:not(dialog *)[data-tg]::after,
   .gcard--nba.gcard--nbalive .gline > .gh2h:last-child:has(button.placed) .nbn[data-tg]::before, .gcard--nba.gcard--nbalive .gline > .gh2h:last-child:has(button.placed) .nbn[data-tg]::after {
-    left: auto !important; right: calc(100% + 1px - 16px * var(--ts, 1)) !important; }
+    right: auto !important; left: calc(100% + 1px - 16px * var(--ts, 1)) !important; }
   /* the same box and tag on a price inside a sheet (Dec 26, 2026: "where is
      the ticket" -- the sheets still wore the old blue edge) */
   dialog .mktrow { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
