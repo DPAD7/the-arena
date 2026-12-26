@@ -643,13 +643,12 @@ def gate(bet, pairs):
         elif hn:
             said, block = hn, True
             notes.insert(0, "%d of %d legs" % (n, hn))
-        else:
-            block = True
-            notes.insert(0, "Leg count not read")
-    elif n > 1 and not bet.get("unplaced"):
-        # a placed slip counts its legs at its top: without it the count cannot be checked
-        block = True
-        notes.insert(0, "Top of slip missing")
+        elif not unread:
+            said = n          # no count to check against: the legs decide (his call, Dec 26, 2026)
+    elif not unread:
+        # the top of the slip is not in the pictures: the legs decide, and
+        # what was not read stays empty (his call, Dec 26, 2026)
+        said = n
     if head and not int(head.get("n") or 0) and bet.get("edited") and full and not any(p[2] for p in pairs):
         # a count that could not be read, on a slip he has put right by hand: his legs stand
         said, block = n, False

@@ -115,8 +115,13 @@
   /* ---- one screen, as the things it shows, in order ---- */
   function items(text, dk) {
     var out = [], rows = String(text || "").split(/\n+/).map(norm).filter(Boolean), i, m;
+    /* the book's own page around the card: its tabs above, and its floating
+       bar below, whose edge cuts the rows under it */
+    for (i = rows.length - 1; i >= 0; i--) if (/\bLive\s+My ?Bets\s+Rewards\b/i.test(rows[i])) { rows = rows.slice(0, i); break; }
+    for (i = 0; i < rows.length; i++) if (/\bOpen\b.*\bSettled\b.*\bWon\b/i.test(rows[i])) { rows = rows.slice(i + 1); break; }
     for (i = 0; i < rows.length; i++) {
       var r = rows[i];
+      if (/^\W*cash ?out\b/i.test(r)) continue;
       if (/fanatics\s+sportsbook/i.test(r)) { out.push({ t: "card" }); continue; }
       if (/\bbetslip\b/i.test(r) && /remove all/i.test(r) || /^enter a wager/i.test(r) || /^\W*\(?\d*\)?\W*betslip\b/i.test(r)) { out.push({ t: "slip" }); continue; }
       if ((m = /Bet\s*ID:?\s*(?:DK)?\s*(\d{10,})/i.exec(r) || /\b(?:ID:?\s*)?DK(\d{12,})/.exec(r))) {
@@ -148,7 +153,7 @@
         out.push({ t: "box", over: /^\W*Final\b/i.test(r), game: two.length === 2 && two[0] && two[1] ? two[0] + " vs " + two[1] : "" });
         continue;
       }
-      if ((m = /^\W*\$([\d,]+\.\d{2})\s+\$([\d,]+\.\d{2})\b/.exec(r)) && i > 0 && /wager/i.test(rows[i - 1])) {
+      if ((m = /^\W*\$([\d,]+\.\d{2})\s+\$([\d,]+\.\d{2})\b/.exec(r)) && i > 0 && /wager|fancash|fan cash|bonus|stake|payout/i.test(rows[i - 1])) {
         out.push({ t: "amt", wager: money(m[1]), topay: money(m[2]) });
         continue;
       }
