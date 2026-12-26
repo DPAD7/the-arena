@@ -3739,6 +3739,7 @@
        ticket that neither won nor lost (cashed out, a push) keeps a neutral
        bar and says what it was. Folded there, its legs are not drawn at all
        until it is opened. */
+    var ENDS = {};
     function ticket(bet, bi, map, opt) {
       opt = opt || {};
       var legs = bet.legs || [], byEv = {}, hit = 0;
@@ -3786,6 +3787,7 @@
       var end = rows.some(function (x) { return x.o.state === "lost"; }) ? "l" : legs.length && hit === legs.length ? "w" : betEnd(bet);
       var other = opt.past && !/^(won|lost|open)$/.test(String(bet.status || "")) ? String(bet.status || "").replace(/[_-]+/g, " ") : "";
       if (opt.past) end = bet.status === "won" ? "w" : bet.status === "lost" ? "l" : "";
+      ENDS[String(bet.id || "n" + bi)] = end;
       if (other) hue = "#8e8e93";
       else if (end) hue = end === "w" ? "#17c257" : "#e2564d";
       /* the legs run in the order their games start (his words, Dec 26,
@@ -3807,7 +3809,13 @@
       var map = legMap();
       var shown = btkShownBets();
       if (!shown.length) return '<p class="btknone">No bets</p>';
-      return shown.map(function (bet, bi) { return ticket(bet, bi, map, { shut: !!FOLD[String(bet.id || "n" + bi)] }); }).join("");
+      /* sorted by the answer each card is drawn with, not by the copy of the
+         bets this phone last fetched: a ticket turned red on its box score
+         and sat over a live one until the settled copy came (Dec 26, 2026) */
+      return shown.map(function (bet, bi) {
+        var t = ticket(bet, bi, map, { shut: !!FOLD[String(bet.id || "n" + bi)] });
+        return { t: t, r: { w: 1, l: 2 }[ENDS[String(bet.id || "n" + bi)]] || 0, i: bi };
+      }).sort(function (a, b) { return a.r - b.r || a.i - b.i; }).map(function (x) { return x.t; }).join("");
     }
     /* ---- Bet History (Dec 25, 2026: "Under Sportsbook. Add a bet history
        ... Select range") ----
