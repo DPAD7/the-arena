@@ -1,5 +1,5 @@
 {
-"at": "2026-12-27T02:08Z",
+"at": "2026-12-27T03:04Z",
 "games": [
 "401910194",
 "401910195",
@@ -16,22 +16,6 @@
 "401910206"
 ],
 "log": [
-[
-"2026-12-24T14:09Z",
-"5279133",
-null,
-"out",
-"score",
-"Left Knee Sprain"
-],
-[
-"2026-12-24T14:09Z",
-"3934673",
-null,
-"out",
-"espn",
-"Right Achilles Surgery"
-],
 [
 "2026-12-24T14:09Z",
 "3945274",
@@ -3231,6 +3215,38 @@ null,
 "out",
 "score",
 "Left Ankle"
+],
+[
+"2026-12-27T03:04Z",
+"5101845",
+"out",
+"available",
+"nba",
+""
+],
+[
+"2026-12-27T03:04Z",
+"3975",
+"probable",
+"available",
+"nba",
+""
+],
+[
+"2026-12-27T03:04Z",
+"4395723",
+"out",
+"available",
+"nba",
+""
+],
+[
+"2026-12-27T03:04Z",
+"4683934",
+null,
+"out",
+"nba",
+"G League - Two-Way"
 ]
 ],
 "men": {
@@ -3306,6 +3322,7 @@ null,
 },
 "3059318": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "doubtful",
 "score": "questionable"
@@ -3313,6 +3330,7 @@ null,
 "club": "PHI",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Left Ankle Sprain",
 "nba": "Injury/Illness - Left Ankle Sprain/Bone Bruise",
 "score": "Left Ankle Sprain"
@@ -3500,19 +3518,17 @@ null,
 "3975": {
 "all": {
 "espn": "questionable",
-"nba": "probable",
 "score": "questionable"
 },
 "club": "GS",
 "grp": "other",
 "said": {
 "espn": "Elbow",
-"nba": "Injury/Illness - Right Elbow Injury",
 "score": "Elbow"
 },
 "src": "nba",
-"st": "probable",
-"why": "Injury/Illness - Right Elbow Injury"
+"st": "available",
+"why": ""
 },
 "3978": {
 "all": {
@@ -3713,7 +3729,6 @@ null,
 "all": {
 "dk": "out",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "SA",
@@ -3721,12 +3736,11 @@ null,
 "said": {
 "dk": "Hamstring",
 "espn": "Right Hamstring Strain",
-"nba": "Injury/Illness - Right Hamstring Strain",
 "score": "Right Hamstring Strain"
 },
 "src": "nba",
-"st": "out",
-"why": "Injury/Illness - Right Hamstring Strain"
+"st": "available",
+"why": ""
 },
 "4396818": {
 "all": {
@@ -4381,6 +4395,19 @@ null,
 "st": "out",
 "why": "G League - Two-Way"
 },
+"4683934": {
+"all": {
+"nba": "out"
+},
+"club": "MEM",
+"grp": "none",
+"said": {
+"nba": "G League - Two-Way"
+},
+"src": "nba",
+"st": "out",
+"why": "G League - Two-Way"
+},
 "4697268": {
 "all": {
 "nba": "out"
@@ -4488,12 +4515,14 @@ null,
 },
 "4871141": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out"
 },
 "club": "PHI",
 "grp": "ankle",
 "said": {
+"dk": "Achilles",
 "espn": "Right Achilles Surgery",
 "nba": "Injury/Illness - Right Achilles Tendon Rupture / Tear"
 },
@@ -4656,7 +4685,6 @@ null,
 "all": {
 "dk": "out",
 "espn": "out",
-"nba": "out",
 "score": "out"
 },
 "club": "SA",
@@ -4664,12 +4692,11 @@ null,
 "said": {
 "dk": "Knee",
 "espn": "Right Knee Surgery",
-"nba": "Injury/Illness - Right Knee Surgery",
 "score": "Right Knee Surgery"
 },
 "src": "nba",
-"st": "out",
-"why": "Injury/Illness - Right Knee Surgery"
+"st": "available",
+"why": ""
 },
 "5104157": {
 "all": {
@@ -5013,12 +5040,12 @@ null,
 "said": {
 "dk": "Knee",
 "espn": "Right Knee Surgery",
-"nba": "Injury/Illness - Right ACL Repair / Surgery",
+"nba": "Injury/Illness - Right ACL Repair /",
 "score": "Right Knee Surgery"
 },
 "src": "nba",
 "st": "out",
-"why": "Injury/Illness - Right ACL Repair / Surgery"
+"why": "Injury/Illness - Right ACL Repair /"
 },
 "6580": {
 "all": {
@@ -5075,25 +5102,24 @@ null,
 }
 },
 "n": {
-"dk": 82,
-"espn": 112,
-"nba": 64,
+"dk": 84,
+"espn": 111,
+"nba": 62,
 "score": 89,
 "start": 55
 },
 "rec": {},
-"report": "2026-12-26_09_00PM",
-"sig": "887729259124ebb5de9d6fac992cbbf6dffd3685",
+"report": "2026-12-26_10_00PM",
+"sig": "b3a063242771f34a35e57d185a79f0a7884effe5",
 "start": {
 "3032979": "Confirmed",
-"3064290": "Expected",
+"3064290": "Confirmed",
 "3064514": "Confirmed",
 "3133603": "Confirmed",
 "3149673": "Confirmed",
 "3157465": "Confirmed",
-"3448": "Expected",
 "3908845": "Confirmed",
-"3913176": "Expected",
+"3913176": "Confirmed",
 "4017837": "Confirmed",
 "4066320": "Confirmed",
 "4066336": "Confirmed",
@@ -5112,40 +5138,44 @@ null,
 "4431736": "Confirmed",
 "4432165": "Confirmed",
 "4432194": "Confirmed",
-"4433083": "Expected",
+"4433083": "Confirmed",
 "4433287": "Confirmed",
 "4433627": "Confirmed",
 "4576060": "Confirmed",
-"4594326": "Expected",
-"4600663": "Expected",
+"4594326": "Confirmed",
+"4600663": "Confirmed",
 "4683021": "Confirmed",
 "4684742": "Confirmed",
-"4702352": "Expected",
 "4702382": "Confirmed",
 "4703889": "Confirmed",
 "4869342": "Confirmed",
 "4873138": "Confirmed",
-"4903027": "Expected",
+"4903027": "Confirmed",
 "5060701": "Confirmed",
+"5075626": "Confirmed",
 "5101761": "Confirmed",
 "5104155": "Confirmed",
 "5105565": "Confirmed",
 "5105839": "Confirmed",
 "5107173": "Confirmed",
 "5107199": "Confirmed",
-"5112087": "Expected",
+"5108024": "Confirmed",
+"5112087": "Confirmed",
 "5142718": "Confirmed",
 "5144126": "Confirmed",
 "5149077": "Confirmed",
 "5160992": "Confirmed",
-"5254165": "Expected",
+"5254165": "Confirmed",
 "6478": "Confirmed"
 },
 "untied": [
 "De'Anthony Melton|MIN",
 "Gregory Jackson II|MEM",
+"Jayden Quaintance|ATL",
+"Keldon Johnson|ATL",
 "Kristaps Porzingis|MIN",
 "Moses Moody|MIN",
+"Stephen Curry|MIN",
 "Victor Wembanyama|ATL"
 ]
 }
