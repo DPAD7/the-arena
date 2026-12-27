@@ -791,7 +791,7 @@
                  /* a price is held in pick mode to drag it onto a tray, and
                     an NBA name has its own hold (the room's wheel): the
                     card's hold never starts on them */
-                 ".gcard button.price, .gcard--nba .h2hnm, .gcard--nba .nbasel";
+                 ".gcard button.price, .gcard--nba .h2hnm, .nfswipe .h2hnm, .nfnm, .nbasel";
   var BIN_HIDE = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" ' +
     'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.2 7l.9 12.2a1.6 1.6 0 0 0 1.6 1.5h6.6a1.6 1.6 0 0 0 1.6-1.5L17.8 7"/>' +
@@ -842,14 +842,12 @@
         if (/^\d+$/.test(fid) && window._favOpen) return function () { window._favOpen({ k: "p", lg: "ufc", id: fid }); };
         return function () { window._rhOpen(card, side); };
       }
-      /* an NBA man: his favorite page, for the picture the carousel shows */
-      var car = lg === "nba" && pick(".nbacar");
-      if (car && inFace(car, 0.12, 0.8) && window._favOpen) {
+      /* a man off a carousel, NBA or football: the page of the man on show,
+         never the one behind him (nbLog) */
+      var car = pick(".nbacar");
+      if (car && inFace(car, 0.12, 0.8) && window.nbFaceLog) {
         var sd = car.closest(".gside--l") ? "l" : car.closest(".gside--r") ? "r" : "";
-        if (!sd) return null;
-        var man = nbMan(card, sd);
-        if (!man || !man.id) return null;
-        return function () { window._favOpen({ k: "p", lg: "nba", id: String(man.id) }); };
+        return sd ? function () { window.nbFaceLog(card, sd); } : null;
       }
       return null;
     }
