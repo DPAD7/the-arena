@@ -1218,6 +1218,8 @@
           scoreBox(card, lq, rq);
           if (card._sbox) box = card._sbox;
         }
+        /* the whole box, for the men a swipe shows (nfPaint) */
+        card._nfBox = box;
         var stats = {};
         /* each passer's jersey number, from the box score, for the ball's
            shirt on the drive bar (Jose, Sep 26, 2026: "make it the QB's
@@ -1571,6 +1573,7 @@
            it has just painted, rather than being painted over */
         stateV3(card);
         if (typeof placedState === "function") placedState(card);
+        if (window.nfDress) window.nfDress(card);
       })
       .catch(function () { /* a board that cannot reach ESPN still shows its prices */ });
   }

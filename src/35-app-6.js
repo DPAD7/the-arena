@@ -1751,7 +1751,9 @@
     }
     dlg.querySelector(".sheet__title").innerHTML = title;
     /* the NBA's tabs and men are drawn by the NBA sheet's own rules */
-    dlg.classList.toggle("nbamore", sp === "nba"); dlg.classList.toggle("nbagame", sp === "nba");
+    /* and football's, where the book's men are held for the game */
+    var nfg = function () { return foot && window.nfGame ? window.nfGame(id) : null; };
+    dlg.classList.toggle("nbamore", sp === "nba" || !!nfg()); dlg.classList.toggle("nbagame", sp === "nba" || !!nfg());
     dlg._card = card;
     var root = dlg.querySelector(".gp");
     var has = function (slot) { return !!(slot && slot[0]); };
@@ -1829,7 +1831,9 @@
             list(whyHd, why) + extra + "</div>";
         }
       }
-      if (foot) h += footBody(sg, cellOf, chip, paid, E);
+      var NG = nfg(), tabs = NG ? footTabs(sg, cellOf, chip, paid, E, NG) : "";
+      dlg.classList.toggle("nbamore", sp === "nba" || !!tabs); dlg.classList.toggle("nbagame", sp === "nba" || !!tabs);
+      if (foot) h += tabs || footBody(sg, cellOf, chip, paid, E);
       else if (sp === "nba") {
         var panes = window.nbPanes(card) || [];
         h += '<div class="gpsep"></div>' +
@@ -1913,21 +1917,9 @@
         if (window.slipHas && window.slipHas(b.dataset.oid)) b.classList.add("on");
       });
     };
-    /* football's markets: the two passers head to head, then the touchdowns */
-    var footBody = function (sg, cellOf, chip, paid, E) {
-      var h = '<div class="gpsep"></div>';
-      var hh = pr.h2h || [], hHas = has(hh[0]) || has(hh[1]), lean = {};
-      ["away", "home"].forEach(function (w) { var c = cellOf("H2H", w).c; if (c === "take" || c === "lean") lean.h2h = w; });
-      var hp = function (w, i) {
-        var x = cellOf("H2H", w), ph = price(hh[i], famName(side[w].qb) + " H2H", st.h2h === w);
-        return '<div class="gpp">' + paid(ph, x) + chip(x, ph) + "<i>H2H</i></div>";
-      };
-      h += '<div class="gph2h">' + hp("away", 0) +
-        '<img class="gpface' + (st.h2h === "away" ? " on" : "") + (lean.h2h === "away" ? " lean" : "") + '" data-h2h="away" src="' + faceDir + esc(side.away.qid) + '.png" alt="">' +
-        '<div class="gpvs2"><svg><use href="#vs"/></svg></div>' +
-        '<img class="gpface' + (st.h2h === "home" ? " on" : "") + (lean.h2h === "home" ? " lean" : "") + '" data-h2h="home" src="' + faceDir + esc(side.home.qid) + '.png" alt="">' +
-        hp("home", 1) + "</div>" +
-        '<div class="gpnames"><span>' + esc(famName(side.away.qb)).toUpperCase() + "</span><span>" + esc(famName(side.home.qb)).toUpperCase() + "</span></div>";
+    /* the read behind the passers' head to head, for whichever of the two is selected */
+    var h2hRead = function (sg, cellOf, hHas, lean) {
+      var h = "";
       /* the read's man, selected: the four checks as a list, a tick for each
          he passes (Jose, Oct 7, 2026); the two passers' last five under it */
       var CHK = ["Offense more efficient + receivers set 45+ yds higher", "Passing more efficient + receivers set 34+ yds higher",
@@ -1970,6 +1962,167 @@
           h += '<div class="gpbox gpchecks">' + head + ((sg.h2h || {})[st.h2h] ? '<div class="gpnote">' + esc(sg.h2h[st.h2h]) + "</div>" : "") + l5() + "</div>";
         } else h += NONE;
       }
+      return h;
+    };
+    /* the rushing touchdown read's reasons, and the passing ones: each under its own word */
+    var tdWhyR = function (cellOf, E) {
+      var h = "";
+      /* the rushing TD read's reasons, when its word is tapped: our model
+         against the price's own %, and what it stands on */
+      if (st.tdwhy && /^(away|home):RTD1$/.test(st.tdwhy)) {
+        var rw = st.tdwhy.split(":")[0], rx = cellOf("RTD1", rw);
+        if (rx.c === "take" || rx.c === "lean") {
+          var rs = ((pr.atd || [])[rw === "away" ? 0 : 1] || [])[0], rn = num((rs || [])[0]);
+          var rb = isNaN(rn) ? null : rn < 0 ? -rn / (-rn + 100) : 100 / (rn + 100), rname = famName(side[rw].qb);
+          h += '<div class="gpbox gpml3"><div class="gpchd"><b class="gpc gpc--' + rx.c + '">' + TKW[rx.c] + "</b><span>" + esc(rname) + " 1+ rushing TD</span></div>" +
+            '<table class="gpvs3"><tr><th></th><th>' + esc(rname).toUpperCase() + "</th></tr>" +
+            (rx.p != null ? '<tr><td>Our model</td><td class="pk">' + Math.round(rx.p) + "</td></tr>" : "") +
+            (rb != null ? '<tr><td>Book</td><td class="pk">' + Math.round(100 * rb) + "</td></tr>" : "") + "</table>" +
+            list("Why", ((E && E.rwhy) || {})[rw] || []) + "</div>";
+        }
+      }
+      return h;
+    };
+    var tdWhyP = function (sg, cellOf) {
+      var h = "";
+      /* the reason under a TAKE, when its word is tapped */
+      if (st.tdwhy && /^(away|home):PTD[12]$/.test(st.tdwhy)) {
+        var tw = st.tdwhy.split(":"), ws = tw[0], wm = tw[1], wn = wm === "PTD1" ? 1 : 2, rd = (sg.tdread || {})[ws] || {};
+        if (cellOf(wm, ws).c === "take") {
+          var wslot = ((pr.ptd || [])[ws === "away" ? 0 : 1] || [])[wn - 1], wn0 = num((wslot || [])[0]);
+          var wp = isNaN(wn0) ? null : wn0 < 0 ? -wn0 / (-wn0 + 100) : 100 / (wn0 + 100), wname = famName(side[ws].qb);
+          var lines = wn === 1 ? (rd.why1 || []) : ((rd.two || {}).why || []);
+          h += '<div class="gpbox gpml3"><div class="gpchd"><b class="gpc gpc--take">TAKE</b><span>' + esc(wname) + " " + wn + "+ passing TD" + (wn > 1 ? "s" : "") + "</span></div>" +
+            '<table class="gpvs3"><tr><th></th><th>' + esc(wname).toUpperCase() + "</th></tr>" +
+            (wn === 1 && rd.p1 != null ? '<tr><td>Our model</td><td class="pk">' + Math.round(100 * rd.p1) + "</td></tr>" : "") +
+            (wp != null ? '<tr><td>Book</td><td class="pk">' + Math.round(100 * wp) + "</td></tr>" : "") + "</table>" +
+            list("Why", lines) + "</div>";
+        }
+      }
+      return h;
+    };
+    /* football's markets where the book's men are held (nfl_cards.json,
+       Dec 27, 2026): the NBA ticket's tabs. H2H every head to head the book
+       posts for the game (the moneyline of each, never a spread); ATD every
+       man in the book's own order; PTD the two passers' rungs; then each
+       man's rungs for rushing yards, receptions and receiving yards. A call
+       is drawn only under a price the board already reads: the passers'
+       head to head, 1+ and 2+ passing and the passer's own touchdown. */
+    var footTabs = function (sg, cellOf, chip, paid, E, NG) {
+      var M = NG.men, WS = ["away", "home"], fl = lg === "college-football" ? "college-football" : "nfl";
+      /* the card's own passer on that side, or null */
+      var qOf = function (p) { return p && String(side[WS[p.s]].qid) === String(p.id) ? WS[p.s] : null; };
+      var up = function (t) { return esc(t).toUpperCase(); };
+      var called = function (ph, x, tap) { return x && x.c && x.c !== "none" && ph.indexOf("ghost") < 0 ? '<div class="gptc">' + paid(ph, x) + chip(x, ph, tap) + "</div>" : ph; };
+      var hd = function (a, an, b, bn, tap) {
+        return '<div class="tkhd"><div>' + (a ? window.nfThumb(a, fl, tap ? ' data-h2h="away"' : "") + up(an) : "") + "</div><div>" +
+          (b ? up(bn) + window.nfThumb(b, fl, tap ? ' data-h2h="home"' : "") : "") + "</div></div>";
+      };
+      var VS = '<svg viewBox="0 0 26 22" width="24" height="20" aria-hidden="true"><use href="#vs"></use></svg>';
+      var panes = [], m = "";
+      /* H2H: the passers first, then the pairs the card swipes through, then the rest as the book lists them */
+      var KN = { pass: "PASSING YARDS", rush: "RUSHING YARDS", recy: "RECEIVING YARDS" }, KL = { pass: "PASS YDS", rush: "RUSH YDS", recy: "REC YDS" };
+      var rank = function (h) {
+        if (h[0] === "pass") return -1;
+        for (var i = 0; i < (NG.sl || []).length; i++) if (NG.sl[i][1] === h[1] && NG.sl[i][2] === h[2]) return i;
+        return 99;
+      };
+      var hh = pr.h2h || [], hHas = has(hh[0]) || has(hh[1]), lean = {};
+      WS.forEach(function (w) { var c = cellOf("H2H", w).c; if (c === "take" || c === "lean") lean.h2h = w; });
+      (NG.h2h || []).map(function (h, i) { return [rank(h), i, h]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (r) {
+        var h = r[2], a = M[h[1]], b = M[h[2]];
+        if (!a || !b || !has(h[3]) || !has(h[4]) || priceHidden(sp, "h2h", null, h[3]) || priceHidden(sp, "h2h", null, h[4])) return;
+        var qb = h[0] === "pass" && qOf(a) === "away" && qOf(b) === "home";
+        var cell = function (p, slot, w) {
+          var ph = price(slot, qb ? famName(side[w].qb) + " H2H" : window.nfLast(p) + " " + KL[h[0]] + " H2H", qb && st.h2h === w);
+          return qb ? called(ph, cellOf("H2H", w)) : ph;
+        };
+        m += hd(a, window.nfLast(a), b, window.nfLast(b), qb) + '<div class="tkpr">' + cell(a, h[3], "away") + '<div class="m">' + VS +
+          (h[0] === "rush" && a.p === "QB" && b.p === "QB" ? "QB " : "") + KN[h[0]] + "</div>" + cell(b, h[4], "home") + "</div>";
+        if (qb) m += h2hRead(sg, cellOf, hHas, lean);
+      });
+      if (m) panes.push(["H2H", m]);
+      /* ATD: every man the book lists, a column a club, in the book's order */
+      var col = function (s) { return (NG.atd || []).map(function (k) { return M[k]; }).filter(function (p) { return p && p.s === s && window.nfSlot(p, "atd", 1); }); };
+      var A = col(0), B = col(1), at = "";
+      var one = function (p, w, right) {
+        if (!p) return '<div class="tkatc"></div>';
+        var q = qOf(p), ph = price(window.nfSlot(p, "atd", 1), q ? famName(side[w].qb) + " 1+ ATD" : window.nfLeg(p, "atd", 1), false);
+        if (q) {
+          var x = cellOf("RTD1", w);
+          ph = called(ph, x, x.c === "take" || x.c === "lean" ? ' data-tdwhy="' + w + ':RTD1"' : "");
+        }
+        var nm = "<span>" + up(window.nfLast(p)) + "</span>", fc = window.nfThumb(p, fl);
+        return '<div class="tkatc' + (right ? " r" : "") + '">' + (right ? ph + nm + fc : fc + nm + ph) + "</div>";
+      };
+      for (var i = 0; i < Math.max(A.length, B.length); i++) at += '<div class="tkatr">' + one(A[i], "away") + one(B[i], "home", true) + "</div>";
+      if (at) panes.push(["ATD", at + tdWhyR(cellOf, E)]);
+      /* PTD: the two passers, each rung the book posts through 4+ */
+      var pt = "", pl = pr.ptd || [];
+      for (var n = 1; n <= 4; n++) {
+        if (!has((pl[0] || [])[n - 1]) && !has((pl[1] || [])[n - 1])) continue;
+        var td = function (w, i) {
+          var slot = (pl[i] || [])[n - 1], x = n <= 2 ? cellOf("PTD" + n, w) : { c: "none" };
+          var ph = has(slot) ? price(slot, famName(side[w].qb) + " " + n + "+ PTD", false) : '<span class="ghost" aria-hidden="true"></span>';
+          return called(ph, x, x.c === "take" ? ' data-tdwhy="' + w + ":PTD" + n + '"' : "");
+        };
+        pt += '<div class="tkpr">' + td("away", 0) + '<div class="m">' + n + "+</div>" + td("home", 1) + "</div>";
+      }
+      if (pt) {
+        var qa = { id: side.away.qid, n: side.away.qb }, qb2 = { id: side.home.qid, n: side.home.qb };
+        panes.push(["PTD", hd(qa, famName(qa.n), qb2, famName(qb2.n)) + pt + tdWhyP(sg, cellOf)]);
+      }
+      /* each man's rungs: the pairs the card swipes through, then the book's other pairs, then every
+         other man the book prices, a club a column */
+      var ladder = function (k, word) {
+        var used = {}, pairs = [], out = "";
+        var take = function (a, b) {
+          a = a && a[k] && !used[a.id] ? a : null; b = b && b[k] && !used[b.id] ? b : null;
+          if (!a && !b) return;
+          if (a) used[a.id] = 1;
+          if (b) used[b.id] = 1;
+          pairs.push([a, b]);
+        };
+        (NG.sl || []).forEach(function (s) { take(M[s[1]], M[s[2]]); });
+        (NG.h2h || []).forEach(function (h) { take(M[h[1]], M[h[2]]); });
+        var rest = function (s) {
+          var ks = (NG.atd || []).concat(Object.keys(M)), seen = {};
+          return ks.filter(function (x) { if (seen[x]) return false; seen[x] = 1; return M[x] && M[x].s === s && M[x][k] && !used[x]; }).map(function (x) { return M[x]; });
+        };
+        var ra = rest(0), rb = rest(1);
+        for (var j = 0; j < Math.max(ra.length, rb.length); j++) take(ra[j], rb[j]);
+        pairs.forEach(function (pp) {
+          var a = pp[0], b = pp[1], at2 = {}, rows = "";
+          [a, b].forEach(function (p) { if (p) Object.keys(p[k]).forEach(function (v) { at2[v] = 1; }); });
+          Object.keys(at2).map(Number).sort(function (x, y) { return x - y; }).forEach(function (v) {
+            var sa = a && a[k][v] ? window.nfSlot(a, k, v) : null, sb = b && b[k][v] ? window.nfSlot(b, k, v) : null;
+            if (!sa && !sb) return;
+            rows += '<div class="mktrow">' + price(sa, a ? window.nfLeg(a, k, v) : "", false) + '<span class="mktlab">' + v + "+</span>" +
+              price(sb, b ? window.nfLeg(b, k, v) : "", false) + "</div>";
+          });
+          if (rows) out += hd(a, a && window.nfLast(a), b, b && window.nfLast(b)) + rows;
+        });
+        if (out) panes.push([word, '<div class="mkt nbms">' + out + "</div>"]);
+      };
+      ladder("rush", "RUSH YDS"); ladder("rec", "REC"); ladder("recy", "REC YDS");
+      return panes.length ? '<div class="gpsep"></div><div class="tkf">' + tabSheet(panes) + "</div>" : "";
+    };
+    /* football's markets: the two passers head to head, then the touchdowns */
+    var footBody = function (sg, cellOf, chip, paid, E) {
+      var h = '<div class="gpsep"></div>';
+      var hh = pr.h2h || [], hHas = has(hh[0]) || has(hh[1]), lean = {};
+      ["away", "home"].forEach(function (w) { var c = cellOf("H2H", w).c; if (c === "take" || c === "lean") lean.h2h = w; });
+      var hp = function (w, i) {
+        var x = cellOf("H2H", w), ph = price(hh[i], famName(side[w].qb) + " H2H", st.h2h === w);
+        return '<div class="gpp">' + paid(ph, x) + chip(x, ph) + "<i>H2H</i></div>";
+      };
+      h += '<div class="gph2h">' + hp("away", 0) +
+        '<img class="gpface' + (st.h2h === "away" ? " on" : "") + (lean.h2h === "away" ? " lean" : "") + '" data-h2h="away" src="' + faceDir + esc(side.away.qid) + '.png" alt="">' +
+        '<div class="gpvs2"><svg><use href="#vs"/></svg></div>' +
+        '<img class="gpface' + (st.h2h === "home" ? " on" : "") + (lean.h2h === "home" ? " lean" : "") + '" data-h2h="home" src="' + faceDir + esc(side.home.qid) + '.png" alt="">' +
+        hp("home", 1) + "</div>" +
+        '<div class="gpnames"><span>' + esc(famName(side.away.qb)).toUpperCase() + "</span><span>" + esc(famName(side.home.qb)).toUpperCase() + "</span></div>";
+      h += h2hRead(sg, cellOf, hHas, lean);
       /* the touchdowns: one row a passer -- his face, 1+ and 2+ passing, then
          1+ rushing -- each a price that goes on the slip with its call under
          it; nothing under a rung the book has not priced (Jose, Oct 7, 2026;
@@ -1988,34 +2141,7 @@
       });
       h += "</div>";
       /* no model-test note under any tab: those stay internal (Jose, Dec 18, 2026) */
-      /* the rushing TD read's reasons, when its word is tapped: our model
-         against the price's own %, and what it stands on */
-      if (st.tdwhy && /^(away|home):RTD1$/.test(st.tdwhy)) {
-        var rw = st.tdwhy.split(":")[0], rx = cellOf("RTD1", rw);
-        if (rx.c === "take" || rx.c === "lean") {
-          var rs = ((pr.atd || [])[rw === "away" ? 0 : 1] || [])[0], rn = num((rs || [])[0]);
-          var rb = isNaN(rn) ? null : rn < 0 ? -rn / (-rn + 100) : 100 / (rn + 100), rname = famName(side[rw].qb);
-          h += '<div class="gpbox gpml3"><div class="gpchd"><b class="gpc gpc--' + rx.c + '">' + TKW[rx.c] + "</b><span>" + esc(rname) + " 1+ rushing TD</span></div>" +
-            '<table class="gpvs3"><tr><th></th><th>' + esc(rname).toUpperCase() + "</th></tr>" +
-            (rx.p != null ? '<tr><td>Our model</td><td class="pk">' + Math.round(rx.p) + "</td></tr>" : "") +
-            (rb != null ? '<tr><td>Book</td><td class="pk">' + Math.round(100 * rb) + "</td></tr>" : "") + "</table>" +
-            list("Why", ((E && E.rwhy) || {})[rw] || []) + "</div>";
-        }
-      }
-      /* the reason under a TAKE, when its word is tapped */
-      if (st.tdwhy && /^(away|home):PTD[12]$/.test(st.tdwhy)) {
-        var tw = st.tdwhy.split(":"), ws = tw[0], wm = tw[1], wn = wm === "PTD1" ? 1 : 2, rd = (sg.tdread || {})[ws] || {};
-        if (cellOf(wm, ws).c === "take") {
-          var wslot = ((pr.ptd || [])[ws === "away" ? 0 : 1] || [])[wn - 1], wn0 = num((wslot || [])[0]);
-          var wp = isNaN(wn0) ? null : wn0 < 0 ? -wn0 / (-wn0 + 100) : 100 / (wn0 + 100), wname = famName(side[ws].qb);
-          var lines = wn === 1 ? (rd.why1 || []) : ((rd.two || {}).why || []);
-          h += '<div class="gpbox gpml3"><div class="gpchd"><b class="gpc gpc--take">TAKE</b><span>' + esc(wname) + " " + wn + "+ passing TD" + (wn > 1 ? "s" : "") + "</span></div>" +
-            '<table class="gpvs3"><tr><th></th><th>' + esc(wname).toUpperCase() + "</th></tr>" +
-            (wn === 1 && rd.p1 != null ? '<tr><td>Our model</td><td class="pk">' + Math.round(100 * rd.p1) + "</td></tr>" : "") +
-            (wp != null ? '<tr><td>Book</td><td class="pk">' + Math.round(100 * wp) + "</td></tr>" : "") + "</table>" +
-            list("Why", lines) + "</div>";
-        }
-      }
+      h += tdWhyR(cellOf, E) + tdWhyP(sg, cellOf);
       return h;
     };
     var redraw = function () { draw(SUGGEST || {}); };
@@ -2037,7 +2163,7 @@
         if (rs) { st.rs = st.rs === rs.dataset.rs ? null : rs.dataset.rs; keep(); root._draw(); return; }
         var tdw = e.target.closest("[data-tdwhy]");
         if (tdw) { st.tdwhy = st.tdwhy === tdw.dataset.tdwhy ? null : tdw.dataset.tdwhy; keep(); root._draw(); return; }
-        var f = e.target.closest("img.gpface");
+        var f = e.target.closest("img.gpface, .tkfc[data-h2h]");
         if (f && f.dataset.h2h) { st.h2h = st.h2h === f.dataset.h2h ? null : f.dataset.h2h; keep(); root._draw(); return; }
       });
     }

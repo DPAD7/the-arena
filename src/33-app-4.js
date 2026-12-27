@@ -1853,6 +1853,337 @@
     Object.keys(NBA.rows).forEach(function (y) { NBA.rows[y].forEach(function (x) { if (x.id === c.dataset.nba) r = x; }); });
     if (r) nbLive(c, r); else nbDress(c);
   };
+  /* ---- the football card's other men (Jose, Dec 27, 2026) ----
+     The card opens on the two passers, exactly as it always has. A swipe on
+     a face moves both sides on together by position: the running backs, the
+     first receivers, the second receivers, the tight ends, and round again.
+     The men and DraftKings' prices on them are site/nfl_cards.json
+     (build/nfl_cards.py, with the prices on the sweep): the pairs are the
+     book's own head to heads, else each club's shortest anytime price at the
+     position. Under the moneyline row a back shows rushing yards, receiving
+     yards and the touchdown; a receiver or a tight end receptions, receiving
+     yards and the touchdown. Each price is the man's own main line, the
+     rung nearest even money, and the mark carries no number: the slip says
+     the line. Once it kicks the prices give way to his counts, with his
+     carries on top for a back (a count only, never a price). A leg he
+     placed on a man wears its box and tag there and the card opens on him,
+     the way nbFollow does. College runs the same path when its file has the
+     game. Nothing is built for a card until it is swiped or followed. */
+  var NFC = null, NFCAT = 0, NFMV = 0;
+  function nfFoot(card) { return !!card && !!card.dataset && !!card.dataset.espn && (card.dataset.lg === "nfl" || card.dataset.lg === "college-football"); }
+  function nfEach(fn) {
+    var seen = [];
+    Object.keys(MADE).forEach(function (id) { var c = MADE[id]; if (nfFoot(c)) { seen.push(c); fn(c); } });
+    document.querySelectorAll(".gcard[data-espn]").forEach(function (c) { if (nfFoot(c) && seen.indexOf(c) < 0) fn(c); });
+  }
+  function nfcLoad() {
+    if (NFCAT && Date.now() - NFCAT < 240000) return;
+    NFCAT = Date.now();
+    fetch("nfl_cards.json?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.games) return;
+        var fresh = !NFC || NFC.at !== j.at;
+        NFC = j;
+        if (fresh) { NFMV++; nfEach(nfDress); }
+      }).catch(function () { NFCAT = 0; });
+  }
+  nfcLoad();
+  /* read again only while a game it holds is still to kick: a price cannot
+     move after that */
+  setInterval(function () {
+    if (document.hidden || !(sport === "nfl" || sport === "all" || sport === "cfb")) return;
+    var g = (NFC && NFC.games) || {};
+    if (!NFC || Object.keys(g).some(function (id) { return Date.parse(g[id].k) > Date.now(); })) nfcLoad();
+  }, 300000);
+  function nfG(id) {
+    var g = NFC && NFC.games && NFC.games[String(id)];
+    if (!g || !g.men) return null;
+    if (!g._k) { g._k = 1; Object.keys(g.men).forEach(function (k) { var p = g.men[k]; p.id = k; p._g = String(id); }); }
+    return g;
+  }
+  window.nfGame = nfG;
+  function nfLast(p) {
+    var bits = String((p && p.n) || "").replace(/ (Jr|Sr)\.?$|\s+(II|III|IV|V)$/, "").split(" ");
+    return bits.length > 1 ? bits.slice(1).join(" ") : bits[0];
+  }
+  window.nfLast = nfLast;
+  /* the pairs a swipe shows, left and right as the card stands */
+  function nfSlides(card) {
+    var G = nfG(card.dataset.espn);
+    if (!G) return [];
+    if (card._nfS && card._nfS.g === G) return card._nfS.s;
+    var flip = card.dataset.lhome === "1";
+    var s = (G.sl || []).map(function (x) {
+      var a = G.men[x[1]], h = G.men[x[2]];
+      return a && h ? { pos: x[0], l: flip ? h : a, r: flip ? a : h } : null;
+    }).filter(Boolean);
+    card._nfS = { g: G, s: s };
+    return s;
+  }
+  /* the legs he has on a man, by the man's id and the game: a leg read off
+     the book carries an id of the board's own making ("dk-..."), which is no
+     price's id, so the selection id cannot find it */
+  var NFLEGK = { rush: "RUSH YDS", rec: "REC", recy: "REC YDS" };
+  var NFMKT = { rush: /[^+] Rushing Yards$/i, rec: / Receptions$/i, recy: /[^+] Receiving Yards$/i };
+  var NFMINE = { of: null, n: -1, by: {} };
+  function nfLegs(p) {
+    var B = (typeof DKB === "object" && DKB && DKB.bets) || [];
+    if (NFMINE.of !== B || NFMINE.n !== B.length) {
+      NFMINE = { of: B, n: B.length, by: {}, sel: {} };
+      NFMV++;
+      B.forEach(function (bet) {
+        (bet.legs || []).forEach(function (lg) {
+          if (!lg.sel) return;
+          NFMINE.sel[lg.sel] = 1;
+          if (lg.pid && lg.g) (NFMINE.by[lg.g + "|" + lg.pid] = NFMINE.by[lg.g + "|" + lg.pid] || []).push(lg);
+        });
+      });
+    }
+    return p ? NFMINE.by[p._g + "|" + p.id] || [] : [];
+  }
+  function nfHas(oid) { nfLegs(null); return !!(oid && ((NFMINE.sel || {})[oid] || (window.isPlaced && window.isPlaced(oid)))); }
+  /* which market and rung a leg of his is, read off the words it carries */
+  function nfLegAt(lg) {
+    var lab = String(lg.label || ""), mk = String(lg.market || "");
+    if (/ ATD$/.test(lab) || /Anytime Touchdown/i.test(mk)) return / [2-9]\+ ATD$/.test(lab) ? null : ["atd", 1];
+    var m = / (\d+)\+ ([A-Z ]+)$/.exec(lab), k = null;
+    Object.keys(NFLEGK).forEach(function (x) { if ((m && m[2] === NFLEGK[x]) || (!m && NFMKT[x].test(mk))) k = x; });
+    var n = m ? +m[1] : parseInt(lg.pick, 10);
+    return k && !isNaN(n) ? [k, n] : null;
+  }
+  /* the rung of one market he has placed on a man, and the id it is under */
+  function nfMineAt(p, k) {
+    if (!p) return null;
+    var at = 0, oid = "";
+    nfLegs(p).forEach(function (lg) { var a = nfLegAt(lg); if (a && a[0] === k && a[1] >= at) { at = a[1]; oid = lg.sel; } });
+    if (k === "atd") { if (!at && p.atd && nfHas(p.atd[1])) { at = 1; oid = p.atd[1]; } }
+    else Object.keys(p[k] || {}).forEach(function (n) { var o = p[k][n][1]; if (+n >= at && nfHas(o)) { at = +n; oid = o; } });
+    return at ? [at, oid] : null;
+  }
+  function nfMine(p) { return !!p && ["atd", "rush", "rec", "recy"].some(function (k) { return nfMineAt(p, k); }); }
+  /* a man's price as the board draws it: the one way to every price of his,
+     on the card and in the ticket. What priceHidden leaves out is left out;
+     a rung he placed through the book stands under the leg's own id, so the
+     box, the tag and the settling find it the way they find any price */
+  function nfSlot(p, k, n) {
+    if (!p) return null;
+    var d = k === "atd" ? p.atd : (p[k] || {})[String(n)], mine = null;
+    nfLegs(p).forEach(function (lg) { var a = nfLegAt(lg); if (a && a[0] === k && a[1] === +n) mine = lg; });
+    if (mine && !(d && nfHas(d[1]))) return [(d && d[0]) || String(mine.odds || "").replace("\u2212", "-"), mine.sel];
+    if (!d || !d[0]) return null;
+    return priceHidden(p._lg || "nfl", k, n, d) ? null : d;
+  }
+  window.nfSlot = nfSlot;
+  function nfBtn(slot, leg) {
+    if (!slot || !slot[0]) return GHOST;
+    return priceSlot(String(slot[0]), slot[1]).replace("<button ", '<button data-leg="' + nbEsc(leg) + '" ');
+  }
+  function nfLeg(p, k, n) { return nfLast(p) + (k === "atd" ? " ATD" : " " + n + "+ " + NFLEGK[k]); }
+  window.nfLeg = nfLeg;
+  /* a picture: ours first, then ESPN's own headshot, then the silhouette */
+  window.nfFaceErr = function (img) {
+    var id = img.dataset.id || "", lg = img.dataset.lg || "nfl";
+    if (!img.dataset.fb && /^\d+$/.test(id)) {
+      img.dataset.fb = "1";
+      img.src = "https://a.espncdn.com/combiner/i?img=/i/headshots/" + lg + "/players/full/" + id + ".png&w=336&h=336&scale=crop";
+    } else { img.onerror = null; img.src = NOFACE; }
+  };
+  function nfFaceTag(p, lg, cls) {
+    var ok = /^\d+$/.test(String(p.id));
+    return '<img class="' + cls + '" alt="" draggable="false" data-id="' + nbEsc(p.id) + '" data-lg="' + lg + '" src="' +
+      (ok ? "face/" + lg + "/" + p.id + ".png" : NOFACE) + '" onerror="nfFaceErr(this)">';
+  }
+  window.nfThumb = function (p, lg, attr) { return '<span class="tkfc"' + (attr || "") + ">" + nfFaceTag(p, lg, "") + "</span>"; };
+  /* the marks: the runner for the ground, the raised hands for a catch, a
+     small white word under each; the touchdown arms alone */
+  var NFRUN = '<svg class="nfic-r" viewBox="12 8 52 47" aria-hidden="true"><use href="#rush" x="12" y="8" width="52" height="47"/></svg>';
+  var NFHND = '<svg class="nfic-h" viewBox="105.57 -1750 2389.09 2100" aria-hidden="true"><use href="#hands"/></svg>';
+  var NFTD = '<svg class="rico nfic-td" viewBox="0 0 50 50" aria-hidden="true"><use href="#fb"/></svg>';
+  var NFICO = {
+    car: '<span class="nfic">' + NFRUN + "<b>CAR</b></span>", rush: '<span class="nfic">' + NFRUN + "<b>YDS</b></span>",
+    rec: '<span class="nfic">' + NFHND + "<b>REC</b></span>", recy: '<span class="nfic">' + NFHND + "<b>YDS</b></span>", atd: NFTD
+  };
+  var NFSTAT = { car: ["rushing", "CAR"], rush: ["rushing", "YDS"], rec: ["receiving", "REC"], recy: ["receiving", "YDS"] };
+  function nfCount(card, p, k) {
+    var box = card._nfBox || [];
+    var v = k === "atd" ? tdCount(box, p.id) : statLine(box, p.id, NFSTAT[k][0], NFSTAT[k][1]);
+    return v == null || isNaN(v) ? 0 : v;
+  }
+  function nfQbMine(card) {
+    return [].some.call(card.querySelectorAll(".gstack .ptdx button.price, .gstack .gpreh2h button.price, .h2hodds button.price"), function (b) { return legMine(b); });
+  }
+  /* the card opens on the man he has a leg on, until he swipes himself */
+  function nfFollow(card) {
+    if (card._nfHand) return;
+    var S = nfSlides(card), at = card._nfAt || 0;
+    if (!S.length) return;
+    var on = function (s) { return s && (nfMine(s.l) || nfMine(s.r)); };
+    if (at ? on(S[at - 1]) : nfQbMine(card)) return;
+    for (var i = 0; i < S.length; i++) if (on(S[i])) { card._nfAt = i + 1; return; }
+  }
+  function nfDress(card) {
+    if (!nfFoot(card)) return;
+    var S = nfSlides(card);
+    if (!S.length && !card._nfAt) return;
+    if (S.length && !card._nfWired) nfWire(card);
+    nfFollow(card);
+    nfPaint(card);
+  }
+  window.nfDress = nfDress;
+  /* the marks moved (a slip or a placed leg read from the site) */
+  window.nfRemark = function () { nfEach(function (c) { if (c._nfWired) nfDress(c); }); };
+  function nfNow(card) { var S = nfSlides(card), at = card._nfAt || 0; return at && S[at - 1] ? S[at - 1] : null; }
+  function nfPaint(card) {
+    var S = nfSlides(card);
+    if ((card._nfAt || 0) > S.length) card._nfAt = 0;
+    var sl = nfNow(card), on = isOver(card) || started(card), over = isOver(card);
+    var lg = card.dataset.lg === "college-football" ? "college-football" : "nfl";
+    card.classList.toggle("gcard--nfp", !!sl);
+    ["l", "r"].forEach(function (w) {
+      var side = card.querySelector(".gside--" + w), hs = side && side.querySelector(".h2hside");
+      if (!hs) return;
+      side.classList.toggle("nfswipe", S.length > 0);
+      var p = sl && sl[w], face = hs.querySelector(".nfface:not(.nfghost)"), nm = hs.querySelector(".nfnm");
+      if (!p) { if (face) face.remove(); if (nm) nm.remove(); return; }
+      p._lg = lg === "nfl" ? "nfl" : "cfb";
+      if (!face || face.dataset.id !== String(p.id)) {
+        if (face) face.remove();
+        hs.insertAdjacentHTML("beforeend", nfFaceTag(p, lg, "nfface"));
+      }
+      var ab = ((side.querySelector(".gabbr") || {}).textContent || "").trim();
+      var html = '<span class="nfnmtx">' + nbEsc(nfLast(p)) + '</span><small class="nfsub">' + nbEsc(ab) + (p.p ? " \u00b7 " + nbEsc(p.p) : "") + "</small>";
+      if (!nm) { nm = document.createElement("span"); nm.className = "nfnm"; hs.appendChild(nm); }
+      if (nm._h !== html) { nm._h = html; nm.innerHTML = html; }
+    });
+    var stack = card.querySelector(".gmid > .gstack");
+    if (!stack) return;
+    if (!sl) {
+      if (stack._nfKey) { stack._nfKey = ""; [].slice.call(stack.querySelectorAll(".nfrow")).forEach(function (x) { x.remove(); }); }
+      return;
+    }
+    var rows = sl.pos === "RB" ? (on ? ["car", "rush", "recy", "atd"] : ["rush", "recy", "atd"]) : ["rec", "recy", "atd"];
+    /* each cell: the main line's price, and under a count every rung of his own */
+    var cells = rows.map(function (k) {
+      return ["l", "r"].map(function (w) {
+        var p = sl[w], n = k === "atd" ? 1 : (p.ml || {})[k], mine = k === "car" ? null : nfMineAt(p, k), out = [];
+        if (k !== "car" && n != null) out.push([n, nfSlot(p, k, n)]);
+        if (mine && mine[0] !== n) out.push([mine[0], nfSlot(p, k, mine[0])]);
+        return { p: p, k: k, rungs: out.filter(function (x) { return x[1] && x[1][0]; }), mine: mine, v: on ? nfCount(card, p, k) : null };
+      });
+    });
+    var key = [card._nfAt, on ? 1 : 0, over ? 1 : 0, NFMV, JSON.stringify(cells.map(function (c) {
+      return c.map(function (x) { return [x.p.id, x.v, x.mine, x.rungs]; });
+    }))].join("|");
+    if (stack._nfKey === key) return;
+    stack._nfKey = key;
+    [].slice.call(stack.querySelectorAll(".nfrow")).forEach(function (x) { x.remove(); });
+    cells.forEach(function (c, i) {
+      var k = rows[i];
+      var cell = function (x) {
+        var b = x.rungs.map(function (r) { return nfBtn(r[1], nfLeg(x.p, k, r[0])).replace("<button ", '<button data-nfr="' + r[0] + '" '); }).join("");
+        return '<span class="gh2h">' + (on ? b : (b ? '<span class="nfpx">' + b + "</span>" : GHOST)) + "</span>";
+      };
+      stack.insertAdjacentHTML("beforeend", '<div class="gline nfrow' + (on ? " nfrow--box" : "") + '" data-k="' + k + '">' + cell(c[0]) +
+        '<i class="gmk">' + NFICO[k] + "</i>" + cell(c[1]) + "</div>");
+    });
+    if (typeof markSaved === "function") markSaved(card);
+    if (on) {
+      lockOne(card);
+      /* the counts, each in the chip the card's own counts wear: white for
+         the man in front, boxed where he has a leg, green the moment it
+         clears his rung, red once it is over without it */
+      stack.querySelectorAll(".nfrow").forEach(function (row, i) {
+        var ends = row.querySelectorAll(":scope > .gh2h");
+        [0, 1].forEach(function (j) {
+          var x = cells[i][j], oth = cells[i][1 - j], placed = !!x.mine;
+          var won = placed ? (x.v >= x.mine[0] ? true : over ? false : null) : null;
+          ends[j].appendChild(numChip(x.v, x.v > oth.v, placed, won, placed ? x.mine[1] : ""));
+        });
+      });
+    }
+  }
+  /* the picture on show, a side */
+  function nfShown(card, w) {
+    var hs = card.querySelector(".gside--" + w + " .h2hside");
+    return hs ? (hs.querySelector(".nfface:not(.nfghost)") || hs.querySelector(".h2hqb")) : null;
+  }
+  function nfDrag(card, dx) {
+    ["l", "r"].forEach(function (w) { var f = nfShown(card, w); if (f) f.style.transform = dx ? "translateX(" + dx + "px)" : ""; });
+  }
+  /* one step: both sides together, the old pictures out one way and the
+     new ones in from the other */
+  function nfStep(card, d, dx) {
+    var n = nfSlides(card).length + 1;
+    if (n < 2) return;
+    var ghosts = [];
+    ["l", "r"].forEach(function (w) {
+      var f = nfShown(card, w), hs = f && f.parentNode;
+      if (!f) return;
+      var g = document.createElement("img");
+      g.className = "nfface nfghost"; g.alt = ""; g.draggable = false;
+      g.style.cssText = f.style.cssText;
+      g.src = f.currentSrc || f.src;
+      g.style.transform = "translateX(" + (dx || 0) + "px)";
+      hs.appendChild(g);
+      f.style.transform = "";
+      ghosts.push([g, hs.offsetWidth || 150]);
+    });
+    card._nfAt = ((((card._nfAt || 0) + d) % n) + n) % n;
+    card._nfHand = 1;
+    nfPaint(card);
+    var fresh = ["l", "r"].map(function (w) { return nfShown(card, w); });
+    fresh.forEach(function (f, i) {
+      if (!f || !ghosts[i]) return;
+      f.style.transition = "none";
+      f.style.transform = "translateX(" + ((d > 0 ? 1 : -1) * ghosts[i][1] + (dx || 0)) + "px)";
+    });
+    void card.offsetWidth;
+    fresh.forEach(function (f) { if (f) { f.style.transition = ""; f.style.transform = ""; } });
+    ghosts.forEach(function (g) {
+      g[0].style.transform = "translateX(" + ((d > 0 ? -1 : 1) * g[1]) + "px)";
+      setTimeout(function () { g[0].remove(); }, 320);
+    });
+  }
+  window.nfStep = function (card, d) { nfStep(card, d, 0); };
+  function nfWire(card) {
+    card._nfWired = 1;
+    ["l", "r"].forEach(function (w) {
+      var side = card.querySelector(".gside--" + w);
+      if (!side) return;
+      var x0 = null, y0 = null, horiz = false, dx = 0, dragged = 0;
+      side.addEventListener("pointerdown", function (e) {
+        if (!nfSlides(card).length || e.target.closest("button, a")) return;
+        if (window.boardLocked && window.boardLocked()) return;   /* a sheet is up over it */
+        x0 = e.clientX; y0 = e.clientY; horiz = false; dx = 0;
+      });
+      var end = function (cancel) {
+        if (x0 == null) return;
+        x0 = null;
+        if (!horiz) return;
+        horiz = false; dragged = Date.now();
+        card.classList.remove("nfdrag");
+        if (cancel === true || window.__holdArmed || Math.abs(dx) <= side.offsetWidth * 0.2) nfDrag(card, 0);
+        else nfStep(card, dx < 0 ? 1 : -1, dx);
+      };
+      side.addEventListener("pointermove", function (e) {
+        if (x0 == null) return;
+        /* a held card owns the finger: the faces go back where they were */
+        if (window.__holdArmed) { end(true); return; }
+        var mx = e.clientX - x0, my = e.clientY - y0;
+        if (!horiz && Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my)) {
+          horiz = true;
+          try { side.setPointerCapture(e.pointerId); } catch (er) {}
+          card.classList.add("nfdrag");
+        }
+        if (horiz) { dx = mx; nfDrag(card, dx); }
+      });
+      side.addEventListener("pointerup", end);
+      side.addEventListener("pointercancel", function () { end(true); });
+      /* the tap a swipe would otherwise end in */
+      side.addEventListener("click", function (e) { if (Date.now() - dragged < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
+    });
+  }
   /* a card is kept and handed back (nodeFor), so the clock and the score
      are written onto the one already standing */
   function nbaPaint() {
@@ -2581,6 +2912,8 @@
          (Jose, Dec 16, 2026) */
       var nbs = e.target.closest(".gside");
       if (nbs && nbs.querySelector(".nbacar") && !e.target.closest(".h2hnm")) ok = false;
+      /* and a football face that has other men behind it (Dec 27, 2026) */
+      if (nbs && nbs.classList.contains("nfswipe")) ok = false;
       x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); drag = false; dx = 0;
     }, { passive: true });
     document.addEventListener("touchmove", function (e) {

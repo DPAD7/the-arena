@@ -5644,3 +5644,46 @@ html.favon .cashfab, html.favon #pbbtn { display: none !important; }
 .favrd i { display: block; font: 600 13px Barlow, sans-serif; color: #8e8e93; }
 .favt--ufc td:nth-child(3) { max-width: 150px; }
 .favt--team td.ql-ml, .favt--qb td.ql-ml { text-align: right; }
+/* ---- the football card's other men (Dec 27, 2026): a swipe on a face moves
+   both sides on by position. The passers' own rows stand down while another
+   pair is up, and come back untouched. ---- */
+.gcard--v3 .gside.nfswipe { touch-action: pan-y; }
+.gcard--v3 .gside.nfswipe .h2hqb, .gcard--v3 .nfface { transition: transform .28s cubic-bezier(.2,.8,.2,1); -webkit-user-drag: none; -webkit-touch-callout: none; }
+.gcard--v3.nfdrag .gside .h2hqb, .gcard--v3.nfdrag .nfface { transition: none; will-change: transform; }
+.gcard--v3 .nfface { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; max-width: none; border: 0; border-radius: 0;
+  background: none; object-fit: cover; object-position: 50% 6%; user-select: none; -webkit-user-select: none; }
+.gcard.gcard--nfp .h2hside > .h2hqb, .gcard.gcard--nfp .h2hside > .h2hnm { visibility: hidden !important; }
+.gcard--v3 .nfnm { position: absolute; z-index: 3; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 17px; font-weight: 700;
+  line-height: 1; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.9); pointer-events: none; }
+.gcard--v3 .nfnm .nfnmtx { white-space: nowrap; }
+.gcard--v3 .nfnm .nfsub { display: block; font: 700 11.5px/1 "Barlow Condensed", sans-serif; letter-spacing: .08em; color: #c7c7cc; text-align: center; margin-top: 3px; }
+.gcard.gcard--nfp .gstack > .ptdx, .gcard.gcard--nfp .gstack > .gpreh2h, .gcard.gcard--nfp .gstack > .gyds, .gcard.gcard--nfp .gstack > .gydsgap { display: none !important; }
+.gcard--v3 .nfrow .nfpx { margin: 0; display: flex; justify-content: center; width: 100%; }
+.gcard--v3 .nfrow .gmk { width: auto !important; overflow: visible !important; }
+.gcard--v3 .nfrow .nfic { display: flex; flex-direction: column; align-items: center; gap: 0; width: 44px; color: #fff; }
+.gcard--v3 .nfrow .nfic svg { display: block; height: 21px !important; }
+.gcard--v3 .nfrow .nfic .nfic-h { width: 27px !important; }
+.gcard--v3 .nfrow .nfic .nfic-r { width: 26px !important; }
+.gcard--v3 .nfrow .nfic b { font: 800 10.5px/10px "Barlow Condensed", sans-serif; letter-spacing: .03em; color: #fff; white-space: nowrap; }
+.gcard--v3 .nfrow .gmk svg.nfic-td { width: 31px !important; height: 31px !important; }
+.gcard--v3 .nfrow--box .gh2h > button.price { display: none !important; }
+/* ---- the football ticket's tabs: the NBA ticket's own (.mtabs, .tpane, .mkt), with a face beside each name ---- */
+.tkf .tkfc { width: 38px; height: 38px; border-radius: 10px; border: 1px solid #3a3a3c; background: #1c1c1e; overflow: hidden; flex: none; position: relative; display: block; }
+.tkf .tkfc img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none !important; object-fit: cover; object-position: 50% 12%; }
+.tkf .tkfc[data-h2h] { cursor: pointer; }
+.tkf .tkfc.on { border-color: var(--amber); }
+.tkf .tkhd { display: flex; justify-content: space-between; align-items: center; padding: 13px 0 9px; font: 700 14px "Barlow Condensed", sans-serif; letter-spacing: .1em; color: #8e8e93; text-transform: uppercase; }
+.tkf .tkhd > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tkf .tkpr { display: grid; grid-template-columns: 84px 1fr 84px; align-items: center; padding: 12px 0; border-top: 1px dashed #2a2a2c; }
+.tkf .tkpr .price { width: 84px !important; height: 46px !important; }
+.tkf .tkpr .m { text-align: center; font: 700 14px "Barlow Condensed", sans-serif; letter-spacing: .1em; color: #fff; display: flex; align-items: center; justify-content: center; gap: 9px; }
+.tkf .tkpr .m svg { color: #fff; flex: none; }
+.tkf .tkatr { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 9px 0; border-top: 1px dashed #2a2a2c; }
+.tkf .tkatc { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tkf .tkatc > span:not(.tkfc):not(.ghost) { flex: 1; min-width: 0; font: 700 12.5px "Barlow Condensed", sans-serif; letter-spacing: .02em; color: #c7c7cc; line-height: 1.05; text-transform: uppercase; overflow-wrap: anywhere; }
+.tkf .tkatc.r > span:not(.tkfc):not(.ghost) { text-align: right; }
+.tkf .tkatc .price { width: 64px !important; height: 38px !important; flex: none; font-size: 19px !important; }
+.tkf .tkatr .price, .tkf .tkpr .price { padding: 0 !important; display: grid !important; place-items: center !important; line-height: 1 !important; margin: 0 !important; }
+.tkf .gptc { flex: none; }
+.tkf .mtabs { overflow: hidden; }
+.tkf .mktlab { color: #fff; }
