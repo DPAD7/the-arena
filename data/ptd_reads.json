@@ -2,54 +2,6 @@
  "at": "2026-12-27",
  "note": "1+ passing TD model (research/nfl_ptd): trained 2016-21, no odds; blind: 80+ hit 84-86%, 75-79 hit 75%, under 75 hit 63-72%",
  "reads": {
-  "3052587": {
-   "p": 0.726,
-   "name": "Baker Mayfield"
-  },
-  "3917792": {
-   "p": 0.696,
-   "name": "Daniel Jones"
-  },
-  "4685720": {
-   "p": 0.832,
-   "name": "Bryce Young"
-  },
-  "4429955": {
-   "p": 0.841,
-   "name": "Will Howard"
-  },
-  "4038941": {
-   "p": 0.715,
-   "name": "Justin Herbert"
-  },
-  "4242512": {
-   "p": 0.683,
-   "name": "Malik Willis"
-  },
-  "4430841": {
-   "p": 0.643,
-   "name": "Carson Beck"
-  },
-  "4426339": {
-   "p": 0.803,
-   "name": "Spencer Rattler"
-  },
-  "4240391": {
-   "p": 0.61,
-   "name": "Tommy DeVito"
-  },
-  "15864": {
-   "p": 0.796,
-   "name": "Geno Smith"
-  },
-  "4432762": {
-   "p": 0.715,
-   "name": "Shedeur Sanders"
-  },
-  "2578570": {
-   "p": 0.756,
-   "name": "Jacoby Brissett"
-  },
   "4688380": {
    "p": 0.79,
    "name": "Cam Ward"
@@ -82,6 +34,10 @@
    "p": 0.854,
    "name": "Jared Goff"
   },
+  "2578570": {
+   "p": 0.734,
+   "name": "Jacoby Brissett"
+  },
   "3915511": {
    "p": 0.871,
    "name": "Joe Burrow"
@@ -90,25 +46,65 @@
    "p": 0.683,
    "name": "Jayden Daniels"
   },
+  "4038941": {
+   "p": 0.722,
+   "name": "Justin Herbert"
+  },
   "12483": {
    "p": 0.817,
    "name": "Matthew Stafford"
+  },
+  "3052587": {
+   "p": 0.778,
+   "name": "Baker Mayfield"
+  },
+  "4426339": {
+   "p": 0.677,
+   "name": "Spencer Rattler"
+  },
+  "3917792": {
+   "p": 0.708,
+   "name": "Daniel Jones"
   },
   "4429084": {
    "p": 0.663,
    "name": "Anthony Richardson Sr."
   },
+  "4432762": {
+   "p": 0.772,
+   "name": "Shedeur Sanders"
+  },
+  "4429955": {
+   "p": 0.827,
+   "name": "Will Howard"
+  },
   "3918298": {
    "p": 0.784,
    "name": "Josh Allen"
+  },
+  "4242512": {
+   "p": 0.628,
+   "name": "Malik Willis"
   },
   "14880": {
    "p": 0.795,
    "name": "Kirk Cousins"
   },
+  "15864": {
+   "p": 0.814,
+   "name": "Geno Smith"
+  },
   "3912547": {
    "p": 0.774,
    "name": "Sam Darnold"
+  },
+  "4685720": {
+   "p": 0.86,
+   "name": "Bryce Young"
+  },
+  "4430841": {
+   "p": 0.667,
+   "name": "Carson Beck"
   },
   "4431611": {
    "p": 0.823,
@@ -122,22 +118,12 @@
    "p": 0.77,
    "name": "Bo Nix"
   },
-  "4036378": {
-   "p": 0.804,
-   "name": "Jordan Love"
+  "4240391": {
+   "p": 0.695,
+   "name": "Tommy DeVito"
   }
  },
  "by_game": {
-  "401873141": {
-   "4036378": {
-    "p": 0.804,
-    "name": "Jordan Love"
-   },
-   "4431611": {
-    "p": 0.841,
-    "name": "Caleb Williams"
-   }
-  },
   "401873142": {
    "3918298": {
     "p": 0.795,
