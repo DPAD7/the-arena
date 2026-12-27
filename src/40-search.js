@@ -1121,7 +1121,8 @@
        2026: "Are you confusing that with the eagles"). A league with no
        list of its own, the NBA among them, marks no club. */
     var CLUBS = {
-      "nfl": { DAL: "Cowboys", NO: "Saints", LAC: "Chargers", GB: "Packers", PHI: "Eagles", PIT: "Steelers" },
+      "nfl": { DAL: "Cowboys", NO: "Saints", LAC: "Chargers", GB: "Packers", PHI: "Eagles", PIT: "Steelers",
+               NE: "Patriots" },   /* Dec 27, 2026: "Pats are on the dnb list" */
       "college-football": { FLA: "Florida", VT: "Virginia Tech", PSU: "Penn State", MICH: "Michigan", CLEM: "Clemson",
                             "TA&M": "Texas A&M", SMU: "SMU", FSU: "Florida State", KSU: "Kansas State", TLSA: "Tulsa",
                             SC: "South Carolina" }   /* Nov 14, 2026: Woods started for Sellers at -310 */
