@@ -978,6 +978,38 @@
     }
     return d;
   }
+  /* the man throwing now, on the card: a starter hurt after he had thrown
+     kept the card, his face and his three passes, while another man played
+     (Dec 27, 2026: Geno Smith out, Klubnik in: "He's not in and I'm like
+     where are stats coming from"). The live feed names each club's last
+     passer; three passes of his own first, so a trick play moves nobody. A
+     man he has a leg on keeps the card, and a starter who comes back takes
+     it back. */
+  function qbNow(card, dk) {
+    if (!dk || !dk.lp || !dk.box || Date.now() - dk.at > 90000) return;
+    ["l", "r"].forEach(function (w, i) {
+      var side = card.querySelector(".gside--" + w), ab = ((side && side.querySelector(".gabbr")) || {}).textContent || "";
+      var tm = dk.box.filter(function (t) { return ab && (t.team || {}).abbreviation === ab.trim(); })[0];
+      var now = tm && String(dk.lp[(tm.team || {}).id] || ""), cur = card.dataset[w + "qbid"] || "", was = card.dataset[w + "qb"] || "";
+      if (!now || !cur || now === cur) return;
+      var ps = (tm.statistics || []).filter(function (c) { return c.name === "passing"; })[0] || {}, k = (ps.labels || []).indexOf("C/ATT");
+      var man = (ps.athletes || []).filter(function (a) { return String((a.athlete || {}).id) === now; })[0];
+      if (!man || (+String((man.stats || [])[k] || "").split("/")[1] || 0) < 3) return;
+      var mine = typeof DKB === "object" && DKB && (DKB.bets || []).some(function (b) {
+        return b.status === "open" && (b.legs || []).some(function (l) {
+          return String(l.g || "") === String(card.dataset.espn) && (String(l.pid || "") === cur || (was && String(l.market || "").indexOf(was) >= 0) ||
+                 (was && new RegExp("^" + was.split(" ").pop().replace(/[^\w]/g, ".") + "\\b").test(String(l.label || ""))));
+        });
+      });
+      if (mine) return;
+      card.dataset[w + "qbid"] = now;
+      card.dataset[w + "qb"] = man.athlete.displayName || "";
+      if (card._qbjer) card._qbjer[i] = String(man.athlete.jersey || "");
+      var face = side.querySelector(".h2hqb"), nm = side.querySelector(".h2hnmtx");
+      if (face) { var fl = card.dataset.lg === "college-football" ? "cfb" : "nfl"; faceChain(face, fl, now); face.src = "face/" + fl + "/" + now + ".png"; }
+      if (nm) { nm.textContent = (man.athlete.displayName || "").split(" ").slice(1).join(" "); if (typeof fitName === "function") fitName(nm.parentNode); }
+    });
+  }
   function refresh(card) {
     var id = card.dataset.espn, lg = card.dataset.lg;
     /* a football game's read: an NBA card (data-nba) is read by its own
@@ -1166,6 +1198,7 @@
         if (done) firstOver = true;
 
         var box = (d.boxscore || {}).players || [];
+        if (live) qbNow(card, window.DKLIVE[String(id)]);
         var lq = card.dataset.lqbid || card.dataset.lqb;
         var rq = card.dataset.rqbid || card.dataset.rqb;
         /* ESPN's box with nobody in it while the game is on: theScore's is
