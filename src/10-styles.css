@@ -1950,8 +1950,8 @@
      the same trap the bout card's winner frame fell into (Jose, Sep 22,
      2026). No mark, no icon, and nothing to click: a birthday is a fact, not
      something he picked. */
-  .gcard--v3 > .ghead:has(.gside--l.gside--bday)::before,
-  .gcard--v3 > .ghead:has(.gside--r.gside--bday)::after {
+  .gcard--v3:not(.gcard--nfp) > .ghead:has(.gside--l.gside--bday)::before,
+  .gcard--v3:not(.gcard--nfp) > .ghead:has(.gside--r.gside--bday)::after {
     content: ""; position: absolute; z-index: 7; top: 0; bottom: 0;
     height: auto !important; pointer-events: none;
     width: calc((100% - 132px) / 2);
@@ -1959,9 +1959,9 @@
     background: linear-gradient(140deg, #e3b341, #ff6b6b 25%, #4ecdc4 50%, #c084fc 72%, #e3b341) border-box;
     -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor; mask-composite: exclude; }
-  .gcard--v3 > .ghead:has(.gside--l.gside--bday)::before { left: 0; border-right: 0;
+  .gcard--v3:not(.gcard--nfp) > .ghead:has(.gside--l.gside--bday)::before { left: 0; border-right: 0;
     border-radius: 15px 0 0 15px; }
-  .gcard--v3 > .ghead:has(.gside--r.gside--bday)::after { right: 0; border-left: 0;
+  .gcard--v3:not(.gcard--nfp) > .ghead:has(.gside--r.gside--bday)::after { right: 0; border-left: 0;
     border-radius: 0 15px 15px 0; }
   .gcard--v3 > .ghead { position: relative; display: grid;
     grid-template-columns: 1fr 132px 1fr; min-height: 140px; padding: 0; gap: 0; }
