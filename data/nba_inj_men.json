@@ -66,7 +66,7 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Arthroscopy",
+"kind": "Surgery",
 "last": "2026-12-26",
 "part": "Right Knee",
 "st": "out"
@@ -150,10 +150,10 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
-"kind": "Sprain",
+"kind": "Sprain/Bone Bruise",
 "last": "2026-12-26",
 "part": "Left Ankle",
-"st": "out"
+"st": "doubtful"
 },
 "3102530": {
 "back": null,
@@ -168,7 +168,7 @@
 "st": "out"
 },
 "3102531": {
-"back": null,
+"back": "2026-12-26",
 "club": "GS",
 "days": 1,
 "first": "2026-12-26",
@@ -177,7 +177,7 @@
 "kind": "",
 "last": "2026-12-26",
 "part": "Illness",
-"st": "out",
+"st": "available",
 "was": [
 {
 "back": "2026-12-24",
@@ -384,16 +384,28 @@
 "st": "available"
 },
 "3934673": {
-"back": "2026-12-25",
+"back": null,
 "club": "MIN",
+"days": 1,
+"first": "2026-12-26",
+"grade": null,
+"grp": "ankle",
+"kind": "Injury Management",
+"last": "2026-12-26",
+"part": "Right Achilles",
+"st": "out",
+"was": [
+{
+"back": "2026-12-25",
 "days": 4,
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
 "kind": "Tendon Repair / Surgery",
 "last": "2026-12-25",
-"part": "Right Achilles",
-"st": "available"
+"part": "Right Achilles"
+}
+]
 },
 "3945274": {
 "back": null,
@@ -402,10 +414,10 @@
 "first": "2026-12-24",
 "grade": null,
 "grp": "soft",
-"kind": "Bruise",
+"kind": "Contusion",
 "last": "2026-12-26",
 "part": "Right Quadriceps",
-"st": "questionable"
+"st": "doubtful"
 },
 "3975": {
 "back": null,
@@ -413,12 +425,22 @@
 "days": 1,
 "first": "2026-12-26",
 "grade": null,
-"grp": "rest",
-"kind": "Injury Management",
+"grp": "other",
+"kind": "Injury",
 "last": "2026-12-26",
 "part": "Right Elbow",
 "st": "probable",
 "was": [
+{
+"back": null,
+"days": 1,
+"first": "2026-12-26",
+"grade": null,
+"grp": "rest",
+"kind": "Injury Management",
+"last": "2026-12-26",
+"part": "Right Elbow"
+},
 {
 "back": "2026-12-25",
 "days": 2,
@@ -436,16 +458,6 @@
 "grade": null,
 "grp": "rest",
 "kind": "Injury Management",
-"last": "2026-12-23",
-"part": "Right Elbow"
-},
-{
-"back": null,
-"days": 1,
-"first": "2026-12-23",
-"grade": null,
-"grp": "other",
-"kind": "Injury",
 "last": "2026-12-23",
 "part": "Right Elbow"
 }
@@ -548,7 +560,7 @@
 "st": "available"
 },
 "4066436": {
-"back": null,
+"back": "2026-12-26",
 "club": "GS",
 "days": 1,
 "first": "2026-12-26",
@@ -557,7 +569,7 @@
 "kind": "Injury Management",
 "last": "2026-12-26",
 "part": "Left Knee",
-"st": "out",
+"st": "available",
 "was": [
 {
 "back": "2026-12-25",
@@ -845,6 +857,18 @@
 "part": "Left Hamstring",
 "st": "out"
 },
+"4397140": {
+"back": null,
+"club": "ORL",
+"days": 1,
+"first": "2026-12-26",
+"grade": null,
+"grp": "other",
+"kind": "Soreness",
+"last": "2026-12-26",
+"part": "Right Hip",
+"st": "questionable"
+},
 "4397183": {
 "back": null,
 "club": "ATL",
@@ -1012,7 +1036,7 @@
 "st": "out"
 },
 "4432171": {
-"back": null,
+"back": "2026-12-26",
 "club": "GS",
 "days": 1,
 "first": "2026-12-26",
@@ -1021,7 +1045,7 @@
 "kind": "Tendon Repair / Surgery",
 "last": "2026-12-26",
 "part": "Left Patellar",
-"st": "out",
+"st": "available",
 "was": [
 {
 "back": "2026-12-24",
@@ -1054,10 +1078,10 @@
 "first": "2026-12-26",
 "grade": null,
 "grp": "soft",
-"kind": "Soreness",
+"kind": "Strain",
 "last": "2026-12-26",
 "part": "Right Hamstring",
-"st": "questionable"
+"st": "out"
 },
 "4432573": {
 "back": null,
@@ -1126,10 +1150,10 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "other",
-"kind": "Bruise",
+"kind": "Contusion",
 "last": "2026-12-26",
 "part": "Left Wrist",
-"st": "questionable"
+"st": "out"
 },
 "4432848": {
 "back": null,
@@ -1212,7 +1236,7 @@
 "grp": "ankle",
 "kind": "/ Heel Injury Management",
 "last": "2026-12-26",
-"part": "Foot",
+"part": "Right Foot",
 "st": "questionable"
 },
 "4433249": {
@@ -1321,7 +1345,7 @@
 "kind": "Sprain",
 "last": "2026-12-26",
 "part": "Right Ankle",
-"st": "questionable",
+"st": "out",
 "was": [
 {
 "back": "2026-12-23",
@@ -1410,7 +1434,7 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Surgery",
+"kind": "Arthroscopy",
 "last": "2026-12-26",
 "part": "Right Knee",
 "st": "out"
@@ -1590,7 +1614,7 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
-"kind": "Surgery",
+"kind": "Tendon Rupture / Tear",
 "last": "2026-12-26",
 "part": "Right Achilles",
 "st": "out"
@@ -2045,6 +2069,18 @@
 }
 ]
 },
+"5113969": {
+"back": null,
+"club": "LAL",
+"days": 1,
+"first": "2026-12-26",
+"grade": null,
+"grp": "other",
+"kind": "Contusion",
+"last": "2026-12-26",
+"part": "Right Hip",
+"st": "questionable"
+},
 "5144126": {
 "back": "2026-12-22",
 "club": "WSH",
@@ -2269,7 +2305,7 @@
 "kind": "Sprain",
 "last": "2026-12-26",
 "part": "Left Knee",
-"st": "questionable"
+"st": "out"
 },
 "5289900": {
 "back": null,
