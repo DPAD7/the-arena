@@ -22,11 +22,14 @@ import time
 
 from curl_cffi import requests as rq
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import voids
+
 BETS = "https://the-arenasports.pages.dev/bets?k=arena-001bff8ddf784985"
 POST = "https://api.draftkings.com/comments/feed/post/details.json"
 HEAD = {"origin": "https://sportsbook.draftkings.com", "referer": "https://sportsbook.draftkings.com/"}
 DRY = "--dry" in sys.argv
-DONE = ("won", "lost")
+DONE = ("won", "lost", "void")
 
 
 def book_bet(key):
@@ -41,7 +44,8 @@ def book_bet(key):
 
 def word(s):
     s = str(s or "").lower()
-    return "won" if s in ("won", "win") else "lost" if s in ("lost", "lose", "loss") else ""
+    return "won" if s in ("won", "win") else "lost" if s in ("lost", "lose", "loss") else \
+           "void" if s in ("void", "voided", "push", "pushed", "cancelled", "canceled", "refunded") else ""
 
 
 def main():
@@ -63,6 +67,22 @@ def main():
                 if word(x.get("status")):
                     said[x.get("providerSelectionId")] = word(x["status"])
         moved = False
+        # a leg we called void that DraftKings has decided goes back on the
+        # ticket, at the price it had: its word always wins
+        back = [lg for lg in bet.get("voidLegs") or [] if (said.get(lg.get("sel")) or said.get(lg.get("dksel"))) in ("won", "lost")]
+        if back:
+            bet["voidLegs"] = [lg for lg in bet["voidLegs"] if lg not in back]
+            bet["legs"] = (bet.get("legs") or []) + back
+            still = bet.pop("voidLegs")
+            if bet.get("worked"):
+                bet["odds"], bet["topay"] = bet.pop("odds0", bet.get("odds")), bet.pop("topay0", bet.get("topay"))
+                bet.pop("worked", None)
+                bet["legs"] += still
+            elif still:
+                bet["voidLegs"] = still
+            if bet.get("status") == "void":
+                bet["status"] = "open"
+            bet.pop("returned", None)
         for lg in bet.get("legs") or []:
             st = said.get(lg.get("sel")) or said.get(lg.get("dksel"))
             if st and word(lg.get("status")) != st:
@@ -73,6 +93,7 @@ def main():
             bet["status"] = whole
             bet["settledAt"] = int(time.time() * 1000)
             moved = True
+        voids.settle(bet)
         if moved:
             changed += 1
             print("  %s: %s, legs %s" % (bet["id"], bet.get("status"), [lg.get("status") for lg in bet.get("legs") or []]))

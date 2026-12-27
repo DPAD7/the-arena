@@ -28,7 +28,7 @@
    every build writes. A daily cron re-arms it in case an alarm is ever lost.
 */
 import { sendPush } from "./push.js";
-import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, threeSteps, scored, looseStep, manTds } from "./watch.js";
+import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, threeSteps, scored, looseStep, manTds, settleVoids, betState, offBox, satOut } from "./watch.js";
 /* the money line of a game in a sport the board does not draw, read
    straight from ESPN's summary: won or lost once it is final, open before */
 /* a ticket he cashed out is over: its status and what came back are his
@@ -83,11 +83,11 @@ async function xState(l, now, start, posts) {
     const out = Object.assign(hoopState(l, d), { state });
     const postAt = posts[String(l.g)] || now;
     /* a count already reached cannot be taken back; everything else waits */
-    if (state === "post" && now - postAt < 90000 && !out.sure && (out.st !== "open" || out.why === "dnp"))
+    if (state === "post" && now - postAt < 90000 && !out.sure && out.st !== "open")
       return { st: "open", why: "", state: "in" };
-    /* over half an hour and still no answer (no such man, a push): held,
-       and not asked about again */
-    if (state === "post" && out.st === "open" && out.why && out.why !== "dnp" && now - postAt > 30 * 60000) out.held = out.why;
+    /* over half an hour and still no answer (no such man): held, and not
+       asked about again */
+    if (state === "post" && out.st === "open" && out.why && now - postAt > 30 * 60000) out.held = out.why;
     return out;
   }
   if (state !== "post") return { st: "open", why: "", state };
@@ -410,7 +410,7 @@ export class Clock {
       for (const r of sched) startOf[String(r[1])] = Date.parse(r[2]) || 0;
       let due = false;
       for (const bet of slips) {
-        if (!bet.post || cashed(bet) || /^(won|lost)$/i.test(String(bet.status || ""))) continue;
+        if (!bet.post || cashed(bet) || /^(won|lost|void)$/i.test(String(bet.status || ""))) continue;
         const last = Math.max(0, ...(bet.legs || []).map(l => startOf[String(l.g || "")] || Date.parse(l.start || "") || 0));
         if (last && now >= last + 3 * 3600000 && now < last + 15 * 3600000) due = true;
       }
@@ -708,10 +708,10 @@ export class Clock {
           /* and every NBA leg, props and moneylines, a book's id or none:
              they are no football game and no bout, so nothing here ever read
              them (Dec 26, 2026: Jokic 0 threes, the ticket open nine hours) */
-          if ((l.lgx || isHoop(l, rows, tips, clubs)) && l.g && !idx[l.sel] && !/^(won|lost)$/i.test(String(l.status || ""))) {
-            /* a man who did not play: the books void the leg, so it is left
-               open for good and never asked about again */
-            if (l.dnp || l.held) continue;
+          if ((l.lgx || isHoop(l, rows, tips, clubs)) && l.g && !idx[l.sel] && !/^(won|lost|void)$/i.test(String(l.status || ""))) {
+            /* (dnp was the word for a man who did not play before a leg could
+               be void, Dec 27, 2026: such a leg is asked about once more) */
+            if (l.held) continue;
             const tip = tips[String(l.g)];
             const start = Date.parse(l.kick || "") || (tip ? Date.parse(tip[2]) : 0) || 0;
             const off = cashed(bet);   // read when the clock is up anyway, never the reason it is
@@ -720,7 +720,6 @@ export class Clock {
             if (now > (start || Date.parse(bet.placed || "") || now) + 3 * 86400000) continue;
             const xs = await xState(l, now, start, posts);
             if (xs.st !== "open") { l.status = xs.st; moved = true; }
-            else if (xs.why === "dnp") { l.dnp = 1; moved = true; }
             else if (xs.held) { l.held = xs.held; moved = true; }
             else if (!off && xs.state === "in" && xs.have) { steps.push({ l, xs }); hoopLive = true; }
             else if (!off && (xs.state === "in" || (xs.state === "pre" && start && now < start + X_GAME_MS))) hoopLive = true;
@@ -728,18 +727,27 @@ export class Clock {
           }
           const v = idx[l.sel], g = v ? games[v.gid] : games[String(l.g || "")], r = v && rows[v.gid];
           if (!g) continue;
-          const st = v ? legState(v, g, v.fight || !r ? null : (v.side ? r[7] : r[9]), r) : looseState(l, g);
-          if ((st === "won" || st === "lost") && String(l.status || "").toLowerCase() !== st) { l.status = st; moved = true; }
+          let st = v ? legState(v, g, v.fight || !r ? null : (v.side ? r[7] : r[9]), r) : looseState(l, g);
+          /* a man with no line in a finished NFL box: ESPN's game roster says
+             whether he played at all. One who did not voids the leg; a roster
+             that will not come holds the answer back for six hours */
+          const gone1 = /^(won|lost|void)$/i.test(String(l.status || "")) ? [] : offBox(l, g, v, v && !v.fight && r ? (v.side ? r[7] : r[9]) : null);
+          if (gone1.length) {
+            const gr = rows[String((v && v.gid) || l.g)] || [];
+            if (g.sat === undefined) g.sat = gr[3] === "nfl" ? await satOut(gr[1], "nfl", Object.keys(g.teamId || {})) : new Set();
+            if (g.sat && gone1.some(x => g.sat.has(x))) st = "void";
+            else if (!g.sat && now < Date.parse(gr[2]) + 6 * 3600000) st = "open";
+          }
+          if ((st === "won" || st === "lost" || st === "void") && !/^void$/i.test(String(l.status || "")) && String(l.status || "").toLowerCase() !== st) { l.status = st; moved = true; }
           else if (!v && st === "open" && !/^(won|lost)$/i.test(String(l.status || "")) && !cashed(bet)) { const xs = looseStep(l, g); if (xs) steps.push({ l, xs }); }
         }
         for (const m of threeSteps(bet, steps)) out.push(m);
-        const ls = (bet.legs || []).map(l => String(l.status || "").toLowerCase());
-        const bs = ls.includes("lost") ? "lost" : ls.length && ls.every(x => x === "won") ? "won" : "open";
+        const bs = betState(bet);
         if (bet.status !== bs && !cashed(bet)) {
           bet.status = bs; moved = true;
           // when it was decided, so the balance adds a payout that lands
           // after the balance was set, whenever the bet was placed (Oct 17, 2026)
-          if (bs === "won" || bs === "lost") bet.settledAt = Date.now();
+          if (bs !== "open") bet.settledAt = Date.now();
         }
       }
       if (posts._moved) {
@@ -765,16 +773,19 @@ export class Clock {
             (b.legs || []).forEach((l, i) => {
               const ml = m.legs[i];
               if (String(ml.sel || "") !== String(l.sel || "")) return;
-              if (/^(won|lost)$/.test(String(ml.status || "")) && !/^(won|lost)$/i.test(String(l.status || ""))) l.status = ml.status;
-              if (ml.dnp && !l.dnp) l.dnp = ml.dnp;
+              if (/^(won|lost|void)$/.test(String(ml.status || "")) && !/^(won|lost|void)$/i.test(String(l.status || ""))) l.status = ml.status;
               if (ml.held && !l.held) l.held = ml.held;
             });
-            const ls = (b.legs || []).map(l => String(l.status || "").toLowerCase());
-            const bs = ls.includes("lost") ? "lost" : ls.length && ls.every(x => x === "won") ? "won" : "open";
-            if (b.status !== bs && !cashed(b)) { b.status = bs; if (bs === "won" || bs === "lost") b.settledAt = m.settledAt || Date.now(); }
+            const bs = betState(b);
+            if (b.status !== bs && !cashed(b)) { b.status = bs; if (bs !== "open") b.settledAt = m.settledAt || Date.now(); }
           }
+          /* and only now do the void legs leave their tickets, so the legs
+             above were matched one for one */
+          for (const b of fresh) settleVoids(b);
         }
         await this.ctx.storage.put("kv:dkbets:sent", { v: JSON.stringify(fresh), exp: (s1 && s1.exp) || 0 });
+        /* the alerts below read these: without the void legs, at the new price */
+        for (const b of sent) settleVoids(b);
       }
     } catch (e) {}
     // changes on a leg after it was bet: a teammate ruled out, his passer

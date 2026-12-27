@@ -954,7 +954,7 @@
     if (!p || !p._g || !NBLEGK[k] || Array.isArray(d) || typeof DKB !== "object" || !DKB) return d;
     var add = null;
     (DKB.bets || []).forEach(function (bet) {
-      (bet.legs || []).forEach(function (lg) {
+      (bet.legs || []).concat(bet.voidLegs || []).forEach(function (lg) {
         if (!lg.sel || String(lg.pid || "") !== String(p.id) || String(lg.g || "") !== p._g) return;
         var m = / (\d+)\+ ([A-Z0-9]+)$/.exec(String(lg.label || ""));
         if (m && m[2] === NBLEGK[k] && !(d && d[m[1]])) (add = add || {})[m[1]] = [lg.odds || "", lg.sel];
@@ -1140,7 +1140,7 @@
         if (mine) { placed = true; if (mine[0] > at) { at = mine[0]; oid = mine[1]; } }
         var won = placed ? (v[i] >= at ? true : over ? false : null) : null;
         var ch = numChip(v[i], v[i] > v[1 - i], placed, won, oid), p = pl[i ? "r" : "l"];
-        if (k === "tpm") {
+        if (k === "tpm" && !ch.classList.contains("pnum--void")) {
           var tn = [].filter.call(ch.childNodes, function (x) { return x.nodeType === 3; }).pop();
           if (tn) { var sp = document.createElement("span"); sp.className = "nval"; sp.innerHTML = nbCount(box[p.id], k, v[i]); ch.replaceChild(sp, tn); }
         }
@@ -1969,7 +1969,7 @@
       NFMINE = { of: B, n: B.length, by: {}, sel: {} };
       NFMV++;
       B.forEach(function (bet) {
-        (bet.legs || []).forEach(function (lg) {
+        (bet.legs || []).concat(bet.voidLegs || []).forEach(function (lg) {
           if (!lg.sel) return;
           NFMINE.sel[lg.sel] = 1;
           if (lg.pid && lg.g) (NFMINE.by[lg.g + "|" + lg.pid] = NFMINE.by[lg.g + "|" + lg.pid] || []).push(lg);

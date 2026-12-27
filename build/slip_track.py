@@ -32,6 +32,7 @@ from curl_cffi import requests as rq
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(D, "build"))
 import mirror
+import voids
 from read_dk import ask
 
 SITE = "https://the-arenasports.pages.dev"
@@ -859,7 +860,35 @@ def book_of(i):
 def same_legs(a, b):
     """Two bets with the same legs: each leg's game and its label, one for one."""
     key = lambda l: (str(l.get("g") or ""), re.sub(r"\s*‖\s*", " ", str(l.get("label") or "")).strip().upper())
-    return sorted(map(key, a.get("legs") or [])) == sorted(map(key, b.get("legs") or []))
+    every = lambda x: (x.get("legs") or []) + (x.get("voidLegs") or [])
+    return sorted(map(key, every(a))) == sorted(map(key, every(b)))
+
+
+def take_voids(was, sent):
+    """The book's word on void legs, laid over the bet already on the board:
+       each leg the slip shows void leaves it, and the slip's price and payout
+       are the book's own for what is left, so they replace ours. True when
+       anything moved."""
+    key = lambda l: (str(l.get("g") or ""), re.sub(r"\s*‖\s*", " ", str(l.get("label") or "")).strip().upper())
+    gone = {key(l) for l in sent.get("voidLegs") or []}
+    moved = False
+    for l in was.get("legs") or []:
+        if key(l) in gone:
+            l["status"], moved = "void", True
+    if not gone:
+        return False
+    real = {f: sent.get(f) for f in ("odds", "topay") if sent.get(f)}
+    if not moved and not was.get("worked"):
+        return False
+    if real.get("odds") and real.get("topay"):
+        was.setdefault("odds0", was.get("odds") or "")
+        was.setdefault("topay0", was.get("topay"))
+        voids.settle(was, book=True)
+        was.update(real)
+        was.pop("worked", None)
+        return True
+    voids.settle(was)
+    return moved
 
 
 def twin(sent, stored):
@@ -919,7 +948,7 @@ def build(board, bet, now):
         nm, sub, img = l.pop("_show", (raw.get("who") or "", raw.get("market") or "", ""))
         loose = bool(l.pop("_loose", False))
         show.append({"name": nm, "sub": sub + (" · " + l["evn"] if l.get("evn") else ""), "img": img, "odds": l.get("odds") or "", "loose": loose})
-        if l.get("status") not in ("won", "lost"):
+        if l.get("status") not in ("won", "lost", "void"):
             l["status"] = "open"
     # a slip that shows no time at all goes on the day its first game was played
     if kicks and not str(bet.get("placed") or bet.get("placed_text") or "").strip() and min(kicks) < now:
@@ -927,14 +956,17 @@ def build(board, bet, now):
     typ = str(bet.get("type") or "")
     typ = "Single" if len(legs) < 2 else "SGP+" if re.match(r"sgp\s*(\+|x)", typ, re.I) else "SGP" if typ.upper().startswith("SGP") else "Parlay"
     res = str(bet.get("result") or "").lower()
+    live = [l for l in legs if l["status"] != "void"]
     status = "lost" if res == "lost" or any(l["status"] == "lost" for l in legs) else \
-             "won" if res == "won" or (legs and all(l["status"] == "won" for l in legs)) else "open"
+             "won" if res == "won" or (live and all(l["status"] == "won" for l in live)) else "open"
     sent = {"id": bet["id"], "type": typ, "odds": minus(bet.get("odds")), "was": minus(bet.get("was") or bet.get("odds")),
             "wager": money(bet.get("wager")), "topay": money(bet.get("topay")), "boost": bet.get("boost") or "",
             "boosted": bool(bet.get("boost")), "placed": placed.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "status": status, "from": "board", "legs": legs}
     if status != "open":
         sent["settledAt"] = int(now.timestamp() * 1000)
+    # the slip's own price and payout are for what is left on it
+    voids.settle(sent, book=True)
     return sent, show, {"fan": "Fanatics", "dk": "DraftKings"}.get(book, str(bet.get("book") or ""))
 
 
@@ -989,7 +1021,9 @@ def main():
             was = twin(sent, stored)
             if was:
                 item["have"] = True
-                merged = dict(was)
+                merged = json.loads(json.dumps(was))
+                if take_voids(merged, sent):
+                    item["fill"].append("void")
                 for f in ("wager", "topay", "odds"):
                     if not was.get(f) and sent.get(f):
                         merged[f] = sent[f]

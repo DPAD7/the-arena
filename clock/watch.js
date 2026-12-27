@@ -303,9 +303,9 @@ export function looseState(l, g) {
   /* two men head to head ("Javonte Williams v Bhayshul Tuten - Rushing Yards
      Moneyline", the pick a man's name): the higher count, at the final only.
      DraftKings' football rules: a two-way market pushes on a tie, and every
-     man in a player prop must be in on one play or it is void. A push and a
-     void are neither won nor lost here, and a man with no line in the box may
-     have played without a touch or not at all, so all three stay open
+     man in a player prop must be in on one play or it is void. A push is given
+     back like a void. A man with no line in the box may have played without a
+     touch or not at all, so that stays open here (satOut says which)
      (Dec 27, 2026). A spread or a total between two men is not this market */
   const vs = /^(.+?)\s+vs?\.?\s+(.+?)\s+-\s+(.+?)\s+moneyline$/i.exec(mk.trim());
   if (vs) {
@@ -316,7 +316,7 @@ export function looseState(l, g) {
     const me = looseMan(g, one ? vs[1] : vs[2], l.pid), him = looseMan(g, one ? vs[2] : vs[1], l.opp);
     if (!me || !him || me === him) return "open";
     const a = looseSum(me, sv[1]), b = looseSum(him, sv[1]);
-    return a > b ? "won" : b > a ? "lost" : "open";
+    return a > b ? "won" : b > a ? "lost" : "void";
   }
   const stat = LOOSE.find(x => x[0].test(mk));
   if (!stat || !g.box) return "open";
@@ -343,8 +343,7 @@ export function looseState(l, g) {
    The man is found by his ESPN id (the leg's pid); with none, by his name
    only where exactly one man in that box score fits. A count leg is won the
    moment the count is reached and lost only at the final. A man who did not
-   play is never won or lost -- the books void that leg -- so it stays open
-   and says why. */
+   play is never won or lost: the books void that leg, and so does this. */
 const HOOP_FOOT = /touchdown|\btds?\b|passing|rushing|receiving|yards|interception|field goal|tackle|completions|receptions|extra point|sack|kick|punt|carries|longest|attempts|round|decision|distance|knockout|submission|\bko\b/i;
 const HOOP_STATS = [
   ["pra", /p(oin)?ts?\s*\+\s*reb\w*\s*\+\s*ast|points.*rebounds.*assists|\bpra\b/i, ["PTS", "REB", "AST"]],
@@ -384,8 +383,70 @@ export function isHoop(l, rows, tips, clubs) {
   }
   return false;
 }
-/* {st: won|lost|open, why} for one leg against ESPN's summary of its game;
-   why is "dnp" when the game is over and the man never played */
+/* ---- a void leg leaves its ticket, and the ticket goes on without it ----
+   bet.legs holds the legs still in play or decided, bet.voidLegs the ones the
+   book gives back, so nothing that walks the legs ever counts one. The price
+   is worked out by taking the void leg's decimal odds off the ticket's; what
+   it was stays in odds0 and topay0, and worked says ours is a figure we made,
+   which the book's own replaces. A leg or a ticket with no odds is never
+   guessed at: the price and the payout go blank. FanCash is not paid back
+   with a win, so its payout is the winnings alone. build/voids.py is the same
+   rule; change both together (Dec 27, 2026) */
+const decOf = o => { const n = parseInt(String(o == null ? "" : o).replace(/\u2212/g, "-"), 10); return !n ? 0 : n > 0 ? 1 + n / 100 : 1 + 100 / -n; };
+const isVoid = l => /^void$/i.test(String((l || {}).status || ""));
+export function settleVoids(bet) {
+  const out = (bet.legs || []).filter(isVoid);
+  if (!out.length) return false;
+  bet.legs = bet.legs.filter(l => !isVoid(l));
+  bet.voidLegs = (bet.voidLegs || []).concat(out);
+  if (!bet.legs.length) {
+    Object.assign(bet, { status: "void", returned: +bet.wager || 0, settledAt: bet.settledAt || Date.now() });
+    return true;
+  }
+  if (bet.odds0 === undefined) { bet.odds0 = bet.odds || ""; bet.topay0 = bet.topay == null ? null : bet.topay; }
+  const d = decOf(bet.odds), cut = out.reduce((t, l) => t * decOf(l.odds), 1), fan = /fan\s*cash/i.test(String(bet.boost || ""));
+  if (d && cut && d / cut > 1) {
+    const n = d / cut, f = x => fan ? x - 1 : x;
+    bet.topay = +bet.topay ? Math.round(bet.topay * f(n) / f(d) * 100) / 100 : null;
+    bet.odds = n >= 2 ? "+" + Math.round((n - 1) * 100) : "\u2212" + Math.round(100 / (n - 1));
+  } else { bet.odds = ""; bet.topay = null; }
+  bet.worked = 1;
+  return true;
+}
+/* the ticket's own answer off its legs: void ones are out of it */
+export function betState(bet) {
+  const ls = (bet.legs || []).filter(l => !isVoid(l)).map(l => String(l.status || "").toLowerCase());
+  if (!ls.length) return (bet.voidLegs || []).length || (bet.legs || []).length ? "void" : "open";
+  return ls.includes("lost") ? "lost" : ls.every(x => x === "won") ? "won" : "open";
+}
+/* the men of an NFL leg a finished game's box score does not hold, by id: a
+   man there has played. none for a leg with no id: a name that did not match
+   is never a man who did not play */
+export function offBox(l, g, v, other) {
+  if (!g || g.state !== "post" || !g.box) return [];
+  const ids = v ? (/^(ptd|atd|h2h)$/.test(v.kind) ? [v.qb].concat(v.kind === "h2h" ? [other] : []) : []) : [l.pid, l.opp];
+  const men = new Set(Object.values(g.box).map(m => String(m.id || "")));
+  return men.size < 2 ? [] : ids.filter(Boolean).map(String).filter(x => !men.has(x));
+}
+/* who was on an NFL club's sheet for a finished game and never played (the
+   inactives and those scratched), off ESPN's own game roster: a Set of ids,
+   or null when a roster would not come. A man on neither sheet is not known */
+export async function satOut(gid, lg, clubs) {
+  const out = new Set();
+  for (const id of clubs || []) {
+    try {
+      const r = await espnGet("https://sports.core.api.espn.com/v2/sports/football/leagues/" + lg + "/events/" + gid + "/competitions/" + gid + "/competitors/" + id + "/roster");
+      const list = r.ok ? ((await r.json()) || {}).entries || [] : [];
+      if (list.length < 30) return null;
+      for (const e of list) if (e.didNotPlay === true || e.valid === false) out.add(String(e.playerId));
+    } catch (e) { return null; }
+  }
+  return out;
+}
+/* {st: won|lost|void|open, why} for one leg against ESPN's summary of its game.
+   void: the game is over and the man did not play (his own row says so, or
+   ESPN lists him out and he has no row), or a whole-number line landed on
+   itself. A man who could not be found is open, never void */
 export function hoopState(l, d) {
   const open = (why) => ({ st: "open", why: why || "" });
   const comp = ((((d || {}).header || {}).competitions) || [])[0];
@@ -440,9 +501,11 @@ export function hoopState(l, d) {
       fit = by.length === 1 ? by : fit.length > 1 ? fit : by;
     }
   }
-  if (fit.length !== 1) return open(post && pid && !fit.length ? "dnp" : "noman");
+  if (!fit.length && post && pid && (d.injuries || []).some(t => (t.injuries || []).some(i => String((i.athlete || {}).id || "") === pid && /^out$/i.test(String(i.status || "")))))
+    return { st: "void", why: "dnp" };
+  if (fit.length !== 1) return open("noman");
   const m = fit[0], vals = m.a.stats || [];
-  if (m.a.didNotPlay || !vals.length) return open(post ? "dnp" : "");
+  if (m.a.didNotPlay || !vals.length) return post ? { st: "void", why: "dnp" } : open();
   const num = lab => { const i = m.labels.indexOf(lab); return i < 0 ? NaN : parseFloat(String(vals[i]).split("-")[0]); };
   let have, need = 0, under = false, whole = false;
   const pick = String(l.pick || "").split(" \u00b7 ")[0].trim(), words = pick + " " + String(l.label || "");
@@ -466,8 +529,8 @@ export function hoopState(l, d) {
   if (!need) return open("noline");
   const shot = /^(\d+)-(\d+)$/.exec(String(vals[m.labels.indexOf("3PT")] || ""));
   if (stat[0] === "tpm" && shot && l.g) SHOT[l.g + ":" + (pid || l.label)] = shot[1] + " for " + shot[2];
-  /* a whole-number line landing exactly on it is a push: left open */
-  if (whole && post && have === need - 1) return open("push");
+  /* a whole-number line landing exactly on it is a push: the book gives it back */
+  if (whole && post && have === need - 1) return { st: "void", why: "push" };
   if (under) return have >= need ? { st: "lost", why: "" } : post ? { st: "won", why: "" } : open();
   return have >= need ? { st: "won", why: "", sure: true } : post ? { st: "lost", why: "" } : Object.assign(open(), { have, need, stat: stat[0], at: hoopWhen(comp.status) });
 }
@@ -587,7 +650,7 @@ export function news(slips, idx, games, prev, rows) {
       /* its own alert, never folded into the slip's running one, so the win
          is never just a quiet replacement of "one leg left" (Oct 3, 2026) */
       out.push({ tag: "won:" + bet.id, key: "won@" + bet.id, type: "slip", /* one row: you won, how much, keep stacking (Jose, Oct 17, 2026) */
-                 title: "You won $" + (+bet.topay || 0).toFixed(2) + " \u00b7 Keep stacking.", body: "", url: "/#slip=" + bet.id });
+                 title: "You won" + (+bet.topay ? " $" + (+bet.topay).toFixed(2) : "") + " \u00b7 Keep stacking.", body: "", url: "/#slip=" + bet.id });
       continue;
     }
     /* a leg that lands, with the count: "Carr 2+ PTD ✓ · 1 of 6 hit, 5 left"

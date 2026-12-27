@@ -77,7 +77,7 @@ Rules: "who" is the team or person exactly as written; "team" is the club tag in
 "league" is the league only where the slip writes it (NBA, NFL, NCAAF, UFC, Boxing), else "".
 "group": on a slip made of several same-game groups ("2 Leg SGP", "3 Leg SGP" inside an SGP+ or SGPx), the number of the leg's group, "1", "2"...; "" for a leg in no group.
 "was" is the price before a boost, "" if none. "boost" as written, "" if none. "legs_said" is the leg count the slip states ("5 Leg", "3 PICK PARLAY"), else the legs you read.
-"status": "won" for a green check, "lost" for a red mark, else "open". "result" is the whole bet as the slip says: "won", "lost", "cashed out", else "open".
+"status": "won" for a green check, "lost" for a red mark, "void" where the leg says VOID, PUSH or REFUNDED, else "open". "result" is the whole bet as the slip says: "won", "lost", "cashed out", else "open".
 "placed" in ISO local time only if a full date and time is shown, else ""; "placed_text" is the placed line exactly as written ("Today 7:50pm"), else "".
 "odds", "wager" and "topay" are the bet's own price, stake and payout exactly as shown. Use "" or null for anything not visible. Never work out or guess a value that is not on the screen: no computed odds, wager or payout.
 A bet whose legs are shown only as icons (a folded card: no team or player name on any image) is left out entirely; a bet is read only where every leg's name can be seen.
@@ -238,7 +238,7 @@ function tidy(reading) {
         const market = str(l.market, 60);
         if (!market) throw new Error("market");
         return { who: who, team: "", market: market, line: line, odds: price(l.odds), game: str(l.game, 90), league: str(l.league, 8),
-                 group: group, when: String(l.when || "").replace(/[^\w :\/,.\-]/g, "").slice(0, 40), status: "open", over: !!l.over };
+                 group: group, when: String(l.when || "").replace(/[^\w :\/,.\-]/g, "").slice(0, 40), status: l.status === "void" ? "void" : "open", over: !!l.over };
       })
     };
   });

@@ -868,6 +868,13 @@
   .btkcnt { font: 800 18px "Barlow Condensed", "Arial Narrow", sans-serif; color: var(--c); flex: none; min-width: 30px; text-align: right; }
   .btk--hit .btkcnt { color: #17c257; }
   .btk--lost .btkcnt { color: #ff453a; }
+  /* a leg the book gave back (Dec 27, 2026): the face gray and faded, the
+     words gray, its price struck, VOID where the bar was */
+  .btk--void .btkface img { filter: grayscale(1); opacity: .45; }
+  .btk--void .btkbig, .btk--void .btknm span, .btk--void .btknm b, .btk--void .btkstat, .btk--void .btkod, .btk--void .btkbl { color: #6e6e73 !important; }
+  .btk--void .btkod { text-decoration: line-through; }
+  .btk--void .btkdot { background: #48484a; }
+  .btkvoid { margin-left: auto; align-self: center; flex: none; font: 800 20px/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .08em; color: #8e8e93; }
   .btkbar { position: relative; height: 8px; border-radius: 4px; background: #3a3a3f; margin: 24px 14px 8px 12px; }
   .btkbar u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--c); text-decoration: none; }
   .btkbar s { position: absolute; top: -3px; bottom: -3px; width: 3px; background: #1c1c1e; text-decoration: none; }
@@ -5677,6 +5684,7 @@ html.favon .cashfab, html.favon #pbbtn { display: none !important; }
 .gcard.gcard--v3:not(.gcard--bout).gcard--on .gstack .nfrow--box .pnum.won,
 .gcard.gcard--v3:not(.gcard--bout).gcard--on .gstack .nfrow--box .pnum.lost { color: #fff !important; }
 .gcard .nfrow .pnum.placed[data-tg] { --ts: .86; }
+.gcard.gcard--v3:not(.gcard--bout).gcard--on .gstack .pnum.pnum--void { font-size: 13px !important; letter-spacing: .04em; color: #8e8e93 !important; }
 .slav .slavmk .slmkw { display: none; }
 .slmkw { margin-left: 3px; }
 /* ---- the football ticket's tabs: the NBA ticket's own (.mtabs, .tpane, .mkt), with a face beside each name ---- */

@@ -543,7 +543,7 @@
   function betCashed(bet) { return /^cash/i.test(String((bet && bet.status) || "")); }
   function betEnd(bet) {
     var L = (bet && bet.legs) || [];
-    if (betCashed(bet)) return "c";
+    if (betCashed(bet) || bet.status === "void") return "c";
     if (bet.status === "lost" || L.some(function (l) { return l.status === "lost"; })) return "l";
     if (bet.status === "won" || (L.length && L.every(function (l) { return l.status === "won"; }))) return "w";
     return "";
@@ -557,7 +557,7 @@
        "gold for 1st, blue for second, orange for 3rd") */
     var open = DKB.bets.filter(function (bet) { return bet.status === "open"; })
       .sort(function (x, y) { return (Date.parse(x.placed) || 0) - (Date.parse(y.placed) || 0); });
-    var two = {}, three = {}, mix = {}, on = {}, aka = {};
+    var two = {}, three = {}, mix = {}, on = {}, aka = {}, voided = {};
     /* every id a leg's price stands under: its own, and the board's for a
        leg that was read off a slip (nfPriceId) */
     var idsOf = function (lg) {
@@ -594,6 +594,16 @@
         var d = dayOf(bet), n = seen[d] = (seen[d] || 0) + 1;
         if (bet.id) betn[bet.id] = n;
         var end = betEnd(bet);
+        /* a void leg keeps its ticket's number, in gray, whatever the ticket does */
+        (bet.voidLegs || []).forEach(function (lg) {
+          if (!lg.sel) return;
+          idsOf(lg).forEach(function (sel) {
+            (how[sel] || (how[sel] = {}))[n] = "c";
+            var t = num[sel] || (num[sel] = []);
+            if (t.indexOf(n) < 0) t.push(n);
+            voided[sel] = 1; if (placed[lg.sel] !== false) aka[sel] = 1;
+          });
+        });
         (bet.legs || []).forEach(function (lg) {
           if (!lg.sel) return;
           idsOf(lg).forEach(function (sel) {
@@ -606,7 +616,7 @@
       });
     Object.keys(num).forEach(function (k) { num[k].sort(function (a, b) { return a - b; }); });
     window.SLIPNUM = num; window.BETNUM = betn; window.SLIPEND = how;
-    window.SLIP2 = two; window.SLIP3 = three; window.SLIPMIX = mix; window.LEGAKA = aka;
+    window.SLIP2 = two; window.SLIP3 = three; window.SLIPMIX = mix; window.LEGAKA = aka; window.LEGVOID = voided;
     document.querySelectorAll("button.price[data-oid]").forEach(function (b) { window.slipPaint(b, b.dataset.oid); });
     document.querySelectorAll(".pnum[data-leg]").forEach(function (b) { window.slipPaint(b, b.dataset.leg); });
     DKB.bets.forEach(function (bet) {
@@ -655,7 +665,7 @@
            balance set at 12:21 (Jose, Oct 17, 2026) */
         if (!before) b0 -= bet.wager || 0;
         /* cashed out: what came back, and never the payout */
-        if (betCashed(bet)) { if (!before || (+bet.cashedAt || 0) > base[1]) b0 += +bet.returned || 0; return; }
+        if (betCashed(bet) || bet.status === "void") { if (!before || (+bet.cashedAt || +bet.settledAt || 0) > base[1]) b0 += +bet.returned || 0; return; }
         var won = bet.status === "won" || (legs.length && legs.every(function (lg) {
           return String(lg.status || "").toLowerCase() === "won" || (BANK.legs[lg.sel] || {}).st === "won" || (window.TRKST || {})[lg.sel] === "won"; }));
         if (!won) return;
@@ -3800,7 +3810,8 @@
       /* at the bar's end: the count, and under it the chance the leg still
          lands -- on an open leg only, never one that has hit or lost */
       var cnt = o.cnt && /\D/.test(o.cnt) ? h(o.cnt) : "", pct = o.pct != null && o.state !== "hit" && o.state !== "lost" ? o.pct + "%" : "";
-      var end = cnt || pct ? '<span class="btkend"><span class="btkcnt">' + cnt + "</span>" + (pct ? '<b class="btkpct">' + pct + "</b>" : "") + "</span>" : "";
+      if (o.state === "void") pct = "";
+      var end = o.state === "void" ? '<b class="btkvoid">VOID</b>' : o.out && o.state === "pre" ? '<b class="btkvoid">OUT</b>' : cnt || pct ? '<span class="btkend"><span class="btkcnt">' + cnt + "</span>" + (pct ? '<b class="btkpct">' + pct + "</b>" : "") + "</span>" : "";
       /* a settled leg the board has no picture for wears its mark in the
          face's place, never an empty box; one it holds nothing for at all
          is one line: the mark, the leg as written, the price */
@@ -3845,10 +3856,13 @@
        ticket that neither won nor lost (cashed out, a push) keeps a neutral
        bar and says what it was. Folded there, its legs are not drawn at all
        until it is opened. */
-    var ENDS = {};
+    var ENDS = {}, OUTBY = {};
     function ticket(bet, bi, map, opt) {
       opt = opt || {};
       var legs = bet.legs || [], byEv = {}, hit = 0, gone = betCashed(bet);
+      /* the legs the book gave back: at the bottom, gray, in the ticket's own
+         count and in no other (Dec 27, 2026) */
+      var voids = bet.voidLegs || [], allVoid = bet.status === "void";
       /* the card's color is its ticket's, the one its tags wear */
       var hue = HUES[(((window.BETNUM || {})[bet.id] || bi + 1) - 1) % HUES.length];
       var lazy = !!(opt.past && opt.shut);
@@ -3864,6 +3878,9 @@
         /* a leg the ticket was settled without (it was dead before the leg's
            game was played) has no answer: it is not drawn as still running */
         else if (opt.past && o.state === "live") o.state = "pre";
+        /* ruled out before the game: said on the leg, which stays open until
+           the game is played without him or the book voids it */
+        if (o.state === "pre" && !opt.past && lg.pid && ((OUTBY[String(lg.g)] || {}).m || {})[String(lg.pid)]) { o.out = true; o.pct = null; }
         /* and a settled ticket has no chance left to show */
         if (opt.past || gone) o.pct = null;
         if (o.state === "hit") hit += 1;
@@ -3891,9 +3908,9 @@
       /* the whole ticket's answer: red the moment a leg is lost, green
          when it is paid or every leg is in, its own color till then */
       var end = rows.some(function (x) { return x.o.state === "lost"; }) ? "l" : legs.length && hit === legs.length ? "w" : betEnd(bet);
-      var other = (opt.past || gone) && !/^(won|lost|open)$/.test(String(bet.status || "")) ? String(bet.status || "").replace(/[_-]+/g, " ") : "";
+      var other = (opt.past || gone || allVoid) && !/^(won|lost|open)$/.test(String(bet.status || "")) ? String(bet.status || "").replace(/[_-]+/g, " ") : "";
       if (opt.past) end = bet.status === "won" ? "w" : bet.status === "lost" ? "l" : "";
-      if (gone) end = "c";
+      if (gone || allVoid) end = "c";
       ENDS[String(bet.id || "n" + bi)] = end;
       if (other) hue = "#8e8e93";
       else if (end) hue = end === "w" ? "#17c257" : "#e2564d";
@@ -3901,12 +3918,16 @@
          2026: "Sort by date time"); a leg that hit sinks to the bottom, and
          legs of one game, or with no time known, keep the slip's order */
       if (!lazy) rows.forEach(function (x) { x.t = legKick(x.lg, map, byEv); });
-      rows.sort(function (a, b) { return ((a.o.state === "hit") - (b.o.state === "hit")) || ((a.t || Infinity) === (b.t || Infinity) ? 0 : (a.t || Infinity) - (b.t || Infinity)) || a.i - b.i; });
+      if (!lazy) voids.forEach(function (lg, i) {
+        var nv = nbLeg(lg), o = nv ? nbRow(lg, nv) : anyRow(lg, map, byEv);
+        rows.push({ i: legs.length + i, lg: lg, t: 0, o: Object.assign(o, { state: "void", bar: "", side: "", mid: "", cnt: "", pct: null, wait: false }) });
+      });
+      rows.sort(function (a, b) { return ((a.o.state === "void") - (b.o.state === "void")) || ((a.o.state === "hit") - (b.o.state === "hit")) || ((a.t || Infinity) === (b.t || Infinity) ? 0 : (a.t || Infinity) - (b.t || Infinity)) || a.i - b.i; });
       var odds = odds1(bet.odds || ""), fid = String(bet.id || "n" + bi), shut = !!opt.shut;
-      return '<section class="btkcard' + (shut ? " btkcard--fold" : "") + '" style="--c:' + hue + '"><div class="btkhd"><b>' + legs.length + " LEG</b>" +
+      return '<section class="btkcard' + (shut ? " btkcard--fold" : "") + '" style="--c:' + hue + '"><div class="btkhd"><b>' + (legs.length + voids.length) + " LEG</b>" +
         (other ? '<small class="btkwas">' + h(other) + "</small>" : "") +
         (odds ? '<b class="btkodds">' + h(odds) + "</b>" : "") + "</div>" +
-        '<div class="btkmoney">' + (+bet.wager || opt.past ? "<div><small>WAGER</small><b>" + (+bet.wager ? money(bet.wager) : "\u2014") + "</b></div><div><small>" + (gone ? "CASHED OUT" : "PAYOUT") + "</small><b>" + (gone ? (bet.returned != null && isFinite(+bet.returned) ? money(+bet.returned) : "\u2014") : +bet.topay ? money(bet.topay) : "\u2014") + "</b></div>" +
+        '<div class="btkmoney">' + (+bet.wager || opt.past ? "<div><small>WAGER</small><b>" + (+bet.wager ? money(bet.wager) : "\u2014") + "</b></div><div><small>" + (gone ? "CASHED OUT" : allVoid ? "RETURNED" : "PAYOUT") + "</small><b>" + (gone || allVoid ? (bet.returned != null && isFinite(+bet.returned) ? money(+bet.returned) : "\u2014") : +bet.topay ? money(bet.topay) : "\u2014") + "</b></div>" +
           (known && shaky && hit < legs.length ? "<div><small>CASH OUT</small><b>" + money(worth) + "+</b></div>" : "") : "") +
         "<div><small>HIT</small><b>" + hit + " / " + legs.length + "</b></div>" +
         '<button class="btkfold" type="button" data-fold="' + h(fid) + '" aria-expanded="' + (shut ? "false" : "true") + '" aria-label="' + (shut ? "Show legs" : "Hide legs") + '">' + CHEV + "</button></div>" +
@@ -3999,6 +4020,22 @@
         if (out2 !== hlast) { hlast = out2; hdlg.querySelector(".btk").innerHTML = out2; fit(hdlg); }
       }
     }
+    /* who ESPN lists out for a game still to start, by id: asked of its own
+       summary, once in ten minutes while a ticket on the game is up */
+    function outRead(lg, nba) {
+      var gid = String(lg.g || ""), had = OUTBY[gid], row = nba ? null : trkRow(gid);
+      if (!gid || !lg.pid || (!nba && !row) || (had && Date.now() - had.at < 600000)) return;
+      OUTBY[gid] = { at: Date.now(), m: (had || {}).m || {} };
+      fetch("https://site.api.espn.com/apis/site/v2/sports/" + (nba ? "basketball/nba" : "football/" + row.lg) + "/summary?event=" + gid, { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j) return;
+          var m = {};
+          (j.injuries || []).forEach(function (t) { (t.injuries || []).forEach(function (i) { if (/^(out|injured reserve)$/i.test(String(i.status || ""))) m[String((i.athlete || {}).id || "")] = 1; }); });
+          OUTBY[gid].m = m;
+          draw();
+        }).catch(function () {});
+    }
     /* a settled ticket's games, read once each: the NBA's off ESPN's summary
        (nbRead), a football game's off its settled file (gameFeed asks
        final/<id>.json first), a bout's off its night (fightPull). Asked
@@ -4062,8 +4099,13 @@
       var past = [];
       if (my) {
         lpLoad();
+        var LK = legMap();
         btkOpenBets().forEach(function (bet) {
-          (bet.legs || []).forEach(function (lg) { var v = nbLeg(lg); if (v) nbRead(v.g, v); });
+          (bet.legs || []).forEach(function (lg) {
+            var v = nbLeg(lg);
+            if (v) nbRead(v.g, v);
+            if (legKick(lg, LK, {}) > Date.now()) outRead(lg, !!v);
+          });
         });
         try { trkPull(); } catch (e) {}
         btkShownBets().forEach(function (bet, bi) { if (bet.status !== "open" && !FOLD[String(bet.id || "n" + bi)]) past.push(bet); });

@@ -47,6 +47,9 @@
     var b = document.createElement("b");
     b.className = "pnum" + (on ? " on" : "") + (placed ? " placed" : "") +
       (won === true ? " won" : won === false ? " lost" : "");
+    /* a leg the book gave back says VOID where the count was, gray, never
+       green or red (LEGVOID, dkGold; Dec 27, 2026) */
+    if (placed && oid && (window.LEGVOID || {})[oid]) { b.className = "pnum placed cashed pnum--void"; v = "VOID"; }
     /* the leg is kept on the number, so tickets that load after a finished
        card is drawn still hang their tag on it (Dec 25, 2026) */
     if (placed && oid) b.dataset.leg = oid;

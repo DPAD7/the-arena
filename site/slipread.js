@@ -120,8 +120,20 @@
        was read there), so only the bar's own line goes */
     rows = rows.filter(function (x) { return !/\bLive\s+My ?Bets\s+Rewards\b/i.test(x); });
     for (i = 0; i < rows.length; i++) if (/\bOpen\b.*\bSettled\b.*\bWon\b/i.test(rows[i])) { rows = rows.slice(i + 1); break; }
+    /* a leg the book has voided says so where its price was, after it, or on
+       a line of its own: the word is taken off the row, the row is read as
+       any leg's, and the leg it gives is marked (Dec 27, 2026) */
+    var vd = null;
+    var voided = function () {
+      if (!vd) return;
+      for (var k = vd.at; k < out.length; k++) if (out[k].t === "leg" || out[k].t === "cut") { out[k].void = true; if (vd.bare) out[k].odds = ""; }
+      vd = null;
+    };
     for (i = 0; i < rows.length; i++) {
-      var r = rows[i];
+      voided();
+      var r = rows[i], vm = /^(.*?)\s*\b(?:VOID(?:ED)?|PUSH(?:ED)?|REFUNDED)\b\W*$/i.exec(r);
+      if (vm && !/[A-Za-z0-9]/.test(vm[1])) { for (var b0 = out.length - 1; b0 >= 0; b0--) if (out[b0].t === "leg") { out[b0].void = true; break; } continue; }
+      if (vm) { vd = { at: out.length, bare: !PRICE.test(vm[1]) }; r = rows[i] = vd.bare ? vm[1] + " +100" : vm[1]; }
       if (/^\W*cash ?out\b/i.test(r)) continue;
       if (/fanatics\s+sportsbook/i.test(r)) { out.push({ t: "card" }); continue; }
       if (/\bbetslip\b/i.test(r) && /remove all/i.test(r) || /^enter a wager/i.test(r) || /^\W*\(?\d*\)?\W*betslip\b/i.test(r)) { out.push({ t: "slip" }); continue; }
@@ -222,6 +234,7 @@
       var c2 = r.lastIndexOf(" - ");
       if (c2 > 0 && name(r.slice(0, c2)) && market(r.slice(c2 + 3))) { out.push({ t: "orphan", who: name(r.slice(0, c2)), market: market(r.slice(c2 + 3)), raw: r }); continue; }
     }
+    voided();
     return out;
   }
 
@@ -262,7 +275,7 @@
         return;
       }
       if (x.t === "leg") {
-        var l = { who: x.who, market: x.market, line: x.line, odds: x.odds, game: grp ? grp.game : "", league: grp ? grp.league : "", when: grp ? grp.when : "", grp: grp, raw: x.raw || "", top: !grp && !cur.heads.length };
+        var l = { who: x.who, market: x.market, line: x.line, odds: x.odds, game: grp ? grp.game : "", league: grp ? grp.league : "", when: grp ? grp.when : "", grp: grp, raw: x.raw || "", top: !grp && !cur.heads.length, void: !!x.void };
         cur.legs.push(l); since.push(l);
         return;
       }
@@ -336,6 +349,8 @@
           if (!was.gk && l.gk) { was.gk = l.gk; was.game = l.game; was.league = l.league; was.when = l.when; }
           if (!was.game && l.game) { was.game = l.game; was.league = l.league; was.when = l.when; }
           if (l.over) was.over = true;
+          if (l.void) was.void = true;
+          if (!was.odds && l.odds) was.odds = l.odds;
           return;
         }
         seen[k] = l; legs.push(l);
@@ -411,7 +426,7 @@
       head: head ? { n: head.n, odds: head.odds } : null,
       groups: gorder.map(function (gk) { return { id: gnum[gk], n: groups[gk].n, odds: groups[gk].odds, game: groups[gk].game || "" }; }),
       legs: legs.map(function (l) {
-        return { who: l.who, team: "", market: l.market, line: l.line, odds: l.odds, game: l.game || "", league: l.league || "", group: gnum[l.gk] || "", when: l.when || "", status: "open", over: !!l.over };
+        return { who: l.who, team: "", market: l.market, line: l.line, odds: l.odds, game: l.game || "", league: l.league || "", group: gnum[l.gk] || "", when: l.when || "", status: l.void ? "void" : "open", over: !!l.over };
       }),
       notes: notes
     };
