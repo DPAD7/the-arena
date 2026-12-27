@@ -1132,7 +1132,8 @@
           var dplay = (((d.drives || {}).current || {}).plays || []).slice(-1)[0];
           if (tail && dkn && !dkn.final && Date.now() - dkn.at < 90000 && dkn.down && dplay && dplay.end) {
             var dm = /^(\d)\w* & (\w+)/.exec(dkn.down) || [];
-            tail.sd = tail.d = dkn.down; tail.dn = +dm[1] || tail.dn; tail.n = +dm[2] || tail.n;
+            tail.sd = dkn.down;   /* the marker's only: the box keeps the play's own down (Dec 27, 2026: Q2 9:17, a 2nd & 4, read 4th & 2) */
+            tail.dn = +dm[1] || tail.dn; tail.n = +dm[2] || tail.n;
             tail.g = dkn.toGoal; tail.yl = dplay.end.yardLine; tail.s = dplay.end.possessionText;
             tail.o = (dplay.end.team || {}).id || tail.o;
           }
