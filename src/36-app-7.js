@@ -2315,10 +2315,21 @@
   function landOn(url) {
     var h = String(url || "").split("#")[1] || "", m;
     if ((m = /^slip=(.+)$/.exec(h))) {
-      var sheet = document.getElementById("cashsheet");
-      if (sheet) { sheet.hidden = false; document.documentElement.classList.add("cashlock"); }
-      LAND = { id: m[1], until: Date.now() + 6000 };
-      if (typeof bankDraw === "function") bankDraw();     /* which lands it, if it can */
+      /* a ticket's alert opens MY BETS at that ticket. It still opened the
+         old wallet, off the board since Dec (Dec 27, 2026: "That bet slip is
+         dead we changed it") */
+      var tkt = decodeURIComponent(m[1]), until = Date.now() + 12000;
+      (function seat() {
+        var dlg = document.querySelector("dialog.btksheet"), btn = document.getElementById("trkbtn");
+        if (btn && !(dlg && dlg.open)) btn.click();
+        var fold = [].filter.call(document.querySelectorAll("dialog.btksheet[open] .btkcard [data-fold]"), function (x) { return x.dataset.fold === tkt; })[0];
+        if (fold) {
+          if (fold.getAttribute("aria-expanded") === "false") fold.click();
+          fold.closest(".btkcard").scrollIntoView({ block: "start" });
+          return;
+        }
+        if (Date.now() < until) setTimeout(seat, 250);
+      })();
     } else if ((m = /^(game|bout)=(.+)$/.exec(h))) {
       var attr = m[1] === "bout" ? "data-bout" : "data-espn", id2 = m[2];
       var find2 = function () {
