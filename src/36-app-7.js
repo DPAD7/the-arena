@@ -537,8 +537,12 @@
      is paid or every leg is in, "" while it is open. A tag wears its
      ticket's answer, the box its own leg's (Dec 25, 2026: "The lost one
      should turn red. Won should turn green", open keeps the tag's color) */
+  /* a ticket he cashed out: over the moment he took the money, whatever its
+     legs go on to do. "c", and gray wherever a ticket has a color */
+  function betCashed(bet) { return /^cash/i.test(String((bet && bet.status) || "")); }
   function betEnd(bet) {
     var L = (bet && bet.legs) || [];
+    if (betCashed(bet)) return "c";
     if (bet.status === "lost" || L.some(function (l) { return l.status === "lost"; })) return "l";
     if (bet.status === "won" || (L.length && L.every(function (l) { return l.status === "won"; }))) return "w";
     return "";
@@ -638,6 +642,8 @@
            -- the Sayin SGP, placed at 10:24 and won at 3:40, never reached a
            balance set at 12:21 (Jose, Oct 17, 2026) */
         if (!before) b0 -= bet.wager || 0;
+        /* cashed out: what came back, and never the payout */
+        if (betCashed(bet)) { if (!before || (+bet.cashedAt || 0) > base[1]) b0 += +bet.returned || 0; return; }
         var won = bet.status === "won" || (legs.length && legs.every(function (lg) {
           return String(lg.status || "").toLowerCase() === "won" || (BANK.legs[lg.sel] || {}).st === "won" || (window.TRKST || {})[lg.sel] === "won"; }));
         if (!won) return;
@@ -1758,7 +1764,7 @@
       (bet && bet.legs || []).forEach(function (lg) { var v = map[lg.sel]; var g0 = v ? v.g : trkGameOf(lg); if (g0) want[g0] = 1; });
     });
     /* and the open slips while the tracker's sheet is up */
-    if (BTKON) btkOpenBets().forEach(function (bet) {
+    if (BTKON) btkOpenBets().concat(btkShownBets().filter(betCashed)).forEach(function (bet) {
       (bet.legs || []).forEach(function (lg) { var v = map[lg.sel]; var g0 = v ? v.g : trkGameOf(lg); if (g0) want[g0] = 1; });
     });
     Object.keys(want).forEach(function (gid) {
@@ -2511,6 +2517,7 @@
              the balance, gone from the wallet (Jose, Oct 17, 2026: "once it's
              won ... we don't need it there anymore") */
           var legs0 = bet.legs || [];
+          if (betCashed(bet)) return false;
           if (String(bet.status || "").toLowerCase() === "won" || (legs0.length && legs0.every(function (lg) {
             return String(lg.status || "").toLowerCase() === "won" || (BANK.legs[lg.sel] || {}).st === "won" || TRKST[lg.sel] === "won"; }))) return false;
           return String(bet.status || "").toLowerCase() !== "lost" && !(bet.legs || []).some(function (lg) {
@@ -3007,7 +3014,7 @@
       /* what is still alive on top, then what was won, the lost ones at the
          bottom (his words, Dec 26, 2026); in the order placed within each */
       .sort(function (x, y) {
-        var r = function (b) { return { "": 0, w: 1, l: 2 }[betEnd(b)] || 0; };
+        var r = function (b) { return { "": 0, w: 1, c: 2, l: 3 }[betEnd(b)] || 0; };
         return r(x) - r(y) || (Date.parse(x.placed) || 0) - (Date.parse(y.placed) || 0);
       });
   }
@@ -3390,7 +3397,10 @@
       return h(ab[0]) + (pre ? "" : " " + h(sc[0])) + " @ " + h(ab[1]) + (pre ? "" : " " + h(sc[1])) + (clock ? " \u00b7 " + h(clock) : "");
     }
     function said(lg) {
-      var st = (BANK.legs[lg.sel] || {}).st || String(lg.status || "").toLowerCase();
+      /* the settled word on the ticket's own leg first: the wallet's older
+         mark for the price ("open") hid a leg the clock had already paid */
+      var own = String(lg.status || "").toLowerCase();
+      var st = own === "won" || own === "lost" ? own : (BANK.legs[lg.sel] || {}).st || own;
       return st === "won" ? "hit" : st === "lost" ? "lost" : "";
     }
     function nbRow(lg, v) {
@@ -3742,7 +3752,7 @@
     var ENDS = {};
     function ticket(bet, bi, map, opt) {
       opt = opt || {};
-      var legs = bet.legs || [], byEv = {}, hit = 0;
+      var legs = bet.legs || [], byEv = {}, hit = 0, gone = betCashed(bet);
       /* the card's color is its ticket's, the one its tags wear */
       var hue = HUES[(((window.BETNUM || {})[bet.id] || bi + 1) - 1) % HUES.length];
       var lazy = !!(opt.past && opt.shut);
@@ -3759,7 +3769,7 @@
            game was played) has no answer: it is not drawn as still running */
         else if (opt.past && o.state === "live") o.state = "pre";
         /* and a settled ticket has no chance left to show */
-        if (opt.past) o.pct = null;
+        if (opt.past || gone) o.pct = null;
         if (o.state === "hit") hit += 1;
         return { i: i, o: o, lg: lg };
       });
@@ -3774,7 +3784,7 @@
         var p0 = x.o.state === "live" && x.o.pct != null ? priceP(x.lg.odds, 1.05) : null;
         return p0 != null && x.o.pct / 100 <= 0.7 * p0;
       });
-      var worth = +bet.topay || 0, known = worth > 0 && !opt.past;
+      var worth = +bet.topay || 0, known = worth > 0 && !opt.past && !gone;
       rows.forEach(function (x) {
         if (x.o.state === "hit") return;
         if (x.o.state === "lost") known = false;
@@ -3785,8 +3795,9 @@
       /* the whole ticket's answer: red the moment a leg is lost, green
          when it is paid or every leg is in, its own color till then */
       var end = rows.some(function (x) { return x.o.state === "lost"; }) ? "l" : legs.length && hit === legs.length ? "w" : betEnd(bet);
-      var other = opt.past && !/^(won|lost|open)$/.test(String(bet.status || "")) ? String(bet.status || "").replace(/[_-]+/g, " ") : "";
+      var other = (opt.past || gone) && !/^(won|lost|open)$/.test(String(bet.status || "")) ? String(bet.status || "").replace(/[_-]+/g, " ") : "";
       if (opt.past) end = bet.status === "won" ? "w" : bet.status === "lost" ? "l" : "";
+      if (gone) end = "c";
       ENDS[String(bet.id || "n" + bi)] = end;
       if (other) hue = "#8e8e93";
       else if (end) hue = end === "w" ? "#17c257" : "#e2564d";
@@ -3799,7 +3810,7 @@
       return '<section class="btkcard' + (shut ? " btkcard--fold" : "") + '" style="--c:' + hue + '"><div class="btkhd"><b>' + legs.length + " LEG</b>" +
         (other ? '<small class="btkwas">' + h(other) + "</small>" : "") +
         (odds ? '<b class="btkodds">' + h(odds) + "</b>" : "") + "</div>" +
-        '<div class="btkmoney">' + (+bet.wager || opt.past ? "<div><small>WAGER</small><b>" + (+bet.wager ? money(bet.wager) : "\u2014") + "</b></div><div><small>PAYOUT</small><b>" + (+bet.topay ? money(bet.topay) : "\u2014") + "</b></div>" +
+        '<div class="btkmoney">' + (+bet.wager || opt.past ? "<div><small>WAGER</small><b>" + (+bet.wager ? money(bet.wager) : "\u2014") + "</b></div><div><small>" + (gone ? "CASHED OUT" : "PAYOUT") + "</small><b>" + (gone ? (bet.returned != null && isFinite(+bet.returned) ? money(+bet.returned) : "\u2014") : +bet.topay ? money(bet.topay) : "\u2014") + "</b></div>" +
           (known && shaky && hit < legs.length ? "<div><small>CASH OUT</small><b>" + money(worth) + "+</b></div>" : "") : "") +
         "<div><small>HIT</small><b>" + hit + " / " + legs.length + "</b></div>" +
         '<button class="btkfold" type="button" data-fold="' + h(fid) + '" aria-expanded="' + (shut ? "false" : "true") + '" aria-label="' + (shut ? "Show legs" : "Hide legs") + '">' + CHEV + "</button></div>" +
@@ -3814,7 +3825,7 @@
          and sat over a live one until the settled copy came (Dec 26, 2026) */
       return shown.map(function (bet, bi) {
         var t = ticket(bet, bi, map, { shut: !!FOLD[String(bet.id || "n" + bi)] });
-        return { t: t, r: { w: 1, l: 2 }[ENDS[String(bet.id || "n" + bi)]] || 0, i: bi };
+        return { t: t, r: { w: 1, c: 2, l: 3 }[ENDS[String(bet.id || "n" + bi)]] || 0, i: bi };
       }).sort(function (a, b) { return a.r - b.r || a.i - b.i; }).map(function (x) { return x.t; }).join("");
     }
     /* ---- Bet History (Dec 25, 2026: "Under Sportsbook. Add a bet history
@@ -3850,12 +3861,19 @@
       if (!list.length) return out + '<p class="btknone">No bets</p>';
       /* WON is what the won tickets made over their wagers, LOST the wagers
          that went, and the difference is one less the other. A ticket with
-         no amount saved counts in the record and adds no money. */
+         no amount saved counts in the record and adds no money. A ticket
+         cashed out is in neither count: what it came back short of its
+         wager is in LOST's money (over it, in WON's), so the difference
+         stays exact. */
       var won = 0, lost = 0, up = 0, down = 0, bare = 0;
       list.forEach(function (b) {
         var w = +b.wager || 0, p = +b.topay || 0;
         if (b.status === "won") { won += 1; if (w && p) up += p - w; else bare += 1; }
         else if (b.status === "lost") { lost += 1; if (w) down += w; else bare += 1; }
+        else if (betCashed(b)) {
+          var back = b.returned != null && isFinite(+b.returned) ? +b.returned : null;
+          if (w && back != null) { if (back >= w) up += back - w; else down += w - back; } else bare += 1;
+        }
       });
       var net = Math.round((up - down) * 100) / 100, sg = function (n) { return (n > 0 ? "+" : n < 0 ? "\u2212" : "") + money(Math.abs(n)); };
       out += '<div class="bhtot" data-n="' + list.length + '" data-bare="' + bare + '">' +

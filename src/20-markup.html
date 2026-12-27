@@ -714,7 +714,7 @@
     };
     var s = ring("M-23 0A11.5 11 0 0 0 0 0");
     for (var i = nums.length - 1; i >= 0; i--) {
-      var col = ends[i] === "w" ? "#17c257" : ends[i] === "l" ? "#e2564d" : TAGCOL[(nums[i] - 1) % 3], ink = col === "#e3b341" || col === "#FF8A1F" ? "#111" : "#fff", rot = fan[0][i];
+      var col = ends[i] === "w" ? "#17c257" : ends[i] === "l" ? "#e2564d" : ends[i] === "c" ? "#8e8e93" : TAGCOL[(nums[i] - 1) % 3], ink = col === "#e3b341" || col === "#FF8A1F" ? "#111" : "#fff", rot = fan[0][i];
       s += "<g transform='rotate(" + rot + ") scale(" + k + ")'><path d='M-10 -13H10L20 1V58Q20 62 16 62H-16Q-20 62 -20 58V1Z' fill='" + col +
         "' stroke='#0c0c0c' stroke-width='5' stroke-linejoin='round'/><circle r='6.5' fill='#0c0c0c'/><g" +
         (right ? " transform='scale(-1 1)'" : "") + "><text y='" + (nums[i] > 9 ? 46 : 50.5) + "' text-anchor='middle' font-family='Helvetica Neue,Helvetica,Arial,sans-serif' font-weight='900' font-size='" +
@@ -741,7 +741,11 @@
     var how = (window.SLIPEND || {})[oid] || {};
     /* the live ticket's tag hangs in front, then a won one's, a lost one's
        behind them (Dec 26, 2026) */
-    var rank = function (n) { return { w: 1, l: 2 }[how[n]] || 0; };
+    var rank = function (n) { return { c: 1, w: 2, l: 3 }[how[n]] || 0; };
+    /* a price only cashed-out tickets ride is no open box: gray, till its
+       own leg lands */
+    var nums0 = window.tagNums(oid);
+    el.classList.toggle("cashed", !!nums0.length && nums0.every(function (n) { return how[n] === "c"; }));
     var sig = window.tagNums(oid).slice().sort(function (a, b) { return rank(a) - rank(b) || a - b; }).slice(0, 3).map(function (n) { return n + (how[n] || ""); }).join("-"), box = el.closest && el.closest(".gh2h");
     if (sig) tagRule(sig);
     /* the NBA card's live number is the box there, so it carries the tag */

@@ -31,6 +31,10 @@ import { sendPush } from "./push.js";
 import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState } from "./watch.js";
 /* the money line of a game in a sport the board does not draw, read
    straight from ESPN's summary: won or lost once it is final, open before */
+/* a ticket he cashed out is over: its status and what came back are his
+   own word and nothing here rewrites them or says anything more about it.
+   Its legs are still settled, each by its own game (Dec 26, 2026) */
+const cashed = (b) => /^cash/i.test(String((b && b.status) || ""));
 const XPATH = { nba: "basketball/nba", wnba: "basketball/wnba", ncaab: "basketball/mens-college-basketball",
   nhl: "hockey/nhl", mlb: "baseball/mlb", mls: "soccer/usa.1" };
 /* and every NBA leg, the props too, off the same summary (hoopState in
@@ -406,7 +410,7 @@ export class Clock {
       for (const r of sched) startOf[String(r[1])] = Date.parse(r[2]) || 0;
       let due = false;
       for (const bet of slips) {
-        if (!bet.post || /^(won|lost)$/i.test(String(bet.status || ""))) continue;
+        if (!bet.post || cashed(bet) || /^(won|lost)$/i.test(String(bet.status || ""))) continue;
         const last = Math.max(0, ...(bet.legs || []).map(l => startOf[String(l.g || "")] || Date.parse(l.start || "") || 0));
         if (last && now >= last + 3 * 3600000 && now < last + 15 * 3600000) due = true;
       }
@@ -566,8 +570,9 @@ export class Clock {
     /* only the slips he tracks: the DraftKings read was retired Oct 3, and its
        last copy (an Oct 1 parlay still "open") was counted in the first recap
        (Jose, Oct 6, 2026: "we already moved away from that") */
-    const slips = sent.filter(b => (b.legs || []).length);
-    if (!slips.length) return false;
+    const slips = sent.filter(b => (b.legs || []).length && !cashed(b));
+    const gone = sent.filter(b => (b.legs || []).length && cashed(b));
+    if (!slips.length && !gone.length) return false;
     const rows = {};
     for (const r of sched) if (r[0] === "game" || r[0] === "bout") rows[r[1]] = r;
     let prices = {};
@@ -575,7 +580,7 @@ export class Clock {
     const idx = legIndex(prices, sched);
     // a fight moneyline whose DraftKings id moved with its price: the bout it
     // was tracked on and the name on it still say which man (Oct 3, 2026: Silva)
-    for (const bet of slips) for (const l of bet.legs || []) {
+    for (const bet of slips.concat(gone)) for (const l of bet.legs || []) {
       if (idx[l.sel] || !l.g || !/\u2016\s*ML\b/.test(String(l.label || l.pick || ""))) continue;
       const r = rows[l.g]; if (!r || r[0] !== "bout") continue;
       const who = String(l.label || l.pick).split("\u2016")[0].trim().toLowerCase();
@@ -611,7 +616,7 @@ export class Clock {
     }
     // the games on his legs being played now
     const want = new Set();
-    for (const bet of slips) for (const l of bet.legs || []) {
+    for (const bet of slips.concat(gone)) for (const l of bet.legs || []) {
       /* a won slip has said all it will; a lost one is still read for its
          games' final score (Oct 6), but never keeps the clock up (Oct 12, 2026) */
       if (String(bet.status || "").toLowerCase() === "won") continue;
@@ -708,14 +713,15 @@ export class Clock {
             if (l.dnp || l.held) continue;
             const tip = tips[String(l.g)];
             const start = Date.parse(l.kick || "") || (tip ? Date.parse(tip[2]) : 0) || 0;
-            if (start && now < start - 5 * MIN) { if (!this.hoopNext || start - 4 * MIN < this.hoopNext) this.hoopNext = start - 4 * MIN; continue; }
+            const off = cashed(bet);   // read when the clock is up anyway, never the reason it is
+            if (start && now < start - 5 * MIN) { if (!off && (!this.hoopNext || start - 4 * MIN < this.hoopNext)) this.hoopNext = start - 4 * MIN; continue; }
             // a game ESPN never gave: let go after three days
             if (now > (start || Date.parse(bet.placed || "") || now) + 3 * 86400000) continue;
             const xs = await xState(l, now, start, posts);
             if (xs.st !== "open") { l.status = xs.st; moved = true; }
             else if (xs.why === "dnp") { l.dnp = 1; moved = true; }
             else if (xs.held) { l.held = xs.held; moved = true; }
-            else if (xs.state === "in" || (xs.state === "pre" && start && now < start + X_GAME_MS)) hoopLive = true;
+            else if (!off && (xs.state === "in" || (xs.state === "pre" && start && now < start + X_GAME_MS))) hoopLive = true;
             continue;
           }
           const v = idx[l.sel], g = v ? games[v.gid] : games[String(l.g || "")], r = v && rows[v.gid];
@@ -725,7 +731,7 @@ export class Clock {
         }
         const ls = (bet.legs || []).map(l => String(l.status || "").toLowerCase());
         const bs = ls.includes("lost") ? "lost" : ls.length && ls.every(x => x === "won") ? "won" : "open";
-        if (bet.status !== bs) {
+        if (bet.status !== bs && !cashed(bet)) {
           bet.status = bs; moved = true;
           // when it was decided, so the balance adds a payout that lands
           // after the balance was set, whenever the bet was placed (Oct 17, 2026)
@@ -761,7 +767,7 @@ export class Clock {
             });
             const ls = (b.legs || []).map(l => String(l.status || "").toLowerCase());
             const bs = ls.includes("lost") ? "lost" : ls.length && ls.every(x => x === "won") ? "won" : "open";
-            if (b.status !== bs) { b.status = bs; if (bs === "won" || bs === "lost") b.settledAt = m.settledAt || Date.now(); }
+            if (b.status !== bs && !cashed(b)) { b.status = bs; if (bs === "won" || bs === "lost") b.settledAt = m.settledAt || Date.now(); }
           }
         }
         await this.ctx.storage.put("kv:dkbets:sent", { v: JSON.stringify(fresh), exp: (s1 && s1.exp) || 0 });
