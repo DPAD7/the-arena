@@ -129,6 +129,13 @@ export async function readGame(gid, lg, board) {
       /* the drive the red-zone alert is keyed on: one alert per trip, however
          many plays, penalties or extra points it takes (Oct 25, 2026) */
       g.drive = String((((d.drives || {}).current) || {}).id || "");
+      /* the last drive over, where it ended in a turnover */
+      const dv = ((d.drives || {}).previous || []).filter(x => x.displayResult).slice(-1)[0], how = String((dv || {}).displayResult || "");
+      if (dv && /intercept|fumble|downs/i.test(how)) {
+        const end = ((dv.plays || []).slice(-1)[0] || {}).end || {};
+        g.turn = { id: String(dv.id), side: String((dv.team || {}).abbreviation) === String(((((d.header || {}).competitions || [])[0] || {}).competitors || []).filter(x => x.homeAway === "home").map(x => (x.team || {}).abbreviation)[0]) ? 1 : 0,
+                   how: /intercept/i.test(how) ? "Interception" : /fumble/i.test(how) ? "Fumble" : "Stopped on 4th down", at: end.possessionText || "" };
+      }
       const wp = d.winprobability || [];
       if (wp.length && g.wpHome == null) g.wpHome = wp[wp.length - 1].homeWinPercentage;
       /* every man's line and each quarter's points, so a leg the board holds
@@ -600,9 +607,14 @@ export function scoreNews(v, g, p, bet) {
   const me = v.side, him = 1 - me, a = g.sc[me], b = g.sc[him], nm = i => (g.names || [])[i] || "";
   const at = /^([\d:.]+)\s*-\s*(\w+)/.exec(g.clock || "");
   const when = at ? " with " + at[1] + " left in " + (/^\d/.test(at[2]) ? "the " : "") + at[2] : "";
-  return scored(g, p).out.map(x => ({ tag: "game:" + v.gid, key: "sc@" + v.gid + "@" + x.side + "@" + x.from, type: "score",
+  /* the ball changing hands, either way (Dec 27, 2026: Hall fumbled at the
+     Patriots' 3 and the phone said nothing) */
+  const t = g.turn, turn = !t ? [] : [{ tag: "game:" + v.gid, key: "to@" + v.gid + "@" + t.id, type: "turnover",
+    title: t.side === me ? nm(me) + " turn it over" : nm(me) + " take it away",
+    body: t.how + (t.at ? ", ball at the " + t.at : "") + ". " + (a === b ? "Tied at " + a : (a > b ? "Up " : "Down ") + Math.max(a, b) + "\u2013" + Math.min(a, b)) + when + ".", url: "/#game=" + v.gid }];
+  return turn.concat(scored(g, p).out.map(x => ({ tag: "game:" + v.gid, key: "sc@" + v.gid + "@" + x.side + "@" + x.from, type: "score",
     title: nm(x.side) + " " + x.what,
-    body: nm(me) + (a === b ? " tied at " + a : (a > b ? " up " : " down ") + Math.max(a, b) + "\u2013" + Math.min(a, b)) + when + ".", url: "/#game=" + v.gid }));
+    body: nm(me) + (a === b ? " tied at " + a : (a > b ? " up " : " down ") + Math.max(a, b) + "\u2013" + Math.min(a, b)) + when + ".", url: "/#game=" + v.gid })));
 }
 
 /* the games that keep the clock looking every minute: those on a leg of a
