@@ -3191,7 +3191,7 @@
             /* a made three is the basket worth three -- ESPN writes some
                of them with no "three point" in the words (a step back) */
             var made3 = !!pl.scoringPlay && +pl.scoreValue === 3 && !/free throw/i.test(tx);
-            if (made3 || /three point/i.test(tx)) { var r = at(a0, n); r.a += 1; if (made3) r.m += 1; }
+            if (made3 || +pl.pointsAttempted === 3 || /three point/i.test(tx)) { var r = at(a0, n); r.a += 1; if (made3) r.m += 1; }
             if (pl.scoringPlay) at(a0, n).pts += +pl.scoreValue || 0;
             if (/rebound/i.test(tx)) at(a0, n).reb += 1;
             if (pl.scoringPlay && a1 && /assists\)/i.test(tx)) at(a1, n).ast += 1;
