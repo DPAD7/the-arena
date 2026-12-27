@@ -408,17 +408,27 @@
 "st": "questionable"
 },
 "3975": {
-"back": "2026-12-25",
+"back": null,
 "club": "GS",
+"days": 1,
+"first": "2026-12-26",
+"grade": null,
+"grp": "rest",
+"kind": "Injury Management",
+"last": "2026-12-26",
+"part": "Right Elbow",
+"st": "probable",
+"was": [
+{
+"back": "2026-12-25",
 "days": 2,
 "first": "2026-12-24",
 "grade": null,
 "grp": "rest",
 "kind": "Injury Management",
 "last": "2026-12-25",
-"part": "Right Elbow",
-"st": "available",
-"was": [
+"part": "Right Elbow"
+},
 {
 "back": "2026-12-23",
 "days": 1,
@@ -436,16 +446,6 @@
 "grade": null,
 "grp": "other",
 "kind": "Injury",
-"last": "2026-12-23",
-"part": "Right Elbow"
-},
-{
-"back": null,
-"days": 1,
-"first": "2026-12-23",
-"grade": null,
-"grp": "rest",
-"kind": "Injury Management",
 "last": "2026-12-23",
 "part": "Right Elbow"
 }
@@ -554,10 +554,10 @@
 "first": "2026-12-26",
 "grade": null,
 "grp": "knee",
-"kind": "Soreness",
+"kind": "Injury Management",
 "last": "2026-12-26",
 "part": "Left Knee",
-"st": "questionable",
+"st": "out",
 "was": [
 {
 "back": "2026-12-25",
@@ -1018,9 +1018,9 @@
 "first": "2026-12-26",
 "grade": null,
 "grp": "knee",
-"kind": "Surgery",
+"kind": "Tendon Repair / Surgery",
 "last": "2026-12-26",
-"part": "Left Knee",
+"part": "Left Patellar",
 "st": "out",
 "was": [
 {
@@ -2290,9 +2290,9 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Surgery",
+"kind": "Repair / Surgery",
 "last": "2026-12-26",
-"part": "Right Knee",
+"part": "Right ACL",
 "st": "out"
 },
 "6442": {

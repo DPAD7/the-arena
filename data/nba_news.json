@@ -1,5 +1,5 @@
 {
-"at": "2026-12-27T00:35Z",
+"at": "2026-12-27T00:55Z",
 "games": [
 "401910192",
 "401910193",
@@ -3217,6 +3217,22 @@ null,
 "available",
 "nba",
 "Injury/Illness - Right Shoulder Stinger"
+],
+[
+"2026-12-27T00:55Z",
+"4066436",
+"questionable",
+"out",
+"nba",
+"Injury/Illness - Left Knee Injury Management"
+],
+[
+"2026-12-27T00:55Z",
+"3975",
+null,
+"probable",
+"nba",
+"Injury/Illness - Right Elbow Injury Management"
 ]
 ],
 "men": {
@@ -3321,17 +3337,19 @@ null,
 "3102531": {
 "all": {
 "espn": "out",
+"nba": "out",
 "score": "out"
 },
 "club": "GS",
-"grp": "illness",
+"grp": "none",
 "said": {
 "espn": "Illness",
+"nba": "Not With Team",
 "score": "Illness"
 },
-"src": "score",
+"src": "nba",
 "st": "out",
-"why": "Illness"
+"why": "Not With Team"
 },
 "3133628": {
 "all": {
@@ -3461,6 +3479,19 @@ null,
 "st": "questionable",
 "why": "Right Quadriceps Bruise"
 },
+"3975": {
+"all": {
+"nba": "probable"
+},
+"club": "GS",
+"grp": "rest",
+"said": {
+"nba": "Injury/Illness - Right Elbow Injury Management"
+},
+"src": "nba",
+"st": "probable",
+"why": "Injury/Illness - Right Elbow Injury Management"
+},
 "3978": {
 "all": {
 "espn": "out",
@@ -3532,17 +3563,19 @@ null,
 "4066436": {
 "all": {
 "espn": "out",
+"nba": "out",
 "score": "questionable"
 },
 "club": "GS",
 "grp": "knee",
 "said": {
 "espn": "Left Knee Soreness",
+"nba": "Injury/Illness - Left Knee Injury Management",
 "score": "Left Knee Soreness"
 },
-"src": "score",
-"st": "questionable",
-"why": "Left Knee Soreness"
+"src": "nba",
+"st": "out",
+"why": "Injury/Illness - Left Knee Injury Management"
 },
 "4066648": {
 "all": {
@@ -3894,17 +3927,19 @@ null,
 "4432171": {
 "all": {
 "espn": "out",
+"nba": "out",
 "score": "out"
 },
 "club": "GS",
 "grp": "knee",
 "said": {
 "espn": "Left Knee Surgery",
+"nba": "Injury/Illness - Left Patellar Tendon Repair / Surgery",
 "score": "Left Knee Surgery"
 },
-"src": "score",
+"src": "nba",
 "st": "out",
-"why": "Left Knee Surgery"
+"why": "Injury/Illness - Left Patellar Tendon Repair / Surgery"
 },
 "4432247": {
 "all": {
@@ -5069,17 +5104,19 @@ null,
 "6430": {
 "all": {
 "espn": "out",
+"nba": "out",
 "score": "out"
 },
 "club": "GS",
 "grp": "knee",
 "said": {
 "espn": "Right Knee Surgery",
+"nba": "Injury/Illness - Right ACL Repair / Surgery",
 "score": "Right Knee Surgery"
 },
-"src": "score",
+"src": "nba",
 "st": "out",
-"why": "Right Knee Surgery"
+"why": "Injury/Illness - Right ACL Repair / Surgery"
 },
 "6442": {
 "all": {
@@ -5153,7 +5190,7 @@ null,
 "n": {
 "dk": 33,
 "espn": 106,
-"nba": 71,
+"nba": 76,
 "score": 94,
 "start": 70
 },
@@ -5241,8 +5278,8 @@ null,
 13,
 22
 ],
-"Under 15.5 Points, Rebounds & Assists": [
-14,
+"Under 14.5 Points, Rebounds & Assists": [
+13,
 22
 ],
 "Under 3.5 Rebounds": [
@@ -5305,8 +5342,8 @@ null,
 10,
 17
 ],
-"Under 3.5 Rebounds": [
-9,
+"Under 4.5 Rebounds": [
+11,
 17
 ]
 },
@@ -5393,8 +5430,8 @@ null,
 4,
 29
 ],
-"Under 11.5 Points": [
-18,
+"Under 12.5 Points": [
+20,
 29
 ],
 "Under 2.5 Assists": [
@@ -5445,16 +5482,12 @@ null,
 15,
 26
 ],
-"Under 7.5 Points": [
+"Under 6.5 Points": [
 13,
 26
 ]
 },
 "4278562": {
-"Over 18.5 Points, Rebounds & Assists": [
-13,
-24
-],
 "Over 6.5 Rebounds": [
 14,
 24
@@ -5464,6 +5497,10 @@ null,
 24
 ],
 "Under 10.5 Points": [
+13,
+24
+],
+"Under 19.5 Points, Rebounds & Assists": [
 13,
 24
 ]
@@ -5515,6 +5552,10 @@ null,
 "4395626": {
 "Over 10.5 Points": [
 21,
+30
+],
+"Over 16.5 Points, Rebounds & Assists": [
+22,
 30
 ],
 "Over 3.5 Assists": [
@@ -5741,10 +5782,6 @@ null,
 1,
 28
 ],
-"Over 6.5 Rebounds": [
-16,
-28
-],
 "To Record A Double Double": [
 9,
 28
@@ -5767,6 +5804,10 @@ null,
 ],
 "Under 7.5 Assists": [
 14,
+28
+],
+"Under 7.5 Rebounds": [
+16,
 28
 ]
 },
@@ -5891,8 +5932,8 @@ null,
 18,
 28
 ],
-"Under 44.5 Points, Rebounds & Assists": [
-16,
+"Under 45.5 Points, Rebounds & Assists": [
+17,
 28
 ],
 "Under 8.5 Assists": [
@@ -5906,6 +5947,10 @@ null,
 10
 ],
 "Over 12.5 Points": [
+9,
+10
+],
+"Over 17.5 Points, Rebounds & Assists": [
 9,
 10
 ],
@@ -5923,6 +5968,10 @@ null,
 1,
 30
 ],
+"Over 23.5 Points, Rebounds & Assists": [
+16,
+30
+],
 "To Record A Double Double": [
 1,
 30
@@ -5933,10 +5982,6 @@ null,
 ],
 "Under 2.5 3-Pointers": [
 17,
-30
-],
-"Under 24.5 Points, Rebounds & Assists": [
-15,
 30
 ],
 "Under 3.5 Rebounds": [
@@ -6023,8 +6068,8 @@ null,
 ]
 }
 },
-"report": "2026-12-26_07_30PM",
-"sig": "9df5721de1cea85974ce5eed7d307274efdb036b",
+"report": "2026-12-26_07_45PM",
+"sig": "0375a0b3a0e202088b216b395a635a55f519fddd",
 "start": {
 "2595516": "Confirmed",
 "3032979": "Confirmed",
