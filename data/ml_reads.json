@@ -97,7 +97,7 @@
    "home": "ATL",
    "pick": "TB",
    "model": 63,
-   "book": 61,
+   "book": 62,
    "bookpick": "TB",
    "agree": true,
    "won": 67,
@@ -229,7 +229,7 @@
    "home": "PIT",
    "pick": "CAR",
    "model": 59,
-   "book": 58,
+   "book": 59,
    "bookpick": "CAR",
    "agree": true,
    "won": 58,
@@ -273,7 +273,7 @@
    "home": "BAL",
    "pick": "BAL",
    "model": 50,
-   "book": 58,
+   "book": 59,
    "bookpick": "BAL",
    "agree": true,
    "won": 58,
@@ -295,7 +295,7 @@
    "home": "LV",
    "pick": "TEN",
    "model": 57,
-   "book": 59,
+   "book": 58,
    "bookpick": "LV",
    "agree": false,
    "won": 40,
@@ -317,7 +317,7 @@
    "home": "MIA",
    "pick": "MIA",
    "model": 53,
-   "book": 65,
+   "book": 66,
    "bookpick": "LAC",
    "agree": false,
    "won": 40,
@@ -360,7 +360,7 @@
    "away": "BAL",
    "home": "CIN",
    "pick": "CIN",
-   "model": 75,
+   "model": 76,
    "book": 74,
    "bookpick": "CIN",
    "agree": true,
@@ -369,10 +369,10 @@
    "call": "take",
    "rank": 2,
    "why": [
-    "Points per game: CIN 26.9, BAL 22.1",
+    "Points per game: CIN 27.9, BAL 22.1",
     "Points allowed per game: CIN 22.6, BAL 26.1",
-    "QB play (EPA per dropback): CIN +0.18, BAL -0.02",
-    "Last 3 games, point margin: CIN -10.7, BAL -1.3"
+    "Last 3 games, win %: CIN 67%, BAL 17%",
+    "QB play (EPA per dropback): CIN +0.16, BAL -0.02"
    ],
    "week": 17,
    "kick": "2027-01-01T01:15Z"
@@ -404,8 +404,8 @@
    "away": "WSH",
    "home": "JAX",
    "pick": "JAX",
-   "model": 74,
-   "book": 78,
+   "model": 71,
+   "book": 77,
    "bookpick": "JAX",
    "agree": true,
    "won": 77,
@@ -413,10 +413,10 @@
    "call": "take",
    "rank": 4,
    "why": [
-    "Points allowed per game: JAX 16.6, WSH 23.4",
-    "Points per game: JAX 26.9, WSH 22.0",
+    "Points allowed per game: JAX 16.6, WSH 22.5",
+    "Points per game: JAX 26.9, WSH 21.7",
     "QB play (EPA per dropback): JAX +0.16, WSH -0.03",
-    "Last 3 games, win %: JAX 67%, WSH 33%"
+    "Win % this season: JAX 71%, WSH 50%"
    ],
    "week": 17,
    "kick": "2027-01-02T21:30Z"
@@ -448,7 +448,7 @@
    "away": "IND",
    "home": "CLE",
    "pick": "CLE",
-   "model": 67,
+   "model": 66,
    "book": 72,
    "bookpick": "CLE",
    "agree": true,
@@ -457,10 +457,10 @@
    "call": "take",
    "rank": 6,
    "why": [
-    "Points allowed per game: CLE 20.0, IND 25.1",
+    "Points allowed per game: CLE 20.0, IND 26.1",
     "Last 3 games, win %: CLE 67%, IND 33%",
-    "Win % this season: CLE 57%, IND 29%",
-    "Passing offense (EPA): CLE +0.05, IND -0.15"
+    "Win % this season: CLE 57%, IND 27%",
+    "Turnovers per game: CLE 1.1, IND 1.9"
    ],
    "week": 17,
    "kick": "2027-01-03T18:00Z"
@@ -603,7 +603,7 @@
    "home": "NYJ",
    "pick": "MIN",
    "model": 52,
-   "book": 65,
+   "book": 60,
    "bookpick": "MIN",
    "agree": true,
    "won": 61,
@@ -612,8 +612,8 @@
    "rank": 13,
    "why": [
     "Points allowed per game: MIN 16.3, NYJ 23.4",
-    "Win % this season: MIN 71%, NYJ 36%",
-    "Last 3 games, point margin: MIN +3.7, NYJ +10.0",
+    "Last 3 games, point margin: MIN -3.0, NYJ +10.0",
+    "Win % this season: MIN 67%, NYJ 36%",
     "QB play (EPA per dropback): MIN +0.08, NYJ +0.06"
    ],
    "week": 17,
