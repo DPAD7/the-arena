@@ -973,8 +973,14 @@
                                                          : dk.poss + " " + (100 - dk.toGoal);
       d.drives = d.drives || {};
       var cur = d.drives.current = d.drives.current || { plays: [] };
+      /* the down in the words the marker reads: it was sent under a name the
+         marker never looks at, so it held the last one ESPN gave while the
+         ball moved on -- 2nd & goal at their own 39 (Dec 27, 2026). None at
+         all (a kick, a score) is said as none, not held */
+      var ddm = /^(\d)\w* & (\d+)$/.exec(dk.down || "");
+      var dsay = !ddm ? " " : +ddm[2] >= dk.toGoal ? dk.down.replace(/& \d+$/, "& Goal") : dk.down;
       cur.plays = (cur.plays || []).concat([{ end: { yardLine: yl, yardsToEndzone: dk.toGoal, possessionText: spot,
-        downDistanceText: dk.down || "", team: { id: (off.team || {}).id } } }]);
+        shortDownDistanceText: dsay, down: ddm ? +ddm[1] : undefined, distance: ddm ? +ddm[2] : undefined, downDistanceText: dk.down || "", team: { id: (off.team || {}).id } } }]);
     }
     return d;
   }
