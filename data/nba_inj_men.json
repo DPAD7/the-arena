@@ -442,7 +442,7 @@
 "st": "doubtful"
 },
 "3975": {
-"back": "2026-12-27",
+"back": null,
 "club": "GS",
 "days": 1,
 "first": "2026-12-27",
@@ -451,7 +451,7 @@
 "kind": "Injury Management",
 "last": "2026-12-27",
 "part": "Right Elbow",
-"st": "available",
+"st": "probable",
 "was": [
 {
 "back": "2026-12-26",
@@ -582,7 +582,7 @@
 "st": "available"
 },
 "4066436": {
-"back": "2026-12-27",
+"back": null,
 "club": "GS",
 "days": 1,
 "first": "2026-12-27",
@@ -591,7 +591,7 @@
 "kind": "Injury Management",
 "last": "2026-12-27",
 "part": "Left Knee",
-"st": "available",
+"st": "out",
 "was": [
 {
 "back": "2026-12-26",
@@ -806,7 +806,7 @@
 "st": "out"
 },
 "4395723": {
-"back": "2026-12-27",
+"back": null,
 "club": "SA",
 "days": 1,
 "first": "2026-12-27",
@@ -815,7 +815,7 @@
 "kind": "Strain",
 "last": "2026-12-27",
 "part": "Right Hamstring",
-"st": "available",
+"st": "out",
 "was": [
 {
 "back": "2026-12-26",
@@ -1080,7 +1080,7 @@
 "st": "questionable"
 },
 "4432171": {
-"back": "2026-12-27",
+"back": null,
 "club": "GS",
 "days": 1,
 "first": "2026-12-27",
@@ -1089,7 +1089,7 @@
 "kind": "Tendon Repair / Surgery",
 "last": "2026-12-27",
 "part": "Left Patellar",
-"st": "available",
+"st": "out",
 "was": [
 {
 "back": "2026-12-26",
@@ -1240,7 +1240,7 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
-"kind": "Not Specified",
+"kind": "Surgery",
 "last": "2026-12-27",
 "part": "Right Foot",
 "st": "out"
@@ -1546,9 +1546,9 @@
 "first": "2026-12-26",
 "grade": null,
 "grp": "knee",
-"kind": "Surgery",
+"kind": "Repair / Surgery",
 "last": "2026-12-27",
-"part": "Left Knee",
+"part": "Left ACL",
 "st": "out",
 "was": [
 {
@@ -1600,7 +1600,7 @@
 "st": "out"
 },
 "4683747": {
-"back": null,
+"back": "2026-12-27",
 "club": "CLE",
 "days": 4,
 "first": "2026-12-22",
@@ -1609,7 +1609,7 @@
 "kind": "Injury Management",
 "last": "2026-12-27",
 "part": "Right Ankle",
-"st": "out"
+"st": "available"
 },
 "4698719": {
 "back": null,
@@ -1772,10 +1772,10 @@
 "first": "2026-12-26",
 "grade": null,
 "grp": "other",
-"kind": "Pinched Nerve",
+"kind": "Impingement",
 "last": "2026-12-27",
 "part": "Left Hip",
-"st": "questionable",
+"st": "out",
 "was": [
 {
 "back": "2026-12-25",
@@ -1886,7 +1886,7 @@
 "st": "available"
 },
 "5101845": {
-"back": "2026-12-27",
+"back": null,
 "club": "SA",
 "days": 1,
 "first": "2026-12-27",
@@ -1895,7 +1895,7 @@
 "kind": "Surgery",
 "last": "2026-12-27",
 "part": "Right Knee",
-"st": "available",
+"st": "out",
 "was": [
 {
 "back": "2026-12-26",
@@ -1910,7 +1910,7 @@
 ]
 },
 "5104157": {
-"back": "2026-12-27",
+"back": null,
 "club": "SA",
 "days": 1,
 "first": "2026-12-27",
@@ -1919,7 +1919,7 @@
 "kind": "Sprain",
 "last": "2026-12-27",
 "part": "Left Ankle",
-"st": "available",
+"st": "doubtful",
 "was": [
 {
 "back": "2026-12-26",
@@ -2168,16 +2168,28 @@
 "st": "questionable"
 },
 "5144126": {
-"back": "2026-12-22",
+"back": null,
 "club": "WSH",
+"days": 1,
+"first": "2026-12-27",
+"grade": null,
+"grp": "illness",
+"kind": "",
+"last": "2026-12-27",
+"part": "Migraine",
+"st": "questionable",
+"was": [
+{
+"back": "2026-12-22",
 "days": 1,
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
 "kind": "Soreness",
 "last": "2026-12-22",
-"part": "Right Toe",
-"st": "available"
+"part": "Right Toe"
+}
+]
 },
 "5148538": {
 "back": "2026-12-26",
@@ -2225,7 +2237,7 @@
 "kind": "Soreness",
 "last": "2026-12-27",
 "part": "Right Groin",
-"st": "questionable",
+"st": "out",
 "was": [
 {
 "back": "2026-12-25",
@@ -2412,7 +2424,7 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Repair /",
+"kind": "Repair / Surgery",
 "last": "2026-12-27",
 "part": "Right ACL",
 "st": "out"
