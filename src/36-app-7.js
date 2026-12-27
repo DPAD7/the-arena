@@ -3140,7 +3140,12 @@
       o.state = dk.final ? "post" : "in";
       o.sc = [String(dk.sc[0]), String(dk.sc[1])];
       if (dk.final) o.detail = "Final";
-      else if (m) { o.clock = m[1]; o.per = { "1st": 1, "2nd": 2, "3rd": 3, "4th": 4, "OT": 5 }[m[2]] || T.per; o.detail = dk.clock; }
+      else if (m) { o.clock = m[1]; o.per = { "1st": 1, "2nd": 2, "3rd": 3, "4th": 4, "OT": 5 }[m[2]] || T.per; o.detail = dk.clock;
+        /* between quarters DraftKings already names the next one with no
+           clock on it ("0:00 2nd" at the end of the 1st): it is the end of
+           the one before, or every leg loses twelve minutes it still has */
+        if (/^0?0:00/.test(m[1]) && o.per > 1 && T.per && T.per < o.per) { o.per -= 1; o.detail = "End of " + ["1st", "2nd", "3rd", "4th"][o.per - 1]; }
+      }
       else if (dk.clock === "Half") { o.clock = "0:00"; o.per = 2; o.detail = "Halftime"; }
       if (dk.qs && dk.qs.length) o.ls = dk.qs;
       return o;
