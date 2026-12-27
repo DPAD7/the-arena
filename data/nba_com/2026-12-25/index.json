@@ -1295,6 +1295,93 @@
      "bytes": 0
     }
    ]
+  },
+  {
+   "at": "2026-12-27T04:22Z",
+   "from": "github",
+   "said": {
+    "SAS@NYK": "kept",
+    "MIA@BOS": "kept",
+    "PHI@LAL": "partial (empty: tracking, defense, matchups)",
+    "OKC@MIN": "kept",
+    "DEN@GSW": "kept",
+    "men": "10 of 10 rosters",
+    "stats": "stats.nba.com did not answer"
+   },
+   "reads": [
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 7778395
+    },
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 7778395
+    },
+    {
+     "what": "PHI@LAL tracking box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 678431
+    },
+    {
+     "what": "PHI@LAL tracking box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 678431
+    },
+    {
+     "what": "PHI@LAL tracking box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 678431
+    },
+    {
+     "what": "PHI@LAL defense box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 683280
+    },
+    {
+     "what": "PHI@LAL defense box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 683280
+    },
+    {
+     "what": "PHI@LAL defense box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 683280
+    },
+    {
+     "what": "PHI@LAL matchups box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 678473
+    },
+    {
+     "what": "PHI@LAL matchups box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 678473
+    },
+    {
+     "what": "PHI@LAL matchups box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 678473
+    },
+    {
+     "what": "stats ptstats Drives Player",
+     "status": 0,
+     "secs": 8.0,
+     "bytes": 0
+    }
+   ]
   }
  ]
 }

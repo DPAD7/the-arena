@@ -838,9 +838,9 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "other",
-"kind": "Cuff Surgery",
+"kind": "Surgery",
 "last": "2026-12-26",
-"part": "Left Rotator",
+"part": "Left Shoulder",
 "st": "out"
 },
 "4396907": {
@@ -1474,17 +1474,27 @@
 "st": "out"
 },
 "4596528": {
-"back": "2026-12-25",
+"back": null,
 "club": "MEM",
+"days": 1,
+"first": "2026-12-26",
+"grade": null,
+"grp": "ankle",
+"kind": "Sprain",
+"last": "2026-12-26",
+"part": "Right Toe",
+"st": "questionable",
+"was": [
+{
+"back": "2026-12-25",
 "days": 1,
 "first": "2026-12-25",
 "grade": null,
 "grp": "ankle",
 "kind": "Sprain",
 "last": "2026-12-25",
-"part": "Right Toe",
-"st": "available",
-"was": [
+"part": "Right Toe"
+},
 {
 "back": "2026-12-22",
 "days": 1,
@@ -1932,9 +1942,9 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
-"kind": "Metatarsal Fracture",
+"kind": "Surgery",
 "last": "2026-12-26",
-"part": "Left 5th",
+"part": "Left Foot",
 "st": "out"
 },
 "5105571": {
@@ -2384,7 +2394,7 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Injury Management",
+"kind": "Inflammation",
 "last": "2026-12-26",
 "part": "Right Knee",
 "st": "out"
