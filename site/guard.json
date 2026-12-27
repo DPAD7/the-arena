@@ -1,12 +1,14 @@
 {
  "board": {
-  "at": "2026-12-27T02:06Z",
+  "at": "2026-12-27T02:33Z",
   "wrong": [
-   "101 pictures on screen are broken: https://a.espncdn.com/i/headshots/nba/players/full/5104157.png, https://a.espncdn.com/i/headshots/nba/players/full/5037871.png, https://a.espncdn.com/i/headshots/nba/players/full/4845367.png, https://a.espncdn.com/i/headshots/nba/players/full/4395630.png, https://a.espncdn.com/i/headshots/nba/players/full/4592479.png"
+   "the page could not be rendered (Error: Page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at https://the-arenasports.pages.dev/)"
   ]
  },
  "live": {
-  "at": "2026-12-26T22:06Z",
-  "wrong": []
+  "at": "2026-12-27T02:36Z",
+  "wrong": [
+   "the site does not carry main's page, and deploying it again did not take"
+  ]
  }
 }
