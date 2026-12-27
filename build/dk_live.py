@@ -149,6 +149,54 @@ def state_of(board, e):
     return str(g[1]), out
 
 
+HOLD = 9             # seconds a down and spot must stand when they do not follow
+SETTLED = {}         # gid -> {"at": the reading shown, "new": the one waiting, "t": since when, "sc": score}
+
+
+def follows(a, b):
+    """Whether reading b is the next play after a: (poss, down, togo, toGoal).
+    DraftKings' man types the spot and the down as he sees them and puts them
+    right after: NYJ read 1st & 10 at the 31, 2nd & 49, 2nd & 10 and 1st & 25
+    in 38 seconds (Dec 27, 2026: "look at the down and distance")."""
+    if not a or not b or a[0] != b[0] or None in a[1:] or None in b[1:]:
+        return False
+    gain = a[3] - b[3]
+    if b[1] == a[1] and abs(gain) <= 3 and (b[2] == a[2] or abs(b[2] - (a[2] - gain)) <= 1):
+        return bool(gain)            # the same down put right by a yard or two
+    if not -12 <= gain <= 25:
+        return False
+    first = b[1] == 1 and b[2] == min(10, b[3])
+    if gain >= a[2]:
+        return first
+    return b[1] == a[1] + 1 and abs(b[2] - (a[2] - gain)) <= 1
+
+
+def settle(gid, st, now=None):
+    """The down, the spot and the ball as they stand once the play is sorted
+    out; the score and the clock go through untouched."""
+    now = now or time.time()
+    m = re.match(r"(\d)\w* & (\d+)$", st.get("down") or "")
+    raw = (st.get("poss"), int(m.group(1)) if m else None, int(m.group(2)) if m else None, st.get("toGoal"))
+    h = SETTLED.setdefault(gid, {"at": None, "new": None, "t": 0, "sc": st["sc"], "dead": None})
+    if st["sc"] != h["sc"]:
+        # a score: the down it came on says nothing until there is a new one
+        h["sc"], h["dead"] = st["sc"], raw[1:3]
+    up = bool(h["dead"]) and raw[1:3] != h["dead"]
+    if up:
+        h["dead"] = None
+    if raw != h["at"]:
+        if raw != h["new"]:
+            h["new"], h["t"] = raw, now
+        if h["at"] is None or raw[1] is None or h["dead"] or up or follows(h["at"], raw) or \
+                now - h["t"] >= (HOLD if (raw[2] or 0) <= 35 else 30):
+            h["at"], h["new"] = raw, None
+    else:
+        h["new"] = None
+    poss, dn, togo, yl = h["at"]
+    return dict(st, poss=poss, toGoal=yl, rz=bool(poss and yl is not None and 0 < yl <= 20),
+                down="" if h["dead"] or not dn else "%s & %s" % (ORD.get(str(dn), str(dn)), togo))
+
+
 def box_of(gid, lg):
     """ESPN's box score for one game, trimmed to what a card reads: each
     passer's, runner's and catcher's line. Asked only when DraftKings shows a
@@ -319,7 +367,7 @@ def main():
     secret = os.environ.get("ASK_SECRET", "")
     sent, t0, quiet_since, gone = {}, time.time(), None, {}
     kicks, kicked_at, said_at = {}, 0, {}
-    posted_at, pend, boxes = 0, {}, {}
+    posted_at, boxes, raws, again = 0, {}, {}, {}
     nba = nba_games()
     while time.time() - t0 < LIMIT:
         moved, on, seen = {}, False, set()
@@ -334,7 +382,6 @@ def main():
                         seen.add(gid)
                         if sent.get(gid) != st or time.time() - said_at.get(gid, 0) > 30:
                             moved[gid] = st
-                            said_at[gid] = time.time()
                     continue
                 gid, st = state_of(board, e)
                 if not gid:
@@ -345,8 +392,17 @@ def main():
                 # every half minute, so nobody takes its quiet for a lost line
                 # a play happened (score, down, ball or possession moved): the
                 # box score comes along, read once here for every screen
-                was = sent.get(gid) or {}
-                if any(was.get(k) != st.get(k) for k in ("sc", "down", "toGoal", "poss")) or not boxes.get(gid):
+                # and once more twenty seconds on: ESPN writes a play down after
+                # DraftKings shows it, so the line read at once was a play short
+                raw = tuple(str(st.get(k)) for k in ("sc", "down", "toGoal", "poss"))
+                fresh = raws.get(gid) != raw
+                if fresh:
+                    raws[gid], again[gid] = raw, time.time() + 20
+                st = settle(gid, st)
+                late = again.get(gid) and time.time() >= again[gid]
+                if late:
+                    again[gid] = 0
+                if fresh or late or not boxes.get(gid):
                     bx = box_of(gid, lg)
                     if bx:
                         boxes[gid] = bx
@@ -365,7 +421,6 @@ def main():
                 # often more than a minute old -- Oct 18, 2026)
                 if sent.get(gid) != st or time.time() - said_at.get(gid, 0) > 30:
                     moved[gid] = st
-                    said_at[gid] = time.time()
         # a finished game leaves DraftKings' list instead of saying final: gone
         # for two reads out of the 4th or overtime, it is over, with the score
         # it left on (Jose, Oct 17, 2026: "why do I still see time on the clock")
@@ -393,18 +448,17 @@ def main():
             return
         # one post every ten seconds at most, carrying everything that moved:
         # each post is a request against the free 100,000 a day (Oct 18, 2026)
+        # what waits is read again on the next look, never kept: a held reading
+        # DraftKings had already put right went out after it (Dec 27, 2026)
         if moved and not new_kicks and time.time() - posted_at < 10:
-            pend.update(moved)
             moved = {}
-        elif pend:
-            pend.update(moved)
-            moved, pend = dict(pend), {}
         if moved or new_kicks:
             posted_at = time.time()
             try:
                 rq.post(SITE, json={"dklive": {"at": int(time.time() * 1000), "games": moved, "kicks": new_kicks}},
                         headers={"x-ask-secret": secret}, impersonate="chrome", timeout=10)
                 sent.update(moved)
+                said_at.update({g: time.time() for g in moved})
             except Exception as ex:
                 print("post failed:", ex)
         if on or due_soon(board) or nba_due(nba):

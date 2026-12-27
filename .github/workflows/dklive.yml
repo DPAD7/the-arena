@@ -6,6 +6,9 @@ name: dklive
 
 on:
   workflow_dispatch:
+  push:                       # a change to the reader replaces the running one
+    branches: [main]
+    paths: [build/dk_live.py]
 
 concurrency:
   group: dklive
