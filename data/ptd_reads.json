@@ -1,15 +1,7 @@
 {
- "at": "2026-12-26",
+ "at": "2026-12-27",
  "note": "1+ passing TD model (research/nfl_ptd): trained 2016-21, no odds; blind: 80+ hit 84-86%, 75-79 hit 75%, under 75 hit 63-72%",
  "reads": {
-  "4426348": {
-   "p": 0.733,
-   "name": "Jayden Daniels"
-  },
-  "14880": {
-   "p": 0.838,
-   "name": "Kirk Cousins"
-  },
   "3052587": {
    "p": 0.726,
    "name": "Baker Mayfield"
@@ -94,6 +86,10 @@
    "p": 0.869,
    "name": "Joe Burrow"
   },
+  "4426348": {
+   "p": 0.696,
+   "name": "Jayden Daniels"
+  },
   "12483": {
    "p": 0.817,
    "name": "Matthew Stafford"
@@ -105,6 +101,10 @@
   "3918298": {
    "p": 0.784,
    "name": "Josh Allen"
+  },
+  "14880": {
+   "p": 0.785,
+   "name": "Kirk Cousins"
   },
   "3912547": {
    "p": 0.774,
@@ -118,30 +118,16 @@
    "p": 0.618,
    "name": "Tanner McKee"
   },
-  "4432577": {
-   "p": 0.785,
-   "name": "C.J. Stroud"
+  "4426338": {
+   "p": 0.77,
+   "name": "Bo Nix"
   },
   "4036378": {
    "p": 0.804,
    "name": "Jordan Love"
-  },
-  "4426338": {
-   "p": 0.804,
-   "name": "Bo Nix"
   }
  },
  "by_game": {
-  "401873140": {
-   "4432577": {
-    "p": 0.785,
-    "name": "C.J. Stroud"
-   },
-   "4685201": {
-    "p": 0.701,
-    "name": "Tanner McKee"
-   }
-  },
   "401873141": {
    "4036378": {
     "p": 0.804,
@@ -434,6 +420,16 @@
    "4361741": {
     "p": 0.905,
     "name": "Brock Purdy"
+   }
+  },
+  "401873157": {
+   "4426338": {
+    "p": 0.77,
+    "name": "Bo Nix"
+   },
+   "4240391": {
+    "p": 0.695,
+    "name": "Tommy DeVito"
    }
   }
  }

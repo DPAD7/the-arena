@@ -1,34 +1,6 @@
 {
- "at": "2026-12-27T00:54Z",
+ "at": "2026-12-27T01:33Z",
  "games": {
-  "401873147": {
-   "lg": "nfl",
-   "kick": "2026-12-27T01:00Z",
-   "men": {
-    "14880": {
-     "name": "Kirk Cousins",
-     "side": "home",
-     "p": 0.1116,
-     "starts": 16,
-     "why": [
-      "1.4 carries a game, 0.2 from inside the 5 (11% of his club's there), last 16 starts",
-      "MIN implied 24.2 points",
-      "WSH allow 0.75 rushing TDs a game"
-     ]
-    },
-    "4426348": {
-     "name": "Jayden Daniels",
-     "side": "away",
-     "p": 0.1571,
-     "starts": 16,
-     "why": [
-      "5.0 carries a game, 0.2 from inside the 5 (19% of his club's there), last 16 starts",
-      "WSH implied 17.2 points",
-      "MIN allow 0.62 rushing TDs a game"
-     ]
-    }
-   }
-  },
   "401873144": {
    "lg": "nfl",
    "kick": "2026-12-27T18:00Z",
@@ -342,21 +314,21 @@
     "4360310": {
      "name": "Trevor Lawrence",
      "side": "home",
-     "p": 0.1258,
+     "p": 0.1248,
      "starts": 15,
      "why": [
       "2.7 carries a game, 0.1 from inside the 5 (8% of his club's there), last 15 starts",
       "JAX implied 27.0 points",
-      "WSH allow 0.73 rushing TDs a game"
+      "WSH allow 0.75 rushing TDs a game"
      ]
     },
     "4426348": {
      "name": "Jayden Daniels",
      "side": "away",
-     "p": 0.1327,
-     "starts": 15,
+     "p": 0.1554,
+     "starts": 16,
      "why": [
-      "4.8 carries a game, 0.1 from inside the 5 (11% of his club's there), last 15 starts",
+      "5.0 carries a game, 0.2 from inside the 5 (19% of his club's there), last 16 starts",
       "WSH implied 19.5 points",
       "JAX allow 0.60 rushing TDs a game"
      ]
@@ -480,10 +452,10 @@
     "14880": {
      "name": "Kirk Cousins",
      "side": "away",
-     "p": 0.0963,
-     "starts": 15,
+     "p": 0.0937,
+     "starts": 16,
      "why": [
-      "1.4 carries a game, 0.2 from inside the 5 (11% of his club's there), last 15 starts",
+      "1.4 carries a game, 0.2 from inside the 5 (11% of his club's there), last 16 starts",
       "MIN implied 23.0 points",
       "NYJ allow 1.07 rushing TDs a game"
      ]
@@ -491,12 +463,12 @@
     "15864": {
      "name": "Geno Smith",
      "side": "home",
-     "p": 0.0718,
+     "p": 0.071,
      "starts": 15,
      "why": [
       "1.5 carries a game, 0.1 from inside the 5 (5% of his club's there), last 15 starts",
       "NYJ implied 19.5 points",
-      "MIN allow 0.67 rushing TDs a game"
+      "MIN allow 0.62 rushing TDs a game"
      ]
     }
    }
@@ -712,15 +684,43 @@
       "NE allow 1.00 rushing TDs a game"
      ]
     },
-    "4431452": {
-     "name": "Drake Maye",
+    "4240391": {
+     "name": "Tommy DeVito",
      "side": "home",
-     "p": 0.1717,
-     "starts": 16,
+     "p": 0.0842,
+     "starts": 14,
      "why": [
-      "3.9 carries a game, 0.2 from inside the 5 (29% of his club's there), last 16 starts",
+      "2.8 carries a game, 0.0 from inside the 5 (0% of his club's there), last 14 starts",
       "NE implied 18.2 points",
       "DEN allow 0.50 rushing TDs a game"
+     ]
+    }
+   }
+  },
+  "401873171": {
+   "lg": "nfl",
+   "kick": "2027-01-05T01:15Z",
+   "men": {
+    "4036378": {
+     "name": "Jordan Love",
+     "side": "home",
+     "p": 0.1264,
+     "starts": 16,
+     "why": [
+      "1.1 carries a game, 0.2 from inside the 5 (20% of his club's there), last 16 starts",
+      "GB implied 25.5 points",
+      "HOU allow 1.00 rushing TDs a game"
+     ]
+    },
+    "4432577": {
+     "name": "C.J. Stroud",
+     "side": "away",
+     "p": 0.1026,
+     "starts": 16,
+     "why": [
+      "2.8 carries a game, 0.1 from inside the 5 (10% of his club's there), last 16 starts",
+      "HOU implied 21.0 points",
+      "GB allow 1.19 rushing TDs a game"
      ]
     }
    }
@@ -1257,6 +1257,34 @@
     }
    }
   },
+  "401873147": {
+   "lg": "nfl",
+   "kick": "2026-12-27T01:00Z",
+   "men": {
+    "14880": {
+     "name": "Kirk Cousins",
+     "side": "home",
+     "p": 0.1116,
+     "starts": 16,
+     "why": [
+      "1.4 carries a game, 0.2 from inside the 5 (11% of his club's there), last 16 starts",
+      "MIN implied 24.2 points",
+      "WSH allow 0.75 rushing TDs a game"
+     ]
+    },
+    "4426348": {
+     "name": "Jayden Daniels",
+     "side": "away",
+     "p": 0.1571,
+     "starts": 16,
+     "why": [
+      "5.0 carries a game, 0.2 from inside the 5 (19% of his club's there), last 16 starts",
+      "WSH implied 17.2 points",
+      "MIN allow 0.62 rushing TDs a game"
+     ]
+    }
+   }
+  },
   "401874422": {
    "lg": "cfb",
    "kick": "2026-12-27 00:30:00+00:00",
@@ -1505,34 +1533,6 @@
       "1.2 carries a game, 0.3 from inside the 5 (21% of his club's there), last 16 starts",
       "GB implied 22.0 points",
       "CHI allow 0.94 rushing TDs a game"
-     ]
-    }
-   }
-  },
-  "401873140": {
-   "lg": "nfl",
-   "kick": "2026-12-25T01:15Z",
-   "men": {
-    "4432577": {
-     "name": "C.J. Stroud",
-     "side": "away",
-     "p": 0.1005,
-     "starts": 16,
-     "why": [
-      "2.5 carries a game, 0.1 from inside the 5 (10% of his club's there), last 16 starts",
-      "HOU implied 21.0 points",
-      "PHI allow 1.00 rushing TDs a game"
-     ]
-    },
-    "4685201": {
-     "name": "Tanner McKee",
-     "side": "home",
-     "p": 0.0995,
-     "starts": 4,
-     "why": [
-      "2.2 carries a game, 0.0 from inside the 5 (0% of his club's there), last 4 starts",
-      "PHI implied 14.5 points",
-      "HOU allow 0.94 rushing TDs a game"
      ]
     }
    }

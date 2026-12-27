@@ -70,28 +70,6 @@
    "kick": "2026-12-29T01:15Z"
   },
   {
-   "gid": "401873140",
-   "away": "HOU",
-   "home": "PHI",
-   "pick": "HOU",
-   "model": 70,
-   "book": 71,
-   "bookpick": "HOU",
-   "agree": true,
-   "won": 75,
-   "n": 28,
-   "call": "take",
-   "rank": 4,
-   "why": [
-    "Points allowed per game: HOU 21.1, PHI 26.1",
-    "PHI is starting a backup QB",
-    "Points per game: HOU 23.1, PHI 18.6",
-    "QB play (EPA per dropback): HOU +0.07, PHI -0.08"
-   ],
-   "week": 16,
-   "kick": "2026-12-25T01:15Z"
-  },
-  {
    "gid": "401873147",
    "away": "WSH",
    "home": "MIN",
@@ -103,7 +81,7 @@
    "won": 72,
    "n": 29,
    "call": "take",
-   "rank": 5,
+   "rank": 4,
    "why": [
     "Points allowed per game: MIN 16.3, WSH 23.4",
     "Last 3 games, win %: MIN 67%, WSH 33%",
@@ -125,7 +103,7 @@
    "won": 67,
    "n": 78,
    "call": "lean",
-   "rank": 6,
+   "rank": 5,
    "why": [
     "ATL is starting a backup QB",
     "Points per game: TB 22.6, ATL 18.7",
@@ -147,7 +125,7 @@
    "won": 67,
    "n": 78,
    "call": "lean",
-   "rank": 7,
+   "rank": 6,
    "why": [
     "Points per game: CHI 27.5, GB 24.1",
     "Points allowed per game: CHI 21.3, GB 22.4",
@@ -169,7 +147,7 @@
    "won": 66,
    "n": 61,
    "call": "lean",
-   "rank": 8,
+   "rank": 7,
    "why": [
     "NE is starting a backup QB",
     "QB play (EPA per dropback): NYJ +0.06, NE -0.11",
@@ -185,13 +163,13 @@
    "home": "DAL",
    "pick": "JAX",
    "model": 59,
-   "book": 65,
+   "book": 64,
    "bookpick": "JAX",
    "agree": true,
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 9,
+   "rank": 8,
    "why": [
     "Points allowed per game: JAX 16.6, DAL 29.8",
     "Last 3 games, win %: JAX 67%, DAL 0%",
@@ -213,7 +191,7 @@
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 10,
+   "rank": 9,
    "why": [
     "Last 3 games, win %: SEA 100%, LAR 33%",
     "Points allowed per game: SEA 16.6, LAR 19.1",
@@ -235,7 +213,7 @@
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 11,
+   "rank": 10,
    "why": [
     "Points per game: BUF 30.3, DEN 24.1",
     "Last 3 games, point margin: BUF +2.3, DEN +11.3",
@@ -257,7 +235,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 12,
+   "rank": 11,
    "why": [
     "Points per game: CAR 29.0, PIT 19.7",
     "PIT is starting a backup QB",
@@ -279,7 +257,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 13,
+   "rank": 12,
    "why": [
     "Points per game: SF 30.5, KC 24.1",
     "Last 3 games, win %: SF 100%, KC 33%",
@@ -301,7 +279,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 14,
+   "rank": 13,
    "why": [
     "Points per game: BAL 22.1, CLE 19.1",
     "QB play (EPA per dropback): BAL -0.02, CLE -0.12",
@@ -323,7 +301,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 15,
+   "rank": 14,
    "why": [
     "LV is starting a backup QB",
     "Last 3 games, win %: TEN 67%, LV 33%",
@@ -345,7 +323,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 16,
+   "rank": 15,
    "why": [
     "Last 3 games, point margin: MIA -19.3, LAC +1.7",
     "QB play (EPA per dropback): MIA +0.00, LAC -0.05",
@@ -488,6 +466,28 @@
    "kick": "2027-01-03T18:00Z"
   },
   {
+   "gid": "401873157",
+   "away": "DEN",
+   "home": "NE",
+   "pick": "DEN",
+   "model": 61,
+   "book": 59,
+   "bookpick": "DEN",
+   "agree": true,
+   "won": 66,
+   "n": 61,
+   "call": "lean",
+   "rank": 7,
+   "why": [
+    "NE is starting a backup QB",
+    "QB play (EPA per dropback): DEN +0.02, NE -0.11",
+    "Points per game: DEN 23.8, NE 22.4",
+    "Turnovers per game: DEN 0.9, NE 1.7"
+   ],
+   "week": 17,
+   "kick": "2027-01-04T01:20Z"
+  },
+  {
    "gid": "401873166",
    "away": "PIT",
    "home": "TEN",
@@ -499,7 +499,7 @@
    "won": 30,
    "n": 23,
    "call": "lean",
-   "rank": 7,
+   "rank": 8,
    "why": [
     "PIT is starting a backup QB",
     "Pass defense, EPA allowed: TEN +0.20, PIT -0.02",
@@ -521,7 +521,7 @@
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 8,
+   "rank": 9,
    "why": [
     "Points per game: LV 24.2, ARI 18.6",
     "QB play (EPA per dropback): LV -0.06, ARI -0.25",
@@ -543,7 +543,7 @@
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 9,
+   "rank": 10,
    "why": [
     "Points allowed per game: LAR 19.1, TB 23.1",
     "QB play (EPA per dropback): LAR +0.08, TB -0.04",
@@ -565,7 +565,7 @@
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 10,
+   "rank": 11,
    "why": [
     "Points allowed per game: SEA 16.3, CAR 26.7",
     "Last 3 games, win %: SEA 100%, CAR 67%",
@@ -587,7 +587,7 @@
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 11,
+   "rank": 12,
    "why": [
     "Points allowed per game: CHI 21.1, DET 22.8",
     "Last 3 games, point margin: CHI +0.7, DET +6.0",
@@ -609,7 +609,7 @@
    "won": 61,
    "n": 119,
    "call": null,
-   "rank": 12,
+   "rank": 13,
    "why": [
     "Points allowed per game: MIN 16.3, NYJ 23.4",
     "Win % this season: MIN 71%, NYJ 36%",
@@ -631,7 +631,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 13,
+   "rank": 14,
    "why": [
     "Points per game: DAL 29.1, NYG 22.4",
     "QB play (EPA per dropback): DAL +0.16, NYG +0.01",
@@ -653,7 +653,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 14,
+   "rank": 15,
    "why": [
     "Points allowed per game: ATL 25.3, NO 27.2",
     "Last 3 games, point margin: ATL -7.0, NO -6.0",
