@@ -3954,9 +3954,15 @@
     /* every game an open slip rides, read again: the NBA's off ESPN's
        summary here, the rest by the wallet's own reader (trkPull); and the
        games of each settled ticket whose legs are showing, in either sheet */
+    /* the bets as the site keeps them now: read when a sheet opens, once a
+       minute while one is up, and when the board comes back to the front.
+       They were read once a page load, so a phone left open kept a cashed
+       out ticket running and a settled one on top (Dec 26, 2026) */
+    function betsFresh(age) { if (Date.now() - DKB_T > age) dkPull().then(draw); }
     function beat() {
       var my = !!(dlg && dlg.open), hi = !!(hdlg && hdlg.open);
       if ((!my && !hi) || document.visibilityState !== "visible") return;
+      betsFresh(60000);
       var past = [];
       if (my) {
         lpLoad();
@@ -4028,6 +4034,7 @@
       if (dlg.open) return;
       BTKON = true; last = "";
       window.openSheet(dlg);
+      betsFresh(3000);
       draw(); beat();
       tick();
     }
@@ -4439,14 +4446,17 @@
       }
       if (hdlg.open) return;
       HOPEN = {}; hlast = "";
-      if (!DKB_T) dkPull().then(draw);
+      betsFresh(3000);
       window.openSheet(hdlg);
       draw(); beat();
       tick();
     }
     window._betHistory = showHist;
     btn.addEventListener("click", function (e) { e.stopPropagation(); show(); });
-    document.addEventListener("visibilitychange", function () { if (BTKON || (hdlg && hdlg.open)) beat(); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") betsFresh(20000);
+      if (BTKON || (hdlg && hdlg.open)) beat();
+    });
     /* seated on the left of TODAY, the parlay builder's button on its
        right (Jose, Dec 23, 2026), and always there, open slip or not
        (Dec 25, 2026). Called every time the bets are drawn. */
