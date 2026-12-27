@@ -1,5 +1,5 @@
 {
-"at": "2026-12-27T00:06Z",
+"at": "2026-12-27T00:15Z",
 "games": [
 "401910192",
 "401910193",
@@ -18,110 +18,6 @@
 "401910206"
 ],
 "log": [
-[
-"2026-12-23T23:34Z",
-"4576087",
-"questionable",
-"available",
-"nba",
-"Injury/Illness - Low Back Soreness"
-],
-[
-"2026-12-23T23:34Z",
-"2990992",
-"questionable",
-"available",
-"nba",
-"Injury/Illness - Low Back Tightness"
-],
-[
-"2026-12-23T23:34Z",
-"5242496",
-"doubtful",
-"out",
-"nba",
-"Injury/Illness - Left Hip Contusion"
-],
-[
-"2026-12-23T23:34Z",
-"4433192",
-"questionable",
-"available",
-"nba",
-"Injury/Illness - Right Big Toe Inflammation"
-],
-[
-"2026-12-23T23:34Z",
-"4431687",
-"questionable",
-"out",
-"nba",
-"Injury/Illness - Right Hamstring Tightness / Soreness"
-],
-[
-"2026-12-23T23:34Z",
-"4397424",
-"probable",
-"available",
-"nba",
-"Injury/Illness - Right Knee Contusion / Bone Bruise"
-],
-[
-"2026-12-23T23:34Z",
-"5106283",
-"questionable",
-"available",
-"nba",
-"G League - Two-Way"
-],
-[
-"2026-12-23T23:54Z",
-"3134908",
-"questionable",
-"out",
-"nba",
-"Injury/Illness - Right Oblique Strain"
-],
-[
-"2026-12-23T23:54Z",
-"4431893",
-"questionable",
-"out",
-"nba",
-"Injury/Illness - Left Ankle Sprain"
-],
-[
-"2026-12-24T00:04Z",
-"4592492",
-"questionable",
-"available",
-"nba",
-"Injury/Illness - Right Ankle Sprain"
-],
-[
-"2026-12-24T00:04Z",
-"5164559",
-"questionable",
-"out",
-"nba",
-"Injury/Illness - Lumbar Spine Spasm"
-],
-[
-"2026-12-24T00:26Z",
-"4903027",
-"questionable",
-"available",
-"nba",
-"Injury/Illness - Neck Soreness"
-],
-[
-"2026-12-24T00:26Z",
-"5112087",
-"questionable",
-"available",
-"nba",
-"Injury/Illness - Neck Soreness"
-],
 [
 "2026-12-24T00:26Z",
 "4683934",
@@ -3321,6 +3217,30 @@ null,
 "out",
 "espn",
 "Concussion"
+],
+[
+"2026-12-27T00:15Z",
+"5106040",
+"doubtful",
+"out",
+"nba",
+"Injury/Illness - Right Ankle Impingement"
+],
+[
+"2026-12-27T00:15Z",
+"5148538",
+"probable",
+"available",
+"nba",
+"Injury/Illness - Right Heel Bursitis"
+],
+[
+"2026-12-27T00:15Z",
+"4278594",
+"probable",
+"available",
+"nba",
+"Injury/Illness - Right Shoulder Stinger"
 ]
 ],
 "men": {
@@ -3721,17 +3641,13 @@ null,
 "4278585": {
 "all": {
 "dk": "questionable",
-"espn": "out",
-"nba": "available",
-"score": "questionable"
+"nba": "available"
 },
 "club": "PHX",
 "grp": "ankle",
 "said": {
 "dk": "Ankle",
-"espn": "Right Ankle Sprain",
-"nba": "Injury/Illness - Right Ankle Sprain",
-"score": "Right Ankle Sprain"
+"nba": "Injury/Illness - Right Ankle Sprain"
 },
 "src": "nba",
 "st": "available",
@@ -3740,7 +3656,7 @@ null,
 "4278594": {
 "all": {
 "dk": "questionable",
-"nba": "probable"
+"nba": "available"
 },
 "club": "DAL",
 "grp": "other",
@@ -3749,7 +3665,7 @@ null,
 "nba": "Injury/Illness - Right Shoulder Stinger"
 },
 "src": "nba",
-"st": "probable",
+"st": "available",
 "why": "Injury/Illness - Right Shoulder Stinger"
 },
 "4348700": {
@@ -4949,7 +4865,7 @@ null,
 "all": {
 "dk": "questionable",
 "espn": "questionable",
-"nba": "doubtful",
+"nba": "out",
 "score": "questionable"
 },
 "club": "DAL",
@@ -4961,7 +4877,7 @@ null,
 "score": "Right Ankle Pinched Nerve"
 },
 "src": "nba",
-"st": "doubtful",
+"st": "out",
 "why": "Injury/Illness - Right Ankle Impingement"
 },
 "5106261": {
@@ -5036,7 +4952,7 @@ null,
 "5148538": {
 "all": {
 "dk": "questionable",
-"nba": "probable"
+"nba": "available"
 },
 "club": "DAL",
 "grp": "ankle",
@@ -5045,7 +4961,7 @@ null,
 "nba": "Injury/Illness - Right Heel Bursitis"
 },
 "src": "nba",
-"st": "probable",
+"st": "available",
 "why": "Injury/Illness - Right Heel Bursitis"
 },
 "5174563": {
@@ -5260,9 +5176,9 @@ null,
 },
 "n": {
 "dk": 33,
-"espn": 107,
+"espn": 106,
 "nba": 71,
-"score": 95,
+"score": 94,
 "start": 70
 },
 "rec": {
@@ -5576,6 +5492,28 @@ null,
 24
 ]
 },
+"4278585": {
+"Over 1.5 3-Pointers": [
+18,
+25
+],
+"Over 14.5 Points, Rebounds & Assists": [
+14,
+25
+],
+"Over 2.5 Assists": [
+16,
+25
+],
+"Over 2.5 Rebounds": [
+16,
+25
+],
+"Over 8.5 Points": [
+15,
+25
+]
+},
 "4278594": {
 "Over 0.5 3-Pointers": [
 14,
@@ -5643,8 +5581,8 @@ null,
 17,
 26
 ],
-"Under 6.5 Points": [
-17,
+"Under 7.5 Points": [
+18,
 26
 ]
 },
@@ -5886,10 +5824,6 @@ null,
 "First Basket": [
 1,
 30
-],
-"Under 4.5 Rebounds": [
-17,
-30
 ]
 },
 "4903027": {
@@ -6113,8 +6047,8 @@ null,
 ]
 }
 },
-"report": "2026-12-26_07_00PM",
-"sig": "ca5b55f8b741e93b82e9b53dcc8a00858214b6cb",
+"report": "2026-12-26_07_15PM",
+"sig": "7a01615874bacf49aa11784d61a7ce9762efbfbf",
 "start": {
 "2595516": "Expected",
 "3032979": "Confirmed",
