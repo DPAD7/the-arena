@@ -514,25 +514,25 @@
   /* the alerts: a bell in the wallet's corner, green when they are on, and
      the kinds of alert under it (Jose, Sep 29, 2026) */
   .cashsheet { position: fixed; }
-  .cashsheet .cashbell { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 10px;
+  :is(.cashsheet, .btksheet) .cashbell { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 10px;
     border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: #8e8e93; display: grid;
     place-items: center; padding: 0; cursor: pointer; }
-  .cashsheet .cashbell svg { width: 18px; height: 18px; }
-  .cashsheet .cashbell.on { color: var(--green); border-color: rgba(23,194,87,.5); }
-  .cashsheet .alertset { flex: none; text-align: left; margin: 0 0 12px; padding: 8px 10px; border-radius: 12px;
+  :is(.cashsheet, .btksheet) .cashbell svg { width: 18px; height: 18px; }
+  :is(.cashsheet, .btksheet) .cashbell.on { color: var(--green); border-color: rgba(23,194,87,.5); }
+  :is(.cashsheet, .btksheet) .alertset { flex: none; text-align: left; margin: 0 0 12px; padding: 8px 10px; border-radius: 12px;
     background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
-  .cashsheet .alertset h4 { margin: 2px 0 6px; font: 700 12px "Barlow Condensed", Arial, sans-serif; letter-spacing: .1em;
+  :is(.cashsheet, .btksheet) .alertset h4 { margin: 2px 0 6px; font: 700 12px "Barlow Condensed", Arial, sans-serif; letter-spacing: .1em;
     color: #8e8e93; text-transform: uppercase; }
-  .cashsheet .alertset label { display: flex; align-items: center; justify-content: space-between; padding: 7px 2px;
+  :is(.cashsheet, .btksheet) .alertset label { display: flex; align-items: center; justify-content: space-between; padding: 7px 2px;
     font: 500 15px Barlow, Arial, sans-serif; color: #fff; border-top: 1px solid rgba(255,255,255,.06); }
-  .cashsheet .alertset input { appearance: none; width: 42px; height: 24px; border-radius: 8px; background: #3a3a3c;
+  :is(.cashsheet, .btksheet) .alertset input { appearance: none; width: 42px; height: 24px; border-radius: 8px; background: #3a3a3c;
     position: relative; cursor: pointer; margin: 0; flex: none; transition: background .15s; }
-  .cashsheet .alertset input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+  :is(.cashsheet, .btksheet) .alertset input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
     border-radius: 6px; background: #fff; transition: transform .15s; }
-  .cashsheet .alertset input:checked { background: var(--green); }
-  .cashsheet .alertset input:checked::after { transform: translateX(18px); }
-  .cashsheet .alertset .asay { font: 500 13px/1.35 Barlow, Arial, sans-serif; color: #8e8e93; padding: 4px 2px; }
-  .cashsheet .alertset button.atest { margin-top: 8px; width: 100%; padding: 9px 0; border-radius: 10px; border: 1px solid rgba(255,255,255,.14);
+  :is(.cashsheet, .btksheet) .alertset input:checked { background: var(--green); }
+  :is(.cashsheet, .btksheet) .alertset input:checked::after { transform: translateX(18px); }
+  :is(.cashsheet, .btksheet) .alertset .asay { font: 500 13px/1.35 Barlow, Arial, sans-serif; color: #8e8e93; padding: 4px 2px; }
+  :is(.cashsheet, .btksheet) .alertset button.atest { margin-top: 8px; width: 100%; padding: 9px 0; border-radius: 10px; border: 1px solid rgba(255,255,255,.14);
     background: rgba(255,255,255,.08); color: #fff; font: 700 14px Barlow, Arial, sans-serif; cursor: pointer; }
   /* the day under the balance: the start of his dashboard (Jose, Sep 29, 2026) */
   .cashsheet .cashdays { flex: none; display: flex; gap: 2px; margin: 0 0 12px; padding: 3px; border-radius: 10px;
@@ -961,6 +961,9 @@
   .abadd { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 13px 0 10px; border: 0; border-radius: 10px; background: #e3b341; color: #000;
     font: 800 16px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .03em; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
   .abadd svg { width: 16px; height: 16px; flex: none; }
+  .btksheet .abright { display: flex; align-items: center; gap: 8px; justify-self: end; }
+  .btksheet .abright .cashbell { position: static; width: 36px; height: 36px; flex: none; }
+  .btksheet .alertset[hidden] { display: none; }
   .abpick { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; justify-content: flex-end; }
   .abpick[hidden] { display: none; }
   /* a day with no bets is a short sheet: it stands tall enough for the panel while the panel is up */

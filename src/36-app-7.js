@@ -2133,7 +2133,7 @@
   }
   /* ---- the alerts: service worker, the bell, the settings, the landing ---- */
   var ALERTKINDS = [["td", "Touchdowns and your next rung"], ["redzone", "Red zone"], ["wp", "Win chance swings"],
-                    ["final", "Finals"], ["leghit", "Each leg that hits"], ["slip", "One leg left and you won"], ["pregame", "Before kickoff"],
+                    ["final", "Finals"], ["leghit", "Each leg that hits"], ["step", "Threes as they drop"], ["slip", "One leg left and you won"], ["pregame", "Before kickoff"],
                     ["change", "Changes after you bet"]];
   var SWREG = null;
   if ("serviceWorker" in navigator) {
@@ -4020,7 +4020,16 @@
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>ADD BET</button></div>' +
           '<div class="sheet__scroll"><div class="btk"></div></div><div class="abpick" hidden><div class="bhscrim" data-abx></div><div class="abpanel"></div></div>';
         document.body.appendChild(dlg);
-        dlg.addEventListener("close", function () { BTKON = false; addShut(); tick(); });
+        /* the alerts' bell and its switches live here: the wallet button that
+           held them is off the board (Dec 27, 2026: "How do I turn it on") */
+        var bell = document.getElementById("cashbell"), aset = document.getElementById("alertset"), add = dlg.querySelector(".abadd");
+        if (bell && aset) {
+          var rt = document.createElement("div"); rt.className = "abright";
+          add.parentNode.insertBefore(rt, add); rt.appendChild(bell); rt.appendChild(add);
+          dlg.querySelector(".sheet__scroll").insertBefore(aset, dlg.querySelector(".btk"));
+          bell.addEventListener("click", function () { dlg.querySelector(".sheet__scroll").scrollTop = 0; });
+        }
+        dlg.addEventListener("close", function () { BTKON = false; if (aset) aset.hidden = true; addShut(); tick(); });
         dlg.addEventListener("change", function (e) { if (e.target.matches && e.target.matches(".abfile")) addFiles(e.target.files); });
         ["input", "paste"].forEach(function (k) {
           dlg.addEventListener(k, function (e) { if (e.target.matches && e.target.matches(".ablink")) { var el = e.target; setTimeout(function () { addLink(el.value); }, 50); } });

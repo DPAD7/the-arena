@@ -245,6 +245,9 @@ const HOOP_STATS = [
   ["tpm", /three|3.?pointers?|3pm|3.?pt/i, ["3PT"]],
   ["pts", /\bpoints?\b|\bpts\b/i, ["PTS"]], ["reb", /rebound|\breb\b/i, ["REB"]], ["ast", /assist|\bast\b/i, ["AST"]]
 ];
+/* each man's threes as the last read had them, for the words of an alert */
+const SHOT = {};
+const shotOf = l => SHOT[l.g + ":" + (String(l.pid || "") || l.label)] || "";
 const hoopFold = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(jr|sr|ii|iii|iv)\b\.?/ig, "").replace(/[^a-z ]/ig, "").replace(/\s+/g, " ").trim().toLowerCase();
 export function hoopStat(l) {
   for (const text of [String(l.market || ""), String(l.label || "")]) {
@@ -352,10 +355,35 @@ export function hoopState(l, d) {
     } else return open("noline");
   }
   if (!need) return open("noline");
+  const shot = /^(\d+)-(\d+)$/.exec(String(vals[m.labels.indexOf("3PT")] || ""));
+  if (stat[0] === "tpm" && shot && l.g) SHOT[l.g + ":" + (pid || l.label)] = shot[1] + " for " + shot[2];
   /* a whole-number line landing exactly on it is a push: left open */
   if (whole && post && have === need - 1) return open("push");
   if (under) return have >= need ? { st: "lost", why: "" } : post ? { st: "won", why: "" } : open();
-  return have >= need ? { st: "won", why: "", sure: true } : post ? { st: "lost", why: "" } : open();
+  return have >= need ? { st: "won", why: "", sure: true } : post ? { st: "lost", why: "" } : Object.assign(open(), { have, need, stat: stat[0], at: hoopWhen(comp.status) });
+}
+/* "with 4:12 left in the 2nd", "at halftime" */
+function hoopWhen(st) {
+  const t = String((((st || {}).type) || {}).shortDetail || ""), k = /^([\d:.]+)\s*-\s*(\w+)/.exec(t);
+  return k ? " with " + k[1] + " left in " + (/^\d/.test(k[2]) ? "the " : "") + k[2] : /half/i.test(t) ? " at halftime" : /^end/i.test(t) ? " at the " + t.replace(/^E/, "e") : "";
+}
+/* the man and the threes a "2+ 3PM" leg asks for, off the leg alone */
+export function threesOf(l) {
+  const st = hoopStat(l), k = /(\d+)\s*\+/.exec(String(l.pick || "")) || /(\d+)\s*\+/.exec(String(l.label || ""));
+  if (!st || st[0] !== "tpm" || !k) return null;
+  return { who: String(l.label || "").split(/\s+\d/)[0] || String(l.market || "").replace(/\s*(three pointers?|3.?pointers?|3pm)( made)?.*$/i, "").trim(), n: +k[1] };
+}
+/* a man on a ticket still alive has made a three and is short of his number
+   (Dec 27, 2026): said once for each make, whichever tickets he is on.
+   steps: [{l, xs}] of one bet */
+export function threeSteps(bet, steps) {
+  if ((bet.legs || []).some(l => /^lost$/i.test(String(l.status || "")))) return [];
+  return steps.filter(x => x.xs.stat === "tpm" && x.xs.have > 0 && x.xs.have < x.xs.need).map(({ l, xs }) => {
+    const left = xs.need - xs.have, who = threesOf(l).who, man = String(l.pid || who);
+    return { tag: "man:" + l.g + ":" + man, key: "step@" + l.g + "@" + man + "@" + xs.have + "/" + xs.need, type: "step",
+             title: who + (left === 1 ? " is one three away" : " needs " + left + " more threes"),
+             body: (shotOf(l) || xs.have + " made") + (xs.at || "") + ".", url: "/#slip=" + bet.id };
+  });
 }
 
 /* a leg's standing: won, lost or open */
@@ -421,7 +449,8 @@ export function news(slips, idx, games, prev, rows) {
     });
     if (legs.some(x => x.st === "lost")) continue;
     const open = legs.filter(x => x.st === "open");
-    const odds = String(bet.odds || "");
+    const odds = String(bet.odds || "").replace(/^([+\u2212-]?)(\d{4,})$/, (_, a, b) => a + (+b / 1000).toFixed(1) + "k");
+    const pays = "$" + (+bet.topay || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     if (!open.length && legs.length) {
       /* a win is said once, when it lands: the record of what was sent keeps
          fourteen days, and a slip won two weeks ago was told "You won" again
@@ -442,6 +471,13 @@ export function news(slips, idx, games, prev, rows) {
     if (open.length > 1) {
       const hit = legs.filter(x => x.st === "won");
       for (const x of hit) {
+        /* a threes leg says his shooting, what is left and what it pays (Dec 27, 2026) */
+        const t3 = x.v ? null : threesOf(x.lg);
+        if (t3) {
+          out.push({ tag: "man:" + x.lg.g + ":" + String(x.lg.pid || t3.who), key: "hit@" + bet.id + "@" + x.lg.sel, type: "leghit",
+                     title: t3.who + " cashed \u2713", body: (shotOf(x.lg) ? shotOf(x.lg) + " from three. " : "") + open.length + " legs to go" + (+bet.topay ? " for " + pays : "") + ".", url: "/#slip=" + bet.id });
+          continue;
+        }
         out.push({ tag: "slip:" + bet.id, key: "hit@" + bet.id + "@" + x.lg.sel, type: "leghit",
                    title: lab(x.lg, x.v) + " \u2713",
                    body: hit.length + " of " + legs.length + " hit, " + open.length + " left on your " + odds + " slip.", url: "/#slip=" + bet.id });
@@ -449,7 +485,7 @@ export function news(slips, idx, games, prev, rows) {
     }
     if (open.length === 1 && legs.length > 1) {
       const x = open[0], g = x.g;
-      out.push({ tag: "slip:" + bet.id, key: "one@" + bet.id + "@" + x.lg.sel, type: "slip", title: "One leg left",
+      out.push({ tag: "slip:" + bet.id, key: "one@" + bet.id + "@" + x.lg.sel, type: "slip", title: +bet.topay ? "One leg from " + pays : "One leg left",
                  body: "On your " + odds + " slip: " + lab(x.lg, x.v) + (g && g.clock ? " · " + g.clock : "") + ".", url: "/#slip=" + bet.id });
     }
   }
