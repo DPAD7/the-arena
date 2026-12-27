@@ -2132,7 +2132,7 @@
     return d < -1 ? -9 : d < 0 ? -1 : d > 0 ? 1 : 0;
   }
   /* ---- the alerts: service worker, the bell, the settings, the landing ---- */
-  var ALERTKINDS = [["td", "Touchdowns and your next rung"], ["redzone", "Red zone"], ["wp", "Win chance swings"],
+  var ALERTKINDS = [["td", "Touchdowns and your next rung"], ["score", "Scores in your games"], ["redzone", "Red zone"], ["wp", "Win chance swings"],
                     ["final", "Finals"], ["leghit", "Each leg that hits"], ["step", "Threes as they drop"], ["slip", "One leg left and you won"], ["pregame", "Before kickoff"],
                     ["change", "Changes after you bet"]];
   var SWREG = null;

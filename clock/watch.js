@@ -97,6 +97,8 @@ export async function readGame(gid, lg, board) {
     g.state = (st.type || {}).state || "pre";
     g.clock = (st.type || {}).shortDetail || "";
     for (const x of c.competitors || []) g.sc[x.homeAway === "home" ? 1 : 0] = +x.score || 0;
+    g.names = [];
+    for (const x of c.competitors || []) g.names[x.homeAway === "home" ? 1 : 0] = (x.team || {}).name || (x.team || {}).shortDisplayName || (x.team || {}).abbreviation;
     const s = c.situation || {};
     g.poss = s.possession ? String(s.possession) : null;
     g.down = s.downDistanceText || "";
@@ -556,6 +558,7 @@ export function news(slips, idx, games, prev, rows) {
         out.push({ tag: "slip:" + bet.id, key: k, type: "redzone", title: v.team + " in the red zone", body: (g.down ? g.down + ". " : "") + (v.qbName ? last(v.qbName) + " " + (v.kind === "ptd" ? v.n + "+ PTD" : v.kind === "atd" ? "1+ rushing TD" : "") : v.team + " ML") + " · " + g.clock + ".", url: "/#game=" + v.gid });
       }
     }
+    if (!done) for (const m of scoreNews(v, g, p, bet)) if (!seen[m.key]) { seen[m.key] = 1; out.push(m); }
     // win chance, once each way, on a moneyline
     if (!done && v.kind === "ml" && g.state === "in" && g.wpHome != null) {
       const mine = v.side ? g.wpHome : 1 - g.wpHome, pct = Math.round(mine * 100);
@@ -576,6 +579,30 @@ export function news(slips, idx, games, prev, rows) {
     }
   }
   return out;
+}
+
+/* a score in a game he has a moneyline on, either side's, from his club's side
+   of it (Dec 27, 2026: the Jets and the Ravens both scored on his tickets and
+   the phone said nothing). The extra point and the two after a touchdown are
+   not said again: last is each side's last jump */
+export function scored(g, p) {
+  const was = p.sc || [0, 0], last = p.last || [0, 0], out = [];
+  const now = [0, 1].map(i => g.sc[i] === was[i] ? last[i] : g.sc[i] - was[i]);
+  for (const i of [0, 1]) {
+    const d = g.sc[i] - was[i];
+    if (d < 2 || (d === 2 && last[i] === 6)) continue;
+    out.push({ side: i, from: was[i], what: d === 3 ? "field goal" : d === 2 ? "safety" : d >= 6 && d <= 8 ? "touchdown" : "score" });
+  }
+  return { out, last: now };
+}
+export function scoreNews(v, g, p, bet) {
+  if (v.kind !== "ml" || g.state !== "in") return [];
+  const me = v.side, him = 1 - me, a = g.sc[me], b = g.sc[him], nm = i => (g.names || [])[i] || "";
+  const at = /^([\d:.]+)\s*-\s*(\w+)/.exec(g.clock || "");
+  const when = at ? " with " + at[1] + " left in " + (/^\d/.test(at[2]) ? "the " : "") + at[2] : "";
+  return scored(g, p).out.map(x => ({ tag: "game:" + v.gid, key: "sc@" + v.gid + "@" + x.side + "@" + x.from, type: "score",
+    title: nm(x.side) + " " + x.what,
+    body: nm(me) + (a === b ? " tied at " + a : (a > b ? " up " : " down ") + Math.max(a, b) + "\u2013" + Math.min(a, b)) + when + ".", url: "/#game=" + v.gid }));
 }
 
 /* the games that keep the clock looking every minute: those on a leg of a

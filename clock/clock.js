@@ -28,7 +28,7 @@
    every build writes. A daily cron re-arms it in case an alarm is ever lost.
 */
 import { sendPush } from "./push.js";
-import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, threeSteps } from "./watch.js";
+import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, threeSteps, scored } from "./watch.js";
 /* the money line of a game in a sport the board does not draw, read
    straight from ESPN's summary: won or lost once it is final, open before */
 /* a ticket he cashed out is over: its status and what came back are his
@@ -96,7 +96,7 @@ async function xState(l, now, start, posts) {
 }
 const SITE = "https://the-arenasports.pages.dev";
 // every kind of alert, on until he turns it off (the alert settings)
-const PREFS = { td: true, redzone: true, wp: true, final: true, slip: true, leghit: true, pregame: true, change: true, fight: true, recap: true, step: true };
+const PREFS = { td: true, redzone: true, wp: true, final: true, slip: true, leghit: true, pregame: true, change: true, fight: true, recap: true, step: true, score: true };
 const SWEEP_ET = [9, 15, 21];
 // the 10 ET hub wake and the DraftKings login touch are gone: the hub readers
 // left refresh.py and the login is read on his double tap (Oct 12, 2026)
@@ -848,7 +848,7 @@ export class Clock {
     const badge = liveLegs(slips, idx, games, rows);
     await this.tell(out, badge);
     const keep = {};
-    for (const [gid, g] of Object.entries(games)) keep[gid] = { qb: g.qb, state: g.state };
+    for (const [gid, g] of Object.entries(games)) keep[gid] = { qb: g.qb, state: g.state, sc: g.sc, last: g.sc ? scored(g, prev[gid] || {}).last : undefined };
     await this.ctx.storage.put("prev", Object.assign(prev, keep));
     /* live only on the games of a slip still open, and never a boxing bout:
        a skipped boxing read counted as live and a settled slip kept the clock
