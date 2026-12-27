@@ -876,6 +876,11 @@
     /* while DraftKings' reader is on a game, ESPN is not asked at all from
        here: the reader sends the box score with each play (Oct 18, 2026) */
     var dkf = (window.DKLIVE || {})[id], hold = dkf && Date.now() - dkf.at < 90000 && hit ? 9e9 : 5000;
+    /* the win-chance line comes with each beat but the plays' words do not:
+       every play since the page opened was a blank box under his finger
+       (Dec 27, 2026). A play on the line that this reading has no words for
+       asks ESPN again -- straight from the phone, never the site */
+    if (hold > 5000 && hit.ids && (dkf.wp || []).slice(-3).some(function (p) { return p.playId && !hit.ids[p.playId]; })) hold = 6000;
     if (hit && (hit.final || Date.now() - hit.at < hold)) return hit.p;
     var league = lg === "college-football" ? "college-football" : "nfl";
     var sportPath = lg === "nba" ? "basketball/nba" : "football/" + league;
@@ -902,6 +907,8 @@
     box.p = box.p.then(function (d) {
       var st = (((((d.header || {}).competitions) || [{}])[0] || {}).status || {}).type || {};
       box.done = st.state === "post" || st.completed === true;
+      box.ids = {};
+      (((d.drives || {}).previous) || []).concat((d.drives || {}).current || []).forEach(function (dr) { (dr.plays || []).forEach(function (p) { if (p.id) box.ids[p.id] = 1; }); });
       return d;
     });
     FEED[id] = box;

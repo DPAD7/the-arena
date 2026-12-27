@@ -133,8 +133,10 @@ export async function readGame(gid, lg, board) {
       const dv = ((d.drives || {}).previous || []).filter(x => x.displayResult).slice(-1)[0], how = String((dv || {}).displayResult || "");
       if (dv && /intercept|fumble|downs/i.test(how)) {
         const end = ((dv.plays || []).slice(-1)[0] || {}).end || {};
+        const on = (dv.plays || []).filter(x => /intercept|fumble/i.test(((x.type || {}).text) || "")).slice(-1)[0] || (dv.plays || []).filter(x => !/timeout|end period/i.test(((x.type || {}).text) || "")).slice(-1)[0] || {};
         g.turn = { id: String(dv.id), side: String((dv.team || {}).abbreviation) === String(((((d.header || {}).competitions || [])[0] || {}).competitors || []).filter(x => x.homeAway === "home").map(x => (x.team || {}).abbreviation)[0]) ? 1 : 0,
-                   how: /intercept/i.test(how) ? "Interception" : /fumble/i.test(how) ? "Fumble" : "Stopped on 4th down", at: end.possessionText || "" };
+                   how: /intercept/i.test(how) ? "Interception" : /fumble/i.test(how) ? "Fumble" : "Stopped on 4th down", at: end.possessionText || "",
+                   clock: on.clock && on.period ? on.clock.displayValue + " - " + (["", "1st", "2nd", "3rd", "4th"][on.period.number] || "OT") : "", ms: Date.parse(on.wallclock || "") || 0 };
       }
       const wp = d.winprobability || [];
       if (wp.length && g.wpHome == null) g.wpHome = wp[wp.length - 1].homeWinPercentage;
@@ -605,13 +607,14 @@ export function scored(g, p) {
 export function scoreNews(v, g, p, bet) {
   if (v.kind !== "ml" || g.state !== "in") return [];
   const me = v.side, him = 1 - me, a = g.sc[me], b = g.sc[him], nm = i => (g.names || [])[i] || "";
-  const at = /^([\d:.]+)\s*-\s*(\w+)/.exec(g.clock || "");
+  const at = /^([\d:.]+)\s*-\s*(\w+)/.exec(g.clock || ""), left = c => { const k = /^([\d:.]+)\s*-\s*(\w+)/.exec(c || ""); return k ? " with " + k[1] + " left in " + (/^\d/.test(k[2]) ? "the " : "") + k[2] : ""; };
   const when = at ? " with " + at[1] + " left in " + (/^\d/.test(at[2]) ? "the " : "") + at[2] : "";
   /* the ball changing hands, either way (Dec 27, 2026: Hall fumbled at the
      Patriots' 3 and the phone said nothing) */
-  const t = g.turn, turn = !t ? [] : [{ tag: "game:" + v.gid, key: "to@" + v.gid + "@" + t.id, type: "turnover",
+  /* its own clock, and never one more than three minutes old */
+  const t = g.turn, turn = !t || (t.ms && Date.now() - t.ms > 3 * MIN) ? [] : [{ tag: "game:" + v.gid, key: "to@" + v.gid + "@" + t.id, type: "turnover",
     title: t.side === me ? nm(me) + " turn it over" : nm(me) + " take it away",
-    body: t.how + (t.at ? ", ball at the " + t.at : "") + ". " + (a === b ? "Tied at " + a : (a > b ? "Up " : "Down ") + Math.max(a, b) + "\u2013" + Math.min(a, b)) + when + ".", url: "/#game=" + v.gid }];
+    body: t.how + (t.at ? ", ball at the " + t.at : "") + ". " + (a === b ? "Tied at " + a : (a > b ? "Up " : "Down ") + Math.max(a, b) + "\u2013" + Math.min(a, b)) + (left(t.clock) || when) + ".", url: "/#game=" + v.gid }];
   return turn.concat(scored(g, p).out.map(x => ({ tag: "game:" + v.gid, key: "sc@" + v.gid + "@" + x.side + "@" + x.from, type: "score",
     title: nm(x.side) + " " + x.what,
     body: nm(me) + (a === b ? " tied at " + a : (a > b ? " up " : " down ") + Math.max(a, b) + "\u2013" + Math.min(a, b)) + when + ".", url: "/#game=" + v.gid })));
