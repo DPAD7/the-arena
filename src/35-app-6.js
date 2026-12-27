@@ -1668,7 +1668,7 @@
   var priceWord = function (x) {
     var n = parseInt(String((x && x.o) || "").replace("\u2212", "-"), 10);
     /* one rule for every row: a PASS wears its group too (Dec 22, 2026: only HEAVY did) */
-    if (!x || isNaN(n) || (x.c !== "take" && x.c !== "lean" && x.c !== "pass")) return "";
+    if (!x || isNaN(n) || (x.c !== "take" && x.c !== "lean" && x.c !== "pass" && x.c !== "price")) return "";
     return n <= -300 ? "HEAVY" : n <= -201 ? "FAVORITE" : n < 100 ? "SHORT FAVORITE" : n <= 200 ? "SHORT PLUS" : n <= 500 ? "MID PLUS" : "LONG SHOT";
   };
   /* each price group's own color, one map for every place a group is drawn: the analysis page's group
@@ -1677,6 +1677,8 @@
   /* the call under a price, one drawing for every sport and every cell */
   var callChip = function (x, tap) {
     var hv = heavy(x), pw = hv ? "HEAVY" : priceWord(x);
+    /* "price": a market the board has no model for. The group alone, no call */
+    if (x.c === "price") return pw ? '<i class="gptw gptw--price gptw--g gptw--pw"><b class="gpg gpg--' + PWC[pw] + '">' + pw + "</b></i>" : "";
     /* the group in its own color at the left of the chip, the word in the call's color at the right */
     return '<i class="gptw gptw--' + x.c + (pw ? " gptw--g gptw--pw" + (pw.length > 9 ? " gptw--pw2" : "") : "") + '"' + (tap || "") + ">" +
       (pw ? '<b class="gpg gpg--' + PWC[pw] + '">' + pw + "</b><b class=\"gpw\">" + TKW[x.c] + "</b>" : TKW[x.c]) + "</i>";
@@ -1772,6 +1774,9 @@
       /* a price and the call under it; green once it paid */
       var chip = function (x, h, tap) {
         if (h.indexOf("ghost") >= 0) return '<i class="gptw"></i>';
+        /* on an NFL ticket every price wears its label: the call where the
+           board has one, else where the price sits (Dec 27, 2026) */
+        if (sp === "nfl" && (!x || !TKW[x.c] || x.c === "none")) x = { c: "price", o: (/data-odds="([^"]*)"/.exec(h) || [])[1] };
         return callChip(x, tap);
       };
       var paid = function (h, x) { return x && x.r === "W" ? h.replace(/class="price/, 'class="price won') : h; };
@@ -2007,13 +2012,15 @@
        man in the book's own order; PTD the two passers' rungs; then each
        man's rungs for rushing yards, receptions and receiving yards. A call
        is drawn only under a price the board already reads: the passers'
-       head to head, 1+ and 2+ passing and the passer's own touchdown. */
+       head to head, 1+ and 2+ passing and the passer's own touchdown; any
+       other price wears where it sits (chip). */
     var footTabs = function (sg, cellOf, chip, paid, E, NG) {
+      if (!(NG.atd || []).length) return "";       /* the swipe's men alone are held: no ladders to draw */
       var M = NG.men, WS = ["away", "home"], fl = lg === "college-football" ? "college-football" : "nfl";
       /* the card's own passer on that side, or null */
       var qOf = function (p) { return p && String(side[WS[p.s]].qid) === String(p.id) ? WS[p.s] : null; };
       var up = function (t) { return esc(t).toUpperCase(); };
-      var called = function (ph, x, tap) { return x && x.c && x.c !== "none" && ph.indexOf("ghost") < 0 ? '<div class="gptc">' + paid(ph, x) + chip(x, ph, tap) + "</div>" : ph; };
+      var called = function (ph, x, tap) { return ph.indexOf("ghost") < 0 ? '<div class="gptc">' + paid(ph, x) + chip(x, ph, tap) + "</div>" : ph; };
       var hd = function (a, an, b, bn, tap) {
         return '<div class="tkhd"><div>' + (a ? window.nfThumb(a, fl, tap ? ' data-h2h="away"' : "") + up(an) : "") + "</div><div>" +
           (b ? up(bn) + window.nfThumb(b, fl, tap ? ' data-h2h="home"' : "") : "") + "</div></div>";
@@ -2024,18 +2031,24 @@
       var KN = { pass: "PASSING YARDS", rush: "RUSHING YARDS", recy: "RECEIVING YARDS" }, KL = { pass: "PASS YDS", rush: "RUSH YDS", recy: "REC YDS" };
       var rank = function (h) {
         if (h[0] === "pass") return -1;
-        for (var i = 0; i < (NG.sl || []).length; i++) if (NG.sl[i][1] === h[1] && NG.sl[i][2] === h[2]) return i;
+        for (var i = 0; i < (NG.sl || []).length; i++) if (NG.sl[i][1] && NG.sl[i][1] === h[1] && NG.sl[i][2] === h[2]) return i;
         return 99;
       };
       var hh = pr.h2h || [], hHas = has(hh[0]) || has(hh[1]), lean = {};
       WS.forEach(function (w) { var c = cellOf("H2H", w).c; if (c === "take" || c === "lean") lean.h2h = w; });
-      (NG.h2h || []).map(function (h, i) { return [rank(h), i, h]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (r) {
-        var h = r[2], a = M[h[1]], b = M[h[2]];
-        if (!a || !b || !has(h[3]) || !has(h[4]) || priceHidden(sp, "h2h", null, h[3]) || priceHidden(sp, "h2h", null, h[4])) return;
+      /* the passers' own pair is the board's (PROPS), the price every other part of the page reads */
+      var isQ = function (h) { return h[0] === "pass" && qOf(M[h[1]]) && qOf(M[h[2]]); };
+      var HH = (NG.h2h || []).filter(function (h) { return !(hHas && isQ(h)); });
+      var QM = [{ id: side.away.qid, n: side.away.qb, s: 0 }, { id: side.home.qid, n: side.home.qb, s: 1 }];
+      if (hHas) HH.unshift(["pass", QM[0], QM[1], hh[0], hh[1]]);
+      HH.map(function (h, i) { return [rank(h), i, h]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (r) {
+        var h = r[2], a = M[h[1]] || h[1], b = M[h[2]] || h[2];
+        if (!a.n || !b.n || !(has(h[3]) || has(h[4])) || priceHidden(sp, "h2h", null, h[3]) || priceHidden(sp, "h2h", null, h[4])) return;
         var qb = h[0] === "pass" && qOf(a) === "away" && qOf(b) === "home";
         var cell = function (p, slot, w) {
           var ph = price(slot, qb ? famName(side[w].qb) + " H2H" : window.nfLast(p) + " " + KL[h[0]] + " H2H", qb && st.h2h === w);
-          return qb ? called(ph, cellOf("H2H", w)) : ph;
+          ph = window.nfMeta(ph, p, h[0], 0, w === "away" ? b : a);
+          return called(ph, qb ? cellOf("H2H", w) : null);
         };
         m += hd(a, window.nfLast(a), b, window.nfLast(b), qb) + '<div class="tkpr">' + cell(a, h[3], "away") + '<div class="m">' + VS +
           (h[0] === "rush" && a.p === "QB" && b.p === "QB" ? "QB " : "") + KN[h[0]] + "</div>" + cell(b, h[4], "home") + "</div>";
@@ -2047,12 +2060,14 @@
       var A = col(0), B = col(1), at = "";
       var one = function (p, w, right) {
         if (!p) return '<div class="tkatc"></div>';
-        var q = qOf(p), ph = price(window.nfSlot(p, "atd", 1), q ? famName(side[w].qb) + " 1+ ATD" : window.nfLeg(p, "atd", 1), false);
+        var q = qOf(p), own = q && ((pr.atd || [])[p.s] || [])[0], ph = price(has(own) ? own : window.nfSlot(p, "atd", 1), q ? famName(side[w].qb) + " 1+ ATD" : window.nfLeg(p, "atd", 1), false);
+        ph = window.nfMeta(ph, p, "atd", 1);
         if (q) {
           var x = cellOf("RTD1", w);
           ph = called(ph, x, x.c === "take" || x.c === "lean" ? ' data-tdwhy="' + w + ':RTD1"' : "");
-        }
-        var nm = "<span>" + up(window.nfLast(p)) + "</span>", fc = window.nfThumb(p, fl);
+        } else ph = called(ph, null);
+        /* a club's defense wears the club's logo where a man's face goes */
+        var nm = '<span style="--n:' + Math.max.apply(null, window.nfLast(p).split(/[\s\-]/).map(function (x) { return x.length; })) + '">' + up(window.nfLast(p)) + "</span>", fc = p.p === "DST" ? '<span class="tkfc tkfc--logo">' + side[WS[p.s]].logo + "</span>" : window.nfThumb(p, fl);
         return '<div class="tkatc' + (right ? " r" : "") + '">' + (right ? ph + nm + fc : fc + nm + ph) + "</div>";
       };
       for (var i = 0; i < Math.max(A.length, B.length); i++) at += '<div class="tkatr">' + one(A[i], "away") + one(B[i], "home", true) + "</div>";
@@ -2064,13 +2079,13 @@
         var td = function (w, i) {
           var slot = (pl[i] || [])[n - 1], x = n <= 2 ? cellOf("PTD" + n, w) : { c: "none" };
           var ph = has(slot) ? price(slot, famName(side[w].qb) + " " + n + "+ PTD", false) : '<span class="ghost" aria-hidden="true"></span>';
+          ph = window.nfMeta(ph, QM[i], "ptd", n);
           return called(ph, x, x.c === "take" ? ' data-tdwhy="' + w + ":PTD" + n + '"' : "");
         };
         pt += '<div class="tkpr">' + td("away", 0) + '<div class="m">' + n + "+</div>" + td("home", 1) + "</div>";
       }
       if (pt) {
-        var qa = { id: side.away.qid, n: side.away.qb }, qb2 = { id: side.home.qid, n: side.home.qb };
-        panes.push(["PTD", hd(qa, famName(qa.n), qb2, famName(qb2.n)) + pt + tdWhyP(sg, cellOf)]);
+        panes.push(["PTD", hd(QM[0], famName(QM[0].n), QM[1], famName(QM[1].n)) + pt + tdWhyP(sg, cellOf)]);
       }
       /* each man's rungs: the pairs the card swipes through, then the book's other pairs, then every
          other man the book prices, a club a column */
@@ -2083,7 +2098,7 @@
           if (b) used[b.id] = 1;
           pairs.push([a, b]);
         };
-        (NG.sl || []).forEach(function (s) { take(M[s[1]], M[s[2]]); });
+        (NG.sl || []).forEach(function (s) { if (s[1] && s[2]) take(M[s[1]], M[s[2]]); });
         (NG.h2h || []).forEach(function (h) { take(M[h[1]], M[h[2]]); });
         var rest = function (s) {
           var ks = (NG.atd || []).concat(Object.keys(M)), seen = {};
@@ -2097,8 +2112,8 @@
           Object.keys(at2).map(Number).sort(function (x, y) { return x - y; }).forEach(function (v) {
             var sa = a && a[k][v] ? window.nfSlot(a, k, v) : null, sb = b && b[k][v] ? window.nfSlot(b, k, v) : null;
             if (!sa && !sb) return;
-            rows += '<div class="mktrow">' + price(sa, a ? window.nfLeg(a, k, v) : "", false) + '<span class="mktlab">' + v + "+</span>" +
-              price(sb, b ? window.nfLeg(b, k, v) : "", false) + "</div>";
+            rows += '<div class="mktrow">' + called(window.nfMeta(price(sa, a ? window.nfLeg(a, k, v) : "", false), a, k, v), null) + '<span class="mktlab">' + v + "+</span>" +
+              called(window.nfMeta(price(sb, b ? window.nfLeg(b, k, v) : "", false), b, k, v), null) + "</div>";
           });
           if (rows) out += hd(a, a && window.nfLast(a), b, b && window.nfLast(b)) + rows;
         });

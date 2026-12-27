@@ -97,7 +97,8 @@ export async function readGame(gid, lg, board) {
     g.state = (st.type || {}).state || "pre";
     g.clock = (st.type || {}).shortDetail || "";
     for (const x of c.competitors || []) g.sc[x.homeAway === "home" ? 1 : 0] = +x.score || 0;
-    g.names = [];
+    g.names = []; g.abbr = [];
+    for (const x of c.competitors || []) g.abbr[x.homeAway === "home" ? 1 : 0] = (x.team || {}).abbreviation || "";
     for (const x of c.competitors || []) g.names[x.homeAway === "home" ? 1 : 0] = (x.team || {}).name || (x.team || {}).shortDisplayName || (x.team || {}).abbreviation;
     const s = c.situation || {};
     g.poss = s.possession ? String(s.possession) : null;
@@ -143,10 +144,13 @@ export async function readGame(gid, lg, board) {
       /* every man's line and each quarter's points, so a leg the board holds
          no price for still settles off the game (Oct 9, 2026) */
       g.box = {};
+      g.plays = (d.scoringPlays || []).map(x => String(x.text || ""));
+      g.playTm = (d.scoringPlays || []).map(x => String((x.team || {}).abbreviation || ""));
       for (const t of ((d.boxscore || {}).players) || []) for (const st of t.statistics || []) {
         const lb = st.labels || [];
         for (const a of st.athletes || []) {
           const nm = (a.athlete || {}).displayName || "", m = g.box[nm] = g.box[nm] || {};
+          m.id = String((a.athlete || {}).id || "");
           const line = m[st.name] = {};
           lb.forEach((l, i) => { line[l] = (a.stats || [])[i]; });
         }
@@ -201,6 +205,85 @@ const LOOSE = [
   [/field goals?/i, [["kicking", "FG", 0]]], [/extra points?/i, [["kicking", "XP", 0]]],
   [/\b(anytime (touchdown|td)( scorer)?|touchdown scorer)\b/i, [["rushing", "TD"], ["receiving", "TD"]]]
 ];
+/* one man's count, off the lines the box holds for him */
+const looseSum = (m, src0) => {
+  let have = 0;
+  for (const src of src0) { let v = ((m[src[0]] || {})[src[1]]); if (src[2] !== undefined && v) v = String(v).split("/")[src[2]]; have += parseFloat(v) || 0; }
+  return have;
+};
+const looseFold = x => String(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(jr|sr|ii|iii|iv)\b\.?/ig, "").replace(/[^a-z ]/ig, "").replace(/\s+/g, " ").trim().toLowerCase();
+/* the touchdowns a man scored any way but a run or a catch. DraftKings'
+   anytime scorer is whoever has the ball in the end zone, so a kick or a punt
+   back, an interception and a fumble all count, and a pass he threw does not.
+   ESPN's defensive TD column repeats some returns and not others, so the
+   larger of the two is his count; an offensive man's fumble recovery is only
+   in the scoring play's words (Dec 27, 2026; the page counts the same way,
+   otherTd in src/34-app-5.js) */
+export function otherTd(m, name, plays) {
+  const n = c => parseInt((((m || {})[c] || {}).TD), 10) || 0, k = looseFold(name || "");
+  let back = n("kickReturns") + n("puntReturns") + n("interceptions");
+  if (k) for (const x of plays || []) {
+    if (/SAFETY/.test(x)) continue;
+    for (const f of x.matchAll(/(?:-?\d+\s+Yds?\s+)?(?:Fumble (?:Recovery|Return)|Return of Blocked)\b/ig))
+      if ((" " + looseFold(x.slice(0, f.index))).endsWith(" " + k)) back++;
+  }
+  return Math.max(n("defensive"), back);
+}
+/* a scoring play, as a club's defense or special teams has it: 1 when it is
+   their touchdown (an interception, a fumble, a kick or a punt back, a
+   blocked kick), 0 when it is not, null when its words do not settle it. A
+   fumble is theirs only where the man who took it in has a defensive
+   touchdown in the box: an offense can fall on its own (Dec 27, 2026) */
+export function dstPlay(x, box) {
+  if (/(Interception|Kickoff|Kick|Punt)\s+Return\b|Return of (a )?(Blocked|Missed)/i.test(x)) return 1;
+  const f = /^(.*?)\s+(?:-?\d+\s+Yds?\s+)?Fumble (?:Return|Recovery)\b/i.exec(x);
+  if (f) {
+    const k = looseFold(f[1]), nm = Object.keys(box || {}).find(n => looseFold(n) === k);
+    return nm && parseInt((((box[nm].defensive || {}).TD)), 10) > 0 ? 1 : null;
+  }
+  if (/\bpass from\b|\bYds?\s+(Run|Rush)\b|field goal|\bFG\b|safety|two.?point|2.?pt/i.test(x)) return 0;
+  return null;
+}
+function dstState(ab, g) {
+  if (!g.plays || !g.playTm) return "open";
+  const mine = g.plays.map((x, i) => g.playTm[i] === ab ? dstPlay(x, g.box) : 0);
+  if (mine.includes(1)) return "won";
+  if (g.state !== "post" || mine.includes(null)) return "open";
+  /* points with no scoring play to show for them is a read with a hole in it */
+  const i = (g.abbr || []).indexOf(ab);
+  return i < 0 || (g.sc[i] > 0 && !g.playTm.includes(ab)) ? "open" : "lost";
+}
+/* the man a leg names: by his ESPN id where the leg carries it, else his
+   whole name, and only for a leg with no id the one man whose surname and
+   first initial fit */
+function looseMan(g, name, id) {
+  const all = Object.keys(g.box);
+  const own = id && all.find(x => g.box[x].id === String(id));
+  if (own) return g.box[own];
+  const who = looseFold(name);
+  let hit = all.filter(n => looseFold(n) === who);
+  if (hit.length !== 1 && !id) { const p = who.split(" "), last = p[p.length - 1], ini = (p[0] || "")[0];
+    hit = all.filter(n => { const f = looseFold(n).split(" "); return f[f.length - 1] === last && f[0][0] === ini; }); }
+  return hit.length === 1 ? g.box[hit[0]] : null;
+}
+/* the count a leg asks for and how many he has: {have, need, stat, who}, or
+   null when the market or the man is not found. An anytime touchdown is any
+   he scored; a man with no line of his own can still have one, off the
+   scoring play's words */
+function looseHave(l, g) {
+  const mk = String(l.market || ""), stat = LOOSE.find(x => x[0].test(mk));
+  if (!stat || !g || !g.box) return null;
+  const who = mk.replace(stat[0], "").replace(/\b(made|o\/u|over\/under|milestones?|alt(ernate)?)\b/ig, "").trim(), any = /anytime|scorer/i.test(String(stat[0]));
+  const man = looseMan(g, who, l.pid), m = /^(\d+)\+/.exec(String(l.pick || "").trim()), more = any ? otherTd(man, who, g.plays) : 0;
+  if (!man && !more) return null;
+  return { have: (man ? looseSum(man, stat[1]) : 0) + more, need: m ? +m[1] : 0, who, any, rec: stat[1].length === 1 && stat[1][0][1] === "REC" };
+}
+/* a receptions leg still short, in the shape threeSteps reads (hoopState) */
+export function looseStep(l, g) {
+  if (!g || g.state !== "in" || / - .+ moneyline$/i.test(String(l.market || ""))) return null;
+  const x = looseHave(l, g);
+  return x && x.rec && x.need && x.have < x.need ? { stat: "rec", have: x.have, need: x.need, at: hoopWhen({ type: { shortDetail: g.clock } }) } : null;
+}
 export function looseState(l, g) {
   /* a count leg lands the moment the count reaches it, live, not at the
      final (Oct 12, 2026: Bass's 1+ FG went in at 13:23 of the 1st and no
@@ -217,16 +300,31 @@ export function looseState(l, g) {
     const want = t => /^(TIE|DRAW)/.test(t) ? "TIE" : t;
     return lead(2) === want(two[0]) && lead(4) === want(two[1]) ? "won" : "lost";
   }
+  /* two men head to head ("Javonte Williams v Bhayshul Tuten - Rushing Yards
+     Moneyline", the pick a man's name): the higher count, at the final only.
+     DraftKings' football rules: a two-way market pushes on a tie, and every
+     man in a player prop must be in on one play or it is void. A push and a
+     void are neither won nor lost here, and a man with no line in the box may
+     have played without a touch or not at all, so all three stay open
+     (Dec 27, 2026). A spread or a total between two men is not this market */
+  const vs = /^(.+?)\s+vs?\.?\s+(.+?)\s+-\s+(.+?)\s+moneyline$/i.exec(mk.trim());
+  if (vs) {
+    const sv = LOOSE.find(x => x[0].test(vs[3]));
+    if (!post || !sv || !g.box) return "open";
+    const p = looseFold(pick), one = p === looseFold(vs[1]), two = p === looseFold(vs[2]);
+    if (one === two) return "open";
+    const me = looseMan(g, one ? vs[1] : vs[2], l.pid), him = looseMan(g, one ? vs[2] : vs[1], l.opp);
+    if (!me || !him || me === him) return "open";
+    const a = looseSum(me, sv[1]), b = looseSum(him, sv[1]);
+    return a > b ? "won" : b > a ? "lost" : "open";
+  }
   const stat = LOOSE.find(x => x[0].test(mk));
   if (!stat || !g.box) return "open";
-  const fold = x => String(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(jr|sr|ii|iii|iv)\b\.?/ig, "").replace(/[^a-z ]/ig, "").trim().toLowerCase();
-  const who = fold(mk.replace(stat[0], "").replace(/\b(made|o\/u|over\/under|milestones?|alt(ernate)?)\b/ig, ""));
-  let names = Object.keys(g.box).filter(n => fold(n) === who);
-  if (names.length !== 1) { const p = who.split(" "), last = p[p.length - 1], ini = (p[0] || "")[0];
-    names = Object.keys(g.box).filter(n => { const f = fold(n).split(" "); return f[f.length - 1] === last && f[0][0] === ini; }); }
-  if (names.length !== 1) return "open";
-  let have = 0;
-  for (const src of stat[1]) { let v = ((g.box[names[0]][src[0]] || {})[src[1]]); if (src[2] !== undefined && v) v = String(v).split("/")[src[2]]; have += parseFloat(v) || 0; }
+  const dst = /^([A-Z]{2,4})\b.*\bD\/ST\b/.exec(mk);
+  if (dst) return /anytime (touchdown|td)|touchdown scorer/i.test(mk) ? dstState(dst[1], g) : "open";
+  const x = looseHave(l, g);
+  if (!x) return "open";
+  const have = x.have;
   let m;
   if ((m = /^(\d+)\+$/.exec(pick))) return have >= +m[1] ? "won" : post ? "lost" : "open";
   if ((m = /^over\s+([\d.]+)$/i.exec(pick))) return have > +m[1] ? "won" : post ? "lost" : "open";
@@ -386,10 +484,16 @@ export function threesOf(l) {
 }
 /* a man on a ticket still alive has made a three and is short of his number
    (Dec 27, 2026): said once for each make, whichever tickets he is on.
-   steps: [{l, xs}] of one bet */
+   steps: [{l, xs}] of one bet. A football receptions leg says one thing
+   only, that he is one catch away; yards have no steps */
 export function threeSteps(bet, steps) {
   if ((bet.legs || []).some(l => /^lost$/i.test(String(l.status || "")))) return [];
-  return steps.filter(x => x.xs.stat === "tpm" && x.xs.have > 0 && x.xs.have < x.xs.need).map(({ l, xs }) => {
+  return steps.filter(x => x.xs.have > 0 && (x.xs.stat === "tpm" ? x.xs.have < x.xs.need : x.xs.stat === "rec" && x.xs.need - x.xs.have === 1)).map(({ l, xs }) => {
+    if (xs.stat === "rec") {
+      const nm = String(l.label || l.market || "").split(/\s+\d+\+/)[0];
+      return { tag: "man:" + l.g + ":" + String(l.pid || nm), key: "step@" + l.g + "@" + String(l.pid || nm) + "@rec" + xs.have + "/" + xs.need, type: "step",
+               title: nm + " is one catch away", body: xs.have + " of " + xs.need + (xs.at || "") + ".", url: "/#slip=" + bet.id };
+    }
     const left = xs.need - xs.have, who = threesOf(l).who, man = String(l.pid || who);
     return { tag: "man:" + l.g + ":" + man, key: "step@" + l.g + "@" + man + "@" + xs.have + "/" + xs.need, type: "step",
              title: who + (left === 1 ? " is one three away" : " needs " + left + " more threes"),
@@ -444,6 +548,15 @@ export function legState(v, g, other, row) {
   return "open";
 }
 
+/* a placed anytime touchdown on a man the board prices as no passer */
+const isAtd = l => /anytime (touchdown|td)|touchdown scorer/i.test(String(l.market || "")) && !!l.pid;
+/* every man's touchdowns in one game, by his ESPN id, kept from look to look */
+export function manTds(g) {
+  const out = {};
+  for (const [nm, m] of Object.entries((g || {}).box || {}))
+    if (m.id) { const n = looseSum(m, [["rushing", "TD"], ["receiving", "TD"]]) + otherTd(m, nm, g.plays); if (n) out[m.id] = n; }
+  return out;
+}
 /* what changed since the last look, as messages, each with the key that
    keeps it from being said twice */
 export function news(slips, idx, games, prev, rows) {
@@ -482,6 +595,8 @@ export function news(slips, idx, games, prev, rows) {
     if (open.length > 1) {
       const hit = legs.filter(x => x.st === "won");
       for (const x of hit) {
+        /* his touchdown is told as the touchdown it is, below: never twice */
+        if (!x.v && isAtd(x.lg)) continue;
         /* a threes leg says his shooting, what is left and what it pays (Dec 27, 2026) */
         const t3 = x.v ? null : threesOf(x.lg);
         if (t3) {
@@ -512,7 +627,26 @@ export function news(slips, idx, games, prev, rows) {
     return w && gg && rr ? legState(w, gg, w.fight ? null : (w.side ? rr[7] : rr[9]), rr) : "open";
   };
   for (const bet of slips) for (const lg of bet.legs || []) {
-    const v = idx[lg.sel]; if (!v) continue;
+    const v = idx[lg.sel];
+    if (!v) {
+      /* a man who is not the card's passer has scored: said once for the
+         touchdown, whichever tickets he is on, and only the ones his leg was
+         waiting for. Not said off the first look at a game (prev holds no
+         counts yet): that is not news. The "leghit" switch passes it too,
+         since it is the only word that leg gets (Dec 27, 2026) */
+      const g = games[String(lg.g || "")], r = rows[String(lg.g || "")], was = (prev[String(lg.g || "")] || {}).td;
+      if (!g || !r || !was || !isAtd(lg) || !g.box || /^(won|lost)$/i.test(String(bet.status || ""))) continue;
+      if ((bet.legs || []).some(l => stOf(l) === "lost" || (!idx[l.sel] && looseState(l, games[String(l.g || "")]) === "lost"))) continue;
+      const x = looseHave(lg, g), n0 = was[String(lg.pid)] || 0;
+      if (!x || x.have <= n0 || n0 >= (x.need || 1)) continue;
+      const k = "atd@" + lg.g + "@" + lg.pid + "@" + x.have;
+      if (seen[k]) continue;
+      seen[k] = 1;
+      const nm = String(lg.label || x.who).split(/\s+(?:\d+\+|ATD\b)/)[0];
+      out.push({ tag: "man:" + lg.g + ":" + lg.pid, key: k, type: "td", also: "leghit", title: nm + " touchdown" + (x.have > 1 ? " (" + x.have + ")" : ""),
+                 body: (x.have >= (x.need || 1) ? "Your " + nm + (x.need > 1 ? " " + x.need + "+" : "") + " TD leg hit. " : "Needs " + (x.need - x.have) + " more. ") + r[4] + " " + g.sc[0] + "\u2013" + g.sc[1] + " " + r[5] + ".", url: "/#slip=" + bet.id });
+      continue;
+    }
     const g = games[v.gid], p = prev[v.gid] || {}, r = rows[v.gid];
     if (!g || !r) continue;
     /* a dead slip goes quiet: no finals, nothing (Jose, Nov 14, 2026:

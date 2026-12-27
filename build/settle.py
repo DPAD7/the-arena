@@ -50,7 +50,17 @@ def board():
     return out
 
 
-def slim(d, v, qbids):
+def whole(path):
+    """Whether a file holds every man's catches, or was written when only the
+       named passers' were kept."""
+    try:
+        players = json.load(open(path))["boxscore"]["players"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    return any(c.get("name") == "receiving" and c.get("athletes") for t in players for c in t.get("statistics") or [])
+
+
+def slim(d, v):
     comp = (((d.get("header") or {}).get("competitions")) or [{}])[0]
     keep = {
         "header": {"competitions": [{
@@ -78,15 +88,16 @@ def slim(d, v, qbids):
     for team in ((d.get("boxscore") or {}).get("players")) or []:
         stats = []
         for c in team.get("statistics") or []:
-            if c.get("name") not in ("passing", "rushing", "receiving", "kicking", "defensive"):
+            if c.get("name") not in ("passing", "rushing", "receiving", "kicking", "defensive", "kickReturns", "puntReturns", "interceptions"):
                 continue
             # every man who threw is kept, not just the two the card names: a
             # starter who was hurt still has a line (Sam Darnold at Seattle,
-            # week one -- Jose, Sep 16, 2026). Rushing and receiving stay
-            # trimmed to the named passers, which is what the cards read.
+            # week one -- Jose, Sep 16, 2026). And every man who ran, caught
+            # or returned (Dec 27, 2026): the card swipes to the backs, the
+            # receivers and the tight ends now, and a touchdown off a return
+            # is a touchdown. They were trimmed to the named passers.
             ath = [{"athlete": {"id": (a.get("athlete") or {}).get("id"), "displayName": (a.get("athlete") or {}).get("displayName")},
-                    "stats": a.get("stats")} for a in c.get("athletes") or []
-                   if c.get("name") in ("passing", "kicking", "defensive") or str((a.get("athlete") or {}).get("id")) in qbids]
+                    "stats": a.get("stats")} for a in c.get("athletes") or []]
             stats.append({"name": c.get("name"), "labels": c.get("labels"), "athletes": ath})
         keep["boxscore"]["players"].append({"team": {"abbreviation": (team.get("team") or {}).get("abbreviation")}, "statistics": stats})
     for x in (v or d.get("videos") or []):
@@ -113,7 +124,11 @@ def one(g):
     # thirty seconds while a game is live, so the answer arrives at the
     # whistle; a game that is not over yet answers "not final" and costs one
     # call. A game already written is never asked about again.
-    if T(kick) > NOW or (os.path.exists(path) and not FORCE):
+    if T(kick) > NOW:
+        return None
+    # an NFL final of the last two days written before every man was kept is
+    # written once more, whole
+    if os.path.exists(path) and not FORCE and not (lg == "nfl" and NOW - T(kick) < dt.timedelta(days=2) and not whole(path)):
         return None
     d = get("https://site.api.espn.com/apis/site/v2/sports/football/%s/summary?event=%s" % (lg, eid))
     if not d:
@@ -122,7 +137,7 @@ def one(g):
     if not (st.get("state") == "post" or st.get("completed")):
         return (eid, "not final")
     v = get("https://site.api.espn.com/apis/site/v2/sports/football/%s/videos?event=%s&limit=200" % (lg, eid)) or {}
-    keep = slim(d, v.get("videos"), {aq, hq})
+    keep = slim(d, v.get("videos"))
     json.dump(keep, open(path, "w"), separators=(",", ":"))
     return (eid, "%d KB" % (os.path.getsize(path) // 1024))
 

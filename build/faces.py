@@ -52,6 +52,13 @@ def main():
             for q in (room.get("qbs") or [])[:3]:
                 if str(q.get("id")).isdigit():
                     want.append(("nfl", str(q["id"])))
+    # and every man an NFL card and its ticket name (nfl_cards.py; Dec 27, 2026)
+    try:
+        cards = json.load(open(D + "/site/nfl_cards.json")).get("games") or {}
+    except (OSError, ValueError):
+        cards = {}
+    for g in cards.values():
+        want += [("nfl", str(k)) for k in g.get("men") or {} if str(k).isdigit()]
     want = sorted(set(want))
     os.makedirs(D + "/site/faces/nfl", exist_ok=True)
     os.makedirs(D + "/site/faces/college-football", exist_ok=True)

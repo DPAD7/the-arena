@@ -208,7 +208,7 @@ def box_of(gid, lg):
         d = rq.get(url, impersonate="chrome", timeout=10).json()
     except Exception:
         return None
-    out = []
+    out, tds = [], other_tds(d)
     for t in (d.get("boxscore") or {}).get("players") or []:
         cats = []
         for c in t.get("statistics") or []:
@@ -219,12 +219,50 @@ def box_of(gid, lg):
                                                    "displayName": (a.get("athlete") or {}).get("displayName"),
                                                    "jersey": (a.get("athlete") or {}).get("jersey")},
                                        "stats": a.get("stats") or []} for a in c.get("athletes") or []]})
+        mine = [x for x in tds if x[0] == str((t.get("team") or {}).get("id"))]
+        cats.append({"name": "other", "labels": ["TD"], "athletes": [{"athlete": {"id": x[1], "displayName": x[2]}, "stats": [str(x[3])]} for x in mine]})
         out.append({"team": {"id": str((t.get("team") or {}).get("id")), "abbreviation": (t.get("team") or {}).get("abbreviation")},
                     "statistics": cats})
     # and the win-chance line, play by play, for the card's graph
     wp = [{"homeWinPercentage": round(w.get("homeWinPercentage") or 0, 3), "playId": w.get("playId")}
           for w in d.get("winprobability") or []]
     return {"players": out, "wp": wp, "lp": last_passers(d, out)} if out else None
+
+
+FUMBLE_TD = re.compile(r"(?:-?\d+\s+Yds?\s+)?(?:Fumble (?:Recovery|Return)|Return of Blocked)\b", re.I)
+
+
+def other_tds(d):
+    """[club id, ESPN id, name, count] for each man who scored any way but a
+    run or a catch: a kick or a punt back, an interception, a fumble. ESPN's
+    defensive TD column repeats some of those and not others, so the larger
+    of the two is his count; an offensive man's fumble recovery is in no
+    column at all, only in the scoring play's words. The page counts the same
+    way (otherTd in src/34-app-5.js)."""
+    fold = lambda x: re.sub(r"[^a-z ]", "", re.sub(r"\b(jr|sr|ii|iii|iv)\b\.?", "", str(x or "").lower())).strip()
+    men = {}
+    for t in (d.get("boxscore") or {}).get("players") or []:
+        for c in t.get("statistics") or []:
+            i = (c.get("labels") or []).index("TD") if "TD" in (c.get("labels") or []) else -1
+            for a in c.get("athletes") or []:
+                p = a.get("athlete") or {}
+                m = men.setdefault(str(p.get("id")), [str((t.get("team") or {}).get("id")), p.get("displayName") or "", {}])
+                try:
+                    m[2][c.get("name")] = int((a.get("stats") or [])[i]) if i >= 0 else 0
+                except (ValueError, IndexError):
+                    pass
+    words = []
+    for p in d.get("scoringPlays") or []:
+        x = p.get("text") or ""
+        words += [fold(x[:m.start()]) for m in FUMBLE_TD.finditer(x)] if "SAFETY" not in x else []
+    out = []
+    for pid, (tid, name, n) in men.items():
+        k = fold(name)
+        back = n.get("kickReturns", 0) + n.get("puntReturns", 0) + n.get("interceptions", 0) + sum(1 for w in words if k and (" " + w).endswith(" " + k))
+        n = max(n.get("defensive", 0), back)
+        if n:
+            out.append([tid, pid, name, n])
+    return out
 
 
 PASSER = re.compile(r"(?:^|\)\s*)([A-Z][A-Za-z'\-]*)\.\s?([A-Z][A-Za-z'\-]+(?:\s(?:Jr|Sr|II|III|IV)\.?)?)\s+(?:pass|sacked|scrambles)\b")

@@ -23,6 +23,7 @@
     oid = oid || (btn && btn.dataset.oid) || "";
     if (btn && (btn.classList.contains("on") || btn.classList.contains("placed"))) return true;
     if (window.isPlaced && window.isPlaced(oid)) return true;
+    if (oid && (window.LEGAKA || {})[oid]) return true;
     return !!(oid && typeof DKB === "object" && DKB && (DKB.bets || []).some(function (bt) {
       return (bt.legs || []).some(function (lg) { return lg.sel === oid; });
     }));

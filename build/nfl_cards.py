@@ -2,8 +2,8 @@
    DraftKings' prices on him.
 
    The NFL card opens on the two passers and a swipe on a face moves both
-   sides on by position: the running backs, the first receivers, the second
-   receivers, the tight ends (Jose, Dec 27, 2026). This reads, for every game
+   sides on by position: the running backs, the receivers, the tight ends
+   (Jose, Dec 27, 2026). This reads, for every game
    still to kick inside the window, DraftKings per event (never a league-wide
    list; each price keeps its own selection id):
 
@@ -27,26 +27,35 @@
    and where that is silent too he is said loudly at the end and drawn with
    no face. Nothing is guessed. A man ESPN has out is left off.
 
-   The pairs a swipe shows are DraftKings' own head to heads where both men
-   play the position; where the book posts none, each club's man with the
-   shortest anytime touchdown price at that position. Each man's main line in
-   a market is the milestone rung priced nearest even money.
+   The swipe goes through the whole room (Jose, Dec 27, 2026): every back,
+   then every receiver, then every tight end the book prices in the game.
+   DraftKings' own head to heads pair first, the rest in price order, the
+   shortest anytime touchdown first; the club with fewer men at a position
+   has an empty side (null) at its end. Each man's main line in a market is
+   the milestone rung priced nearest even money.
 
    Written to site/nfl_cards.json, the one file the page reads for this:
 
      {"at": "...", "games": {"<espn id>": {
         "k":   kickoff,
         "men": {"<key>": {"n": name, "p": "RB", "s": 0 away | 1 home,
+                          "i": "Questionable" | "Doubtful" | "Out" (only when
+                               ESPN's roster says so; an Out man has no price),
                           "atd": [odds, sel], "rush": {"60": [odds, sel]},
                           "rec": {...}, "recy": {...},
                           "ml": {"rush": 60, "rec": 3, "recy": 15}}},
         "atd": [key, ...]                      DraftKings' order
         "h2h": [[kind, away key, home key, [odds, sel], [odds, sel]], ...]
-        "sl":  [["RB", away key, home key], ["WR", ..], ["WR", ..], ["TE", ..]]}}}
+        "sl":  [["RB", away key | null, home key | null], ...]}}}
 
-   A key is the man's ESPN id, or "d<DraftKings id>" for one not tied. A game
+   A key is the man's ESPN id, "d<DraftKings id>" for one not tied, or
+   "dst0" / "dst1" for a club's defense and special teams (position DST). A game
    that has kicked off keeps the card it had (its prices are shut, not
-   re-read) and leaves the file a day and a half later.
+   re-read); a day and a half later only its swipe is kept -- the men and
+   their pairs, no prices -- and after eight days it leaves the file. A game this
+   never read before the kick (the first run, a day with no passes) is read
+   once while it is on for its men and pairs alone: a price of the live book
+   is not the board's, so none is kept, and the ticket stays as it was.
 
    College runs through the same code when it is asked for (--league ncaaf);
    only the NFL is read by default.
@@ -66,6 +75,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pagefile
 import whoname
 from read_dk import ask
+from slip_track import NFL
 
 from curl_cffi import requests as rq
 
@@ -76,8 +86,10 @@ DKEV = os.path.join(D, "site", "dkevents.json")
 DRY = "--dry" in sys.argv
 ONLY = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
 NOW = dt.datetime.now(dt.timezone.utc)
-AHEAD = dt.timedelta(days=3)          # a game is read once it is this near
-KEEP = dt.timedelta(hours=36)         # and kept this long after it kicks
+AHEAD = dt.timedelta(days=8)          # a game is read once it is this near: fill_week.py's own reach
+WHOLE = dt.timedelta(hours=36)        # kept whole this long after it kicks,
+KEEP = dt.timedelta(days=8)           # and as its swipe alone (the men, no prices) until it is this old
+LATE = dt.timedelta(hours=5)          # a game never read before it kicked is still read this long after
 LEAGUES = {"nfl": ("SCHED", "football/nfl"), "ncaaf": ("CFB", "football/college-football")}
 CATS = (1185, 1003, 1001, 1342)
 # the milestone markets the card and the ticket draw, by DraftKings' own
@@ -113,9 +125,20 @@ def odds_of(sel):
     return str(((sel.get("displayOdds") or {}).get("american")) or "").replace("\u2212", "-")
 
 
+ROSTERS = {}
+
+
 def roster(sport, ab):
     """One club's men off ESPN: {whoname key: [man, ...]}, and each man's
-       position and whether he is out."""
+       position and whether he is out. Read once a run. Not site/wire.json:
+       it keeps a headline's "out" for weeks after the man is back (Tuten and
+       Pickens, Dec 27, 2026, both playing and both out on the wire)."""
+    if (sport, ab) not in ROSTERS:
+        ROSTERS[(sport, ab)] = read_roster(sport, ab)
+    return ROSTERS[(sport, ab)]
+
+
+def read_roster(sport, ab):
     for _ in range(3):
         try:
             r = rq.get("https://site.api.espn.com/apis/site/v2/sports/%s/teams/%s/roster" % (sport, ab.lower()),
@@ -138,8 +161,9 @@ def roster(sport, ab):
             pid = str(p.get("id") or "")
             if not pid.isdigit():
                 continue
-            inj = str(((p.get("injuries") or [{}])[0].get("status")) or "").lower()
-            man = {"id": pid, "name": p.get("displayName") or p.get("fullName") or "",
+            said = str(((p.get("injuries") or [{}])[0].get("status")) or "")
+            inj = said.lower()
+            man = {"id": pid, "inj": said if inj in ("questionable", "doubtful") else "", "name": p.get("displayName") or p.get("fullName") or "",
                    "pos": str(((p.get("position") or {}).get("abbreviation")) or "").upper(),
                    "out": g.get("position") == "injuredReserveOrOut" or g.get("position") == "suspended" or inj in OUTS}
             men[pid] = man
@@ -157,7 +181,7 @@ def tie(name, ab, ros, people):
     return hit[0] if len(hit) == 1 else None
 
 
-def read_game(eid, dkid, row, sport, people):
+def read_game(dkid, row, sport, people, live=False, had=None):
     """One game's card off DraftKings, or None when the book has nothing."""
     away, home = row[3], row[4]
     with ThreadPoolExecutor(4) as ex:
@@ -165,7 +189,7 @@ def read_game(eid, dkid, row, sport, people):
     cat = dict(zip(CATS, got))
     ros = {0: roster(sport, away), 1: roster(sport, home)}
     ab = {0: away, 1: home}
-    men, untied, outs = {}, [], []
+    men, untied, outs, gone = {}, [], [], {}
     seen = {}                                   # DraftKings id -> key (or None once he is out)
 
     def man_of(sel):
@@ -184,12 +208,15 @@ def read_game(eid, dkid, row, sport, people):
         e = tie(p.get("name") or "", ab[side], ros[side], people) or tie(name, ab[side], ros[side], people)
         if e and e["out"]:
             outs.append("%s %s" % (ab[side], name))
+            gone[e["id"]] = {"n": name, "p": e["pos"], "s": side, "i": "Out"}
             seen[dk] = None
             return None
         key = e["id"] if e else "d" + dk
         if not e:
             untied.append("%s|%s" % (name, ab[side]))
         men[key] = {"n": name, "p": e["pos"] if e else "", "s": side}
+        if e and e["inj"]:
+            men[key]["i"] = e["inj"]
         seen[dk] = key
         return key
 
@@ -204,6 +231,15 @@ def read_game(eid, dkid, row, sport, people):
             continue
         for s in sels(d, m["id"]):
             k, o = man_of(s), odds_of(s)
+            # a club's defense and special teams, listed among the men with no
+            # man on it: a row of the ticket, never a face on the card
+            dst = re.match(r"(.+?)\s+(\w+)\s+D/ST\s*$", s.get("label") or "") if not k and not s.get("participants") else None
+            if dst:
+                # by the nickname: the letters are DraftKings' own ("NY Giants")
+                sd = {away: 0, home: 1}.get(NFL.get(dst.group(2).lower()))
+                if sd is not None:
+                    k = "dst%d" % sd
+                    men.setdefault(k, {"n": "%s %s D/ST" % (ab[sd], dst.group(2)), "p": "DST", "s": sd})
             if k and o and "atd" not in men[k]:
                 men[k]["atd"] = [o, s["id"]]
                 order.append(k)
@@ -244,33 +280,49 @@ def read_game(eid, dkid, row, sport, people):
                 pair[men[k]["s"]] = (k, [odds_of(s), s["id"]])
         if len(pair) == 2:
             h2h.append([kind, pair[0][0], pair[1][0], pair[0][1], pair[1][1]])
+    if live:
+        # the book's live lists carry no anytime scorers and no head to heads
+        # worth keeping: the men stand by the yards they are lined at
+        line = lambda k: men[k]["ml"].get("rush" if GROUP.get(men[k]["p"]) == "RB" else "recy", 0)
+        order, h2h = sorted((k for k in men if men[k].get("ml")), key=lambda k: -line(k)), []
     if not order and not h2h:
         return None, untied, outs
     # the pairs a swipe shows
     grp = lambda k: GROUP.get(men[k]["p"])
     used, slides = set(), []
 
-    def book(pos, kind, most):
-        out = []
+    def worth(k):
+        """shortest anytime price first; a man with none behind those with
+           one, by the yards he is lined at"""
+        ml = men[k].get("ml") or {}
+        return (0, -(implied(men[k]["atd"][0]) or 0)) if men[k].get("atd") else (1, -(ml.get("rush" if grp(k) == "RB" else "recy") or 0))
+
+    # every man the book prices at the position, both clubs, side by side:
+    # its own head to heads first, then each club's men in price order. The
+    # club with fewer has an empty side (null) at the end, never a man twice
+    for pos, kind in (("RB", "rush"), ("WR", "recy"), ("TE", "recy")):
         for h in h2h:
-            if h[0] == kind and grp(h[1]) == pos and grp(h[2]) == pos and h[1] not in used and h[2] not in used and len(out) < most:
-                out.append([pos, h[1], h[2]]); used.update(h[1:3])
-        return out
+            if h[0] == kind and grp(h[1]) == pos and grp(h[2]) == pos and h[1] not in used and h[2] not in used:
+                slides.append([pos, h[1], h[2]]); used.update(h[1:3])
+        rest = [sorted((k for k in men if men[k]["s"] == sd and grp(k) == pos and k not in used), key=worth) for sd in (0, 1)]
+        for i in range(max(map(len, rest))):
+            slides.append([pos] + [c[i] if i < len(c) else None for c in rest])
+    # a man ruled out is on no pair and in no list, and the next man has his
+    # place; his name alone is kept, marked Out, so a leg already placed on
+    # him still has a man to stand on
+    for k, p in ((had or {}).get("men") or {}).items():
+        e = ((ros.get(p["s"]) or {}).get("men") or {}).get(k)
+        if k not in men and e and e["out"]:
+            gone[k] = {"n": p["n"], "p": e["pos"], "s": p["s"], "i": "Out"}
+    men.update((k, p) for k, p in gone.items() if k not in men)
+    g = {"k": row[2], "men": men, "atd": order, "h2h": h2h, "sl": slides}
+    return (swipe_only(g) if live else g), untied, outs
 
-    def short(pos, side):
-        """the club's men at the position, shortest anytime price first"""
-        c = [k for k in order if men[k]["s"] == side and grp(k) == pos and k not in used and not k.startswith("d")]
-        return sorted(c, key=lambda k: -(implied(men[k]["atd"][0]) or 0))
 
-    for pos, kind, most in (("RB", "rush", 1), ("WR", "recy", 2), ("TE", "recy", 1)):
-        got = book(pos, kind, most)
-        while len(got) < most:
-            a, h = short(pos, 0), short(pos, 1)
-            if not a or not h:
-                break
-            got.append([pos, a[0], h[0]]); used.update((a[0], h[0]))
-        slides += got
-    return {"k": row[2], "men": men, "atd": order, "h2h": h2h, "sl": slides}, untied, outs
+def swipe_only(g):
+    """What the card's swipe needs once its prices no longer show: every
+       man's name, club, position and mark, and the pairs."""
+    return {"k": g["k"], "men": {k: {x: p[x] for x in ("n", "p", "s", "i") if x in p} for k, p in g["men"].items()}, "sl": g["sl"]}
 
 
 def main():
@@ -299,7 +351,8 @@ def main():
         if eid not in rows and NOW - kick < KEEP:
             out[eid] = g
         elif eid in rows and kick <= NOW < kick + KEEP:
-            out[eid] = g; kept += 1
+            out[eid] = g if NOW - kick < WHOLE or "atd" not in g else swipe_only(g)
+            kept += 1
     for eid, row in rows.items():
         if ONLY and eid != ONLY:
             if eid in (old.get("games") or {}) and eid not in out:
@@ -309,9 +362,10 @@ def main():
             kick = dt.datetime.fromisoformat(str(row[2]).replace("Z", "+00:00"))
         except ValueError:
             continue
-        if not (NOW < kick <= NOW + AHEAD) or eid not in dk_of:
+        live = kick <= NOW < kick + LATE and eid not in out
+        if not (live or NOW < kick <= NOW + AHEAD) or eid not in dk_of:
             continue
-        g, un, ou = read_game(eid, dk_of[eid], row, sport, people)
+        g, un, ou = read_game(dk_of[eid], row, sport, people, live, (old.get("games") or {}).get(eid))
         untied += un; outs += ou
         if g:
             out[eid] = g; read += 1
@@ -321,7 +375,7 @@ def main():
     print("nfl_cards: %d game(s) read, %d kept past kickoff, %d in the file, %d men" % (read, kept, len(out), n_men))
     for eid in sorted(out):
         g = out[eid]
-        print("   %s  %s" % (eid, "  ".join("%s %s/%s" % (s[0], g["men"][s[1]]["n"].split(" ")[-1], g["men"][s[2]]["n"].split(" ")[-1]) for s in g["sl"])))
+        print("   %s  %s" % (eid, "  ".join("%s %s" % (s[0], "/".join(whoname.key(g["men"][k]["n"]).split(" ")[-1] if k else "-" for k in s[1:3])) for s in g["sl"])))
     if outs:
         print("   out, left off: " + ", ".join(sorted(set(outs))))
     if untied:

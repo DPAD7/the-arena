@@ -28,7 +28,7 @@
    every build writes. A daily cron re-arms it in case an alarm is ever lost.
 */
 import { sendPush } from "./push.js";
-import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, threeSteps, scored } from "./watch.js";
+import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, threeSteps, scored, looseStep, manTds } from "./watch.js";
 /* the money line of a game in a sport the board does not draw, read
    straight from ESPN's summary: won or lost once it is final, open before */
 /* a ticket he cashed out is over: its status and what came back are his
@@ -730,6 +730,7 @@ export class Clock {
           if (!g) continue;
           const st = v ? legState(v, g, v.fight || !r ? null : (v.side ? r[7] : r[9]), r) : looseState(l, g);
           if ((st === "won" || st === "lost") && String(l.status || "").toLowerCase() !== st) { l.status = st; moved = true; }
+          else if (!v && st === "open" && !/^(won|lost)$/i.test(String(l.status || "")) && !cashed(bet)) { const xs = looseStep(l, g); if (xs) steps.push({ l, xs }); }
         }
         for (const m of threeSteps(bet, steps)) out.push(m);
         const ls = (bet.legs || []).map(l => String(l.status || "").toLowerCase());
@@ -848,7 +849,7 @@ export class Clock {
     const badge = liveLegs(slips, idx, games, rows);
     await this.tell(out, badge);
     const keep = {};
-    for (const [gid, g] of Object.entries(games)) keep[gid] = { qb: g.qb, state: g.state, sc: g.sc, last: g.sc ? scored(g, prev[gid] || {}).last : undefined };
+    for (const [gid, g] of Object.entries(games)) keep[gid] = { qb: g.qb, state: g.state, sc: g.sc, td: g.box || g.state === "pre" ? manTds(g) : (prev[gid] || {}).td, last: g.sc ? scored(g, prev[gid] || {}).last : undefined };
     await this.ctx.storage.put("prev", Object.assign(prev, keep));
     /* live only on the games of a slip still open, and never a boxing bout:
        a skipped boxing read counted as live and a settled slip kept the clock
@@ -1010,7 +1011,7 @@ export class Clock {
        the first one's keys */
     const todo = [];
     for (const m of msgs) {
-      if (sent[m.key] || (m.type in prefs && !prefs[m.type])) continue;
+      if (sent[m.key] || (m.type in prefs && !prefs[m.type] && !(m.also && prefs[m.also]))) continue;
       sent[m.key] = Date.now();
       todo.push(m);
     }

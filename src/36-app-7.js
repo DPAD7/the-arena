@@ -557,12 +557,20 @@
        "gold for 1st, blue for second, orange for 3rd") */
     var open = DKB.bets.filter(function (bet) { return bet.status === "open"; })
       .sort(function (x, y) { return (Date.parse(x.placed) || 0) - (Date.parse(y.placed) || 0); });
-    var two = {}, three = {}, mix = {}, on = {};
+    var two = {}, three = {}, mix = {}, on = {}, aka = {};
+    /* every id a leg's price stands under: its own, and the board's for a
+       leg that was read off a slip (nfPriceId) */
+    var idsOf = function (lg) {
+      var o = window.nfPriceId ? window.nfPriceId(lg) : "";
+      return o && o !== lg.sel ? [lg.sel, o] : [lg.sel];
+    };
     open.slice(0, 3).forEach(function (bet, i) {
       (bet.legs || []).forEach(function (lg) {
         if (!lg.sel) return;
-        var t = on[lg.sel] || (on[lg.sel] = []);
-        if (t.indexOf(i + 1) < 0) t.push(i + 1);
+        idsOf(lg).forEach(function (sel) {
+          var t = on[sel] || (on[sel] = []);
+          if (t.indexOf(i + 1) < 0) t.push(i + 1);
+        });
       });
     });
     /* a leg on two of them wears half of each (Jose, Nov 1, 2026: "if two
@@ -588,14 +596,17 @@
         var end = betEnd(bet);
         (bet.legs || []).forEach(function (lg) {
           if (!lg.sel) return;
-          (how[lg.sel] || (how[lg.sel] = {}))[n] = end;
-          var t = num[lg.sel] || (num[lg.sel] = []);
-          if (t.indexOf(n) < 0) t.push(n);
+          idsOf(lg).forEach(function (sel) {
+            (how[sel] || (how[sel] = {}))[n] = end;
+            var t = num[sel] || (num[sel] = []);
+            if (t.indexOf(n) < 0) t.push(n);
+            if (sel !== lg.sel && placed[lg.sel] !== false) aka[sel] = 1;
+          });
         });
       });
     Object.keys(num).forEach(function (k) { num[k].sort(function (a, b) { return a - b; }); });
     window.SLIPNUM = num; window.BETNUM = betn; window.SLIPEND = how;
-    window.SLIP2 = two; window.SLIP3 = three; window.SLIPMIX = mix;
+    window.SLIP2 = two; window.SLIP3 = three; window.SLIPMIX = mix; window.LEGAKA = aka;
     document.querySelectorAll("button.price[data-oid]").forEach(function (b) { window.slipPaint(b, b.dataset.oid); });
     document.querySelectorAll(".pnum[data-leg]").forEach(function (b) { window.slipPaint(b, b.dataset.leg); });
     DKB.bets.forEach(function (bet) {
@@ -604,7 +615,7 @@
         if (!(lg.sel in placed)) { placed[lg.sel] = true; added = true; }
         if (!placed[lg.sel]) return;                 /* taken off by hand */
         document.querySelectorAll("button.price[data-oid]").forEach(function (b) {
-          if (b.dataset.oid === lg.sel && !b.classList.contains("placed")) b.classList.add("placed");
+          if ((b.dataset.oid === lg.sel || aka[b.dataset.oid]) && !b.classList.contains("placed")) b.classList.add("placed");
         });
       });
     });
@@ -1135,8 +1146,11 @@
     var list = bets.map(function (g, n) {
       var odds = one ? odds1 : String(parlay(g)).replace("-", "−"), d = decOf(odds);
       var legs = g.map(function (b) {
-        return { sel: b.id, pick: b.l, label: String(b.l || "").split(" · ")[0], market: "",
+        var leg = { sel: b.id, pick: b.m ? b.pk : b.l, label: String(b.l || "").split(" · ")[0], market: b.m || "",
                  odds: b.o, g: b.g, evn: b.gn, status: "open", sgp: kind === "sgp" && g.length > 1 ? "1" : "" };
+        if (b.pid) leg.pid = b.pid;
+        if (b.opp) leg.opp = b.opp;
+        return leg;
       });
       var pay = one ? payOf() : stake * d;
       return { id: "board-" + (now + n), type: legs.length < 2 ? "Single" : kind === "sgp" ? "SGP" : "Parlay",
@@ -1364,7 +1378,7 @@
     /* before kickoff there is no curve, only ESPN's projection: the slip's
        football legs show it till the first snap (Jose, Nov 14, 2026) */
     else { var hp0 = parseFloat((((d.predictor || {}).homeTeam) || {}).gameProjection); if (!isNaN(hp0)) out.wp = hp0 / 100; }
-    out.men = {}; out.byId = {}; out.tid = {};
+    out.men = {}; out.byId = {}; out.tid = {}; out.scoring = d.scoringPlays || [];
     (comp.competitors || []).forEach(function (c) { out.tid[c.homeAway] = String(c.id || (c.team || {}).id || ""); });
     ((d.boxscore || {}).players || []).forEach(function (t) {
       var tid0 = String((t.team || {}).id || "");
@@ -1372,7 +1386,7 @@
         var lab = grp.labels || [], iy = lab.indexOf("YDS"), it = lab.indexOf("TD");
         (grp.athletes || []).forEach(function (a) {
           var nm = (a.athlete || {}).displayName || "", man = out.men[nm] = out.men[nm] || { id: String((a.athlete || {}).id || ""), st: {}, tm: tid0, nm: nm };
-          out.byId[man.id] = man;
+          out.byId[man.id] = man; man.plays = d.scoringPlays;
           var line = man.st[grp.name] = {};
           lab.forEach(function (l, i) { line[l] = (a.stats || [])[i]; });
           var id = String((a.athlete || {}).id || ""), s = a.stats || [], q = out.qb[id] = out.qb[id] || { yd: 0, ptd: 0, rtd: 0 };
@@ -1497,21 +1511,79 @@
     if ((m = /^(\d+)\+$/.exec(pick.trim()))) return { who: who, n: +m[1], over: true, what: mk, mk: mk };
     return { who: who || pick, what: mk, mk: mk };
   }
+  /* a head to head on two men's yards or catches ("Javonte Williams v
+     Bhayshul Tuten - Rushing Yards Moneyline", the pick a man): his man
+     first, both counts, each man found by his own id where the leg has it.
+     null for any other market -- a spread or a total is not one. ya and yb
+     are null for a man the box score does not hold */
+  function vsLeg(lg, r) {
+    var m = /^(.+?)\s+vs?\.?\s+(.+?)\s+-\s+(.+?)\s+moneyline$/i.exec(String(lg.market || "").trim());
+    var stat = m && PROPSTAT.filter(function (p) { return p[0].test(m[3]); })[0];
+    if (!stat) return null;
+    var fold = function (x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(jr|sr|ii|iii|iv)\b\.?/ig, "").replace(/[^a-z ]/ig, "").replace(/\s+/g, " ").trim().toLowerCase(); };
+    var pk = fold(String(lg.pick || "").split(" \u00b7 ")[0]), first = pk === fold(m[1]), second = pk === fold(m[2]);
+    if (first === second) return null;
+    var side = function (name, id) {
+      var man = propMan(r, name, id);
+      return { name: name, id: man && man.id ? man.id : String(id || ""), v: man ? statSum(man, stat) : null };
+    };
+    var a = side(first ? m[1] : m[2], lg.pid), b = side(first ? m[2] : m[1], lg.opp);
+    /* decided at the final, the higher count. A tie is a push and a man who
+       never played voids the leg (DraftKings' football rules), and the board
+       keeps neither, so both are left open */
+    var st = r && r.state === "post" && a.v != null && b.v != null && a.v !== b.v ? (a.v > b.v ? "won" : "lost") : "";
+    return { a: a, b: b, what: stat[2], st: st };
+  }
+  function statSum(man, stat) {
+    var n = 0;
+    stat[1].forEach(function (src) {
+      var v = ((man.st[src[0]] || {})[src[1]]);
+      if (src[2] !== undefined && v) v = String(v).split("/")[src[2]];
+      n += parseFloat(v) || 0;
+    });
+    /* an anytime touchdown is any he scored (otherTd) */
+    return stat[2] === "TD" ? n + otherTd(man.st, man.nm, man.plays) : n;
+  }
   /* the man in the game's own box score: the whole written name, else one
      man only whose surname and first initial fit -- two who fit is no one */
-  function propMan(r, who) {
+  function propMan(r, who, id) {
     if (!r || !r.men || !who) return null;
+    /* his own ESPN id settles it where the leg carries one (Dec 27, 2026: two
+       Williamses in one game) */
+    if (id && r.byId && r.byId[String(id)]) return r.byId[String(id)];
     var fold = function (x) { return String(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(jr|sr|ii|iii|iv)\b\.?/ig, "").replace(/[^a-z ]/ig, "").trim().toLowerCase(); };
     var w = fold(who), all = Object.keys(r.men);
     var hit = all.filter(function (n) { return fold(n) === w; });
-    if (hit.length !== 1) {
+    if (hit.length !== 1 && !id) {
       var parts = w.split(" "), last = parts[parts.length - 1], ini = parts[0][0];
       hit = all.filter(function (n) { var f = fold(n).split(" "); return f[f.length - 1] === last && f[0][0] === ini; });
     }
     return hit.length === 1 ? r.men[hit[0]] : null;
   }
+  /* the touchdowns a club's defense and special teams have (dstPlay in
+     clock/watch.js, the same rule): {ab, n, sure}; sure is false while a
+     scoring play of theirs has words that do not say. null for any other leg */
+  function dstLeg(lg, r) {
+    var m = /^([A-Z]{2,4})\b.*\bD\/ST\b.*(anytime|touchdown scorer)/i.exec(String(lg.market || ""));
+    if (!m) return null;
+    var o = { ab: m[1], n: 0, sure: true };
+    var fold = function (x) { return String(x || "").toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z]/g, ""); };
+    ((r && r.scoring) || []).forEach(function (p) {
+      var x = String(p.text || "");
+      if (String((p.team || {}).abbreviation || "") !== o.ab) return;
+      if (/(Interception|Kickoff|Kick|Punt)\s+Return\b|Return of (a )?(Blocked|Missed)/i.test(x)) { o.n++; return; }
+      var f = /^(.*?)\s+(?:-?\d+\s+Yds?\s+)?Fumble (?:Return|Recovery)\b/i.exec(x);
+      if (f) {
+        var man = Object.keys(r.men).filter(function (n) { return fold(n) === fold(f[1]); })[0];
+        if (man && parseInt((r.men[man].st.defensive || {}).TD, 10) > 0) o.n++; else o.sure = false;
+        return;
+      }
+      if (!/\bpass from\b|\bYds?\s+(Run|Rush)\b|field goal|\bFG\b|safety|two.?point|2.?pt/i.test(x)) o.sure = false;
+    });
+    return o;
+  }
   function propRow(x, r) {
-    var P = propParse(x.lg), man = propMan(r, P.who);
+    var DS = dstLeg(x.lg, r), P = propParse(x.lg), man = propMan(r, P.who, x.lg.pid);
     var stat = PROPSTAT.filter(function (p) { return p[0].test(P.what || "") || p[0].test(P.mk || ""); })[0];
     var st = (BANK.legs[x.lg.sel] || {}).st || String(x.lg.status || "").toLowerCase();
     st = st === "won" ? "won" : st === "lost" ? "lost" : "";
@@ -1519,7 +1591,8 @@
     var mid = man && man.id ? man.id : x.lg.pid ? String(x.lg.pid) : "";
     var fl = sportOf(x.lg.g) || "nfl";
     var face = mid ? trkFace("face/" + fl + "/" + mid + ".png" + (fl === "mma" ? faceV(mid) : ""), "https://a.espncdn.com/i/headshots/" + fl + "/players/full/" + mid + ".png") : "";
-    var name = esc(famName(P.who || ""));
+    var name = esc(DS ? DS.ab + " D/ST" : famName(P.who || ""));
+    if (DS) face = trkFace(clubPic("nfl", DS.ab.toLowerCase()), clubAway("nfl", DS.ab.toLowerCase()));
     /* a yes or no that asks when: the first quarter, read off the plays */
     var q1 = /1st quarter|first quarter/i.test(P.mk || "");
     if (P.yes !== undefined) {
@@ -1548,16 +1621,13 @@
         '</div><span class="trkn' + box + '">' + (st === "won" ? "\u2713" : st === "lost" ? "\u2717" : "\u2014") + "</span></div>";
     }
     /* a count against a line: the bar toward it, the count in the box */
-    var have = 0;
-    if (stat && man) stat[1].forEach(function (src) {
-      var v = ((man.st[src[0]] || {})[src[1]]);
-      if (src[2] !== undefined && v) v = String(v).split("/")[src[2]];
-      have += parseFloat(v) || 0;
-    });
+    var have = DS ? DS.n : stat && man ? statSum(man, stat) : 0;
     var n = P.n || 1;
     if (!st && P.over && have >= n) st = "won";
     if (!st && P.over === false && have > (P.line || n)) st = "lost";
-    if (!st && over) st = P.over === false ? "won" : have >= n ? "won" : "lost";
+    /* a man with no line at all in a finished game may never have played, and
+       the books void that leg: it is not called lost here (Dec 27, 2026) */
+    if (!st && over && (DS ? DS.sure : man || !x.lg.pid)) st = P.over === false ? "won" : have >= n ? "won" : "lost";
     var pct = Math.min(100, Math.round(have / n * 100));
     if (st === "lost") TRKLOST[x.lg.sel] = 1;
       /* every kind of leg tells the faces how it stands, fights and props too */
@@ -1664,22 +1734,32 @@
           '<div class="trkbar"><i style="width:' + wa + "%;background:" + trkHue(away) + '"></i><i style="flex:1;background:' + trkHue(home) + '"></i></div></div>' +
           '<span class="trkc trkc--logo' + (s === 1 ? " trkc--mine" : "") + '">' + trkFace(pic(home)) + "</span></div>";
       });
-      /* the head to head: his passer on the left, both yards and the gap */
+      /* the head to head: his man on the left, both counts and the gap. Two
+         passers' yards, and any two men's (vsLeg), in the one row */
+      var vsRow = function (x, me, him, ym, yh, hst, what) {
+        var gap = ym - yh, share = ym + yh ? Math.round(ym / (ym + yh) * 100) : 50;
+        if (hst === "lost") TRKLOST[x.lg.sel] = 1;
+        TRKST[x.lg.sel] = hst;
+        return '<div class="trkr trkr--two' + (hst ? " trkr--" + hst : "") + '">' +
+          '<span class="trkc trkc--mine">' + me[1] + "</span>" +
+          '<div class="trkm"><div class="trkt trkt--h2h"><span>' + esc(famName(me[0])) + "</span><b>" + ym + "</b>" +
+          '<em class="' + (gap < 0 ? "dn" : "up") + '">' + (gap >= 0 ? "+" : "−") + Math.abs(gap) + "</em>" +
+          '<b class="dim">' + yh + '</b><span class="dim">' + esc(famName(him[0])) + "</span></div>" +
+          '<div class="trkbar"><i style="width:' + share + "%;background:" + trkHue(me[2]) + '"></i><i style="flex:1;background:' + trkHue(him[2]) + '"></i></div>' + (what ? '<div class="trkq">' + esc(what) + "</div>" : "") + "</div>" +
+          '<span class="trkc">' + him[1] + "</span></div>";
+      };
       G.legs.filter(function (x) { return x.v.k === "h2h"; }).forEach(function (x) {
         var s = x.v.s, me = s === 0 ? [g[5], g[6], away] : [g[7], g[8], home], him = s === 0 ? [g[7], g[8], home] : [g[5], g[6], away];
         var ym = r && r.qb[String(me[1])] ? r.qb[String(me[1])].yd : 0, yh = r && r.qb[String(him[1])] ? r.qb[String(him[1])].yd : 0;
         ym = +ym || 0; yh = +yh || 0;
-        var gap = ym - yh, share = ym + yh ? Math.round(ym / (ym + yh) * 100) : 50;
-        var hst = legSt(x) || (r && r.state === "post" && gap !== 0 ? (gap > 0 ? "won" : "lost") : "");
-        if (hst === "lost") TRKLOST[x.lg.sel] = 1;
-        TRKST[x.lg.sel] = hst;
-        out += '<div class="trkr trkr--two' + (hst ? " trkr--" + hst : "") + '">' +
-          '<span class="trkc trkc--mine">' + trkFace(pic(me[0])) + "</span>" +
-          '<div class="trkm"><div class="trkt trkt--h2h"><span>' + esc(famName(me[0])) + "</span><b>" + ym + "</b>" +
-          '<em class="' + (gap < 0 ? "dn" : "up") + '">' + (gap >= 0 ? "+" : "−") + Math.abs(gap) + "</em>" +
-          '<b class="dim">' + yh + '</b><span class="dim">' + esc(famName(him[0])) + "</span></div>" +
-          '<div class="trkbar"><i style="width:' + share + "%;background:" + trkHue(me[2]) + '"></i><i style="flex:1;background:' + trkHue(him[2]) + '"></i></div></div>' +
-          '<span class="trkc">' + trkFace(pic(him[0])) + "</span></div>";
+        out += vsRow(x, [me[0], trkFace(pic(me[0])), me[2]], [him[0], trkFace(pic(him[0])), him[2]], ym, yh,
+          legSt(x) || (r && r.state === "post" && ym !== yh ? (ym > yh ? "won" : "lost") : ""));
+      });
+      G.legs.filter(function (x) { return x.v.k === "prop" && vsLeg(x.lg, r); }).forEach(function (x) {
+        var V = vsLeg(x.lg, r), fc = function (m) { return m.id ? trkFace("face/" + lg + "/" + m.id + ".png", "https://a.espncdn.com/i/headshots/" + lg + "/players/full/" + m.id + ".png") : ""; };
+        /* the clubs by the men's own sides: his is the home man when the book names him first */
+        var hm = String(x.lg.market || "").indexOf(V.a.name) === 0;
+        out += vsRow(x, [V.a.name, fc(V.a), hm ? home : away], [V.b.name, fc(V.b), hm ? away : home], V.a.v || 0, V.b.v || 0, legSt(x) || V.st, V.what);
       });
       /* half time / full time (Jose, Oct 8, 2026): the game line with his club
          ringed, then a box for the half and one for the full -- each green the
@@ -1734,7 +1814,7 @@
             : '<div class="trkr"><span class="trkc">' + trkFace(pic(qb[0])) + '</span><div class="trkm"><div class="trkl"><b>' + n + "+</b>" + esc(famName(qb[0])) + ' <i>· ' + what + "</i>" + mk + "</div>" + bar + '</div><span class="trkn' + box + '">' + have + "</span></div>";
         });
       });
-      G.legs.filter(function (x) { return x.v.k === "prop"; }).forEach(function (x) { out += propRow(x, r); });
+      G.legs.filter(function (x) { return x.v.k === "prop" && !vsLeg(x.lg, r); }).forEach(function (x) { out += propRow(x, r); });
       return out + "</div>";
     }).join("");
     /* a leg off no game the board carries keeps its plain line */
@@ -2560,14 +2640,14 @@
             var pg0 = trkGameOf(lg);
             if (pg0) {
               gid = gid || pg0;
-              var P0 = propParse(lg), m0 = propMan(TRKD[pg0], P0.who);
+              var P0 = propParse(lg), m0 = propMan(TRKD[pg0], P0.who, lg.pid);
               if (m0 && m0.id) pic0 = m0.id; else if (lg.pid) pic0 = String(lg.pid);
               if (/half ?time ?\/ ?full ?time/i.test(String(lg.market || ""))) {
                 var hr0 = trkRow(pg0), hp0 = String(lg.pick || "").split("/").map(function (t) { return t.trim().split(" ")[0]; });
                 lab = hp0.join("/") + " HT/FT \u00b7 ";
                 if (hr0) { fw = hp0[1] === hr0.g[3] ? hr0.g[3] : hr0.g[4]; gid = String(hr0.g[1]); fmk = markFor("ML"); }
-              } else
-              lab = (famName(P0.who || "") + " " + (P0.yes !== undefined ? (P0.yes ? "YES" : "NO") : P0.over === false ? "U" + (P0.line || "") : (P0.n || "") + "+")).trim() + " \u00b7 ";
+              } else if (lg.pid && legParts(String(lg.label || "") + " \u00b7 ") && !/ ATD$/.test(lg.label)) lab = lg.label + " \u00b7 ";
+              else lab = (famName(P0.who || "") + " " + (P0.yes !== undefined ? (P0.yes ? "YES" : "NO") : P0.over === false ? "U" + (P0.line || "") : (P0.n || "") + "+")).trim() + " \u00b7 ";
             }
             /* a leg that names its man keeps his face, found game or not */
             if (!pic0 && lg.pid) pic0 = String(lg.pid);
@@ -2643,11 +2723,11 @@
                      have: bv.k === "ptd" ? +(((r2.qb || {})[qid] || {}).ptd) || 0 : qm ? (parseInt((qm.st.rushing || {}).TD, 10) || 0) + (parseInt((qm.st.receiving || {}).TD, 10) || 0) : 0,
                      gap: yd(qid) - yd(hid) };
             } else if (!LM && /touchdown|\btd\b/i.test(String(lg.market || ""))) {
-              var P2 = propParse(lg), m2 = propMan(r2, P2.who) || (lg.pid && r2.byId ? r2.byId[String(lg.pid)] : null);
+              var P2 = propParse(lg), m2 = propMan(r2, P2.who, lg.pid);
               var pass2 = /passing touchdowns|pass tds/i.test(String(lg.market || ""));
               L2 = { kind: pass2 ? "ptd" : "td", n: P2.n || 1, id: m2 ? m2.id : String(lg.pid || ""), passer: pass2,
                      side: m2 && r2.tid ? (m2.tm === r2.tid.home ? "home" : m2.tm === r2.tid.away ? "away" : "") : "",
-                     have: m2 ? (pass2 ? parseInt((m2.st.passing || {}).TD, 10) || 0 : (parseInt((m2.st.rushing || {}).TD, 10) || 0) + (parseInt((m2.st.receiving || {}).TD, 10) || 0)) : 0 };
+                     have: m2 ? (pass2 ? parseInt((m2.st.passing || {}).TD, 10) || 0 : (parseInt((m2.st.rushing || {}).TD, 10) || 0) + (parseInt((m2.st.receiving || {}).TD, 10) || 0) + otherTd(m2.st, m2.nm, m2.plays)) : 0 };
             }
             if (L2) wp2 = propChance(Object.assign(L2, { g: gid, key: id2, odds: lg.odds }));
           }
@@ -3600,21 +3680,28 @@
           o.mid = countLine(((r.tdq || {})[String(qb[1])] || {})[v.k === "ptd" ? "ptd" : "rtd"], +have || 0, fper, fclk, fin, 900, 600);
         } else { o.bar = bar(0, n); o.mid = blank(); }
         o.pct = tdPct(lg.odds, n, pre ? 0 : +have || 0, fper, fclk, pre, fin);
+      } else if (v.k === "prop" && vsLeg(lg, r)) {
+        /* the same row the passers' head to head wears, on any two men */
+        var V = vsLeg(lg, r), vl = row.lg;
+        o.big = "H2H " + V.what; o.nm = [famName(V.a.name), "v " + famName(V.b.name)];
+        if (V.a.id) o.img = img("face/" + vl + "/" + V.a.id + ".png", "https://a.espncdn.com/i/headshots/" + vl + "/players/full/" + V.a.id + ".png");
+        /* over, and a man with no line: not known, never a nought */
+        if (fin && (V.a.v == null || V.b.v == null)) { o.cnt = "\u2013"; o.bar = ""; }
+        else if (!pre) { o.cnt = (V.a.v || 0) + "\u2013" + (V.b.v || 0); o.bar = share(V.a.v || 0, V.b.v || 0); } else o.bar = share(0, 0);
+        o.mid = plain();
       } else if (v.k === "prop") {
-        var P = propParse(lg), man = propMan(r, P.who);
+        var P = propParse(lg), man = propMan(r, P.who, lg.pid);
         var stat = PROPSTAT.filter(function (p) { return p[0].test(P.what || "") || p[0].test(P.mk || ""); })[0];
         var mid = man && man.id ? man.id : lg.pid ? String(lg.pid) : "", fl = sportOf(lg.g) || "nfl";
+        var DS = dstLeg(lg, r);
+        if (DS) { o.img = img(clubPic("nfl", DS.ab.toLowerCase()), clubAway("nfl", DS.ab.toLowerCase())); o.logo = true; }
         if (mid) o.img = img("face/" + fl + "/" + mid + ".png", "https://a.espncdn.com/i/headshots/" + fl + "/players/full/" + mid + ".png");
-        o.nm = P.who ? whoNm(P.who) : ["", String(lg.evn || "")];
+        o.nm = DS ? [NFLCLUB[DS.ab] ? NFLCLUB[DS.ab][1] : DS.ab, "D/ST"] : P.who ? whoNm(P.who) : ["", String(lg.evn || "")];
         if (P.n && stat) {
-          var got = 0;
-          if (man) stat[1].forEach(function (src) {
-            var x = (man.st[src[0]] || {})[src[1]];
-            if (src[2] !== undefined && x) x = String(x).split("/")[src[2]];
-            got += parseFloat(x) || 0;
-          });
+          var got = DS ? DS.n : man ? statSum(man, stat) : 0;
           o.big = h((P.over === false ? "U" + (P.line || P.n) : P.n + "+") + " " + stat[2]);
-          if (!pre) { o.cnt = String(Math.round(got * 10) / 10); o.bar = bar(got, P.n); } else o.bar = bar(0, P.n);
+          if (fin && !man && !DS && !got) { o.cnt = "\u2013"; o.bar = ""; }
+          else if (!pre) { o.cnt = String(Math.round(got * 10) / 10); o.bar = bar(got, P.n); } else o.bar = bar(0, P.n);
           if (/^(P|R)?TDS?$|PASS TD|RUSH TD|REC TD/i.test(stat[2]) && P.over !== false) o.pct = tdPct(lg.odds, P.n, pre ? 0 : got, fper, fclk, pre, fin);
           /* a touchdown counted by quarter where the scoring plays name the
              man; any other count has no quarters in the feed, so the line
@@ -3940,7 +4027,7 @@
         /* the settled file keeps the passers' lines and the defense's, not
            every runner and receiver: a prop on a man it does not hold asks
            ESPN's own summary for the game, once */
-        if (row && r && r.state === "post" && !r.full && v.k === "prop" && !propMan(r, propParse(lg).who) && pastAsk("w" + gid)) {
+        if (row && r && r.state === "post" && !r.full && v.k === "prop" && !(dstLeg(lg, r) || (vsLeg(lg, r) ? vsLeg(lg, r).a.v != null && vsLeg(lg, r).b.v != null : propMan(r, propParse(lg).who, lg.pid))) && pastAsk("w" + gid)) {
           fetch(espnUrl("https://site.web.api.espn.com/apis/site/v2/sports/football/" + (row.lg === "college-football" ? "college-football" : "nfl") + "/summary?event=" + gid))
             .then(function (x) { return x.ok ? x.json() : null; })
             .then(function (d) {

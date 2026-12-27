@@ -716,12 +716,38 @@
     });
     return out;
   }
-  function tdCount(box, who) {
-    var t = 0, got = false;
+  /* the touchdowns a man scored any way but a run or a catch. DraftKings'
+     anytime scorer is whoever has the ball in the end zone, so a kick or a
+     punt back, an interception and a fumble all count, and a pass he threw
+     does not. ESPN's defensive TD column repeats some returns and not
+     others, so the larger of the two is his count; an offensive man's
+     fumble recovery is only in the scoring play's words. st is his lines by
+     category; plays the game's scoring plays. The live feed sends its own
+     count ("other", build/dk_live.py), and the clock counts the same way
+     (otherTd in clock/watch.js; Dec 27, 2026) */
+  function otherTd(st, name, plays) {
+    var n = function (c) { return parseInt(((st || {})[c] || {}).TD, 10) || 0; };
+    var fold = function (x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(jr|sr|ii|iii|iv)\b\.?/ig, "").replace(/[^a-z ]/ig, "").replace(/\s+/g, " ").trim().toLowerCase(); };
+    var k = fold(name), back = n("kickReturns") + n("puntReturns") + n("interceptions");
+    if (k) (plays || []).forEach(function (p) {
+      var x = String((p && p.text) || ""), re = /(?:-?\d+\s+Yds?\s+)?(?:Fumble (?:Recovery|Return)|Return of Blocked)\b/ig, m;
+      if (/SAFETY/.test(x)) return;
+      while ((m = re.exec(x))) if ((" " + fold(x.slice(0, m.index))).slice(-k.length - 1) === " " + k) back++;
+    });
+    return Math.max(n("other"), n("defensive"), back);
+  }
+  function tdCount(box, who, name, plays) {
+    var t = 0, got = false, st = {};
     ["rushing", "receiving"].forEach(function (cat) {
       var v = statLine(box, who, cat, "TD");
       if (v !== null && !isNaN(v)) { t += v; got = true; }
     });
+    ["other", "defensive", "kickReturns", "puntReturns", "interceptions"].forEach(function (cat) {
+      var v = statLine(box, who, cat, "TD");
+      if (v !== null && !isNaN(v)) st[cat] = { TD: v };
+    });
+    var o = otherTd(st, name, plays);
+    if (o) { t += o; got = true; }
     return got ? t : null;
   }
   var CHECK = '<svg viewBox="0 0 24 24" width="15" height="15"><polyline points="4,13 9,18 20,6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1219,7 +1245,8 @@
           if (card._sbox) box = card._sbox;
         }
         /* the whole box, for the men a swipe shows (nfPaint) */
-        card._nfBox = box;
+        /* (a read with nobody in it, between plays, keeps the last one) */
+        if (box.some(function (t) { return (t.statistics || []).some(function (c) { return (c.athletes || []).length; }); }) || !card._nfBox) card._nfBox = box;
         var stats = {};
         /* each passer's jersey number, from the box score, for the ball's
            shirt on the drive bar (Jose, Sep 26, 2026: "make it the QB's
@@ -1262,7 +1289,7 @@
           stats[p[0]] = {
             ptd: statLine(box, p[1], "passing", "TD"),
             pyds: statLine(box, p[1], "passing", "YDS"),
-            td: tdCount(box, p[1])
+            td: tdCount(box, p[1], card.dataset[p[0] + "qb"], card._scoring)
           };
           /* a read that comes back without the players (ESPN between plays)
              keeps what the card last showed -- a stat never blanks once it is

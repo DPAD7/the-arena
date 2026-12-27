@@ -401,6 +401,106 @@ def nba_tie(board, bet, leg, out):
     return out
 
 
+NFL_KINDS = (("rush", "RUSH YDS", "Rushing Yards", r"(alt\s+)?rush(ing)?\s+y(ar)?ds"),
+             ("recy", "REC YDS", "Receiving Yards", r"(alt\s+)?rec(eiving)?\s+y(ar)?ds"),
+             ("rec", "REC", "Receptions", r"(alt\s+)?(total\s+)?receptions(\s+made)?"),
+             ("atd", "ATD", "Anytime Touchdown Scorer", r"(anytime\s+)?(touchdown|td)\s+scorer|anytime\s+(touchdown|td)"),
+             ("pass", "PASS YDS", "Passing Yards", r"(alt\s+)?pass(ing)?\s+y(ar)?ds"))
+
+
+def nfl_men(g):
+    """The men of one NFL game as the board's own card file holds them
+       (site/nfl_cards.json), and every other man of the two clubs off
+       site/favindex.json: {id: name}, and the card."""
+    def load(path, d):
+        try:
+            return json.load(open(D + path))
+        except (OSError, ValueError):
+            return d
+    card = (load("/site/nfl_cards.json", {}).get("games") or {}).get(str(g[1])) or {}
+    men = {k: p["n"] for k, p in (card.get("men") or {}).items() if k.isdigit()}
+    fav = load("/site/favindex.json", {})
+    ids = {c[4]: str(c[1]) for c in fav.get("clubs") or [] if c[0] == "nfl"}      # ESPN's club number by its letters
+    for ab in (g[3], g[4]):
+        for m in ((fav.get("men") or {}).get("nfl") or {}).get(ids.get(ab)) or []:
+            men.setdefault(str(m[0]), m[1])
+    return men, card
+
+
+def nfl_tie(g, who, mk, line, bet, clubs=lambda t: set()):
+    """A back's, a receiver's or a tight end's leg, and two men head to head,
+       written the way the card's own prices write them (nfMeta in
+       src/33-app-4.js): the market and pick the clock settles by, his ESPN
+       id, and DraftKings' id for the price where the board holds it. None
+       when the market is no such thing or the man is not exactly one man of
+       the game."""
+    men, card = nfl_men(g)
+
+    def man(name):
+        fit = [k for k, n in men.items() if fold(n) == fold(name)]
+        if not fit:      # "B. Thomas", or a shorter first name: one man only
+            w = fold(name).split()
+            fit = [k for k, n in men.items() if len(w) > 1 and fold(n).split()[1:] == w[1:] and fold(n)[:1] == w[0][:1]]
+        return fit[0] if len(fit) == 1 else None
+
+    def kind(text):
+        return next((k for k in NFL_KINDS if re.fullmatch(k[3], text.strip(), re.I)), None)
+
+    dk = lambda k: "dk-" + hashlib.md5((bet["id"] + str(g[1]) + k).encode()).hexdigest()[:12]
+    head = lambda pid: HEAD % ("nfl", pid)
+    vs = re.fullmatch(r"(?:(.+?)\s+vs?\.?\s+(.+?)\s*[-\u2013:]\s*)?(?:(?:player\s+)?(?:h2h|head.to.head|match.?up)\s*[-\u2013:]?\s*)?(.+?)(?:\s+(moneyline|money line|ml|h2h|head.to.head))?", mk.strip(), re.I)
+    if vs and (vs.group(1) or vs.group(4) or re.search(r"h2h|head.to.head|match.?up", mk, re.I)):
+        k = kind(re.sub(r"^most\s+", "", vs.group(3), flags=re.I))
+        if not k or k[0] == "atd" or re.search(r"spread|total", mk, re.I):
+            return None
+        row = None
+        if vs.group(1):
+            a, b = man(vs.group(1)), man(vs.group(2))
+            me = man(who) or man(line)
+            him = b if me == a else a if me == b else None
+        else:
+            me = man(who)
+            row = next((h for h in card.get("h2h") or [] if h[0] == k[0] and me in h[1:3]), None)
+            him = (row[2] if row[1] == me else row[1]) if row else None
+        if not me or not him:
+            return None
+        row = row or next((h for h in card.get("h2h") or [] if h[0] == k[0] and {me, him} == set(h[1:3])), None)
+        s = (card.get("men") or {}).get(me, {}).get("s")
+        two = (men[me], men[him]) if s == 1 else (men[him], men[me])
+        if s is None and vs.group(1):
+            two = (men[a], men[b])
+        sel = (row[3] if row[1] == me else row[4])[1] if row else ""
+        return dict(sel=sel or dk(me + him + k[0]), pid=me, opp=him, market="%s v %s - %s Moneyline" % (two + (k[2],)), pick=men[me],
+                    label="%s %s H2H" % (surname(men[me]), k[1]), _show=(men[me], "out-gains " + men[him] if k[0] != "rec" else "out-catches " + men[him], head(me)))
+    k = kind(mk)
+    # a club's defense and special teams to score
+    dst = re.fullmatch(r"(.+?)\s*(?:\bD\s*/?\s*ST\b|\bdefen[sc]e\b.*)", who.strip(), re.I)
+    if dst and k and k[0] == "atd":
+        ab = clubs(dst.group(1)) & {g[3], g[4]}
+        if len(ab) != 1:
+            return None
+        ab = ab.pop()
+        p = (card.get("men") or {}).get("dst%d" % (0 if ab == g[3] else 1)) or {}
+        return dict(sel=(p.get("atd") or ["", ""])[1] or dk(ab + "dst"), market=(p.get("n") or ab + " D/ST") + " " + k[2], pick="1+",
+                    label=ab + " D/ST ATD", _show=(p.get("n") or who, "Anytime TD", LOGO["nfl"] % ab.lower()))
+    m = re.fullmatch(r"(\d+)\s*\+", line)
+    n = int(m.group(1)) if m else 1 if k and k[0] == "atd" else 0
+    pid = man(who) if k and k[0] != "pass" and n else None
+    if not pid or (k[0] == "atd" and pid in (str(g[6]), str(g[8]))):          # the card's passers keep their own way
+        return None
+    p = (card.get("men") or {}).get(pid) or {}
+    slot = (p.get("atd") if n == 1 else None) if k[0] == "atd" else (p.get(k[0]) or {}).get(str(n))
+    what = "ATD" if k[0] == "atd" and n == 1 else "%d+ %s" % (n, k[1])
+    return dict(sel=(slot or ["", ""])[1] or dk("%s%s%d" % (pid, k[0], n)), pid=pid, market=men[pid] + " " + k[2], pick="%d+" % n,
+                label=surname(men[pid]) + " " + what, _show=(men[pid], "Anytime TD" if what == "ATD" else "%d+ %s" % (n, k[2].lower()), head(pid)))
+
+
+def surname(name):
+    """What the card writes under his face: the name less its first word and a suffix."""
+    w = re.sub(r"\s+(jr|sr|ii|iii|iv|v)\.?$", "", name.strip(), flags=re.I).split()
+    return " ".join(w[1:]) or name
+
+
 def tie(board, bet, leg):
     placed = bet["_placed"]
     who, mk = str(leg.get("who") or ""), str(leg.get("market") or "")
@@ -486,6 +586,11 @@ def tie(board, bet, leg):
     mk = re.sub(r"\bpass(ing)?\s+tds?\b", "Passing Touchdowns", mk, flags=re.I)
     mk = re.sub(r"\brush(ing)?\s+tds?\b", "Rushing Touchdowns", mk, flags=re.I)
     leg = dict(leg, market=mk)
+    if lg == "nfl":
+        nf = nfl_tie(g, who, mk, line, bet, board.clubs)
+        if nf:
+            out.update(nf)
+            return out
     # a passer's N+ passing touchdowns is the card's own price where the card
     # has one: DraftKings posts the same words under a second market, and a
     # leg tied to that one wore no box or tag (Cousins 2+, Dec 26, 2026)

@@ -2475,21 +2475,21 @@
     right: auto !important; left: calc(100% + 1px - 16px * var(--ts, 1)) !important; }
   /* the same box and tag on a price inside a sheet (Dec 26, 2026: "where is
      the ticket" -- the sheets still wore the old blue edge) */
-  dialog .mktrow { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
-  dialog .mktrow > :last-child { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round' transform='scale(-1 1)'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
-  dialog .mktrow:has(.price.placed[data-tg]) { isolation: isolate; }
-  dialog .mktrow .price.placed.placed.placed:not(.won):not(.lost):not(.paid) { border-color: #fff !important; box-shadow: 0 0 0 .5px #fff !important; }
-  dialog .mktrow .price.placed.placed.placed.cashed:not(.won):not(.lost):not(.paid) { border-color: #8e8e93 !important; box-shadow: none !important; }
-  dialog .mktrow .price.placed { position: relative; overflow: visible; }
-  dialog .mktrow .price.placed:not([data-tg])::after { display: none !important; }
-  dialog .mktrow .price.placed.placed.placed[data-tg]::before, dialog .mktrow .price.placed.placed.placed[data-tg]::after {
+  dialog :is(.mktrow, .tkpr, .tkatr) { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
+  dialog :is(:is(.mktrow, .tkpr) > :last-child, .tkatr > :first-child) { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round' transform='scale(-1 1)'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
+  dialog :is(.mktrow, .tkpr, .tkatr):has(.price.placed[data-tg]) { isolation: isolate; }
+  dialog :is(.mktrow, .tkpr, .tkatr) .price.placed.placed.placed:not(.won):not(.lost):not(.paid) { border-color: #fff !important; box-shadow: 0 0 0 .5px #fff !important; }
+  dialog :is(.mktrow, .tkpr, .tkatr) .price.placed.placed.placed.cashed:not(.won):not(.lost):not(.paid) { border-color: #8e8e93 !important; box-shadow: none !important; }
+  dialog :is(.mktrow, .tkpr, .tkatr) .price.placed { position: relative; overflow: visible; }
+  dialog :is(.mktrow, .tkpr, .tkatr) .price.placed:not([data-tg])::after { display: none !important; }
+  dialog :is(.mktrow, .tkpr, .tkatr) .price.placed.placed.placed[data-tg]::before, dialog :is(.mktrow, .tkpr, .tkatr) .price.placed.placed.placed[data-tg]::after {
     content: "" !important; display: block !important; position: absolute; z-index: 3; pointer-events: none; width: 42.667px; height: 42.667px;
     top: calc(75% - 21.333px) !important; bottom: auto !important; right: auto !important; left: calc(100% - 15px) !important;
     margin: 0; padding: 0; border: 0 !important; border-radius: 0 !important; transform: translateZ(0); opacity: 1; filter: none; box-shadow: none;
     background: var(--tgi) center / 100% 100% no-repeat; }
-  dialog .mktrow .price.placed.placed.placed[data-tg]::after { z-index: 4; background-image: var(--tgr) !important; }
-  dialog .mktrow > .price.placed.placed.placed[data-tg]:last-child::before, dialog .mktrow > .price.placed.placed.placed[data-tg]:last-child::after,
-  dialog .mktrow > :last-child .price.placed.placed.placed[data-tg]::before, dialog .mktrow > :last-child .price.placed.placed.placed[data-tg]::after {
+  dialog :is(.mktrow, .tkpr, .tkatr) .price.placed.placed.placed[data-tg]::after { z-index: 4; background-image: var(--tgr) !important; }
+  dialog :is(.mktrow, .tkpr, .tkatr) > .price.placed.placed.placed[data-tg]:last-child::before, dialog :is(.mktrow, .tkpr, .tkatr) > .price.placed.placed.placed[data-tg]:last-child::after,
+  dialog :is(:is(.mktrow, .tkpr) > :last-child, .tkatr > :first-child) .price.placed.placed.placed[data-tg]::before, dialog :is(:is(.mktrow, .tkpr) > :last-child, .tkatr > :first-child) .price.placed.placed.placed[data-tg]::after {
     left: auto !important; right: calc(100% - 15px) !important; }
   /* scaled to the row it hangs in */
   .gcard .gline:first-child > .gh2h > .pnum.placed[data-tg] { --ts: 1.05; --ty: 84%; }
@@ -4843,6 +4843,7 @@
   .gptw--pass { background: #2c2c2e; color: #8e8e93; } .gptw--long { background: #2c2c2e; color: #76CE4F; font-size: 10px; cursor: pointer; }
   .gptc.gold button.price { outline: 3px solid #e3b341; outline-offset: 2px; }
   /* no model behind the price: said, not left blank (Dec 16, 2026) */
+  .gptw--price.gptw--g .gpg { padding: 0 1px; }
   .gptw--none { background: none; border: 1px dashed #3a3a3f; color: #636366; font-size: 10px; line-height: 16px; }
   /* over: a price that paid wears the cards' own green */
   .gp button.price.won, .gp button.price.paid { border-color: var(--green); color: var(--green); }
@@ -5657,6 +5658,7 @@ html.favon .cashfab, html.favon #pbbtn { display: none !important; }
   line-height: 1; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.9); pointer-events: none; }
 .gcard--v3 .nfnm .nfnmtx { white-space: nowrap; }
 .gcard--v3 .nfnm .nfsub { display: block; font: 700 11.5px/1 "Barlow Condensed", sans-serif; letter-spacing: .08em; color: #c7c7cc; text-align: center; margin-top: 3px; }
+.gcard--v3 .nfnm .nfsub--inj { font-size: 10px; letter-spacing: .02em; white-space: nowrap; }
 .gcard.gcard--nfp .gstack > .ptdx, .gcard.gcard--nfp .gstack > .gpreh2h, .gcard.gcard--nfp .gstack > .gyds, .gcard.gcard--nfp .gstack > .gydsgap { display: none !important; }
 .gcard--v3 .nfrow .nfpx { margin: 0; display: flex; justify-content: center; width: 100%; }
 .gcard--v3 .nfrow .gmk { width: auto !important; overflow: visible !important; }
@@ -5667,9 +5669,20 @@ html.favon .cashfab, html.favon #pbbtn { display: none !important; }
 .gcard--v3 .nfrow .nfic b { font: 800 10.5px/10px "Barlow Condensed", sans-serif; letter-spacing: .03em; color: #fff; white-space: nowrap; }
 .gcard--v3 .nfrow .gmk svg.nfic-td { width: 31px !important; height: 31px !important; }
 .gcard--v3 .nfrow--box .gh2h > button.price { display: none !important; }
+/* the counts wear the NBA card's own face: the man in front white, the other gray */
+.gcard.gcard--v3:not(.gcard--bout).gcard--on .gstack .nfrow--box .pnum {
+  font: 800 23px/1 "Barlow Condensed", "Arial Narrow", sans-serif !important; height: 28px !important;
+  padding: 2px 7px 0 !important; border-radius: 8px !important; color: #8e8e93 !important; font-variant-numeric: tabular-nums; }
+.gcard.gcard--v3:not(.gcard--bout).gcard--on .gstack .nfrow--box .pnum.on,
+.gcard.gcard--v3:not(.gcard--bout).gcard--on .gstack .nfrow--box .pnum.won,
+.gcard.gcard--v3:not(.gcard--bout).gcard--on .gstack .nfrow--box .pnum.lost { color: #fff !important; }
+.gcard .nfrow .pnum.placed[data-tg] { --ts: .86; }
+.slav .slavmk .slmkw { display: none; }
+.slmkw { margin-left: 3px; }
 /* ---- the football ticket's tabs: the NBA ticket's own (.mtabs, .tpane, .mkt), with a face beside each name ---- */
 .tkf .tkfc { width: 38px; height: 38px; border-radius: 10px; border: 1px solid #3a3a3c; background: #1c1c1e; overflow: hidden; flex: none; position: relative; display: block; }
 .tkf .tkfc img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none !important; object-fit: cover; object-position: 50% 12%; }
+.tkf .tkfc--logo img { inset: 4px; width: 28px !important; height: 28px !important; object-fit: contain; }
 .tkf .tkfc[data-h2h] { cursor: pointer; }
 .tkf .tkfc.on { border-color: var(--amber); }
 .tkf .tkhd { display: flex; justify-content: space-between; align-items: center; padding: 13px 0 9px; font: 700 14px "Barlow Condensed", sans-serif; letter-spacing: .1em; color: #8e8e93; text-transform: uppercase; }
@@ -5678,11 +5691,16 @@ html.favon .cashfab, html.favon #pbbtn { display: none !important; }
 .tkf .tkpr .price { width: 84px !important; height: 46px !important; }
 .tkf .tkpr .m { text-align: center; font: 700 14px "Barlow Condensed", sans-serif; letter-spacing: .1em; color: #fff; display: flex; align-items: center; justify-content: center; gap: 9px; }
 .tkf .tkpr .m svg { color: #fff; flex: none; }
-.tkf .tkatr { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 9px 0; border-top: 1px dashed #2a2a2c; }
-.tkf .tkatc { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.tkf .tkatc > span:not(.tkfc):not(.ghost) { flex: 1; min-width: 0; font: 700 12.5px "Barlow Condensed", sans-serif; letter-spacing: .02em; color: #c7c7cc; line-height: 1.05; text-transform: uppercase; overflow-wrap: anywhere; }
+.tkf .tkatr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 9px 0; border-top: 1px dashed #2a2a2c; }
+.tkf .tkatc { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tkf .tkatc .tkfc { width: 34px; height: 34px; }
+.tkf .tkatc > span:not(.tkfc):not(.ghost) { flex: 1; min-width: 0; font: 700 12.5px "Barlow Condensed", sans-serif; letter-spacing: 0; color: #c7c7cc; line-height: 1.05; text-transform: uppercase;
+  /* a long name is set smaller to the room beside the price, never broken (--n: its longest word) */
+  font-size: clamp(8px, calc(((100vw - 74px) / 2 - 106px) / (var(--n, 8) * .5)), 12.5px); }
 .tkf .tkatc.r > span:not(.tkfc):not(.ghost) { text-align: right; }
-.tkf .tkatc .price { width: 64px !important; height: 38px !important; flex: none; font-size: 19px !important; }
+.tkf .tkatc .gptc { width: 62px; }
+.tkf .tkatc .gptw--pw { font-size: 9px; letter-spacing: 0; }
+.tkf .tkatc .price { width: 62px !important; height: 38px !important; flex: none; font-size: 19px !important; }
 .tkf .tkatr .price, .tkf .tkpr .price { padding: 0 !important; display: grid !important; place-items: center !important; line-height: 1 !important; margin: 0 !important; }
 .tkf .gptc { flex: none; }
 .tkf .mtabs { overflow: hidden; }

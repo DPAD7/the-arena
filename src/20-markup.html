@@ -266,7 +266,7 @@
   function legAlert(btn, card) {
     if (!card || !ALERTS) return;
     var gid = card.dataset.espn || "", a = ALERTS[gid] || {}, says = [];
-    var lab = labelFor(btn) || "", passing = /PTD|H2H/.test(lab) && !/ATD/.test(lab);
+    var lab = labelFor(btn) || "", passing = /PTD|H2H/.test(lab) && !/ATD|RUSH YDS/.test(lab);
     /* which passer the leg is about, if it is about one */
     var sideR = !!btn.closest(".ptdside--r, .h2hside--r, .gside--r");
     var sideL = !!btn.closest(".ptdside--l, .h2hside--l, .gside--l");
@@ -318,7 +318,7 @@
     var mlAt = [].indexOf.call(mls, btn), isML = mlAt >= 0;
     var tR = sideR || mlAt === 1, tL = sideL || mlAt === 0;
     var logos = card.querySelectorAll(".ghead .gteam img.glogo");
-    var team = tR ? (logos[1] || {}).alt : tL ? (logos[0] || {}).alt : "";
+    var team = tR ? (logos[1] || {}).alt : tL ? (logos[0] || {}).alt : btn.dataset.tm || "";
     /* a moneyline rides on its passer too: Allen questionable is the first
        thing to know about a Buffalo moneyline (Jose, Sep 29, 2026) */
     if (isML && !qb) {
@@ -366,7 +366,7 @@
        game and the push at the goal line, so it rides his club's moneyline
        and its passer's rushing touchdown (Jose, Sep 29, 2026) */
     var lu = team && ALERTLU[gid] && ALERTLU[gid][team];
-    if (lu && (isML || /ATD/.test(lab))) {
+    if (lu && (isML || (/ATD/.test(lab) && !/^(WR|TE|DST)$/.test(btn.dataset.tp || "")))) {
       var SPOT = { lt: "LT", lg: "LG", c: "C", rg: "RG", rt: "RT" };
       var hurt = (lu.off || []).filter(function (m) { return SPOT[m.k] && (m.s === "out" || m.s === "q"); });
       if (hurt.length) {
@@ -607,6 +607,11 @@
                       g: card ? (card.dataset.espn || card.dataset.bout || card.dataset.nba || "") : "",
                       gn: card ? gameName(card) : ""}
                    : undefined;
+    /* a price that says its own market (a football man's, nfMeta) keeps it on
+       the leg: the book's market, his pick in it, his ESPN id and, for a head
+       to head, the other man's, so whatever settles the leg reads the same
+       words the book wrote (Dec 27, 2026) */
+    if (on && btn.dataset.mk) Object.assign(saved[id], { m: btn.dataset.mk, pk: btn.dataset.pk || "", pid: btn.dataset.pid || "", opp: btn.dataset.opp || "" });
     if (on && typeof legAlert === "function") legAlert(btn, card);
     try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
     if (typeof pushState === "function") pushState();
@@ -683,7 +688,7 @@
   function markSaved(root) {
     (root || document).querySelectorAll("button.price[data-oid]").forEach(function (b) {
       if (saved[b.dataset.oid]) b.classList.add("on");
-      if (placed[b.dataset.oid]) b.classList.add("placed");
+      if (placed[b.dataset.oid] || (window.LEGAKA || {})[b.dataset.oid]) b.classList.add("placed");
       window.slipPaint(b, b.dataset.oid);
     });
     if (window.nbRemark && !(root && root.closest && root.closest(".gcard, dialog"))) window.nbRemark();
@@ -735,7 +740,7 @@
     if (!st) { st = document.createElement("style"); st.id = "tagcss"; document.head.appendChild(st); }
     var set = function (right) { return "{--tgi:" + tagSvg(nums, ends, right) + "}"; };
     var q = '[data-tg="' + sig + '"]';
-    st.appendChild(document.createTextNode("dialog .mktrow " + q + set(false) + "\ndialog .mktrow > :last-child" + q + ", dialog .mktrow > :last-child " + q + set(true) + "\n.gcard " + q + set(true) + "\n.gcard .gline > .gh2h:last-child " + q + ", .gcard .ptdside--r " + q + set(false) + "\n"));
+    st.appendChild(document.createTextNode("dialog :is(.mktrow, .tkpr, .tkatr) " + q + set(false) + "\ndialog .mktrow > :last-child" + q + ", dialog :is(:is(.mktrow, .tkpr) > :last-child, .tkatr > :first-child) " + q + set(true) + "\n.gcard " + q + set(true) + "\n.gcard .gline > .gh2h:last-child " + q + ", .gcard .ptdside--r " + q + set(false) + "\n"));
   }
   window.slipPaint = function (el, oid) {
     var m = (window.SLIPMIX || {})[oid];
@@ -1428,7 +1433,7 @@
       var fl = /^(ncaaf|college-football)$/.test(sportOf(b.g)) ? "college-football" : "nfl";
       if (!b.pic && b.img) var pimg = '<img class="slpic slpic--face" alt="" loading="lazy" src="' + b.img + '" onerror="this.remove()">';
       var pic = pimg ? pimg : b.pic ? '<img class="slpic slpic--face" alt="" loading="lazy" src="face/' + fl + '/' + b.pic + '.png' + (fl === "mma" ? faceV(b.pic) : "") + '" data-next="https://a.espncdn.com/i/headshots/' + fl + '/players/full/' + b.pic + '.png" onerror="if(this.dataset.next){this.src=this.dataset.next;this.dataset.next=\'\';}else{this.remove();}">'
-        : slipPic(who, sportOf(b.g) || (m && m[4] ? "mma" : ""), b.g);
+        : pidPic(b.g, b.pid) || slipPic(who, sportOf(b.g) || (m && m[4] ? "mma" : ""), b.g);
       var mk = b.fmk || markFor(m ? m[2] : "");
       /* the badge is the box: the ML inside it has no box of its own (Jose, Oct 17, 2026) */
       mk = mk.replace("ico/moneyline.svg?v=3", "ico/moneyline-bare.svg?v=1");
@@ -1495,7 +1500,7 @@
       var card = cardOf(btn);
       var gn = (card && gameName(card)) || v.gn || "";
       if (card && gn && gn !== v.gn) { v.gn = gn; }
-      on.push({id: id, o: v.o, l: v.l, g: v.g || "", gn: gn, btn: btn});
+      on.push({id: id, o: v.o, l: v.l, g: v.g || "", gn: gn, btn: btn, m: v.m || "", pk: v.pk || "", pid: v.pid || "", opp: v.opp || ""});
     });
     var bar = document.getElementById("slipbar");
     var sheet = document.getElementById("slipsheet");
@@ -1548,7 +1553,7 @@
     window._slipBets = shown === "parlay" ? [on] : shown === "sgp"
       ? sgpOrder.map(function (k) { return bySgp[k]; })
       : on.map(function (b) { return [b]; });
-    window._slipBets = window._slipBets.map(function (g) { return g.map(function (b) { return { id: b.id, o: b.o, l: b.l, g: b.g, gn: b.gn }; }); });
+    window._slipBets = window._slipBets.map(function (g) { return g.map(function (b) { return { id: b.id, o: b.o, l: b.l, g: b.g, gn: b.gn, m: b.m, pk: b.pk, pid: b.pid, opp: b.opp }; }); });
     window._slipPrice = window._slipBets.length === 1 ? parlay(window._slipBets[0]) : "";
     if (window._slipFoot) window._slipFoot();
     var tabs = document.getElementById("sliptabs");
@@ -1571,7 +1576,7 @@
       var row = document.createElement("div");
       row.className = "slleg";
       var lab = document.createElement("span");
-      lab.innerHTML = slipLabel(b.l, b.g) + (secRoadTrap(b) ? '<i class="sltrap">SEC road</i>' : "");
+      lab.innerHTML = slipLabel(b.l, b.g, b.pid) + (secRoadTrap(b) ? '<i class="sltrap">SEC road</i>' : "");
       var odds = document.createElement("span");
       odds.className = "so";
       odds.textContent = typeof shortOdds === "function" ? shortOdds(b.o) : b.o;
@@ -1711,10 +1716,10 @@
     var m = SLIPWHAT.exec(t);
     if (!m) return null;
     /* a scoring leg written without its rung is one touchdown */
-    var what = /^(PTD|ATD)$/.test(m[2]) ? "1+ " + m[2] : m[2];
+    var what = m[2] === "PTD" ? "1+ PTD" : m[2];
     return [m[0], m[1], what, m[3], false];
   }
-  var SLIPWHAT = new RegExp("^(.*?)\\s*((?:\\d\\+ )?(?:PTD|ATD)|\\d+\\+ (?:PTS\\+REB|PTS\\+AST|REB\\+AST|PTS|REB|AST|3PM|PRA)|DOUBLE-DOUBLE|TRIPLE-DOUBLE|ML|H2H|1\\+ REC 1Q|" +
+  var SLIPWHAT = new RegExp("^(.*?)\\s*((?:\\d\\+ )?(?:PTD|ATD)|\\d+\\+ (?:PTS\\+REB|PTS\\+AST|REB\\+AST|PTS|REB|AST|3PM|PRA)|DOUBLE-DOUBLE|TRIPLE-DOUBLE|\\d+\\+ (?:RUSH YDS|REC YDS|REC)|(?:PASS YDS|RUSH YDS|REC YDS|REC) H2H|ML|H2H|1\\+ REC 1Q|" +
     Object.keys(SLIPMARK).sort(function (a, b) { return b.length - a.length; })
       .map(function (k) { return k.replace(/[\/]/g, "\\$&"); }).join("|") + ")\\s*\u00b7\\s*(.*)$");
   /* the slip carries the picture too: a club shows its logo, a man his face
@@ -1789,6 +1794,8 @@
   function slipPic(who, sport, gid) {
     /* an NBA head-to-head leg reads "Tatum MOST POINTS H2H": the man is the name before the stat */
     who = String(who || "").replace(/\s+(MOST\s+)?(POINTS|REBOUNDS|ASSISTS|THREE POINTERS|THREES|3PM|PRA|PTS|REB|AST)$/i, "");
+    /* "JAX D/ST": the club's own logo */
+    who = who.replace(/^([A-Z]{2,4}) D\/ST$/, "$1");
     /* two men's points together, "Ingram + White": both faces */
     var plus = /^(.+?)\s+\+\s+(.+)$/.exec(who);
     if (plus) { var two = slipPic(plus[1], sport, gid) + slipPic(plus[2], sport, gid); if (two) return '<span class="slpair">' + two + "</span>"; }
@@ -1840,6 +1847,18 @@
       var nk = {PTS: "pts", REB: "reb", AST: "ast", "3PM": "tpm"};
       var ics = (nb[2] === "PRA" ? ["PTS", "REB", "AST"] : nb[2].split("+")).map(function (s) { return NBICO[nk[s]]; }).join("");
       return '<b class="slmkn">' + nb[1] + '+</b><i class="slmk slmk--nba">' + ics + "</i>";
+    }
+    /* a football man's rung or head to head: the number, the runner or the
+       hands, and the words (Dec 27, 2026) */
+    /* a man's anytime touchdown ("Lamb ATD"; a passer's is written "1+ ATD"
+       and keeps the runner): the arms up, and the word */
+    if (what === "ATD") return '<i class="slmk slmk--fb"><svg viewBox="0 0 50 50" aria-hidden="true"><use href="#fb"/></svg></i><b class="slmkn slmkw">ATD</b>';
+    var ft = /^(?:(\d+\+) )?(PASS YDS|RUSH YDS|REC YDS|REC)( H2H)?$/.exec(what || "");
+    if (ft && (ft[1] || ft[3])) {
+      var fi = ft[3] ? '<i class="slmk slmk--vs"><svg viewBox="0 0 26 22" aria-hidden="true"><use href="#vs"/></svg></i>'
+        : ft[2] === "RUSH YDS" ? '<i class="slmk slmk--run"><svg class="rushmk" viewBox="0 0 52 47" aria-hidden="true"><use href="#rush"/></svg></i>'
+        : '<i class="slmk slmk--run"><svg viewBox="0 0 2389 2100" aria-hidden="true"><use href="#hands" width="2389" height="2100"/></svg></i>';
+      return (ft[1] ? '<b class="slmkn">' + ft[1] + "</b>" : "") + fi + '<b class="slmkn slmkw">' + ft[2] + "</b>";
     }
     if (what === "DOUBLE-DOUBLE" && typeof NBICO === "object") return '<i class="slmk slmk--nba">' + NBICO.dd + "</i>";
     if (what === "TRIPLE-DOUBLE" && typeof NBICO === "object" && NBICO.td) return '<i class="slmk slmk--nba">' + NBICO.td + "</i>";
@@ -1967,7 +1986,14 @@
     }
     return GAMESPORT[String(id)] || "";
   }
-  function slipLabel(text, gid) {
+  /* a leg that carries its man's own id wears that man's picture, never one
+     looked up by a surname: a game can hold two men called Williams */
+  function pidPic(gid, pid) {
+    if (!/^\d+$/.test(String(pid || ""))) return "";
+    var fl = /^(ncaaf|college-football)$/.test(sportOf(gid)) ? "college-football" : "nfl";
+    return '<img class="slpic slpic--face" alt="" loading="lazy" data-id="' + pid + '" data-lg="' + fl + '" src="face/' + fl + "/" + pid + '.png" onerror="nfFaceErr(this)">';
+  }
+  function slipLabel(text, gid, pid) {
     var m = legParts(text);
     if (!m) return esc(text);
     var who = m[1], what = m[2], when = m[3];
@@ -1982,7 +2008,7 @@
     var marks = say.marks;
     if (!marks && !say.words) say.words = what;
     var words = say.words ? '<span class="slwhat">' + esc(say.words) + '</span>' : "";
-    return slipPic(who, sportOf(gid) || (m[4] ? "mma" : ""), gid) + '<span class="slwho">' + esc(who) + '</span>' +
+    return (pidPic(gid, pid) || slipPic(who, sportOf(gid) || (m[4] ? "mma" : ""), gid)) + '<span class="slwho">' + esc(who) + '</span>' +
            (marks ? '<span class="slmks" aria-label="' + esc(what) + '">' + marks + '</span>' : "") +
            words + '<span class="slwhen">\u00b7 ' + esc(when) + '</span>';
   }
