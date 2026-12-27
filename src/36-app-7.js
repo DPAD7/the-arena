@@ -3686,6 +3686,9 @@
       var c = /^(\d+)\/(\d+)$/.exec(o.cnt || ""), n = parseInt(o.cnt, 10), fin = /Final/.test(o.game || "");
       var what = /3PM$/.test(m) ? "three" + (n === 1 ? "" : "s") : /PTD$/.test(m) ? "passing touchdown" + (n === 1 ? "" : "s") : "";
       if (o.state === "pre" && !fin || o.cnt === "" || o.cnt == null) return "";
+      /* a club leads, trails, won or lost, by the score with its own first */
+      var ml = / ML$/.test(m) && /^(\d+)-(\d+)$/.exec(o.cnt);
+      if (ml) { var up = +ml[1] - +ml[2]; return (fin ? (up > 0 ? "won " : up < 0 ? "lost " : "tied ") : up > 0 ? "lead " : up < 0 ? "trail " : "are tied ") + "<u>" + ml[1] + "-" + ml[2] + "</u>"; }
       return (fin ? "finished " : "has ") + (c ? "<u>" + c[1] + " of " + c[2] + "</u> from three" : "<u>" + h(o.cnt) + "</u>" + (what ? " " + what : ""));
     }
     function recHtml(lg, o, key) {
@@ -3695,7 +3698,7 @@
         had = "<p>You originally had <u>" + h(R.said.name) + "</u>" + (his ? ", who " + his : "") + ".</p>";
       }
       return '<div class="btksaid"' + (RECOPEN[key] ? "" : " hidden") + "><b>" + (o.state === "lost" ? "I was wrong to recommend this." : "I recommended this.") + "</b>" + had +
-        (had || o.state === "lost" ? "<p>I recommended <u>" + h(nm) + "</u>" + (mine ? ", and he " + mine : "") + ".</p>" : mine ? "<p><u>" + h(nm) + "</u> " + mine + ".</p>" : "") + "</div>";
+        (had || o.state === "lost" ? "<p>I recommended <u>" + h(nm) + "</u>" + (mine ? ", and " + (/ ML$/.test(String(lg.label || "")) ? "they " : "he ") + mine : "") + ".</p>" : mine ? "<p><u>" + h(nm) + "</u> " + mine + ".</p>" : "") + "</div>";
     }
     function rowHtml(lg, o, bid) {
       var big = String(o.big || ""), cut = big.indexOf(" "), a = cut < 0 ? big : big.slice(0, cut), b = cut < 0 ? "" : big.slice(cut + 1);
