@@ -5,6 +5,7 @@
    Every leg is tied to its game by DraftKings' own selection id against the
    board's prices (site/prices.json), never by a written name -- the same rule
    the wallet's tracker keeps. */
+import { propPct, tdPct, secsOf } from "./legpct.js";
 /* ESPN's edge is Akamai and turns away a bare machine call, so every read
    here is made the way a browser makes it -- the site's /espn relay does the
    same (Jose, Sep 17, 2026). Without this the clock's reads failed quietly. */
@@ -545,41 +546,69 @@ export function threesOf(l) {
   if (!st || st[0] !== "tpm" || !k) return null;
   return { who: String(l.label || "").split(/\s+\d/)[0] || String(l.market || "").replace(/\s*(three pointers?|3.?pointers?|3pm)( made)?.*$/i, "").trim(), n: +k[1] };
 }
-/* halftime of a game he has an open leg on (Dec 27, 2026: "I need half time
-   too"): the score, and where each of his men there stands. One alert a game,
-   whichever tickets it is on: H is filled leg by leg, halfSay words it */
-export function halfAdd(H, bet, l, d, g, v) {
+/* the end of a quarter and the half, in a game he has an open leg on (Dec 27,
+   2026: "I need half time too", "End of quarter like we still needs two and
+   percentage"): the score, what each of his men still needs, and the leg's
+   chance, the number My Bets shows. One alert a game a quarter, whichever
+   tickets it is on: H is filled leg by leg, breakSay words it. The fourth has
+   the final for its own word.
+   Which break it is: ESPN's own word, or the next quarter's first ninety
+   seconds, since a quarter's end can come and go between two looks */
+export function breakOf(per, text, clock, len) {
+  if (/half/i.test(text)) return "half";
+  const e = /end of (?:the )?(\d)/i.exec(text);
+  if (e) return +e[1] === 2 ? "half" : +e[1] < 4 ? +e[1] : 0;
+  const s = secsOf(clock);
+  if (s === 0 && /\d/.test(String(clock))) return per === 2 ? "half" : per === 1 || per === 3 ? per : 0;
+  return (per === 2 || per === 4) && s >= len - 90 ? per - 1 : 0;
+}
+export function breakAdd(H, bet, l, d, g, v) {
   if ((bet.legs || []).some(x => /^lost$/i.test(String(x.status || "")))) return;
   const gid = String((v && v.gid) || l.g || ""), nm = String(l.label || "").split(/\s+(?:\d+\+|ATD\b)/)[0];
-  let t = null, line = "";
+  const say = p => p == null ? "" : " (" + p + "%)", hund = p => Math.max(1, Math.min(99, Math.round(100 * p)));
+  let t = null, line = "", at = 0;
   if (d) {
-    const c = (((d.header || {}).competitions) || [])[0] || {}, ty = (c.status || {}).type || {};
-    if (!/halftime/i.test(String(ty.name || "") + " " + String(ty.shortDetail || ""))) return;
+    const c = (((d.header || {}).competitions) || [])[0] || {}, stt = c.status || {}, ty = stt.type || {};
+    at = breakOf(+stt.period || 0, String(ty.name || "").replace(/_/g, " ") + " " + String(ty.shortDetail || ""), stt.displayClock, 720);
+    if (!at) return;
     const s = w => (c.competitors || []).find(x => x.homeAway === w) || {}, n = x => (x.team || {}).name || (x.team || {}).abbreviation || "";
     t = [n(s("away")), +s("away").score || 0, n(s("home")), +s("home").score || 0];
-    const xs = hoopState(l, d);
+    const xs = hoopState(l, d), T = { state: "in", detail: String(ty.shortDetail || ""), per: +stt.period || 1, clock: stt.displayClock, sc: [t[1], t[3]] };
     if (xs.need !== undefined && xs.st === "open") {
       const left = xs.need - xs.have, so = xs.stat === "tpm" ? shotOf(l) : "";
-      line = nm + (so && so !== "0 for 0" ? " " + so : xs.stat === "tpm" ? " no threes up" : " " + xs.have) + ", needs " + (left === 1 ? "one" : left) + (xs.have ? " more" : "");
+      line = nm + (so && so !== "0 for 0" ? " " + so : xs.stat === "tpm" ? " no threes up" : " " + xs.have) + ", needs " + (left === 1 ? "one" : left) + (xs.have ? " more" : "") +
+        say(propPct(T, { g: gid, k: xs.stat, n: xs.need, p: { id: String(l.pid || "") } }, xs.have));
+    } else if (hoopMl(l)) {
+      /* the leg's side, asked of the settler itself with a made-up final */
+      const d2 = { header: { competitions: [{ status: { type: { state: "post" } }, competitors: (c.competitors || []).map(x => ({ ...x, winner: undefined, score: x.homeAway === "away" ? 1 : 0 })) }] } };
+      const r = hoopState(l, d2).st, wp = (d.winprobability || []).slice(-1)[0];
+      if ((r === "won" || r === "lost") && wp && wp.homeWinPercentage != null) line = (r === "won" ? t[0] : t[2]) + " to win" + say(hund(r === "won" ? 1 - wp.homeWinPercentage : wp.homeWinPercentage));
     }
-  } else if (g && g.state === "in" && /^half/i.test(String(g.clock || "")) && (g.names || []).length === 2) {
+  } else if (g && g.state === "in" && (g.names || []).length === 2) {
+    const k = /^([\d:.]+)\s*-\s*(\d)/.exec(String(g.clock || "")), per = k ? +k[2] : 0;
+    at = breakOf(per, String(g.clock || ""), k ? k[1] : "", 900);
+    if (!at) return;
     t = [g.names[0], +g.sc[0] || 0, g.names[1], +g.sc[1] || 0];
+    const p = at === "half" ? 2 : at, clk = "0:00";
     if (v && (v.kind === "ptd" || v.kind === "atd")) {
-      const q = (g.qb || {})[String(v.qb)] || {}, have = (v.kind === "ptd" ? q.ptd : q.rtd) || 0;
-      if (have < (v.n || 1)) line = last(v.qbName) + " " + have + " of " + (v.n || 1) + (v.kind === "ptd" ? " passing TDs" : " rushing TDs");
+      const q = (g.qb || {})[String(v.qb)] || {}, have = (v.kind === "ptd" ? q.ptd : q.rtd) || 0, n = v.n || 1;
+      if (have < n) line = last(v.qbName) + " " + have + " of " + n + (v.kind === "ptd" ? " passing TDs" : " rushing TDs") + say(tdPct(l.odds, n, have, p, clk, false, false));
+    } else if (v && v.kind === "ml") {
+      if (g.wpHome != null) line = g.names[v.side ? 1 : 0] + " to win" + say(hund(v.side ? g.wpHome : 1 - g.wpHome));
     } else if (!v) {
       const x = looseHave(l, g);
-      if (x && x.need && x.have < x.need) line = x.any && !x.have ? nm + " no TD yet" : nm + " " + x.have + " of " + x.need;
+      if (x && x.need && x.have < x.need) line = (x.any && !x.have ? nm + " no TD yet" : nm + " " + x.have + " of " + x.need) + (x.any || /touchdowns?/i.test(String(l.market)) ? say(tdPct(l.odds, x.need, x.have, p, clk, false, false)) : "");
     }
   }
   if (!t) return;
-  const h = H[gid] = H[gid] || { t, lines: [], bet: bet.id };
+  const h = H[gid] = H[gid] || { t, at, lines: [], bet: bet.id };
   if (line && !h.lines.includes(line)) h.lines.push(line);
 }
-export function halfSay(H) {
+export function breakSay(H) {
   return Object.keys(H).map(gid => {
-    const [a, x, b, y] = H[gid].t;
-    return { tag: "half:" + gid, key: "half@" + gid, type: "half", title: "Halftime: " + (y > x ? b + " " + y + ", " + a + " " + x : a + " " + x + ", " + b + " " + y),
+    const [a, x, b, y] = H[gid].t, at = H[gid].at;
+    return { tag: "half:" + gid, key: (at === "half" ? "half@" + gid : "qtr@" + gid + "@" + at), type: at === "half" ? "half" : "qtr",
+             title: (at === "half" ? "Halftime: " : "End of the " + (at === 1 ? "1st" : "3rd") + ": ") + (y > x ? b + " " + y + ", " + a + " " + x : a + " " + x + ", " + b + " " + y),
              body: H[gid].lines.length ? H[gid].lines.join(". ") + "." : "", url: "/#slip=" + H[gid].bet };
   });
 }
