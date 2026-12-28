@@ -190,17 +190,27 @@
 "st": "out"
 },
 "3102531": {
-"back": "2026-12-26",
+"back": null,
 "club": "GS",
+"days": 1,
+"first": "2026-12-27",
+"grade": null,
+"grp": "illness",
+"kind": "",
+"last": "2026-12-27",
+"part": "Illness",
+"st": "out",
+"was": [
+{
+"back": "2026-12-26",
 "days": 1,
 "first": "2026-12-26",
 "grade": null,
 "grp": "illness",
 "kind": "",
 "last": "2026-12-26",
-"part": "Illness",
-"st": "available",
-"was": [
+"part": "Illness"
+},
 {
 "back": "2026-12-24",
 "days": 2,
@@ -646,7 +656,7 @@
 "first": "2026-12-27",
 "grade": null,
 "grp": "knee",
-"kind": "Injury Management",
+"kind": "Soreness",
 "last": "2026-12-27",
 "part": "Left Knee",
 "st": "out",
@@ -1204,9 +1214,9 @@
 "first": "2026-12-27",
 "grade": null,
 "grp": "knee",
-"kind": "Tendon Repair / Surgery",
+"kind": "Surgery",
 "last": "2026-12-27",
-"part": "Left Patellar",
+"part": "Left Knee",
 "st": "out",
 "was": [
 {
@@ -1322,7 +1332,7 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "other",
-"kind": "Contusion",
+"kind": "Bruise",
 "last": "2026-12-27",
 "part": "Left Wrist",
 "st": "out"
@@ -1606,7 +1616,7 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Arthroscopy",
+"kind": "Surgery",
 "last": "2026-12-27",
 "part": "Right Knee",
 "st": "out"
@@ -2590,9 +2600,9 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Repair / Surgery",
+"kind": "Surgery",
 "last": "2026-12-27",
-"part": "Right ACL",
+"part": "Right Knee",
 "st": "out"
 },
 "6442": {
