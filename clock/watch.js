@@ -372,7 +372,7 @@ export function hoopAvg(j) {
 /* "1 for 3 (avg 5.2), 22 min (avg 32), " -- what is not known is not said */
 function hoopNow(l, xs) {
   const v = AVG[String(l.pid || "")] || {}, so = shotOf(l), mn = MINS[l.g + ":" + String(l.pid || "")];
-  const a = xs.stat !== "tpm" ? "" : !so || so === "0 for 0" ? "no threes up" + (v.a != null ? " (avg " + v.a + " tries)" : "") : so + (v.a != null ? " (avg " + v.a + ")" : "");
+  const a = xs.stat !== "tpm" ? "" : !so || so === "0 for 0" ? "no threes up" + (v.a != null ? " (avg " + v.a + ")" : "") : so + (v.a != null ? " (avg " + v.a + ")" : "");
   const b = mn == null ? "" : mn + " min" + (v.m != null ? " (avg " + v.m + ")" : "");
   return [a, b].filter(Boolean).map(x => x + ", ").join("");
 }
@@ -603,11 +603,11 @@ export function breakAdd(H, bet, l, d, g, v) {
       let on = null;
       for (const tm of ((d.boxscore || {}).players) || []) for (const x of ((tm.statistics || [])[0] || {}).athletes || [])
         if (String((x.athlete || {}).id) === String(l.pid)) on = !!x.starter;
-      line = nm + (on === null ? "" : on ? " starting" : " off the bench") + ", needs " + want.replace("3PM", "threes") +
-        (hoopStat(l)[0] === "tpm" && av.a != null ? " (avg " + av.a + " tries)" : "");
+      line = nm + (on === null ? "" : on ? " starting" : " off the bench") + ", " + want.replace("3PM", "threes") +
+        (hoopStat(l)[0] === "tpm" && av.a != null ? " (avg " + av.a + ")" : "");
     } else if (xs.need !== undefined && xs.st === "open") {
       const left = xs.need - xs.have, now = hoopNow(l, xs);
-      line = nm + " " + (xs.stat === "tpm" ? "" : xs.have + " " + ({ pts: "points", reb: "rebounds", ast: "assists" }[xs.stat] || "") + ", ").replace(" ,", ",") + now + "needs " + (left === 1 ? "one" : left) + (xs.have ? " more" : "") +
+      line = nm + " " + (xs.stat === "tpm" ? "" : xs.have + " " + ({ pts: "points", reb: "rebounds", ast: "assists" }[xs.stat] || "") + ", ").replace(" ,", ",") + now + left + " to go" +
         say(propPct(T, { g: gid, k: xs.stat, n: xs.need, p: { id: String(l.pid || "") } }, xs.have));
     } else if (hoopMl(l)) {
       /* the leg's side, asked of the settler itself with a made-up final */
@@ -654,7 +654,7 @@ export function hoopPlays(bet, l, xs, d, now) {
   const pid = String(l.pid), st = xs.stat, out = [];
   const nm = String(l.label || "").split(/\s+\d+\+/)[0] || "He";
   const left = xs.need - xs.have, word = { tpm: "three", pts: "point", reb: "rebound", ast: "assist" }[st];
-  const need = !word ? xs.have + " of " + xs.need : "needs " + (left === 1 ? "one" : left) + (xs.have ? " more" : word ? " " + word + (left === 1 ? "" : "s") : "");
+  const need = !word ? xs.have + " of " + xs.need : left + " to go";
   const has = hoopNow(l, xs);
   for (const p of (d.plays || []).slice(-60)) {
     const at = Date.parse(p.wallclock || ""), who = (p.participants || []).map(x => String(((x || {}).athlete || {}).id || ""));
@@ -688,7 +688,7 @@ export function threeSteps(bet, steps) {
     }
     const left = xs.need - xs.have, who = threesOf(l).who, man = String(l.pid || who);
     return { tag: "man:" + l.g + ":" + man, key: "step@" + l.g + "@" + man + "@" + xs.have + "/" + xs.need, type: "step",
-             title: who + (left === 1 ? " is one three away" : " needs " + left + " more threes"),
+             title: who + (left === 1 ? " is one three away" : " is " + left + " threes away"),
              body: (shotOf(l) || xs.have + " made") + (xs.at || "") + ".", url: "/#slip=" + bet.id };
   });
 }
