@@ -28,7 +28,7 @@
    every build writes. A daily cron re-arms it in case an alarm is ever lost.
 */
 import { sendPush } from "./push.js";
-import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, threeSteps, hoopPlays, breakAdd, breakSay, AVG, hoopAvg, scored, looseStep, manTds, settleVoids, betState, offBox, satOut } from "./watch.js";
+import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, threeSteps, hoopPlays, oneEach, breakAdd, breakSay, AVG, hoopAvg, scored, looseStep, manTds, settleVoids, betState, offBox, satOut } from "./watch.js";
 import { LP } from "./legpct.js";
 /* the money line of a game in a sport the board does not draw, read
    straight from ESPN's summary: won or lost once it is final, open before */
@@ -1048,7 +1048,7 @@ export class Clock {
     }
     if (!todo.length) return 0;
     await this.ctx.storage.put("sent", sent);
-    for (const m of todo) {
+    for (const m of oneEach(todo)) {
       for (const [ep, sub] of Object.entries(subs)) {
         try {
           // one alert per slip that replaces itself as its legs move -- the free

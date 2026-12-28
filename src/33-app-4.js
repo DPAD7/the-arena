@@ -1127,59 +1127,18 @@
     side.classList.add("nfmove");
     if (rest) side._mv = setTimeout(function () { side.classList.remove("nfmove"); }, 340);
   }
-  /* the one swipe on a card's face: more across than down past ten points is
-     a drag; let go past a fifth of the picture it is a step. o.can(e) whether
-     this touch may start one, o.drag(dx) under the finger, o.drop(d, dx) the
-     finger gone: d is 1 or -1 for a step, 0 for back where it was */
-  function faceSwipe(side, o) {
-    var x0 = null, y0 = null, horiz = false, dx = 0;
-    side.addEventListener("pointerdown", function (e) {
-      if (!o.can(e)) return;
-      if (window.boardLocked && window.boardLocked()) return;   /* a sheet is up over it */
-      x0 = e.clientX; y0 = e.clientY; horiz = false; dx = 0;
-    });
-    var end = function () {
-      if (x0 == null) return;
-      x0 = null;
-      if (!horiz) return;
-      horiz = false;
-      o.drop(!window.__holdArmed && Math.abs(dx) > side.offsetWidth * 0.2 ? (dx < 0 ? 1 : -1) : 0, dx);
-    };
-    side.addEventListener("pointermove", function (e) {
-      if (x0 == null) return;
-      /* a held card owns the finger: the faces go back where they were */
-      if (window.__holdArmed) { end(); return; }
-      var mx = e.clientX - x0, my = e.clientY - y0;
-      if (!horiz && Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my)) { horiz = true; try { side.setPointerCapture(e.pointerId); } catch (er) {} }
-      if (horiz) { dx = mx; o.drag(dx); }
-    });
-    side.addEventListener("pointerup", end);
-    side.addEventListener("pointercancel", end);
-  }
-  /* a side's touches: the picture swipes, the name held opens the wheel. The
-     held picture is the card's one hold (holdSwipe, faceAt) */
+  /* a side's touches: the name held opens the wheel, and that is the one way
+     to another man, in every sport. The picture does not swipe any more: a
+     finger across a card turns the page, and the two were taken for each
+     other (Dec 27, 2026: "it sometimes mess up and swipes the page ... We will
+     just do the name"). The held picture is the card's one hold (holdSwipe,
+     faceAt) */
   function swWire(card, w) {
     var side = card.querySelector(".gside--" + w);
     if (!side) return;
-    var car = function () { return side.querySelector(".nbacar"); }, dragged = 0;
-    faceSwipe(side, {
-      can: function (e) {
-        if (swMen(card, w).length < 2 || e.target.closest(".h2hnm, .nfnm, .nbasel, button, a")) return false;
-        swCars(card);
-        return true;
-      },
-      drag: function (dx) { swMove(side); car().classList.add("drag"); car()._dx = dx; swPlace(card, w); },
-      drop: function (d) {
-        if (!car()) return;
-        dragged = Date.now();
-        car()._dx = 0; car().classList.remove("drag");
-        swMove(side, true);
-        var n = swMen(card, w).length;
-        if (d) swPut(card, w, (((swAt(card, w) + d) % n) + n) % n); else swPlace(card, w);
-      }
-    });
+    var dragged = 0;
     side.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-    /* the tap a swipe would otherwise end in */
+    /* the tap a held name would otherwise end in */
     side.addEventListener("click", function (e) { if (Date.now() - dragged < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
     /* the name: a hold opens the room */
     var on = null, nh = null, sel = null, nx = null, ny = null;
@@ -3018,16 +2977,14 @@
       if (document.querySelector("#qsearch.open")) ok = false;
       /* nor anything under an open sheet or a man's season card */
       if (window.boardLocked && window.boardLocked()) ok = false;
-      /* an NBA face swipes its own players: the day stays put under it
-         (Jose, Dec 16, 2026) */
-      var nbs = e.target.closest(".gside");
-      if (nbs && nbs.querySelector(".nbacar") && !e.target.closest(".h2hnm")) ok = false;
-      /* and a football face that has other men behind it (Dec 27, 2026) */
-      if (nbs && nbs.classList.contains("nfswipe") && !e.target.closest(".h2hnm, .nfnm")) ok = false;
+      /* the player wheel keeps its own finger; the faces have no swipe of
+         their own any more, so a finger across one turns the page (Dec 27, 2026) */
+      if (e.target.closest(".nbasel")) ok = false;
       x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); drag = false; dx = 0;
     }, { passive: true });
     document.addEventListener("touchmove", function (e) {
       if (!ok) return;
+      if (!drag && document.querySelector(".nbasel")) { ok = false; return; }   /* a name held open */
       /* a held card owns the finger: the board never moves under it */
       if (window.__holdArmed) {
         ok = false;

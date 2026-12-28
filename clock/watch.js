@@ -783,12 +783,13 @@ export function news(slips, idx, games, prev, rows) {
         const t3 = x.v ? null : threesOf(x.lg);
         if (t3) {
           out.push({ tag: "man:" + x.lg.g + ":" + String(x.lg.pid || t3.who), key: "hit@" + bet.id + "@" + x.lg.sel, type: "leghit",
-                     title: t3.who + " cashed \u2713", body: (shotOf(x.lg) ? shotOf(x.lg) + " from three. " : "") + open.length + " legs to go" + (+bet.topay ? " for " + pays : "") + ".", url: "/#slip=" + bet.id });
+                     same: "hit:" + x.lg.g + ":" + String(x.lg.pid || t3.who) + ":" + t3.n, left: open.length, part: open.length + " to go" + (+bet.topay ? " for " + pays : ""),
+                     title: t3.who + " cashed \u2713" + (shotOf(x.lg) ? " " + shotOf(x.lg) : ""), body: open.length + " legs to go" + (+bet.topay ? " for " + pays : ""), url: "/#slip=" + bet.id });
           continue;
         }
         out.push({ tag: "slip:" + bet.id, key: "hit@" + bet.id + "@" + x.lg.sel, type: "leghit",
-                   title: lab(x.lg, x.v) + " \u2713",
-                   body: hit.length + " of " + legs.length + " hit, " + open.length + " left on your " + odds + " slip.", url: "/#slip=" + bet.id });
+                   same: "hit:" + String(x.lg.g || (x.v && x.v.gid) || "") + ":" + lab(x.lg, x.v), left: open.length, part: open.length + " to go" + (+bet.topay ? " for " + pays : ""),
+                   title: lab(x.lg, x.v) + " \u2713", body: open.length + " legs to go" + (+bet.topay ? " for " + pays : ""), url: "/#slip=" + bet.id });
       }
     }
     if (open.length === 1 && legs.length > 1) {
@@ -1005,6 +1006,26 @@ export function risks(v, a, wire) {
     if (x.team !== v.team || x.pos === "QB" || x.sh == null) continue;
     const big = passing ? (x.tsh >= 0.15 || (x.tds >= 2 && x.rtd * 4 >= x.tds)) : v.kind === "ml" ? x.sh >= 0.15 : false;
     if (big) out.push(x.name + " (" + x.pos + ") is " + String(x.status).toLowerCase().replace("injured reserve", "on injured reserve") + ".");
+  }
+  return out;
+}
+
+/* one leg that lands on two tickets is one alert, each ticket a line of it,
+   the one with the fewest left first (Dec 27, 2026: "Two notifications to say
+   the same thing"). Joined after each ticket's own key is checked, so a leg
+   already said for one ticket is not said again for it */
+export function oneEach(msgs) {
+  const out = [], by = {};
+  for (const m of msgs) {
+    if (!m.same) { out.push(m); continue; }
+    if (by[m.same]) { by[m.same].all.push(m); continue; }
+    by[m.same] = { ...m, all: [m] };
+    out.push(by[m.same]);
+  }
+  for (const m of out) if (m.all && m.all.length > 1) {
+    m.all.sort((a, b) => a.left - b.left);
+    m.url = m.all[0].url;
+    m.body = m.all.map((x, i) => i ? x.part : x.body).join("\n");
   }
   return out;
 }

@@ -5379,7 +5379,7 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 /* the fight sheet's prices at the ticket page's weight, not 12-13px */
 .mkt .fs5cell .price, .mkt .fs5cell .ghost { font-size: 18px !important; }
 .mkt .mktrow .price, .mkt .mktrow .ghost { font-size: 20px !important; }
-.gcard--v3 .nbacar { position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.gcard--v3 .nbacar { position: absolute; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
 .gcard--v3 .nbacar.drag { cursor: grabbing; }
 .gcard--v3 .nbasl { position: absolute; inset: 0; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
 /* a layer of its own only while a finger drags it: held as one at rest, the
@@ -5686,7 +5686,6 @@ html.favon .cashfab, html.favon #pbbtn { display: none !important; }
 /* ---- the football card's other men (Dec 27, 2026): a swipe on a face moves
    both sides on by position. The passers' own rows stand down while another
    pair is up, and come back untouched. ---- */
-.gcard--v3 .gside.nfswipe { touch-action: pan-y; }
 /* football's carousel is out of sight under the passer face, which is the card's own picture */
 .gcard--v3 .gside.nfswipe .nbacar { visibility: hidden; }
 .gcard--v3.gcard--nfp .gside.nfswipe .nbacar, .gcard--v3 .gside.nfmove .nbacar { visibility: visible; }
