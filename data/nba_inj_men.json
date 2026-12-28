@@ -142,7 +142,7 @@
 "st": "available"
 },
 "2991350": {
-"back": null,
+"back": "2026-12-28",
 "club": "OKC",
 "days": 3,
 "first": "2026-12-26",
@@ -151,7 +151,7 @@
 "kind": "Soreness",
 "last": "2026-12-28",
 "part": "Left Ankle",
-"st": "questionable",
+"st": "available",
 "was": [
 {
 "back": "2026-12-24",
@@ -620,7 +620,7 @@
 ]
 },
 "4065733": {
-"back": null,
+"back": "2026-12-28",
 "club": "MEM",
 "days": 6,
 "first": "2026-12-22",
@@ -629,7 +629,7 @@
 "kind": "Strain",
 "last": "2026-12-28",
 "part": "Right Hamstring",
-"st": "out"
+"st": "available"
 },
 "4066211": {
 "back": null,
@@ -750,7 +750,7 @@
 "st": "doubtful"
 },
 "4222252": {
-"back": null,
+"back": "2026-12-28",
 "club": "OKC",
 "days": 3,
 "first": "2026-12-26",
@@ -759,7 +759,7 @@
 "kind": "Soreness",
 "last": "2026-12-28",
 "part": "Back",
-"st": "questionable"
+"st": "available"
 },
 "4278067": {
 "back": null,
@@ -774,7 +774,7 @@
 "st": "questionable"
 },
 "4278073": {
-"back": null,
+"back": "2026-12-28",
 "club": "OKC",
 "days": 3,
 "first": "2026-12-26",
@@ -783,7 +783,7 @@
 "kind": "Sprain",
 "last": "2026-12-28",
 "part": "Right Ankle",
-"st": "questionable"
+"st": "available"
 },
 "4278078": {
 "back": "2026-12-28",
@@ -1262,7 +1262,7 @@
 "st": "out"
 },
 "4431893": {
-"back": null,
+"back": "2026-12-28",
 "club": "TOR",
 "days": 5,
 "first": "2026-12-23",
@@ -1271,7 +1271,7 @@
 "kind": "Sprain",
 "last": "2026-12-28",
 "part": "Left Ankle",
-"st": "probable"
+"st": "available"
 },
 "4432166": {
 "back": null,
@@ -1556,7 +1556,7 @@
 "grp": "knee",
 "kind": "Injury Recovery",
 "last": "2026-12-28",
-"part": "Right Knee",
+"part": "Right Knee/",
 "st": "out"
 },
 "4433621": {
@@ -1678,7 +1678,7 @@
 "st": "out"
 },
 "4593016": {
-"back": null,
+"back": "2026-12-28",
 "club": "MEM",
 "days": 6,
 "first": "2026-12-22",
@@ -1687,7 +1687,7 @@
 "kind": "Sprain",
 "last": "2026-12-28",
 "part": "Left Ankle",
-"st": "questionable"
+"st": "available"
 },
 "4593803": {
 "back": null,
@@ -1695,12 +1695,22 @@
 "days": 1,
 "first": "2026-12-28",
 "grade": null,
+"grp": "ankle",
+"kind": "Surgery",
+"last": "2026-12-28",
+"part": "Left Ankle",
+"st": "out",
+"was": [
+{
+"back": null,
+"days": 1,
+"first": "2026-12-28",
+"grade": null,
 "grp": "other",
 "kind": "Fracture",
 "last": "2026-12-28",
-"part": "Left Leg",
-"st": "out",
-"was": [
+"part": "Left Leg"
+},
 {
 "back": null,
 "days": 2,
@@ -1720,16 +1730,6 @@
 "kind": "Fracture",
 "last": "2026-12-26",
 "part": "Left Leg"
-},
-{
-"back": null,
-"days": 2,
-"first": "2026-12-24",
-"grade": null,
-"grp": "ankle",
-"kind": "Surgery",
-"last": "2026-12-25",
-"part": "Left Ankle"
 }
 ]
 },
@@ -1746,7 +1746,7 @@
 "st": "out"
 },
 "4594326": {
-"back": null,
+"back": "2026-12-28",
 "club": "MEM",
 "days": 2,
 "first": "2026-12-27",
@@ -1755,7 +1755,7 @@
 "kind": "Soreness",
 "last": "2026-12-28",
 "part": "Back",
-"st": "questionable"
+"st": "available"
 },
 "4594327": {
 "back": null,
@@ -1770,7 +1770,7 @@
 "st": "out"
 },
 "4596528": {
-"back": null,
+"back": "2026-12-28",
 "club": "MEM",
 "days": 1,
 "first": "2026-12-28",
@@ -1779,7 +1779,7 @@
 "kind": "Sprain",
 "last": "2026-12-28",
 "part": "Right Toe",
-"st": "questionable",
+"st": "available",
 "was": [
 {
 "back": "2026-12-27",
@@ -2022,9 +2022,9 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Torn ACL/ MCL",
+"kind": "Torn ACL- MCL",
 "last": "2026-12-28",
-"part": "Left Knee",
+"part": "Left Knee/",
 "st": "out"
 },
 "4903027": {
@@ -2168,7 +2168,7 @@
 "grp": "knee",
 "kind": "Surgery",
 "last": "2026-12-28",
-"part": "Knee",
+"part": "Right Knee",
 "st": "out"
 },
 "5075626": {
@@ -2266,7 +2266,7 @@
 ]
 },
 "5105337": {
-"back": "2026-12-28",
+"back": null,
 "club": "SA",
 "days": 1,
 "first": "2026-12-28",
@@ -2275,7 +2275,7 @@
 "kind": "",
 "last": "2026-12-28",
 "part": "Left Lower Leg",
-"st": "available",
+"st": "questionable",
 "was": [
 {
 "back": "2026-12-26",
@@ -2310,7 +2310,7 @@
 ]
 },
 "5105462": {
-"back": null,
+"back": "2026-12-28",
 "club": "MEM",
 "days": 6,
 "first": "2026-12-22",
@@ -2319,7 +2319,7 @@
 "kind": "Surgery",
 "last": "2026-12-28",
 "part": "Right Knee",
-"st": "out"
+"st": "available"
 },
 "5105550": {
 "back": null,
@@ -2328,9 +2328,9 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
-"kind": "Surgery",
+"kind": "Metatarsal",
 "last": "2026-12-28",
-"part": "Left Foot",
+"part": "Left 5th",
 "st": "out"
 },
 "5105565": {
@@ -2664,7 +2664,7 @@
 ]
 },
 "5231919": {
-"back": null,
+"back": "2026-12-28",
 "club": "MEM",
 "days": 6,
 "first": "2026-12-22",
@@ -2673,7 +2673,7 @@
 "kind": "Strain",
 "last": "2026-12-28",
 "part": "Right Hamstring",
-"st": "out"
+"st": "available"
 },
 "5238230": {
 "back": "2026-12-22",
