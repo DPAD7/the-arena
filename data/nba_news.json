@@ -1,5 +1,5 @@
 {
-"at": "2026-12-28T02:10Z",
+"at": "2026-12-28T04:50Z",
 "games": [
 "401910207",
 "401910208",
@@ -3206,17 +3206,43 @@ null,
 null,
 "off the report",
 ""
+],
+[
+"2026-12-28T04:50Z",
+"4433247",
+null,
+"questionable",
+"score",
+"Right Shoulder"
+],
+[
+"2026-12-28T04:50Z",
+"3213",
+null,
+"out",
+"score",
+"Rest"
+],
+[
+"2026-12-28T04:50Z",
+"3975",
+null,
+"out",
+"score",
+"Right Knee"
 ]
 ],
 "men": {
 "3102531": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
 "club": "GS",
 "grp": "illness",
 "said": {
+"dk": "Illness",
 "espn": "Illness",
 "score": "Illness"
 },
@@ -3226,6 +3252,7 @@ null,
 },
 "3155526": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3233,6 +3260,7 @@ null,
 "club": "PHX",
 "grp": "knee",
 "said": {
+"dk": "Knee",
 "espn": "Left Knee Strain",
 "nba": "Injury/Illness - Left Knee Tendon Strain",
 "score": "Left Knee Strain"
@@ -3240,6 +3268,19 @@ null,
 "src": "nba",
 "st": "out",
 "why": "Injury/Illness - Left Knee Tendon Strain"
+},
+"3213": {
+"all": {
+"score": "out"
+},
+"club": "GS",
+"grp": "rest",
+"said": {
+"score": "Rest"
+},
+"src": "score",
+"st": "out",
+"why": "Rest"
 },
 "3934673": {
 "all": {
@@ -3255,6 +3296,21 @@ null,
 "src": "espn",
 "st": "out",
 "why": "Right Achilles"
+},
+"3975": {
+"all": {
+"espn": "out",
+"score": "out"
+},
+"club": "GS",
+"grp": "knee",
+"said": {
+"espn": "Right Knee",
+"score": "Right Knee"
+},
+"src": "score",
+"st": "out",
+"why": "Right Knee"
 },
 "3978": {
 "all": {
@@ -3273,12 +3329,14 @@ null,
 },
 "4066436": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
 "club": "GS",
 "grp": "knee",
 "said": {
+"dk": "Knee",
 "espn": "Left Knee Soreness",
 "score": "Left Knee Soreness"
 },
@@ -3316,6 +3374,7 @@ null,
 },
 "4431684": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3323,6 +3382,7 @@ null,
 "club": "TOR",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Left Ankle Sprain",
 "nba": "Injury/Illness - Left Ankle Sprain",
 "score": "Left Ankle Sprain"
@@ -3333,6 +3393,7 @@ null,
 },
 "4431893": {
 "all": {
+"dk": "questionable",
 "espn": "questionable",
 "nba": "questionable",
 "score": "questionable"
@@ -3340,6 +3401,7 @@ null,
 "club": "TOR",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Left Ankle",
 "nba": "Injury/Illness - Left Ankle Sprain",
 "score": "Left Ankle"
@@ -3350,12 +3412,14 @@ null,
 },
 "4432171": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
 "club": "GS",
 "grp": "knee",
 "said": {
+"dk": "Knee",
 "espn": "Left Knee Surgery",
 "score": "Left Knee Surgery"
 },
@@ -3395,6 +3459,7 @@ null,
 },
 "4433134": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3402,6 +3467,7 @@ null,
 "club": "TOR",
 "grp": "knee",
 "said": {
+"dk": "Knee",
 "espn": "Right Knee",
 "nba": "Injury/Illness - Right Knee Strain",
 "score": "Right Knee"
@@ -3409,6 +3475,21 @@ null,
 "src": "nba",
 "st": "out",
 "why": "Injury/Illness - Right Knee Strain"
+},
+"4433247": {
+"all": {
+"espn": "questionable",
+"score": "questionable"
+},
+"club": "MIN",
+"grp": "other",
+"said": {
+"espn": "Right Shoulder",
+"score": "Right Shoulder"
+},
+"src": "score",
+"st": "questionable",
+"why": "Right Shoulder"
 },
 "4592427": {
 "all": {
@@ -3470,12 +3551,14 @@ null,
 },
 "4683747": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
 "club": "CLE",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Right Ankle",
 "score": "Right Ankle"
 },
@@ -3500,12 +3583,14 @@ null,
 },
 "4701232": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
 "club": "PHX",
 "grp": "other",
 "said": {
+"dk": "Shoulder",
 "espn": "Left Shoulder Surgery",
 "score": "Left Shoulder Surgery"
 },
@@ -3515,11 +3600,13 @@ null,
 },
 "4702745": {
 "all": {
+"dk": "questionable",
 "nba": "questionable"
 },
 "club": "BOS",
 "grp": "none",
 "said": {
+"dk": "Teeth",
 "nba": "G League - Two-Way"
 },
 "src": "nba",
@@ -3554,6 +3641,7 @@ null,
 },
 "5041953": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3561,6 +3649,7 @@ null,
 "club": "PHX",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Left Ankle",
 "nba": "Injury/Illness - Left Ankle Boney Edema",
 "score": "Left Ankle"
@@ -3571,11 +3660,13 @@ null,
 },
 "5106268": {
 "all": {
+"dk": "out",
 "espn": "out"
 },
 "club": "CLE",
 "grp": "back",
 "said": {
+"dk": "Back",
 "espn": "Back"
 },
 "src": "espn",
@@ -3625,12 +3716,14 @@ null,
 },
 "6430": {
 "all": {
+"dk": "out",
 "espn": "out",
 "score": "out"
 },
 "club": "GS",
 "grp": "knee",
 "said": {
+"dk": "Knee",
 "espn": "Right Knee Surgery",
 "score": "Right Knee Surgery"
 },
@@ -3640,6 +3733,7 @@ null,
 },
 "6450": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3647,6 +3741,7 @@ null,
 "club": "TOR",
 "grp": "knee",
 "said": {
+"dk": "Knee",
 "espn": "Left Knee Surgery",
 "nba": "Injury/Illness - Left Knee Surgery",
 "score": "Left Knee Surgery"
@@ -3657,15 +3752,15 @@ null,
 }
 },
 "n": {
-"dk": 0,
-"espn": 114,
+"dk": 14,
+"espn": 117,
 "nba": 13,
-"score": 22,
+"score": 25,
 "start": 0
 },
 "rec": {},
-"report": "2026-12-27_09_00PM",
-"sig": "0d968b9f14c9b11bc5cacace5fbac2d033e63ec0",
+"report": "2026-12-27_11_45PM",
+"sig": "1a6f0e14c1c9b83d6c08c773758ab10cd771976f",
 "start": {},
 "untied": [
 "Christopher Cenac Jr.|BOS",
