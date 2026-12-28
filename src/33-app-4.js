@@ -829,7 +829,8 @@
     if (d.card && (d.card.players.away.length || d.card.players.home.length)) {
       var c = d.card;
       return (k.g = Object.assign({}, c, { away: club(c.away, "away"), home: club(c.home, "home"),
-        players: { away: c.players.away.map(line), home: c.players.home.map(line) } }));
+        players: { away: c.players.away.map(line), home: c.players.home.map(line) },
+        bench: { away: ((c.bench || {}).away || []).map(line), home: ((c.bench || {}).home || []).map(line) } }));
     }
     if (!box || !Object.keys(box).some(function (pid) { return box[pid].s; })) return null;
     var cl = d.clubs || {}, men = { away: [], home: [] };
@@ -867,7 +868,7 @@
   }
   function nbThumb(p, S, cls) {
     return '<span class="' + (cls || "nbfx") + '" style="position:relative;overflow:hidden;display:inline-block;flex:none;width:' + S + "px;height:" + S +
-      'px"><img alt="" draggable="false" src="' + NBHS + p.id + '.png" style="' + nbFit(p, S, S, 0.44, 0.34) + '"></span>';
+      'px"><img alt="" draggable="false" data-id="' + p.id + '" data-lg="nba" onerror="nfFaceErr(this)" src="' + NBHS + p.id + '.png" style="' + nbFit(p, S, S, 0.44, 0.34) + '"></span>';
   }
   function nbLast(p) { return String(p.last || p.name || "").replace(/ (Jr|Sr)\.?$|\s+(II|III|IV)$/, ""); }
   function nbEsc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -1182,7 +1183,7 @@
         if (r.dataset.i !== String(idx)) {
           r.dataset.i = idx;
           r.innerHTML = S.thumb(card, w, p, 27, "nbasel-face") +
-            '<span class="nbasel-nm"><b>' + nbEsc(S.last(p).toUpperCase()) + "</b><small>" + nbEsc(p.pos || p.p) + "</small></span>";
+            '<span class="nbasel-nm"><b>' + nbEsc(S.last(p).toUpperCase()) + "</b><small>" + nbEsc(p.pos || p.p) + (S.mark ? S.mark(card, p) : "") + "</small></span>";
         }
         r.dataset.k = k;
         r.style.transform = "translateY(" + (H / 2 - NBROWH / 2 + d * NBROWH) + "px)";
@@ -1424,11 +1425,43 @@
     return out;
   }
   /* ---- the basketball card's own: its men, rows and numbers ---- */
+  /* everyone a side's wheel holds: the starters, then every other man
+     DraftKings prices, in the order that lines the two clubs up best
+     (nba_cards.py's "bench"), then the rest of the club. A man who is out is
+     on it only while he has a leg on him, last and marked; once it is over a
+     man who never played is off it, on the same terms
+     (Dec 27, 2026: "it should be the roster"). Kept until what it is made
+     from changes: a paint asks for it a dozen times */
   function nbList(card, w) {
-    var G = nbG(card.dataset.nba);
-    var L = G ? ((G.players || {})[w === "l" ? "away" : "home"] || []) : [];
-    L.forEach(function (p) { p._g = String(card.dataset.nba || ""); p._lg = "nba"; });
+    var id = String(card.dataset.nba || ""), G = nbG(id), s = w === "l" ? "away" : "home";
+    if (!G) return [];
+    swLegs(null);
+    var post = nbState(card) === "post", box = nbBox(card), K = (card._nbL = card._nbL || {})[w];
+    if (K && K.G === G && K.n === SWMV && K.post === post && (!post || K.box === box)) return K.L;
+    var P = (G.players || {})[s] || [], B = (G.bench || {})[s] || [], held = {}, tag = function (p) { p._g = id; p._lg = "nba"; return p; };
+    var L = P.filter(function (p) { return !p.b; });
+    B.forEach(function (p) { p.b = 1; });
+    L.forEach(function (p) { held[p.id] = 1; });
+    B.forEach(function (p) {
+      if (held[p.id] || (post && !box[p.id] && !swMine(tag(p)))) return;
+      held[p.id] = 1; L.push(p);
+    });
+    P.forEach(function (p) { if (!held[p.id]) { held[p.id] = 1; L.push(p); } });
+    ["rest", "out"].forEach(function (part) {
+      ((G[part] || {})[s] || []).forEach(function (o, i, all) {
+        var p = o.id ? o : (all[i] = { id: o[0], name: o[1], last: o[2], pos: o[3], inj: o[4], dk: {}, b: 1 });
+        if (!held[p.id] && ((part === "rest" && (!post || box[p.id])) || swMine(tag(p)))) { held[p.id] = 1; L.push(p); }
+      });
+    });
+    L.forEach(tag);
+    card._nbL[w] = { G: G, n: SWMV, post: post, box: box, L: L };
     return L;
+  }
+  /* every man on either club the card can hold, its starters first */
+  function nbMen(G) {
+    var out = [], seen = {};
+    [G.players, G.bench].forEach(function (x) { ["away", "home"].forEach(function (s) { ((x || {})[s] || []).forEach(function (p) { if (!seen[p.id]) { seen[p.id] = 1; out.push(p); } }); }); });
+    return out;
   }
   var NBLEGK = { tpm: "3PM", pts: "PTS", reb: "REB", ast: "AST", pra: "PRA", pr: "PR", pa: "PA" };
   /* which market and rung a leg is, read off the words it carries */
@@ -1620,8 +1653,8 @@
        whichever two men the card shows (Dec 22, 2026: the tab was drawn only when the two faces up had
        a head to head with each other, and a game with H2H prices showed no H2H tab) */
     var all = {}, oth = {}, ord = [];
-    nbList(card, "l").forEach(function (p) { all[p.id] = [p, 0]; });
-    nbList(card, "r").forEach(function (p) { all[p.id] = [p, 1]; });
+    ((G.players || {}).away || []).concat(L || []).forEach(function (p) { all[p.id] = [p, 0]; });
+    ((G.players || {}).home || []).concat(R || []).forEach(function (p) { all[p.id] = [p, 1]; });
     Object.keys(by).forEach(function (id) {
       var g = by[id].filter(function (h) { return all[h.pid]; });
       var a = g.filter(function (h) { return all[h.pid][1] === 0; })[0], b = g.filter(function (h) { return all[h.pid][1] === 1; })[0];
@@ -1876,7 +1909,7 @@
             var g = function (n) { var i = L.indexOf(n); return i < 0 ? 0 : s[i]; };
             if (!s.length) return;
             out[String((a.athlete || {}).id)] = { pts: +g("PTS") || 0, reb: +g("REB") || 0, ast: +g("AST") || 0, tpm: parseInt(String(g("3PT")).split("-")[0], 10) || 0, tpa: parseInt(String(g("3PT")).split("-")[1], 10),
-              s: sd, n: (a.athlete || {}).displayName || "", p: (((a.athlete || {}).position) || {}).abbreviation || "", min: parseInt(g("MIN"), 10) || 0 };
+              s: sd, st: a.starter ? 1 : 0, n: (a.athlete || {}).displayName || "", p: (((a.athlete || {}).position) || {}).abbreviation || "", min: parseInt(g("MIN"), 10) || 0 };
           });
         });
         if (k.done) return;        /* the kept file answered first */
@@ -2149,12 +2182,17 @@
     nba: {
       row: "nbarow", men: nbList, state: nbState, last: nbLast, score: 1,
       pos: function (p) { return p.pos || ""; },
+      /* starter or bench, on every man in the wheel: the box score's own word
+         once the game has one, the card's file before it */
+      mark: function (card, p) {
+        var box = nbBox(card), said = Object.keys(box).some(function (id) { return box[id].st; });
+        return p.inj === "Out" ? injTag(p.inj) : (said && box[p.id] ? !box[p.id].st : p.b) ? " · BENCH" : "";
+      },
       stats: ["pts", "tpm", "reb", "ast", "pr", "pa", "ra", "pra", "dd", "td"],
       keys: function (p) { return Object.keys(Object.assign({}, NBLEGK, p.dk || {})); },
       lad: function (p, k) { return p.dk && p.dk[k]; }, legAt: nbLegAt,
       priceId: function (lg) {
-        var G = nbG(lg.g) || {}, a = nbLegAt(lg), P = G.players || {};
-        var p = a && (P.away || []).concat(P.home || []).filter(function (x) { return String(x.id) === String(lg.pid); })[0];
+        var a = nbLegAt(lg), p = a && nbMen(nbG(lg.g) || {}).filter(function (x) { return String(x.id) === String(lg.pid); })[0];
         return p ? (((p.dk || {})[a[0]] || {})[a[1]] || [])[1] || "" : "";
       },
       leg: function (p, k, n) { return nbLast(p) + (k === "dd" ? " DOUBLE-DOUBLE" : k === "td" ? " TRIPLE-DOUBLE" : " " + n + "+ " + NBSTATL[k]); },
@@ -2172,7 +2210,7 @@
       },
       count: function (card, p, k) { return nbGot(card, p, k) || 0; },
       html: function (card, p, k, v) { return k === "tpm" ? nbCount(nbBox(card)[p.id], k, v) : ""; },
-      pic: function (card, w, p) { return '<img alt="" draggable="false" src="' + NBHS + p.id + '.png">'; },
+      pic: function (card, w, p) { return '<img alt="" draggable="false" data-id="' + p.id + '" data-lg="nba" src="' + NBHS + p.id + '.png" onerror="nfFaceErr(this)">'; },
       fit: nbSideFit,
       thumb: function (card, w, p, S, cls) { return nbThumb(p, S, cls); },
       skin: function (card, st, pl) {

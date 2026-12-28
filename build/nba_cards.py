@@ -32,6 +32,20 @@
    never reads. build/nba_men.py joins the two for what keeps prices and
    what makes calls.
 
+   The card's wheel holds the roster (Dec 27, 2026), so each game also
+   carries, for the page alone, beside "players" and never inside it (every
+   script that reads "players" reads the men it always has, and no man is
+   kept or called twice):
+
+     "bench"  {"away": [man, ...], "home": [...]}  every other man DraftKings
+              prices, whole, in the order that lines the two clubs up best
+              after the starters (bench_order)
+     "rest"   {"away": [[id, name, last, pos, status], ...], ...}  everyone
+              else on the club, whom the book does not price, by name
+     "out"    {"away": [[id, name, last, pos, status], ...], ...}  the men
+              ESPN has out or doubtful, by name: one is drawn only where he
+              has a leg on him, marked
+
    Each face's eyes are measured once (mediapipe, where it is installed) and
    kept in data/nba_faces.json, so every picture is framed on its own eyes.
 
@@ -269,6 +283,102 @@ def off_card(man, mk, off):
     return p
 
 
+def even(o):
+    """how far a price sits from even money"""
+    try:
+        n = int(str(o).replace("\u2212", "-"))
+    except ValueError:
+        return 9.0
+    return abs((-n / (-n + 100.0) if n < 0 else 100.0 / (n + 100.0)) - 0.5)
+
+
+def level(p):
+    """What a man is worth on the floor as DraftKings has it: the points rung
+       priced nearest even money, else his season average."""
+    lad = (p.get("dk") or {}).get("pts") or {}
+    return float(min(lad, key=lambda n: (even(lad[n][0]), int(n)))) if lad else float(p.get("pts") or 0)
+
+
+def bench_order(five, rest, h2h):
+    """The bench, each club's in the order that makes the same step on both
+       sides an even pair: DraftKings' own head to heads first, the closest
+       priced first, then the men left by their points line. Where one club
+       draws fewer starters, its first bench men stand across from the other
+       club's last starters. five, rest: {"away": [...], "home": [...]}."""
+    by = {}
+    for h in h2h:
+        if h.get("pid"):
+            by.setdefault(h["m"], []).append(h)
+    pair = {}
+    for two in by.values():
+        if len(two) == 2:
+            k = frozenset(h["pid"] for h in two)
+            pair[k] = min(pair.get(k, 9.0), sum(even(h["odds"]) for h in two))
+    cost = lambda a, b: (0, pair[frozenset((a["id"], b["id"]))]) if frozenset((a["id"], b["id"])) in pair else (1, abs(level(a) - level(b)))
+    left = {s: sorted(rest[s], key=lambda p: -level(p)) for s in ("away", "home")}
+    out = {"away": [], "home": []}
+    na, nh = len(five["away"]), len(five["home"])
+    short, long = ("away", "home") if na < nh else ("home", "away")
+    for st in five[long][min(na, nh):]:
+        if left[short]:
+            m = min(left[short], key=lambda p: cost(p, st))
+            left[short].remove(m); out[short].append(m)
+    # the pairs the book itself makes, the evenest first
+    made = []
+    for a, b in sorted(((a, b) for a in left["away"] for b in left["home"] if cost(a, b)[0] == 0), key=lambda x: cost(*x)):
+        if a in left["away"] and b in left["home"]:
+            left["away"].remove(a); left["home"].remove(b); made.append((a, b))
+    # and the rest: both in points order, the longer bench leaving out whoever
+    # is hardest to match
+    A, B = left["away"], left["home"]
+    flip = len(A) > len(B)
+    S, T = (B, A) if flip else (A, B)
+    best = {(0, j): (0.0, []) for j in range(len(T) + 1)}
+    for i in range(1, len(S) + 1):
+        for j in range(i, len(T) + 1):
+            c, way = best[(i - 1, j - 1)]
+            take = (c + abs(level(S[i - 1]) - level(T[j - 1])), way + [(S[i - 1], T[j - 1])])
+            best[(i, j)] = min(take, best[(i, j - 1)], key=lambda x: x[0]) if j > i else take
+    way = best[(len(S), len(T))][1]
+    made += [(t, s) if flip else (s, t) for s, t in way]
+    made.sort(key=lambda x: -(level(x[0]) + level(x[1])))
+    used = {t["id"] for _, t in way}
+    for a, b in made:
+        out["away"].append(a); out["home"].append(b)
+    out["away" if flip else "home"] += [t for t in T if t["id"] not in used]
+    return out
+
+
+def roster_of(G, rest, ros):
+    """Who the page's wheel holds past the starters: G["bench"], G["rest"] and G["out"]"""
+    five = {s: [p for p in G["players"][s] if not p.get("b")] for s in ("away", "home")}
+    have = {p["id"] for s in five for p in five[s]}
+    G["bench"] = bench_order(five, {s: [p for p in rest[s] if p["id"] not in have] for s in ("away", "home")}, G.get("h2h") or [])
+    G["out"] = {s: [[m["id"], m["name"], m["last"], m["pos"], m["inj"]] for m in ros.get(G[s]["id"], [])
+                    if m["inj"] in ("Out", "Doubtful") and m["id"] not in have and m["id"] not in {p["id"] for p in G["bench"][s]}]
+                for s in ("away", "home")}
+    held = lambda s: have | {p["id"] for p in G["players"][s] + G["bench"][s]} | {o[0] for o in G["out"][s]}
+    G["rest"] = {s: [[m["id"], m["name"], m["last"], m["pos"], m["inj"]] for m in ros.get(G[s]["id"], []) if m["id"] not in held(s)]
+                 for s in ("away", "home")}
+
+
+def whole_bench(B, faces):
+    """the kept bench with each man's season line and face, for a game drawn
+       before the page carried its bench"""
+    men = [(s, p) for s in ("away", "home") for p in B.get(s) or [] if not p.get("off") and not str(p["id"]).startswith("?")]
+    with ThreadPoolExecutor(8) as ex:
+        lines = list(ex.map(lambda x: season(x[1]["id"]), men))
+    out = {"away": [], "home": []}
+    for (s, p), sl in zip(men, lines):
+        q = dict(p, **(sl or {}))
+        q["dk"] = p.get("dk") or {}
+        f = face(p["id"], faces)
+        if f:
+            q["f"] = f
+        out[s].append(q)
+    return out
+
+
 def tie(written, T, ros, people):
     """A DraftKings name no man of his club answers to by whoname.key(), finished here and now: the one man of
        the club with his surname and his first initial, else ESPN's own search for the written name, taken only
@@ -368,12 +478,16 @@ def checked_in(gid, G, faces, ros):
                 continue                 # his club's roster names him, never the box line
             p = dict(man[0], inj="", **sl)
             p["dk"] = {}
+            p["b"] = 1                   # off the bench: the page keeps the starters ahead of him
             f = face(pid, faces)
             if f:
                 p["f"] = f
             G["players"][s].append(p)
         five = {pid for pid, st, _ in men if st}
         G["players"][s].sort(key=lambda p: p["id"] not in five)  # stable: the bench keeps its order
+        for p in G["players"][s]:
+            if p["id"] in five:
+                p.pop("b", None)
 
 
 def main():
@@ -415,6 +529,8 @@ def main():
             out[g["id"]] = old[g["id"]]
             if g["id"] in oldb:
                 bench[g["id"]] = oldb[g["id"]]
+            if "rest" not in out[g["id"]]:
+                roster_of(out[g["id"]], whole_bench(oldb.get(g["id"]) or {}, faces), ros)
             if g["state"] == "in":
                 checked_in(g["id"], out[g["id"]], faces, ros)
             continue
@@ -439,6 +555,7 @@ def main():
                 espn_side(G, s, T, ros, pts, old.get(g["id"]), faces, t0)
             print("  %s @ %s: no DraftKings event yet -- drawn from ESPN, men %d/%d" % (
                 A["ab"], H["ab"], len(G["players"]["away"]), len(G["players"]["home"])))
+            roster_of(G, {"away": [], "home": []}, ros)
             continue
         cat = {}
         with ThreadPoolExecutor(7) as ex:
@@ -556,6 +673,7 @@ def main():
             if f:
                 p["f"] = f
             G["players"][s].append(p)
+        rest = {"away": [], "home": []}
         for s in ("away", "home"):
             # the man with the most of DraftKings' markets on him first, his
             # points ladder reaching highest breaking a tie
@@ -566,11 +684,15 @@ def main():
             five = [p for p in G["players"][s] if p["id"] in start]
             five = five or G["players"][s][:ESPN_MEN]
             # every other priced man is kept off the card, in DraftKings' order
+            rest[s] = [p for p in G["players"][s] if p not in five]
+            # (a man with no season line yet is on the card's roster all the same)
+            rest[s] += [dict(p) for p in B[s] if not p.get("off") and not str(p["id"]).startswith("?")]
             B[s] = [off_card(p, p["dk"], False) for p in G["players"][s] if p not in five] + B[s]
             G["players"][s] = five
             # DraftKings up with nobody priced on this side yet: ESPN's men
             if not G["players"][s]:
                 espn_side(G, s, A if s == "away" else H, ros, pts, old.get(g["id"]), faces, t0)
+        roster_of(G, rest, ros)
         print("  %s @ %s  dk %s  ML %s/%s  men %d/%d  off the card %d/%d  %s v %s" % (
             A["ab"], H["ab"], ev["id"], (G["ml"].get("away") or ["-"])[0], (G["ml"].get("home") or ["-"])[0],
             len(G["players"]["away"]), len(G["players"]["home"]), len(B["away"]), len(B["home"]),
@@ -588,6 +710,14 @@ def main():
     kept = [g for g, G in old.items() if g not in out and nba_final.archive(g, G)]
     if kept:
         print("nba_cards: %d finished games kept in site/final/nbacard-*.json" % len(kept))
+    # each man's last ten games are not sent: a held face opens his own page
+    # now, and they were a sixth of what every device loads. The roster took
+    # their room (Dec 27, 2026)
+    for G in out.values():
+        for part in ("players", "bench"):
+            for men in (G.get(part) or {}).values():
+                for p in men:
+                    p.pop("log", None)
     json.dump({"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "games": out}, open(OUT, "w"), separators=(",", ":"))
     json.dump({"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "games": {g: b for g, b in bench.items() if g in out}}, open(BENCH, "w"), separators=(",", ":"))
     if len(people) != npeople:

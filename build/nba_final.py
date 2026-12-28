@@ -36,7 +36,7 @@ SEASON = os.path.join(D, "site", "nba.json")
 SUM = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=%s"
 DRY = "--dry" in sys.argv
 NOW = dt.datetime.now(dt.timezone.utc)
-KEEP = ("id", "name", "last", "pos", "inj", "f", "dk", "gp", "pts", "reb", "ast", "tpm", "dd")
+KEEP = ("id", "name", "last", "pos", "inj", "b", "f", "dk", "gp", "pts", "reb", "ast", "tpm", "dd")
 CLUB = ("ab", "name", "full", "color", "rec", "home", "road", "l5")
 
 
@@ -60,11 +60,14 @@ def save(gid, d):
 
 def slim(G):
     """what a past card draws: the clubs' colors, the moneyline, the men and their prices"""
+    man = lambda p: {k: p[k] for k in KEEP if k in p}
     return {"away": {k: (G.get("away") or {}).get(k) for k in CLUB},
             "home": {k: (G.get("home") or {}).get(k) for k in CLUB},
             "ml": G.get("ml") or {}, "h2h": G.get("h2h") or [], "combo": G.get("combo") or [],
-            "players": {s: [{k: p[k] for k in KEEP if k in p} for p in (G.get("players") or {}).get(s, [])]
-                        for s in ("away", "home")}}
+            "players": {s: [man(p) for p in (G.get("players") or {}).get(s, [])] for s in ("away", "home")},
+            # the rest of the roster the card swiped through, and who was out
+            "bench": {s: [man(p) for p in (G.get("bench") or {}).get(s, [])] for s in ("away", "home")},
+            "out": G.get("out") or {}}
 
 
 def archive(gid, G):

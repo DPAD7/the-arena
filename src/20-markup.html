@@ -1949,7 +1949,7 @@
         var T = G[s] || {}, ab = String(T.ab || "").toLowerCase();
         if (ab) add(gid, [T.ab, T.name, T.full], ESPN_CLUB + "nba/500/" + ab + ".png&w=96&h=96", false,
                     "https://a.espncdn.com/i/teamlogos/nba/500/" + ab + ".png");
-        ((G.players || {})[s] || []).forEach(function (p) {
+        ((G.players || {})[s] || []).concat((G.bench || {})[s] || []).forEach(function (p) {
           if (p && /^\d+$/.test(String(p.id)))
             add(gid, [nbLast(p), p.last, p.name], NBHS + p.id + ".png", true);
         });

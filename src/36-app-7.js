@@ -3197,7 +3197,7 @@
         ["away", "home"].forEach(function (s, i) {
           var o = (G.ml || {})[s];
           if (o && o[1]) m[o[1]] = { g: gid, k: "ml", s: i };
-          ((G.players || {})[s] || []).forEach(function (p) {
+          ((G.players || {})[s] || []).concat((G.bench || {})[s] || []).forEach(function (p) {
             Object.keys(p.dk || {}).forEach(function (k) {
               var v = p.dk[k];
               if (Array.isArray(v)) { if (v[1]) m[v[1]] = { g: gid, k: k, n: k === "td" ? 3 : 2, p: p }; }
@@ -3228,7 +3228,7 @@
       if ((m = /^(.+?) (\d+)\+ (3PM|PTS|REB|AST|PRA|PR|PA)$/i.exec(lab))) { who = m[1]; n = +m[2]; k = STATK[m[3].toUpperCase()]; }
       else if ((m = /^(.+?) (DOUBLE|TRIPLE)-DOUBLE$/i.exec(lab))) { who = m[1]; k = /^t/i.test(m[2]) ? "td" : "dd"; n = k === "td" ? 3 : 2; }
       if (!k) return null;
-      var men = ((G.players || {}).away || []).concat((G.players || {}).home || []);
+      var men = nbMen(G);
       var fit = men.filter(function (p) { return lg.pid ? String(p.id) === String(lg.pid) : nbLast(p).toLowerCase() === who.toLowerCase(); });
       if (fit.length === 1) return { g: gid, k: k, n: n, p: fit[0] };
       /* a man the card does not draw (it holds the starting five before the
