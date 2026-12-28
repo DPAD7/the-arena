@@ -4009,13 +4009,10 @@
       var one = '<div class="btkone"><div><small>LEG</small><b>' + (legs.length + voids.length) + "</b></div>" +
         (+bet.wager || opt.past ? "<div><small>WAGER</small><b>" + (+bet.wager ? money(bet.wager) : "\u2014") + "</b></div><div><small>" + (gone ? "CASHED OUT" : allVoid ? "RETURNED" : "PAYOUT") + "</small><b>" + paid + "</b></div>" : "") +
         "<div><small>HIT</small><b>" + hit + "/" + legs.length + "</b></div>" + (odds ? "<div><small>ODDS</small><b>" + h(odds) + "</b></div>" : "") + foldBtn + '</div><div class="btkfaces">' + faces + "</div>";
-      return '<section data-mk="' + h(fid) + '" class="btkcard' + (shut ? " btkcard--fold" : "") + '" style="--c:' + hue + '">' + one + '<div class="btkhd"><b>' + (legs.length + voids.length) + " LEG</b>" +
-        (other ? '<small class="btkwas">' + h(other) + "</small>" : "") +
-        (odds ? '<b class="btkodds">' + h(odds) + "</b>" : "") + "</div>" +
-        '<div class="btkmoney">' + (+bet.wager || opt.past ? "<div><small>WAGER</small><b>" + (+bet.wager ? money(bet.wager) : "\u2014") + "</b></div><div><small>" + (gone ? "CASHED OUT" : allVoid ? "RETURNED" : "PAYOUT") + "</small><b>" + paid + "</b></div>" +
-          (known && shaky && hit < legs.length ? "<div><small>CASH OUT</small><b>" + money(worth) + "+</b></div>" : "") : "") +
-        "<div><small>HIT</small><b>" + hit + " / " + legs.length + "</b></div>" +
-        foldBtn + "</div>" +
+      return '<section data-mk="' + h(fid) + '" class="btkcard' + (shut ? " btkcard--fold" : "") + '" style="--c:' + hue + '">' + one + /* open or folded, the one line is the same; open, the legs take the
+           pictures' place, and what a cash out is worth has a line of its own
+           (Dec 27, 2026: "The layout needs to be the same") */
+        (known && shaky && hit < legs.length ? '<div class="btkcash"><small>CASH OUT</small><b>' + money(worth) + "+</b></div>" : "") +
         '<div class="btklegs">' + (lazy ? "" : rows.map(function (x) { return rowHtml(x.lg, x.o, fid); }).join("")) + "</div></section>";
     }
     /* ---- the filters over both sheets (Dec 27, 2026: "Let's add these
