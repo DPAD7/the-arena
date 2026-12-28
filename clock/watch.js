@@ -590,12 +590,22 @@ export function breakAdd(H, bet, l, d, g, v) {
   let t = null, line = "", at = 0;
   if (d) {
     const c = (((d.header || {}).competitions) || [])[0] || {}, stt = c.status || {}, ty = stt.type || {};
-    at = breakOf(+stt.period || 0, String(ty.name || "").replace(/_/g, " ") + " " + String(ty.shortDetail || ""), stt.displayClock, 720);
+    /* the tip (Dec 27, 2026: "I also need game starts for basketball"): said
+       in the first three minutes, with who of his is starting */
+    const tip = ty.state === "in" && +stt.period === 1 && secsOf(stt.displayClock) >= 540;
+    at = tip ? "tip" : breakOf(+stt.period || 0, String(ty.name || "").replace(/_/g, " ") + " " + String(ty.shortDetail || ""), stt.displayClock, 720);
     if (!at) return;
     const s = w => (c.competitors || []).find(x => x.homeAway === w) || {}, n = x => (x.team || {}).name || (x.team || {}).abbreviation || "";
     t = [n(s("away")), +s("away").score || 0, n(s("home")), +s("home").score || 0];
     const xs = hoopState(l, d), T = { state: "in", detail: String(ty.shortDetail || ""), per: +stt.period || 1, clock: stt.displayClock, sc: [t[1], t[3]] };
-    if (xs.need !== undefined && xs.st === "open") {
+    if (tip && xs.st === "open" && hoopStat(l)) {
+      const want = String(l.label || "").replace(nm, "").trim(), av = AVG[String(l.pid || "")] || {};
+      let on = null;
+      for (const tm of ((d.boxscore || {}).players) || []) for (const x of ((tm.statistics || [])[0] || {}).athletes || [])
+        if (String((x.athlete || {}).id) === String(l.pid)) on = !!x.starter;
+      line = nm + (on === null ? "" : on ? " starting" : " off the bench") + ", needs " + want.replace("3PM", "threes") +
+        (hoopStat(l)[0] === "tpm" && av.a != null ? " (avg " + av.a + " tries)" : "");
+    } else if (xs.need !== undefined && xs.st === "open") {
       const left = xs.need - xs.have, now = hoopNow(l, xs);
       line = nm + " " + (xs.stat === "tpm" ? "" : xs.have + " " + ({ pts: "points", reb: "rebounds", ast: "assists" }[xs.stat] || "") + ", ").replace(" ,", ",") + now + "needs " + (left === 1 ? "one" : left) + (xs.have ? " more" : "") +
         say(propPct(T, { g: gid, k: xs.stat, n: xs.need, p: { id: String(l.pid || "") } }, xs.have));
@@ -628,8 +638,8 @@ export function breakAdd(H, bet, l, d, g, v) {
 export function breakSay(H) {
   return Object.keys(H).map(gid => {
     const [a, x, b, y] = H[gid].t, at = H[gid].at;
-    return { tag: "half:" + gid, key: (at === "half" ? "half@" + gid : "qtr@" + gid + "@" + at), type: at === "half" ? "half" : "qtr",
-             title: (at === "half" ? "Halftime: " : "End of the " + (at === 1 ? "1st" : "3rd") + ": ") + (y > x ? b + " " + y + ", " + a + " " + x : a + " " + x + ", " + b + " " + y),
+    return { tag: "half:" + gid, key: at === "tip" ? "tip@" + gid : at === "half" ? "half@" + gid : "qtr@" + gid + "@" + at, type: at === "tip" || at === "half" ? at : "qtr",
+             title: at === "tip" ? a + " at " + b + " just tipped off" : (at === "half" ? "Halftime: " : "End of the " + (at === 1 ? "1st" : "3rd") + ": ") + (y > x ? b + " " + y + ", " + a + " " + x : a + " " + x + ", " + b + " " + y),
              body: H[gid].lines.join("\n"), url: "/#slip=" + H[gid].bet };
   });
 }

@@ -97,7 +97,7 @@ async function xState(l, now, start, posts) {
 }
 const SITE = "https://the-arenasports.pages.dev";
 // every kind of alert, on until he turns it off (the alert settings)
-const PREFS = { td: true, redzone: true, wp: true, final: true, slip: true, leghit: true, pregame: true, change: true, fight: true, recap: true, step: true, sub: true, shot: true, half: true, qtr: true, score: true, turnover: true };
+const PREFS = { td: true, redzone: true, wp: true, final: true, slip: true, leghit: true, pregame: true, change: true, fight: true, recap: true, step: true, sub: true, shot: true, half: true, qtr: true, tip: true, score: true, turnover: true };
 const SWEEP_ET = [9, 15, 21];
 // the 10 ET hub wake and the DraftKings login touch are gone: the hub readers
 // left refresh.py and the login is read on his double tap (Oct 12, 2026)
