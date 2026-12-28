@@ -28,7 +28,7 @@
    every build writes. A daily cron re-arms it in case an alarm is ever lost.
 */
 import { sendPush } from "./push.js";
-import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, threeSteps, scored, looseStep, manTds, settleVoids, betState, offBox, satOut } from "./watch.js";
+import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, threeSteps, hoopPlays, scored, looseStep, manTds, settleVoids, betState, offBox, satOut } from "./watch.js";
 /* the money line of a game in a sport the board does not draw, read
    straight from ESPN's summary: won or lost once it is final, open before */
 /* a ticket he cashed out is over: its status and what came back are his
@@ -96,7 +96,7 @@ async function xState(l, now, start, posts) {
 }
 const SITE = "https://the-arenasports.pages.dev";
 // every kind of alert, on until he turns it off (the alert settings)
-const PREFS = { td: true, redzone: true, wp: true, final: true, slip: true, leghit: true, pregame: true, change: true, fight: true, recap: true, step: true, score: true, turnover: true };
+const PREFS = { td: true, redzone: true, wp: true, final: true, slip: true, leghit: true, pregame: true, change: true, fight: true, recap: true, step: true, sub: true, shot: true, score: true, turnover: true };
 const SWEEP_ET = [9, 15, 21];
 // the 10 ET hub wake and the DraftKings login touch are gone: the hub readers
 // left refresh.py and the login is read on his double tap (Oct 12, 2026)
@@ -719,6 +719,7 @@ export class Clock {
             // a game ESPN never gave: let go after three days
             if (now > (start || Date.parse(bet.placed || "") || now) + 3 * 86400000) continue;
             const xs = await xState(l, now, start, posts);
+            if (!off && xs.st === "open" && xs.state === "in") for (const m of hoopPlays(bet, l, xs, (xSeen[String(l.g)] || {}).d, now)) out.push(m);
             if (xs.st !== "open") { l.status = xs.st; moved = true; }
             else if (xs.held) { l.held = xs.held; moved = true; }
             else if (!off && xs.state === "in" && xs.have) { steps.push({ l, xs }); hoopLive = true; }

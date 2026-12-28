@@ -545,6 +545,37 @@ export function threesOf(l) {
   if (!st || st[0] !== "tpm" || !k) return null;
   return { who: String(l.label || "").split(/\s+\d/)[0] || String(l.market || "").replace(/\s*(three pointers?|3.?pointers?|3pm)( made)?.*$/i, "").trim(), n: +k[1] };
 }
+/* everything his man does toward an open leg, off ESPN's own play list (Dec
+   27, 2026: "when they check in and check out and then all attempts"): in
+   and out of the game, and each shot at the leg's number. A made three is not
+   said here, threeSteps and the leg's own alert say it. One line a man on the
+   phone (tag), each play said once (key), and none older than four minutes, so
+   a clock that slept through a quarter does not read it all out */
+export function hoopPlays(bet, l, xs, d, now) {
+  if (!d || xs.need === undefined || !l.pid || (bet.legs || []).some(x => /^lost$/i.test(String(x.status || "")))) return [];
+  const pid = String(l.pid), st = xs.stat, out = [];
+  const nm = String(l.label || "").split(/\s+\d+\+/)[0] || "He";
+  const left = xs.need - xs.have, word = { tpm: "three", pts: "point", reb: "rebound", ast: "assist" }[st];
+  const need = !word ? xs.have + " of " + xs.need : "needs " + (left === 1 ? "one" : left) + (xs.have ? " more" : word ? " " + word + (left === 1 ? "" : "s") : "");
+  const so = shotOf(l), has = st !== "tpm" ? "" : !so || so === "0 for 0" ? "No threes up yet, " : so + ", ";
+  for (const p of (d.plays || []).slice(-60)) {
+    const at = Date.parse(p.wallclock || ""), who = (p.participants || []).map(x => String(((x || {}).athlete || {}).id || ""));
+    if (!at || now - at > 4 * 60000 || !who.includes(pid)) continue;
+    const q = +((p.period || {}).number) || 0, clk = String((p.clock || {}).displayValue || "");
+    const when = (clk ? clk + " " : "") + (q > 4 ? "OT" : ["", "1st", "2nd", "3rd", "4th"][q] || "");
+    const say = (type, title) => out.push({ tag: "man:" + l.g + ":" + pid, key: "play@" + l.g + "@" + p.id + "@" + pid, type, title,
+                                            body: (has + need).replace(/^n/, "N") + " \u00b7 " + when, url: "/#slip=" + bet.id });
+    if (String((p.type || {}).id) === "584" || /substitution/i.test(String((p.type || {}).text || ""))) {
+      const t = /^(.+?) enters the game for (.+)$/i.exec(String(p.text || ""));
+      if (t && who.length === 2 && who[0] !== who[1]) say("sub", nm + (who[0] === pid ? " checks in" : " checks out"));
+      continue;
+    }
+    if (!p.shootingPlay || who[0] !== pid || p.scoringPlay) continue;
+    if (st === "tpm" && +p.pointsAttempted === 3) say("shot", nm + " misses a three");
+    else if (/^(pts|pra|pr|pa)$/.test(st) && +p.pointsAttempted > 1) say("shot", nm + " misses a " + (+p.pointsAttempted === 3 ? "three" : "two"));
+  }
+  return out;
+}
 /* a man on a ticket still alive has made a three and is short of his number
    (Dec 27, 2026): said once for each make, whichever tickets he is on.
    steps: [{l, xs}] of one bet. A football receptions leg says one thing
