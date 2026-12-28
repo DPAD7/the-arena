@@ -28,7 +28,7 @@
    every build writes. A daily cron re-arms it in case an alarm is ever lost.
 */
 import { sendPush } from "./push.js";
-import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, threeSteps, hoopPlays, scored, looseStep, manTds, settleVoids, betState, offBox, satOut } from "./watch.js";
+import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, threeSteps, hoopPlays, halfAdd, halfSay, scored, looseStep, manTds, settleVoids, betState, offBox, satOut } from "./watch.js";
 /* the money line of a game in a sport the board does not draw, read
    straight from ESPN's summary: won or lost once it is final, open before */
 /* a ticket he cashed out is over: its status and what came back are his
@@ -96,7 +96,7 @@ async function xState(l, now, start, posts) {
 }
 const SITE = "https://the-arenasports.pages.dev";
 // every kind of alert, on until he turns it off (the alert settings)
-const PREFS = { td: true, redzone: true, wp: true, final: true, slip: true, leghit: true, pregame: true, change: true, fight: true, recap: true, step: true, sub: true, shot: true, score: true, turnover: true };
+const PREFS = { td: true, redzone: true, wp: true, final: true, slip: true, leghit: true, pregame: true, change: true, fight: true, recap: true, step: true, sub: true, shot: true, half: true, score: true, turnover: true };
 const SWEEP_ET = [9, 15, 21];
 // the 10 ET hub wake and the DraftKings login touch are gone: the hub readers
 // left refresh.py and the login is read on his double tap (Oct 12, 2026)
@@ -699,6 +699,7 @@ export class Clock {
       const tips = {}, clubs = new Set();
       for (const r of sched) if (r[0] === "tip") { tips[String(r[1])] = r; clubs.add(String(r[4]).toUpperCase()); clubs.add(String(r[5]).toUpperCase()); }
       const posts = (await this.ctx.storage.get("xpost")) || {};
+      const H = {};
       for (const bet of sent) {
         const steps = [];
         for (const l of bet.legs || []) {
@@ -719,6 +720,7 @@ export class Clock {
             // a game ESPN never gave: let go after three days
             if (now > (start || Date.parse(bet.placed || "") || now) + 3 * 86400000) continue;
             const xs = await xState(l, now, start, posts);
+            if (!off && xs.st === "open" && xs.state === "in") halfAdd(H, bet, l, (xSeen[String(l.g)] || {}).d, null, null);
             if (!off && xs.st === "open" && xs.state === "in") for (const m of hoopPlays(bet, l, xs, (xSeen[String(l.g)] || {}).d, now)) out.push(m);
             if (xs.st !== "open") { l.status = xs.st; moved = true; }
             else if (xs.held) { l.held = xs.held; moved = true; }
@@ -739,6 +741,7 @@ export class Clock {
             if (g.sat && gone1.some(x => g.sat.has(x))) st = "void";
             else if (!g.sat && now < Date.parse(gr[2]) + 6 * 3600000) st = "open";
           }
+          if (st === "open" && !cashed(bet) && !(v && v.fight) && !/^(won|lost|void)$/i.test(String(l.status || ""))) halfAdd(H, bet, l, null, g, v);
           if ((st === "won" || st === "lost" || st === "void") && !/^void$/i.test(String(l.status || "")) && String(l.status || "").toLowerCase() !== st) { l.status = st; moved = true; }
           else if (!v && st === "open" && !/^(won|lost)$/i.test(String(l.status || "")) && !cashed(bet)) { const xs = looseStep(l, g); if (xs) steps.push({ l, xs }); }
         }
@@ -751,6 +754,7 @@ export class Clock {
           if (bs !== "open") bet.settledAt = Date.now();
         }
       }
+      for (const m of halfSay(H)) out.push(m);
       if (posts._moved) {
         delete posts._moved;
         for (const k of Object.keys(posts)) if (now - posts[k] > 4 * 86400000) delete posts[k];

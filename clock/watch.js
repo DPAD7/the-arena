@@ -545,6 +545,44 @@ export function threesOf(l) {
   if (!st || st[0] !== "tpm" || !k) return null;
   return { who: String(l.label || "").split(/\s+\d/)[0] || String(l.market || "").replace(/\s*(three pointers?|3.?pointers?|3pm)( made)?.*$/i, "").trim(), n: +k[1] };
 }
+/* halftime of a game he has an open leg on (Dec 27, 2026: "I need half time
+   too"): the score, and where each of his men there stands. One alert a game,
+   whichever tickets it is on: H is filled leg by leg, halfSay words it */
+export function halfAdd(H, bet, l, d, g, v) {
+  if ((bet.legs || []).some(x => /^lost$/i.test(String(x.status || "")))) return;
+  const gid = String((v && v.gid) || l.g || ""), nm = String(l.label || "").split(/\s+(?:\d+\+|ATD\b)/)[0];
+  let t = null, line = "";
+  if (d) {
+    const c = (((d.header || {}).competitions) || [])[0] || {}, ty = (c.status || {}).type || {};
+    if (!/halftime/i.test(String(ty.name || "") + " " + String(ty.shortDetail || ""))) return;
+    const s = w => (c.competitors || []).find(x => x.homeAway === w) || {}, n = x => (x.team || {}).name || (x.team || {}).abbreviation || "";
+    t = [n(s("away")), +s("away").score || 0, n(s("home")), +s("home").score || 0];
+    const xs = hoopState(l, d);
+    if (xs.need !== undefined && xs.st === "open") {
+      const left = xs.need - xs.have, so = xs.stat === "tpm" ? shotOf(l) : "";
+      line = nm + (so && so !== "0 for 0" ? " " + so : xs.stat === "tpm" ? " no threes up" : " " + xs.have) + ", needs " + (left === 1 ? "one" : left) + (xs.have ? " more" : "");
+    }
+  } else if (g && g.state === "in" && /^half/i.test(String(g.clock || "")) && (g.names || []).length === 2) {
+    t = [g.names[0], +g.sc[0] || 0, g.names[1], +g.sc[1] || 0];
+    if (v && (v.kind === "ptd" || v.kind === "atd")) {
+      const q = (g.qb || {})[String(v.qb)] || {}, have = (v.kind === "ptd" ? q.ptd : q.rtd) || 0;
+      if (have < (v.n || 1)) line = last(v.qbName) + " " + have + " of " + (v.n || 1) + (v.kind === "ptd" ? " passing TDs" : " rushing TDs");
+    } else if (!v) {
+      const x = looseHave(l, g);
+      if (x && x.need && x.have < x.need) line = x.any && !x.have ? nm + " no TD yet" : nm + " " + x.have + " of " + x.need;
+    }
+  }
+  if (!t) return;
+  const h = H[gid] = H[gid] || { t, lines: [], bet: bet.id };
+  if (line && !h.lines.includes(line)) h.lines.push(line);
+}
+export function halfSay(H) {
+  return Object.keys(H).map(gid => {
+    const [a, x, b, y] = H[gid].t;
+    return { tag: "half:" + gid, key: "half@" + gid, type: "half", title: "Halftime: " + (y > x ? b + " " + y + ", " + a + " " + x : a + " " + x + ", " + b + " " + y),
+             body: H[gid].lines.length ? H[gid].lines.join(". ") + "." : "", url: "/#slip=" + H[gid].bet };
+  });
+}
 /* everything his man does toward an open leg, off ESPN's own play list (Dec
    27, 2026: "when they check in and check out and then all attempts"): in
    and out of the game, and each shot at the leg's number. A made three is not
