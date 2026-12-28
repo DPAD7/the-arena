@@ -640,7 +640,8 @@ export function breakSay(H) {
     const [a, x, b, y] = H[gid].t, at = H[gid].at;
     return { tag: "half:" + gid, key: at === "tip" ? "tip@" + gid : at === "half" ? "half@" + gid : "qtr@" + gid + "@" + at, type: at === "tip" || at === "half" ? at : "qtr",
              title: at === "tip" ? a + " at " + b + " just tipped off" : (at === "half" ? "Halftime: " : "End of the " + (at === 1 ? "1st" : "3rd") + ": ") + (y > x ? b + " " + y + ", " + a + " " + x : a + " " + x + ", " + b + " " + y),
-             body: H[gid].lines.join("\n"), url: "/#slip=" + H[gid].bet };
+             /* his men first, the moneyline last (Dec 27, 2026: "Props first then ml") */
+             body: H[gid].lines.slice().sort((p, q) => / to win\b/.test(p) - / to win\b/.test(q)).join("\n"), url: "/#slip=" + H[gid].bet };
   });
 }
 /* everything his man does toward an open leg, off ESPN's own play list (Dec
