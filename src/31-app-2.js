@@ -57,6 +57,26 @@
     b.appendChild(document.createTextNode(v === "" || v === null ? "\u2013" : String(v)));
     return b;
   }
+  /* a live reading changes only what moved (Dec 27, 2026: he is upset that
+     the page rebuilds and flashes). become: an element is made to read like a
+     freshly drawn one where it stands, and left alone where it already does.
+     seatChip: a count takes its seat the same way, its play mark with it */
+  function become(old, next) {
+    if (old.outerHTML === next.outerHTML) return old;
+    var a = old.attributes, b = next.attributes, i;
+    for (i = a.length - 1; i >= 0; i--) if (!next.hasAttribute(a[i].name)) old.removeAttribute(a[i].name);
+    for (i = 0; i < b.length; i++) if (old.getAttribute(b[i].name) !== b[i].value) old.setAttribute(b[i].name, b[i].value);
+    morph(old, next);
+    return old;
+  }
+  function seatChip(seat, chip) {
+    var had = seat.querySelectorAll(":scope > .pnum"), old = had[0];
+    for (var i = had.length - 1; i > 0; i--) had[i].remove();
+    if (!old) { seat.appendChild(chip); return chip; }
+    /* a play mark carries its own tap, so one that comes or goes is a new chip */
+    if (!old.querySelector(".ptdplay") !== !chip.querySelector(".ptdplay")) { old.replaceWith(chip); return chip; }
+    return become(old, chip);
+  }
   function stateV3(card) {
     if (!card || card.dataset.v3 !== "1") return;
     var on = isOver(card) || started(card);
@@ -96,10 +116,8 @@
     /* the score, the clock or FINAL between the two of them */
     var line = stack.querySelector(".gline"), ends = line ? line.querySelectorAll(".gh2h") : [];
     if (line && ends.length === 2) {
-      line.querySelectorAll(".pnum").forEach(function (n) { n.remove(); });
       var mk = line.querySelector(".gmk");
       if (mk) {
-        mk.innerHTML = "";
         var clk = document.createElement("i");
         clk.className = "gclk" + (done ? " gclk--fin" : "");
         /* the time over the quarter, stacked, so "3:51 - 1ST" never runs
@@ -115,7 +133,8 @@
           clk.classList.add("gclk--two");
           two.forEach(function (x) { var b = document.createElement("b"); b.textContent = x; clk.appendChild(b); });
         } else clk.textContent = said;
-        mk.appendChild(clk);
+        if (mk.childNodes.length === 1 && mk.firstChild.nodeName === "I" && mk.firstChild.classList.contains("gclk")) become(mk.firstChild, clk);
+        else { mk.innerHTML = ""; mk.appendChild(clk); }
       }
       var ls = card.dataset.ls, rs = card.dataset.rs;
       if (ls !== undefined && rs !== undefined) {
@@ -128,10 +147,10 @@
           var ml = e[0].querySelector(".gml button.price");
           var mlo = (ml && ml.dataset.oid) || mo[e[3]];
           var mk = legMine(ml, mlo);
-          e[0].appendChild(numChip(e[1], e[1] > e[2], mk,
+          seatChip(e[0], numChip(e[1], e[1] > e[2], mk,
             mk && done ? e[1] > e[2] : null, mlo));
         });
-      }
+      } else line.querySelectorAll(".pnum").forEach(function (n) { n.remove(); });
     }
 
     /* the passing yards, the VS mark between them, under the touchdown rows */
@@ -148,9 +167,9 @@
       /* the order down the middle: the score, the touchdowns, then the
          head to head on passing yards last (Jose, Sep 26, 2026: "PTD 1-2,
          RTD, then H2H") */
-      if (stack.lastElementChild !== yrow) stack.appendChild(yrow);
+      var above = [].slice.call(stack.querySelectorAll(":scope > .ptdx, :scope > .gline:not(.gyds):not(.nfrow)")).pop();
+      if (yrow.parentNode !== stack || (above && yrow.compareDocumentPosition(above) & 4)) stack.appendChild(yrow);
       var ye = yrow.querySelectorAll(".gh2h");
-      ye[0].innerHTML = ""; ye[1].innerHTML = "";
       var ly = parseInt(yb[0].textContent, 10) || 0, ry = parseInt(yb[1].textContent, 10) || 0;
       /* the head to head he marked wears the same box the moneyline does:
          gold while it is on, green or red once the game is over -- the price
@@ -164,14 +183,14 @@
            by its own id: marked on the board, or on a slip from the book */
         var oid = (hb && hb.dataset.oid) || (hpr[e[3]] && hpr[e[3]][1]) || "";
         var mine = legMine(hb, oid);
-        e[0].appendChild(numChip(e[1], e[1] > e[2], mine, mine && done ? e[1] > e[2] : null, oid));
+        seatChip(e[0], numChip(e[1], e[1] > e[2], mine, mine && done ? e[1] > e[2] : null, oid));
       });
       /* the margin under the VS, in the room below the rows, leaning to the
          side that leads (Jose, Sep 26, 2026: "put the difference under the
          VS column") */
       var gap = stack.querySelector(".gydsgap");
       if (!gap) { gap = document.createElement("div"); gap.className = "gydsgap"; }
-      if (stack.lastElementChild !== gap) stack.appendChild(gap);
+      if (yrow.nextElementSibling !== gap) yrow.insertAdjacentElement("afterend", gap);
       var dd = ly - ry;
       /* a chevron on the leader's side, pointing at him, in place of the
          plus (Jose, Sep 27, 2026: "make it an arrow < for who's winning") */
@@ -179,8 +198,8 @@
         return '<svg class="gydsarr" viewBox="0 0 10 12" aria-hidden="true"><polyline points="' + pts +
           '" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       };
-      gap.innerHTML = !dd ? "" : dd > 0 ? chev("7,1.5 2.5,6 7,10.5") + Math.abs(dd)
-                                      : Math.abs(dd) + chev("3,1.5 7.5,6 3,10.5");
+      putHTML(gap, !dd ? "" : dd > 0 ? chev("7,1.5 2.5,6 7,10.5") + Math.abs(dd)
+                                     : Math.abs(dd) + chev("3,1.5 7.5,6 3,10.5"));
       gap.classList.toggle("gydsgap--l", dd > 0);
       gap.classList.toggle("gydsgap--r", dd < 0);
     }
@@ -189,16 +208,6 @@
     card.querySelectorAll(".ptdx").forEach(function (sec) {
       var prow = sec.querySelector(".ptdrow");
       if (!prow) return;
-      prow.querySelectorAll(".pnum").forEach(function (n) {
-        /* the play mark is the card's, not the chip's: put it back in its seat
-           before the chip goes, or it is destroyed with it */
-        var keep = n.querySelector(".ptdplay");
-        if (keep) {
-          var seat0 = n.closest(".ptdbtn");
-          if (seat0) seat0.appendChild(keep);
-        }
-        n.remove();
-      });
       var counts = sec.querySelectorAll(".ptdcount");
       [["l", 0], ["r", 1]].forEach(function (sd) {
         var side = prow.querySelector(".ptdside--" + sd[0]);
@@ -236,24 +245,31 @@
            (Jose, Sep 22, 2026: "if we hit rushing play button, it should be
            the rushing") */
         var play = side.querySelector(".ptdplay");
-        if (play) chip.appendChild(play);
         chip.classList.toggle("has-clip", !!play);
-        if (!done) {
-          var rungs0 = [].slice.call(side.querySelectorAll(".ptdbtn button.price"));
-          var live0 = rungs0.filter(function (b1) { return b1.classList.contains("on"); })[0];
-          var want0 = live0 || rungs0[0];
-          if (want0) {
-            chip.classList.add("pnum--tap");
-            chip.addEventListener("click", function (ev) {
-              ev.stopPropagation();
-              want0.click();
-              stateV3(card);
-            });
-          }
+        /* a count tapped while the game is on marks his price: the one he
+           has picked, else the first */
+        if (!done && side.querySelector(".ptdbtn button.price")) chip.classList.add("pnum--tap");
+        /* the chip already in the seat is the one that changes, and it keeps
+           the play mark it holds: that mark is the card's, not the chip's */
+        var seat = side.querySelector(".ptdbtn:not([hidden])") || side, was = side.querySelector(".pnum");
+        if (was) {
+          var held = was.querySelector(".ptdplay");
+          if (held) held.remove();
+          become(was, chip);
+          if (was.parentNode !== seat) seat.appendChild(was);
+          chip = was;
+        } else {
+          seat.appendChild(chip);
+          chip.addEventListener("click", function (ev) {
+            if (!chip.classList.contains("pnum--tap") || ev.target.closest(".ptdplay")) return;
+            ev.stopPropagation();
+            var rungs0 = [].slice.call(side.querySelectorAll(".ptdbtn button.price"));
+            var want0 = rungs0.filter(function (b1) { return b1.classList.contains("on"); })[0] || rungs0[0];
+            if (want0) want0.click();
+            stateV3(card);
+          });
         }
-        var seat = side.querySelector(".ptdbtn:not([hidden])");
-        if (seat) seat.appendChild(chip);
-        else side.appendChild(chip);
+        if (play) chip.appendChild(play);
       });
       /* one count answers every rung, so only the first mark is drawn */
       var marks = sec.querySelectorAll(".gvmid .gmk");
@@ -489,8 +505,9 @@
     if (bar) {
       var wat = card.querySelector(".gwatch");
       /* a bout's clock is not drawn, so its play mark stays in the top row
-         beside LIVE (Jose, Oct 24, 2026: "where's the play button for MMA") */
-      if (wat && wat.parentNode !== bar && !card.classList.contains("gcard--bout")) bar.appendChild(wat);
+         beside LIVE (Jose, Oct 24, 2026: "where's the play button for MMA"),
+         and so does an NBA game's (nbLive) */
+      if (wat && wat.parentNode !== bar && !card.classList.contains("gcard--bout") && !card.dataset.nba) bar.appendChild(wat);
       return;
     }
     seatWatch(card);
@@ -822,35 +839,34 @@
       var pick = function (sel) {
         return under.filter(function (el) { return el.matches && el.matches(sel) && card.contains(el); })[0] || null;
       };
-      var lg = card.dataset.lg;
-      var qb = (lg === "nfl" || lg === "college-football") && pick("img.qbface");
-      if (qb && inFace(qb, 0.17, 0.78) && window._qbLog) {
-        var cr = card.getBoundingClientRect(), cfb = lg === "college-football";
-        var m = cfb ? [0, x < cr.left + cr.width / 2 ? card.dataset.lqbid : card.dataset.rqbid]
-                    : /face\/nfl\/(\d+)\.png/.exec(qb.getAttribute("src") || "");
-        if (!m || !m[1]) return null;
-        return function () { window._qbLog(m[1], null, cfb ? "cfb" : "nfl"); };
-      }
-      /* a fighter, UFC and boxing alike: his career card */
-      var ff = card.dataset.sport === "mma" && pick("img.ffab");
-      if (ff && inFace(ff, 0.17, 0.78) && window._rhOpen) {
-        var c2 = card.getBoundingClientRect(), f2 = ff.getBoundingClientRect();
-        var side = (f2.left + f2.width / 2) < (c2.left + c2.width / 2) ? "l" : "r";
-        /* a UFC man opens his favorite page; a boxer, who has no ESPN id,
-           keeps the career card */
-        var fid = card.dataset[side === "l" ? "lfid" : "rfid"] || "";
-        if (/^\d+$/.test(fid) && window._favOpen) return function () { window._favOpen({ k: "p", lg: "ufc", id: fid }); };
-        return function () { window._rhOpen(card, side); };
-      }
-      /* a man off a carousel, NBA or football: the page of the man on show,
-         never the one behind him (nbLog) */
-      var car = pick(".nbacar");
-      if (car && inFace(car, 0.12, 0.8) && window.nbFaceLog) {
-        var sd = car.closest(".gside--l") ? "l" : car.closest(".gside--r") ? "r" : "";
-        return sd ? function () { window.nbFaceLog(card, sd); } : null;
-      }
-      return null;
+      /* a passer's picture, a fighter's, or a side of a carousel: the page of
+         the man on show there, whatever the sport (swPage) */
+      var el = pick("img.qbface, img.ffab, .nbacar"), car = el && el.matches(".nbacar");
+      if (!el || !window.swPage || !inFace(el, car ? 0.12 : 0.17, car ? 0.8 : 0.78)) return null;
+      var c0 = card.getBoundingClientRect(), r0 = el.getBoundingClientRect();
+      return window.swPage(card, (el.closest(".gside--l") ? "l" : el.closest(".gside--r") ? "r" : r0.left + r0.width / 2 < c0.left + c0.width / 2 ? "l" : "r"));
     }
+    /* the mouse's hold on a face: the same ask, the same page */
+    var M = null, held = false;
+    function mouseOff() { if (M) { clearTimeout(M.t); M = null; } }
+    addEventListener("pointerdown", function (e) {
+      held = false; mouseOff();
+      if (!e.isPrimary || e.pointerType !== "mouse" || (window.boardLocked && window.boardLocked())) return;
+      var card = e.target.closest && e.target.closest(".gcard"), tg = e.target;
+      var open = card && !tg.closest(HOLD_NOT) && faceAt(card, e.clientX, e.clientY);
+      if (!open) return;
+      M = { x: e.clientX, y: e.clientY, t: setTimeout(function () {
+        M = null; held = true;
+        /* the swipe that began under it is told the pointer went away */
+        try { tg.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerType: "mouse", isPrimary: true })); } catch (er) {}
+        open();
+      }, 450) };
+    }, true);
+    addEventListener("pointermove", function (e) {
+      if (M && (Math.abs(e.clientX - M.x) > 10 || Math.abs(e.clientY - M.y) > 10)) mouseOff();
+    }, true);
+    ["pointerup", "pointercancel"].forEach(function (k) { addEventListener(k, mouseOff, true); });
+    addEventListener("click", function (e) { if (held) { held = false; e.preventDefault(); e.stopPropagation(); } }, true);
     /* armed, the finger is the hide's alone: the day pager and the NBA
        carousel read this and stand still (Jose, Dec 16, 2026: a hold-swipe
        moved the page, the faces and the card all at once) */
@@ -1012,13 +1028,57 @@
       if (was !== undefined) row.scrollLeft = was;
     });
   }
+  /* ---- the board's rows are kept ----
+     He is on the page while it is drawn again, so a drawing touches only what
+     differs (Dec 27, 2026: "he is upset that the page rebuilds and flashes").
+     Every row -- a kickoff, a fight card, the hidden shelf -- is made once and
+     kept under its name (SLOTS). build() works out the list first and then
+     seats it: a row or a card already in its place is not touched, one that
+     is new, gone or moved is. A row that leaves the board is put by whole,
+     its cards still in it, so TODAY and a league page hand the same rows back
+     and forth. */
+  var SLOTS = {};
+  /* children in this order, moving as few of them as can be */
+  function place(host, want) {
+    for (var i = 0; i < want.length; i++) {
+      var at = host.children[i];
+      if (at === want[i]) continue;
+      /* one that has gone to the back leaves, rather than all the rest moving up */
+      if (at && host.children[i + 1] === want[i] && want.indexOf(at) >= 0) { host.appendChild(at); continue; }
+      host.insertBefore(want[i], at || null);
+    }
+  }
+  function putBy(el) {
+    if (el.dataset && el.dataset.key && SLOTS[el.dataset.key] === el) { el.hidden = true; POOL.appendChild(el); return; }
+    if (el.classList && el.classList.contains("gcard")) { if (el.dataset.pooled) { POOL.appendChild(el); return; } }
+    else if (el.querySelectorAll) el.querySelectorAll(".gcard").forEach(function (c) { if (c.dataset.pooled) POOL.appendChild(c); });
+    el.remove();
+  }
+  /* the row kept under a name, or a new one. The board itself takes a row from
+     wherever it stands; a pane drawn beside it takes only one put by */
+  function keptRow(key, make) {
+    var el = SLOTS[key], up = el && el.parentNode;
+    if (!el || (up && up !== BOARD && up !== POOL && BOARD !== MAINBOARD)) {
+      var free = !el;
+      el = make();
+      if (free) { el.dataset.key = key; SLOTS[key] = el; }
+    }
+    el.hidden = false;
+    return el;
+  }
+  /* what is still waiting to be built for a board belongs to its last drawing */
+  function newTurn(root) {
+    if (root._watch) { root._watch.disconnect(); root._watch = null; }
+    return (root._turn = (root._turn || 0) + 1);
+  }
+  function emptyBoard(root) {
+    newTurn(root);
+    [].slice.call(root.childNodes).forEach(putBy);
+  }
   function clearBoard() {
     document.documentElement.classList.remove("clipsview");
     rememberScroll();
-    BOARD.querySelectorAll(".gcard").forEach(function (c) {
-      if (c.dataset.pooled) POOL.appendChild(c);
-    });
-    BOARD.innerHTML = "";
+    emptyBoard(BOARD);
   }
 
   function lockOne(card) {
@@ -1083,6 +1143,7 @@
             }
           }
         }
+        if (own && window.swSheet) window.swSheet(own, true);
         if (sheet && sheet.tagName === "DIALOG") openSheet(sheet);
       });
     });
@@ -1107,7 +1168,9 @@
   };
 
   function build(all, showLeague) {
-    clearBoard();
+    var root = BOARD, turn = newTurn(root), plan = [], byKey = {};
+    document.documentElement.classList.remove("clipsview");
+    rememberScroll();
     var drawn = 0, later = [], slotN = 0;
     /* a folded card is off screen, so the watcher below never fires for it and
        its fights are never built. Opening one builds them then and there
@@ -1154,10 +1217,6 @@
       var off = Date.parse(it[2]);
       return !!off && now >= off + reach(it);
     };
-    /* every bill already given a row this render, so a bout that sorted away
-       from its brothers joins the row it belongs to rather than starting a
-       second one with the same name */
-    var BILLS = {};
     var dayOver = all.length > 0 && all.every(finished);
     all.forEach(function (it) {
       /* A card that has finished comes back out and takes its place in the
@@ -1221,7 +1280,6 @@
       return o.indexOf(a[0]) - o.indexOf(b[0]);
     };
     items.sort(byOrder);
-    var lg = "", dy = "", tm = "", fy = null, row = null;
     /* a fight card is dated by its first bell: the bouts after midnight
        Eastern split UFC 332 into a 10/3 row and a 10/4 row (Jose, Sep 28, 2026) */
     var dateOf = function (it) {
@@ -1232,15 +1290,9 @@
     items.forEach(function (it) {
       var p = etParts(it[2]), pd = dateOf(it), key = pd.day + " " + pd.date;
       /* the league rides the clock now -- "CFB 7:30 PM" on one line, on every
-         slot, rather than a heading of its own above them (Jose, Sep 17, 2026) */
-      if (showLeague && it[0] !== lg) {
-        lg = it[0]; dy = ""; tm = ""; fy = null; row = null;
-      }
-      /* no date heading: the rail names the day, and one under each league
+         slot, rather than a heading of its own above them (Jose, Sep 17, 2026).
+         No date heading: the rail names the day, and one under each league
          read as a repeat (Jose, Sep 16, 2026) */
-      if (key !== dy) {
-        dy = key; tm = ""; fy = null; row = null;
-      }
       /* A fight card is one bill, in fight order -- it gets the event's name
          and no clock rows, because every fight already carries its own. */
       var slot = it[0] === "mma" && !showLeague ? (it[4] || "Fight card") : p.time;
@@ -1257,28 +1309,13 @@
          every bout on it is done, which the rule further down already works
          out, and a finished bout goes to the back of the row it is in. */
       var bill = it[0] === "mma" && !showLeague;
-      /* A bill already built is reused, wherever its remaining bouts have
-         sorted to. A finished bout goes to the back of the order on its own,
-         which put it well away from its brothers -- so the builder, which only
-         starts a row when the name changes, met the name again at the foot and
-         made a second DWCS S10 Wk 7 (Jose, Sep 22, 2026: "I shouldn't have two
-         of the same events"). */
-      if (bill) {
-        var seen = BILLS[key + "|" + slot];
-        if (seen) { row = seen; tm = slot; fy = fin; }
-      }
-      if ((!bill || !BILLS[key + "|" + slot]) && (slot !== tm || (!bill && fin !== fy))) {
-        tm = slot; fy = fin;
-        var n = items.filter(function (x) {
-          var q = etParts(x[2]), qd = dateOf(x);
-          return x[0] === it[0] && qd.day + " " + qd.date === key &&
-                 (x[0] === "mma" && !showLeague ? (x[4] || "Fight card") : q.time) === slot;
-        }).length;
-        var board = document.createElement("div");
-        board.className = "board board--nfl" + (fin && !bill ? " done" : "");
-        board.dataset.ord = String(slotN++);
-        board.dataset.kick = it[2] || "";
-        board.dataset.lg = it[0];
+      /* one row a name: a bout that sorted away from its brothers joins the row
+         it belongs to rather than starting a second DWCS S10 Wk 7 (Jose,
+         Sep 22, 2026: "I shouldn't have two of the same events") */
+      var name = [bill ? "bill" : "", it[0], key, slot, !bill && fin ? 1 : 0].join("|"), g = byKey[name];
+      if (!g) {
+        g = byKey[name] = { key: name, items: [], lg: it[0], kick: it[2] || "", ord: slotN++, fin: fin && !bill };
+        plan.push(g);
         var isCard = it[0] === "mma";
         /* how long after its clock this row cannot still be running. One bout
            on the day page is its own row, so it is the bout's two hours; a
@@ -1287,7 +1324,7 @@
            knows which of the two it is -- worked out again further down, it
            was got wrong, and the second guess turned off the marks the first
            had just put on. */
-        board.dataset.far = String(isCard && !showLeague ? 8 * 3600000 : reach(it));
+        g.far = isCard && !showLeague ? 8 * 3600000 : reach(it);
         /* on the day page a fight card's line is the game's line -- icon,
            UFC, day, clock -- and the bill opens open (Jose, Sep 18, 2026:
            "icon UFC SAT 9/19 then time"). On the UFC tab it is what it was:
@@ -1316,48 +1353,120 @@
           (isCard && !onDay
             ? '<svg class="slotmore" viewBox="0 0 24 24" aria-hidden="true">' +
               '<polygon points="4,9 12,17 20,9" fill="currentColor"/></svg>' : "");
-        var h = head("slot-h" + (isCard ? " slot-h--card" + (onDay ? "" : " slot-h--bill") : ""), line);
-        if (isCard && !onDay) {
+        g.line = line; g.card = isCard; g.fold = isCard && !onDay;
+      }
+      g.items.push(it);
+    });
+    /* over, the way sinkDone reads it: long enough ago, or every game in it.
+       Rows over with one heading are one row, and they go behind the rest */
+    plan.forEach(function (g) {
+      var k = Date.parse(g.kick);
+      g.done = g.fin || (!!k && now > k + g.far) || g.items.every(finished);
+    });
+    var heads = {};
+    plan = plan.filter(function (g) {
+      if (!g.done || g.card) return true;
+      var k = g.lg + "|" + g.line, had = heads[k];
+      if (!had) { heads[k] = g; return true; }
+      had.items = had.items.concat(g.items);
+      return false;
+    });
+    var some = plan.some(function (g) { return !g.done; });
+    plan.sort(function (a, b) {
+      return (some ? (a.done ? 1 : 0) - (b.done ? 1 : 0) : 0) || (Date.parse(a.kick) || a.ord) - (Date.parse(b.kick) || b.ord) || a.ord - b.ord;
+    });
+    var dress = function (card) {
+      paintSides(card);
+      card.hidden = false;
+      lockOne(card);
+      seatEye(card);
+      fightRec(card);
+      nameUnder(card);
+      cfbOnce(card);
+    };
+    var after = function (card) {
+      /* a card built as it scrolls in wears his marks too: only the first
+         ten were marked, so Missouri's placed ML came back plain (Oct 31, 2026) */
+      if (window.markSaved) markSaved(card);
+      /* a card built late used to wait for the next 30-second tick before it
+         read its result; it reads it the moment it is on the page */
+      if (card.dataset.espn && typeof refresh === "function") refresh(card);
+      if (card.dataset.bout) { clearTimeout(window._fightTick); window._fightTick = setTimeout(refreshFights, 150); }
+    };
+    var none = function (text) {
+      var n = root._none = root._none || head("wkempty", "");
+      if (n.textContent !== text) n.textContent = text;
+      return n;
+    };
+    var rows = [], want = plan.map(function (g) {
+      var board = keptRow(g.key, function () {
+        var b = document.createElement("div"), h = head("slot-h" + (g.card ? " slot-h--card" + (g.fold ? " slot-h--bill" : "") : ""), g.line);
+        b._line = g.line;
+        if (g.fold) {
           h.setAttribute("role", "button");
           h.setAttribute("tabindex", "0");
           h.addEventListener("click", function () {
-            var open = board.classList.toggle("open");
+            var open = b.classList.toggle("open");
             h.setAttribute("aria-expanded", open ? "true" : "false");
-            if (open) flush(board.querySelector(".bill"));
+            if (open && b._flush) b._flush();
           });
           h.setAttribute("aria-expanded", "false");
         }
-        board.appendChild(h);
-        row = document.createElement("div");
-        row.className = isCard ? "bill" : "caro";
-        board.appendChild(row);
-        BOARD.appendChild(board);
-        if (bill) BILLS[key + "|" + slot] = row;
-      }
+        b.appendChild(h);
+        var r = document.createElement("div");
+        r.className = g.card ? "bill" : "caro";
+        b.appendChild(r);
+        return b;
+      });
+      board.className = "board board--nfl" + (g.done ? " done" : "") + (board.classList.contains("open") ? " open" : "");
+      if (board._line !== g.line) { board._line = g.line; board.firstElementChild.innerHTML = g.line; }
+      board.dataset.ord = String(g.ord); board.dataset.kick = g.kick; board.dataset.lg = g.lg;
+      /* how long after its clock this row cannot still be running (sinkDone) */
+      board.dataset.far = String(g.far);
+      delete board.dataset.overflow; delete board.dataset.of;
+      var row = board.lastElementChild, seated = [], fresh = [];
+      board._flush = function () { flush(row); };
       /* A college Saturday is ninety-odd games. Building them all before the
          first one is on screen costs about a second, so only the rows near the
-         viewport are built and the rest fill in as they come into view. */
-      var slotRow = row;
-      var make = function () {
-        var card = nodeFor(it[1], it[3]);
-        paintSides(card);
-        card.hidden = false;
-        lockOne(card);
-        seatEye(card);
-        fightRec(card);
-        nameUnder(card);
-        cfbOnce(card);
-        slotRow.appendChild(card);
-        /* a card built as it scrolls in wears his marks too: only the first
-           ten were marked, so Missouri's placed ML came back plain (Oct 31, 2026) */
-        if (window.markSaved) markSaved(card);
-        /* a card built late used to wait for the next 30-second tick before it
-           read its result; it reads it the moment it is on the page */
-        if (card.dataset.espn && typeof refresh === "function") refresh(card);
-        if (card.dataset.bout) { clearTimeout(window._fightTick); window._fightTick = setTimeout(refreshFights, 150); }
-      };
-      if (drawn < 10) { drawn++; make(); } else { later.push([slotRow, make]); }
+         viewport are built and the rest fill in as they come into view. One
+         already made is seated at once. */
+      g.items.forEach(function (it, n) {
+        var card = STATIC[it[1]] || MADE[it[1]];
+        if (!card && drawn >= 10) {
+          later.push([row, function () {
+            if (root._turn !== turn) return;
+            var c = nodeFor(it[1], it[3]), next = null;
+            dress(c);
+            for (var k = n + 1; k < g.items.length && !next; k++) {
+              var o = STATIC[g.items[k][1]] || MADE[g.items[k][1]];
+              if (o && o.parentNode === row) next = o;
+            }
+            row.insertBefore(c, next);
+            after(c);
+          }]);
+          return;
+        }
+        drawn++;
+        card = card || nodeFor(it[1], it[3]);
+        if (card.parentNode !== row) { dress(card); fresh.push(card); }
+        seated.push(card);
+      });
+      place(row, seated);
+      fresh.forEach(after);
+      rows.push([row, seated]);
+      if (g.fold && board.classList.contains("open")) flush(row);
+      return board;
     });
+    if (!items.length && !away.length) {
+      want.push(none(sport === "mma" ? "No bouts announced yet." : "Nothing on the board."));
+    } else if (!items.length) want.push(none("Everything here is hidden."));
+    if (away.length) want.push(putAway(away, byOrder, (showLeague ? "all" : sport + FIGHTKIND) + "|" + day, turn, dress, rows));
+    /* the posters stay over the fights' own page (posterRow) */
+    if (PCAR && PCAR.parentNode === root && sport === "mma") want.unshift(PCAR);
+    place(root, want);
+    [].slice.call(root.childNodes, want.length).forEach(putBy);
+    /* a card its row no longer asks for goes to the pool */
+    rows.forEach(function (r) { [].slice.call(r[0].children).forEach(function (c) { if (r[1].indexOf(c) < 0) putBy(c); }); });
     /* A folded bill is put away, not struck off -- the same rule as a hidden
        game. Its bouts were built only when he tapped the row open, so on the
        UFC tab a whole card carried no records, no results and no method: there
@@ -1395,7 +1504,7 @@
     sinkDone(true);
     setTimeout(function () { sinkDone(true); }, 2500);
     if (later.length) {
-      var watch = new IntersectionObserver(function (es) {
+      var watch = root._watch = new IntersectionObserver(function (es) {
         es.forEach(function (e) {
           if (!e.isIntersecting) return;
           watch.unobserve(e.target);
@@ -1414,39 +1523,35 @@
       }, { rootMargin: "600px 0px" });
       later.forEach(function (pair) { watch.observe(pair[0]); });
     }
-    if (!items.length && !away.length) {
-      BOARD.appendChild(head("wkempty", sport === "mma" ? "No bouts announced yet." : "Nothing on the board."));
-    } else if (!items.length) {
-      BOARD.appendChild(head("wkempty", "Everything here is hidden."));
-    }
-    if (away.length) putAway(away, byOrder);
     /* one sweep over whatever ended up on the board, so a hand-built
        card and one the page drew itself get the same treatment */
-    BOARD.querySelectorAll(".gcard").forEach(paintSides);
-    if (window.markSaved) markSaved(BOARD);
+    root.querySelectorAll(".gcard").forEach(paintSides);
+    if (window.markSaved) markSaved(root);
     restoreScroll();
     refreshVisible();
   }
 
   /* the dashed line, the count, and the cards folded behind it */
   var hideOpen = false;
-  function putAway(away, order) {
+  function putAway(away, order, key, turn, dress, rows) {
     away.sort(order);
-    var wrap = document.createElement("div");
-    wrap.className = "hidewrap";
-    var rule = document.createElement("hr");
-    rule.className = "hiderule";
-    wrap.appendChild(rule);
-    var bar = document.createElement("button");
-    bar.type = "button";
-    bar.className = "hidebar" + (hideOpen ? " open" : "");
-    bar.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +
-      '<polygon points="4,9 12,17 20,9" fill="var(--amber)"/></svg>' +
-      "<span>Hidden \u00B7 " + away.length + "</span>";
-    wrap.appendChild(bar);
-    var box = document.createElement("div");
-    box.className = "hidebox";
+    var root = BOARD, wrap = keptRow("hide|" + key, function () {
+      var w = document.createElement("div");
+      w.className = "hidewrap";
+      w.innerHTML = '<hr class="hiderule"><button type="button" class="hidebar"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +
+        '<polygon points="4,9 12,17 20,9" fill="var(--amber)"/></svg><span></span></button><div class="hidebox"></div>';
+      w.children[1].addEventListener("click", function () {
+        w._fill();
+        hideOpen = !hideOpen;
+        w.children[2].hidden = !hideOpen;
+        w.children[1].classList.toggle("open", hideOpen);
+      });
+      return w;
+    });
+    var bar = wrap.children[1], box = wrap.children[2], said = bar.querySelector("span"), n = "Hidden \u00B7 " + away.length;
+    bar.classList.toggle("open", hideOpen);
     box.hidden = !hideOpen;
+    if (said.textContent !== n) said.textContent = n;
     /* A hidden card used to be left unbuilt until the shelf was opened, which
        meant sixty-seven games were not on the page at all: nothing asked ESPN
        about them, they carried no score, and a placed mark on one never went
@@ -1458,22 +1563,24 @@
        over idle moments rather than done in the render, so opening the board
        is no slower than it was; the shelf opening before they are all done
        finishes the rest on the spot. */
-    var pending = away;
-    function fillBox() {
-      if (!pending) return;
-      pending.forEach(function (it) {
-        var card = nodeFor(it[1], it[3]);
-        card.hidden = false;
-        paintSides(card);
-        lockOne(card);
-        seatEye(card);
-        fightRec(card);
-        nameUnder(card);
-        cfbOnce(card);
-        box.appendChild(card);
-      });
-      pending = null;
-    }
+    var had = function (it) { return STATIC[it[1]] || MADE[it[1]]; }, seated = [];
+    away.forEach(function (it) {
+      var card = had(it);
+      if (!card) return;
+      if (card.parentNode !== box) dress(card);
+      seated.push(card);
+    });
+    place(box, seated);
+    rows.push([box, seated]);
+    var pending = away.filter(function (it) { return !had(it); });
+    var one = function () {
+      var it = pending.shift(), card = nodeFor(it[1], it[3]), next = null;
+      dress(card);
+      for (var k = away.indexOf(it) + 1; k < away.length && !next; k++) { var o = had(away[k]); if (o && o.parentNode === box) next = o; }
+      box.insertBefore(card, next);
+      return card;
+    };
+    wrap._fill = function () { while (root._turn === turn && pending.length) one(); };
     /* one card at a time, whenever the browser has nothing better to do.
        requestIdleCallback has to be called on window: handed round as a bare
        reference it throws "Illegal invocation" in Chrome, and that took the
@@ -1482,34 +1589,14 @@
       if (window.requestIdleCallback) window.requestIdleCallback(fn, {timeout: 300});
       else window.setTimeout(fn, 16);
     };
-    function fillSlowly() {
-      if (!pending) return;
-      if (!pending.length) { pending = null; return; }
-      var it = pending.shift();
-      var card = nodeFor(it[1], it[3]);
-      card.hidden = false;
-      paintSides(card);
-      lockOne(card);
-      seatEye(card);
-      fightRec(card);
-      nameUnder(card);
-      cfbOnce(card);
-      box.appendChild(card);
-      var k = card.dataset.kick ? Date.parse(card.dataset.kick) : 0;
-      if (card.dataset.espn && (!k || k < Date.now() + 8 * 86400000) &&
-          typeof refresh === "function") refresh(card);
-      idle(fillSlowly);
-    }
-    if (hideOpen) fillBox();
-    else idle(fillSlowly);
-    wrap.appendChild(box);
-    bar.addEventListener("click", function () {
-      fillBox();
-      hideOpen = !hideOpen;
-      box.hidden = !hideOpen;
-      bar.classList.toggle("open", hideOpen);
-    });
-    BOARD.appendChild(wrap);
+    var slowly = function () {
+      if (root._turn !== turn || !pending.length) return;
+      var card = one(), k = card.dataset.kick ? Date.parse(card.dataset.kick) : 0;
+      if (card.dataset.espn && (!k || k < Date.now() + 8 * 86400000) && typeof refresh === "function") refresh(card);
+      idle(slowly);
+    };
+    if (hideOpen) wrap._fill(); else idle(slowly);
+    return wrap;
   }
 
   function nflItems(list) {

@@ -838,49 +838,6 @@
     /* the lift that ends the hold can land as a tap on the backdrop: taps in
        the first moment after it opens do not close it */
     pop.addEventListener("click", function (e) { if (Date.now() - openedAt > 600 && !e.target.closest(".ql-card")) popClose(); });
-    var hold = null, hx = 0, hy = 0, held = false;
-    /* pointer events, which an iPhone reports for a held finger the same as
-       a mouse; a move of more than a few pixels, or the page taking the
-       finger for a scroll (pointercancel), lets it go */
-    document.addEventListener("pointerdown", function (e) {
-      var SEL = '.gcard[data-lg="nfl"] img.qbface, .gcard[data-lg="college-football"] img.qbface';
-      var im = e.target.closest && e.target.closest(SEL);
-      /* the right man's face sits under the hide corner: look through it to
-         the face (the corner keeps its own drag; a hold that never moves is
-         not a drag) */
-      if (!im && document.elementsFromPoint) {
-        im = document.elementsFromPoint(e.clientX, e.clientY).filter(function (x) {
-          return x.matches && x.matches(SEL);
-        })[0] || null;
-      }
-      held = false;
-      clearTimeout(hold); hold = null;
-      /* a finger's hold is the card's one hold now (31-app-2, holdSwipe):
-         lifted in place it opens this, slid left it hides. This timer is
-         the mouse's alone, so the two never both fire (Dec 16, 2026) */
-      if (!im || !e.isPrimary || e.pointerType !== "mouse") return;
-      /* a college face may be a picture from anywhere: the man is the card's own
-         passer on that side, never the picture's name */
-      var card = im.closest(".gcard"), cfb = card.dataset.lg === "college-football";
-      var cr = card.getBoundingClientRect();
-      var m = cfb ? [0, e.clientX < cr.left + cr.width / 2 ? card.dataset.lqbid : card.dataset.rqbid]
-                  : /face\/nfl\/(\d+)\.png/.exec(im.getAttribute("src") || "");
-      if (!m || !m[1]) return;
-      /* only the face's own section: not the strip with the travel mark and the
-         record above it, not the name and price under it (Jose, Oct 3, 2026) */
-      var r = im.getBoundingClientRect(), fy = (e.clientY - r.top) / (r.height || 1);
-      if (fy < 0.17 || fy > 0.78) return;
-      hx = e.clientX; hy = e.clientY;
-      hold = setTimeout(function () { hold = null; held = true; buzz(); popOpen(m[1], null, cfb ? "cfb" : "nfl"); }, 450);
-    }, true);
-    document.addEventListener("pointermove", function (e) {
-      if (hold && (Math.abs(e.clientX - hx) > 12 || Math.abs(e.clientY - hy) > 12)) { clearTimeout(hold); hold = null; }
-    }, true);
-    ["pointerup", "pointercancel"].forEach(function (k) {
-      document.addEventListener(k, function () { clearTimeout(hold); hold = null; }, true);
-    });
-    /* the tap that ends a hold is not also a tap on the card */
-    document.addEventListener("click", function (e) { if (held) { held = false; e.stopPropagation(); e.preventDefault(); } }, true);
     document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest("img.qbface")) e.preventDefault(); });
     window._qbLog = popOpen;
     /* what a favorite page reads of a passer's season (the page is in the
@@ -989,42 +946,8 @@
       });
     }
     function rhClose() { rhPop.hidden = true; document.documentElement.classList.remove("qblog-on"); }
-    var rhAt = 0, rhHold = null, rhX = 0, rhY = 0, rhHeld = false;
+    var rhAt = 0;
     rhPop.addEventListener("click", function (e) { if (Date.now() - rhAt > 600 && !e.target.closest(".rh-card")) rhClose(); });
-    /* his face, the same section the NFL card's hold uses (Jose, Oct 8,
-       2026: "Is that where it is on the NFL?"): looked through whatever
-       sits over it, and only the face itself -- not the strip above it or
-       the name and price under it */
-    function rhAtPoint(x, y) {
-      var im = (document.elementsFromPoint ? document.elementsFromPoint(x, y) : []).filter(function (el) {
-        return el.matches && el.matches('.gcard[data-sport="mma"] img.ffab');
-      })[0];
-      if (!im) return null;
-      var r = im.getBoundingClientRect(), fy = (y - r.top) / (r.height || 1);
-      return fy < 0.17 || fy > 0.78 ? null : im;
-    }
-    document.addEventListener("pointerdown", function (e) {
-      rhHeld = false; clearTimeout(rhHold); rhHold = null;
-      /* the mouse's alone: a finger's hold is the card's (holdSwipe) */
-      if (!e.isPrimary || !rhPop.hidden || e.pointerType !== "mouse") return;
-      var f = rhAtPoint(e.clientX, e.clientY);
-      if (!f) return;
-      /* his half of the card is his side: the left face is the left man */
-      var card = f.closest(".gcard");
-      if (!card) return;
-      var cr = card.getBoundingClientRect(), fr = f.getBoundingClientRect();
-      var side = (fr.left + fr.width / 2) < (cr.left + cr.width / 2) ? "l" : "r";
-      rhLoad();
-      rhX = e.clientX; rhY = e.clientY;
-      rhHold = setTimeout(function () { rhHold = null; rhHeld = true; buzz(); rhOpen(card, side); }, 450);
-    }, true);
-    document.addEventListener("pointermove", function (e) {
-      if (rhHold && (Math.abs(e.clientX - rhX) > 12 || Math.abs(e.clientY - rhY) > 12)) { clearTimeout(rhHold); rhHold = null; }
-    }, true);
-    ["pointerup", "pointercancel"].forEach(function (k) {
-      document.addEventListener(k, function () { clearTimeout(rhHold); rhHold = null; }, true);
-    });
-    document.addEventListener("click", function (e) { if (rhHeld) { rhHeld = false; e.stopPropagation(); e.preventDefault(); } }, true);
     window._rhOpen = rhOpen;
     /* with a hold's card up, the board under it stays put: a finger moves only
        the card's own list, and the board never scrolls behind it (Jose, Oct 8,

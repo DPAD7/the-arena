@@ -782,14 +782,70 @@
     });
     return out;
   }
+  /* a man's nth touchdown of a kind and whether anybody has a clip of it */
+  function tdClip(card, who, kind, need) {
+    /* No clip, no button. The summary already carries the scoring
+       plays and the clip list, so whether THIS touchdown has one can
+       be answered here without asking for anything more. */
+    var pool = (card._clips || []).filter(function (c) {
+      return ONEPLAY[(c.tracking || {}).coverageType] &&
+             ((c.links || {}).source || {}).href;
+    });
+    var mine = [];
+    var whom = tdKey(card, who);
+    (card._scoring || []).forEach(function (p) {
+      var t = scoreLine(p.text, whom, kind);
+      if (t) mine.push(t);
+    });
+    var td = mine[need - 1];
+    var ord = { first: 1, "1st": 1, second: 2, "2nd": 2,
+                third: 3, "3rd": 3, fourth: 4, "4th": 4 };
+    var any = !!(td && (nflRow(card.dataset.espn, td.text) ||
+                        xRow(card.dataset.espn, td.text) ||
+                        clubRow(card.dataset.espn, td.text) || pool.some(function (c) {
+      var h = (c.headline || "").toLowerCase();
+      if (h.indexOf(td.man) >= 0) return true;
+      /* a clip writes him as the broadcast says him -- "Pat Mahomes",
+         not "Patrick" -- so a rushing score matches on the surname and
+         the word for the run (Jose, Sep 17, 2026) */
+      if (td.run && h.indexOf(surnameKey(td.scorer)) >= 0 &&
+          /\brush|\brun|\bscramble|\bkeeper/.test(h)) return true;
+      if (h.indexOf(td.qb) >= 0 &&
+          new RegExp("\\b" + td.yds + "\\b").test(h)) return true;
+      if (h.indexOf(td.qb) < 0) return false;
+      var o = /\b(first|1st|second|2nd|third|3rd|fourth|4th)\b[^.]{0,18}\btd\b/.exec(h);
+      return !!o && ord[o[1]] === need;
+    })));
+    return { td: td, any: any, mine: mine, pool: pool };
+  }
+  /* the play mark on a touchdown count: it opens every one of his of that
+     kind. who left out: the card's own passer on that side, whoever he is
+     when it is tapped */
+  function tdBtn(card, w, kind, who) {
+    var go = document.createElement("button");
+    go.className = "ptdplay";
+    go.type = "button";
+    go.setAttribute("aria-label", "Game highlights");
+    go.innerHTML = '<svg aria-hidden="true"><use href="#play"/></svg>';
+    go.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      openTdSheet(card, who || card.dataset[w + "qb"], kind);
+    });
+    return go;
+  }
+  /* the same mark for any man on show (swPaint), or null where no clip is held */
+  window.tdPlay = function (card, w, who, kind) {
+    return who && covered(card, w) && tdClip(card, who, kind, 1).any ? tdBtn(card, w, kind, who) : null;
+  };
   /* every touchdown on the curve: a tick from the line to the floor and the
      ball or the runner under it, in the scoring club's color (Jose, Sep 17,
      2026). Kicks are not marked; the curve already shows them. */
   function markScores(card, d, series, lhome) {
-    var svg = card.querySelector(".wpx > svg"), pts = card._wp;
+    var host = window.swChart(card), svg = host.querySelector(".wpx > svg"), pts = card._wp;
     if (!svg || !pts || !pts.length) return;
     svg.querySelectorAll(".wptd").forEach(function (n) { n.remove(); });
-    card.querySelectorAll(".wpmarks").forEach(function (n) { n.remove(); });   /* both rows, or a refresh stacks another copy (Jose, Sep 17, 2026) */
+    host.querySelectorAll(".wpmarks").forEach(function (n) { n.remove(); });   /* both rows, or a refresh stacks another copy (Jose, Sep 17, 2026) */
     var comp = (((d.header || {}).competitions) || [{}])[0] || {};
     var home = "", away = "";
     (comp.competitors || []).forEach(function (x, i) {
@@ -803,7 +859,7 @@
     /* the passer's own scores only: every passing touchdown, and a rushing one
        only when he ran it in himself. The top club's marks hang from the top,
        the bottom club's stand on the floor (Jose, Sep 17, 2026). */
-    var qbs = [card.dataset.lqb || "", card.dataset.rqb || ""];
+    var qbs = [card.dataset.lqb || "", card.dataset.rqb || ""], shown = window.swMixed ? window.swMixed(card) : null;
     var top = document.createElement("div"), bot = document.createElement("div");
     top.className = "wpmarks wpmarks--top"; bot.className = "wpmarks wpmarks--bot";
     (d.scoringPlays || []).forEach(function (sp) {
@@ -820,8 +876,15 @@
       if (/ pass from /i.test(t) || / pass to .* for a TD/i.test(t)) kind = "ball";
       else if ((/\d+ Yd (Rush|Run)/i.test(t) || / run for \d+ yds?, for a TD/i.test(t)) && qbs.some(ran)) kind = "run";
       var i = at[sp.id];
-      if (!kind || i === undefined || !pts[i]) return;
+      if ((!kind && !shown) || i === undefined || !pts[i]) return;
       var ab = (sp.team || {}).abbreviation || "", isTop = ab === leftAb, col = isTop ? lc : rc;
+      /* another man on that side of the card: his own touchdowns, a catch or a run */
+      var him = shown && shown[isTop ? "l" : "r"];
+      if (him && him.p !== "QB") {
+        var own = scoreLine(t, tdKey(card, him.n), "ATD");
+        if (!own) return;
+        kind = own.run ? "run" : "ball";
+      } else if (!kind) return;
       var ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
       ln.setAttribute("class", "wptd"); ln.setAttribute("x1", pts[i].x); ln.setAttribute("x2", pts[i].x);
       ln.setAttribute("y1", isTop ? "0" : "120"); ln.setAttribute("y2", "60"); ln.setAttribute("stroke", col);
@@ -1127,16 +1190,20 @@
         if (when && live) {
           /* while the game is on, the play mark rides beside the LIVE badge,
              the two of them centered under the score (Jose, Sep 17, 2026) */
-          if (mark) mark.remove();
-          when.innerHTML = st.shortDetail + "<br>" + score +
-            '<span class="glivebar"><img class="glive" src="ico/live-white.svg" alt="Live" ' +
-            'width="34" height="34"></span>';
-          /* the eye rides the live bar too. Rebuilding the bar left it behind
-             and it fell back to the corner, so once a game kicked off the
-             three of them stopped being one row
-             (Jose, Sep 20, 2026: "the eye button needs to be [with] the live
-             and play button in line, 1 row") */
-          if (mark) when.querySelector(".glivebar").appendChild(mark);
+          /* the badge is made once: after that only the words under it change */
+          if (card.querySelector(".glivebar") && card.querySelector(".gtop > .glive")) putHTML(when, st.shortDetail + "<br>" + score);
+          else {
+            if (mark) mark.remove();
+            when.innerHTML = st.shortDetail + "<br>" + score +
+              '<span class="glivebar"><img class="glive" src="ico/live-white.svg" alt="Live" ' +
+              'width="34" height="34"></span>';
+            /* the eye rides the live bar too. Rebuilding the bar left it behind
+               and it fell back to the corner, so once a game kicked off the
+               three of them stopped being one row
+               (Jose, Sep 20, 2026: "the eye button needs to be [with] the live
+               and play button in line, 1 row") */
+            if (mark) when.querySelector(".glivebar").appendChild(mark);
+          }
           seatEye(card);
         } else if (when && done) when.innerHTML = "FINAL<br>" + score;
         /* the card's own state reads these back rather than the clock's
@@ -1202,12 +1269,13 @@
             tail.o = (dplay.end.team || {}).id || tail.o;
           }
           wireRead(card);
-          markScores(card, d, series, lhome);
+          card._ms = [d, series, lhome];      /* drawn on the green arrow's sheet while it is up (swSheet) */
         }
         /* the field, under the score -- after the series, because on a live
            game the strip IS the graph and the graph is drawn from it */
         drawDrive(card, d, lside, rside, live);
-        var pct = wpShow(card, d, lhome);
+        /* the sheet is lifted off its card while it is up, and the curve goes on moving there */
+        var pct = wpShow(window.swChart(card), d, lhome);
         if (pct !== null && pct !== undefined) card._last = pct;
 
         var recCount = {}, firstOver = false;
@@ -1244,7 +1312,7 @@
           scoreBox(card, lq, rq);
           if (card._sbox) box = card._sbox;
         }
-        /* the whole box, for the men a swipe shows (nfPaint) */
+        /* the whole box, for the men a swipe shows (swPaint) */
         /* (a read with nobody in it, between plays, keeps the last one) */
         if (box.some(function (t) { return (t.statistics || []).some(function (c) { return (c.athletes || []).length; }); }) || !card._nfBox) card._nfBox = box;
         var stats = {};
@@ -1462,38 +1530,7 @@
                two rushing scores, no clip) */
             if (isNaN(need) && kind === "ATD") need = 1;
             var had = btn.querySelector(".ptdplay");
-            /* No clip, no button. The summary already carries the scoring
-               plays and the clip list, so whether THIS touchdown has one can
-               be answered here without asking for anything more. */
-            var pool = (card._clips || []).filter(function (c) {
-              return ONEPLAY[(c.tracking || {}).coverageType] &&
-                     ((c.links || {}).source || {}).href;
-            });
-            var mine = [];
-            var whom = surnameKey(sd[0] === "l" ? card.dataset.lqb : card.dataset.rqb);
-            (card._scoring || []).forEach(function (p) {
-              var t = scoreLine(p.text, whom, kind);
-              if (t) mine.push(t);
-            });
-            var td = mine[need - 1];
-            var ord = { first: 1, "1st": 1, second: 2, "2nd": 2,
-                        third: 3, "3rd": 3, fourth: 4, "4th": 4 };
-            var any = !!(td && (nflRow(card.dataset.espn, td.text) ||
-                                xRow(card.dataset.espn, td.text) ||
-                                clubRow(card.dataset.espn, td.text) || pool.some(function (c) {
-              var h = (c.headline || "").toLowerCase();
-              if (h.indexOf(td.man) >= 0) return true;
-              /* a clip writes him as the broadcast says him -- "Pat Mahomes",
-                 not "Patrick" -- so a rushing score matches on the surname and
-                 the word for the run (Jose, Sep 17, 2026) */
-              if (td.run && h.indexOf(surnameKey(td.scorer)) >= 0 &&
-                  /\brush|\brun|\bscramble|\bkeeper/.test(h)) return true;
-              if (h.indexOf(td.qb) >= 0 &&
-                  new RegExp("\\b" + td.yds + "\\b").test(h)) return true;
-              if (h.indexOf(td.qb) < 0) return false;
-              var o = /\b(first|1st|second|2nd|third|3rd|fourth|4th)\b[^.]{0,18}\btd\b/.exec(h);
-              return !!o && ord[o[1]] === need;
-            })));
+            var hit = tdClip(card, card.dataset[sd[0] + "qb"], kind, need), td = hit.td, mine = hit.mine, pool = hit.pool, any = hit.any;
             btn.dataset.why = pane.dataset.why = isNaN(need) ? "no need" : !(v >= need) ? "count " + v + " < " + need
               : !td ? "no play #" + need + " of " + mine.length + " (scoring " + ((card._scoring || []).length) + ")"
               : !any ? "no clip for " + td.text.slice(0, 30) + " (pool " + pool.length + ", x " + (xRow(card.dataset.espn, td.text) ? 1 : 0) + ")"
@@ -1508,18 +1545,7 @@
             /* the ball is the clip: it gets a ring and a tap on it plays. The
                button below still exists (hidden) and does the work. (Jose, Sep 16, 2026) */
             if (ballEl && !ptd.classList.contains("ptdx--run")) ballEl.classList.add("ball--clip");
-            var go = document.createElement("button");
-            go.className = "ptdplay";
-            go.type = "button";
-            go.setAttribute("aria-label", "Game highlights");
-            go.innerHTML = '<svg aria-hidden="true"><use href="#play"/></svg>';
-            go.addEventListener("click", function (e) {
-              e.preventDefault();
-              e.stopPropagation();
-              var qb = sd[0] === "l" ? card.dataset.lqb : card.dataset.rqb;
-              openTdSheet(card, qb, kind);
-            });
-            btn.appendChild(go);
+            btn.appendChild(tdBtn(card, sd[0], kind));
           });
 
           pane.classList.toggle("has-play", !!pane.querySelector(".ptdplay"));
@@ -1600,7 +1626,7 @@
            it has just painted, rather than being painted over */
         stateV3(card);
         if (typeof placedState === "function") placedState(card);
-        if (window.nfDress) window.nfDress(card);
+        if (window.swDress) window.swDress(card);
       })
       .catch(function () { /* a board that cannot reach ESPN still shows its prices */ });
   }

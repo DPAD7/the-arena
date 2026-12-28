@@ -780,7 +780,7 @@
         if (!j || !j.games) return;
         var fresh = !NBAC || NBAC.at !== j.at;
         NBAC = j;
-        if (fresh) Object.keys(MADE).forEach(function (id) { var c = MADE[id]; if (c && c.dataset.lg === "nba") nbDress(c, true); });
+        if (fresh) { SWMV++; if (typeof dkGold === "function") dkGold(); swEach(function (c) { if (c.dataset.nba) swDress(c); }); }
         if (fresh && typeof slip === "function") slip();
       }).catch(function () { NBACAT = 0; });
   }
@@ -809,7 +809,7 @@
         NBFIN[id].d = j || {};
         if (j && j.box) { NBBOX[id] = { at: Date.now(), done: true, box: j.box }; card._nbBox = j.box; }
         NBFIN[id].g = null;
-        nbDress(card);
+        swDress(card);
       }).catch(function () { NBFIN[id].d = {}; });
   }
   function nbFinG(id) {
@@ -937,291 +937,172 @@
       '<small class="grec grec--top grec--l">' + (r.away.rec || "") + '</small><small class="grec grec--top grec--r">' + (r.home.rec || "") + "</small>" +
       "</div></div>";
   }
-  /* ---- dressing a card: the men, the rows, the live numbers ---- */
-  function nbList(card, w) {
-    var G = nbG(card.dataset.nba);
-    var L = G ? ((G.players || {})[w === "l" ? "away" : "home"] || []) : [];
-    L.forEach(function (p) { p._g = String(card.dataset.nba || ""); });
-    return L;
+  /* ---- the player card, every sport's ----
+     One path for the men behind a face (Dec 27, 2026: "it is all universal,
+     100%, all sports"): the list a side swipes through, the swipe, the slide,
+     the wheel under a held name, the page a held face opens, opening on a man
+     he has a leg on, the man he picked by hand, the middle rows, their boxes,
+     tags, voids and counts, what paid at the end, and the green arrow's two
+     men and placed legs. A sport hands in only what is its own (SW, below):
+     its men, its rows, its icons and the words of its legs. A bout has one
+     man a side, so it answers the held face and nothing else, and nothing is
+     drawn on it. A new sport writes one entry in SW and has the lot. */
+  function swOf(card) {
+    var d = card && card.dataset;
+    return !d ? null : d.nba ? SW.nba : nfFoot(card) ? SW.foot : d.bout ? SW.bout : null;
   }
-  /* a man's prices for one stat, and the ones on his own tickets with them:
-     the card holds no prices for a man off the bench, so a leg on one had no
-     box and no tag (Dec 26, 2026: "Where's the tag on the toppin one"). The
-     leg carries his id, its game, its price and its number */
-  var NBLEGK = { tpm: "3PM", pts: "PTS", reb: "REB", ast: "AST", pra: "PRA", pr: "PR", pa: "PA" };
-  function nbDkOf(p, k) {
-    var d = p && p.dk && p.dk[k];
-    if (!p || !p._g || !NBLEGK[k] || Array.isArray(d) || typeof DKB !== "object" || !DKB) return d;
-    var add = null;
-    (DKB.bets || []).forEach(function (bet) {
-      (bet.legs || []).concat(bet.voidLegs || []).forEach(function (lg) {
-        if (!lg.sel || String(lg.pid || "") !== String(p.id) || String(lg.g || "") !== p._g) return;
-        var m = / (\d+)\+ ([A-Z0-9]+)$/.exec(String(lg.label || ""));
-        if (m && m[2] === NBLEGK[k] && !(d && d[m[1]])) (add = add || {})[m[1]] = [lg.odds || "", lg.sel];
+  function swSp(p) { return p && p._lg === "nba" ? SW.nba : SW.foot; }
+  function swMen(card, w) { return swOf(card).men(card, w); }
+  /* the man on show on a side is kept by who he is, so a list that grows or
+     loses a man never moves the face. "" is the first of the list, whoever he
+     is: where a side has a lead (a football side's passer) his place is what
+     is remembered, since the passer can change under it */
+  function swAt(card, w, L) {
+    L = L || swMen(card, w);
+    var id = (card._on || {})[w];
+    for (var i = 0; id && i < L.length; i++) if (String(L[i].id) === id) return i;
+    return 0;
+  }
+  function swMan(card, w) { var L = swMen(card, w); return L[swAt(card, w, L)] || null; }
+  function swShow(card) { return { l: swMan(card, "l"), r: swMan(card, "r") }; }
+  function swSet(card, w, L, i) { (card._on = card._on || {})[w] = L[i] && (i || !swOf(card).lead) ? String(L[i].id) : ""; }
+  /* the man he picked by hand stands until he picks another: through every
+     repaint, a day away and back, and the page reloading itself */
+  var SWPICK = null, SWPICKKEY = "arena.face";
+  function swGid(card) { return card.dataset.nba || card.dataset.espn || ""; }
+  function swHand(card) {
+    if (card._hand) return card._hand;
+    if (!SWPICK) try { SWPICK = JSON.parse(sessionStorage.getItem(SWPICKKEY) || "{}") || {}; } catch (e) { SWPICK = {}; }
+    var was = SWPICK[swGid(card)] || {};
+    card._hand = {}; card._on = card._on || {};
+    ["l", "r"].forEach(function (w) { if (w in was) { card._hand[w] = 1; card._on[w] = was[w]; } });
+    return card._hand;
+  }
+  function swPut(card, w, i) {
+    swHand(card)[w] = 1;
+    swSet(card, w, swMen(card, w), i);
+    var g = swGid(card);
+    (SWPICK[g] = SWPICK[g] || {})[w] = card._on[w];
+    try { sessionStorage.setItem(SWPICKKEY, JSON.stringify(SWPICK)); } catch (e) {}
+    swPaint(card);
+  }
+  /* ---- his legs on a man ----
+     by the man's id and the game: a leg read off the book carries an id of
+     the board's own making ("dk-..."), which is no price's id, so the
+     selection id cannot find it. SWMV moves whenever the tickets or a
+     sport's file do */
+  var SWMV = 0, SWMINE = { of: null, n: -1, by: {}, sel: {} };
+  function swLegs(p) {
+    var B = (typeof DKB === "object" && DKB && DKB.bets) || [];
+    if (SWMINE.of !== B || SWMINE.n !== B.length) {
+      SWMINE = { of: B, n: B.length, by: {}, sel: {} };
+      SWMV++;
+      B.forEach(function (bet) {
+        (bet.legs || []).concat(bet.voidLegs || []).forEach(function (lg) {
+          if (!lg.sel) return;
+          SWMINE.sel[lg.sel] = 1;
+          if (lg.pid && lg.g) (SWMINE.by[lg.g + "|" + lg.pid] = SWMINE.by[lg.g + "|" + lg.pid] || []).push(lg);
+        });
       });
+    }
+    return p ? SWMINE.by[p._g + "|" + p.id] || [] : [];
+  }
+  function swHas(oid) { swLegs(null); return !!(oid && (SWMINE.sel[oid] || (window.LEGAKA || {})[oid] || (window.isPlaced && window.isPlaced(oid)))); }
+  /* the board's own price for a leg read off a book's slip: the man, the
+     market and the rung are the leg's own, so his box and every ticket's tag
+     hang on that price, and the price keeps the book's id for the next slip
+     (dkGold) */
+  window.swPriceId = function (lg) { return !lg || !lg.pid ? "" : (nbG(lg.g) ? SW.nba : SW.foot).priceId(lg); };
+  /* a man's prices for one stat, rung by rung, and the ones on his own tickets
+     with them: a rung he placed that the board holds no price for stands as
+     his leg (Dec 26, 2026: "Where's the tag on the toppin one"). A market
+     with no rungs (a double-double) comes back as its one price */
+  function swLad(p, k) {
+    if (!p) return null;
+    var S = swSp(p), d = S.lad(p, k), add = null;
+    if (Array.isArray(d)) return d;
+    swLegs(p).forEach(function (lg) {
+      var a = S.legAt(lg);
+      if (a && a[0] === k && !(d && d[a[1]])) (add = add || {})[a[1]] = [String(lg.odds || "").replace("\u2212", "-"), lg.sel];
     });
     return add ? Object.assign({}, d || {}, add) : d;
   }
-  /* the rungs of one stat he has placed on a man, by id: every rung DraftKings
-     posts, not only the ones the card draws */
-  function nbMineAt(p, k) {
-    var d = nbDkOf(p, k) || {}, at = 0, oid = "";
-    Object.keys(d).forEach(function (n) {
-      var o = d[n] && d[n][1];
-      if (o && legMine(null, o) && +n >= at) { at = +n; oid = o; }
-    });
-    return at ? [at, oid] : null;
+  /* one price of his as the board draws it: what priceHidden leaves out is
+     left out of the card, the sheets and the ticket alike */
+  function swSlot(p, k, n) {
+    var d = swLad(p, k), s = d && !Array.isArray(d) && d[String(n)];
+    return s && s[0] && !priceHidden(p._lg || "nfl", k, +n, s) ? s : null;
   }
-  function nbMine(p) {
-    return !!(p && Object.keys(Object.assign({}, NBLEGK, p.dk || {})).some(function (k) { return nbMineAt(p, k); }));
+  /* the rungs of one stat he has placed on a man, lowest first, each with the
+     id it is under: every rung the book posts, not only the ones drawn */
+  function swMineAll(p, k) {
+    if (!p) return [];
+    var S = swSp(p), out = {}, d = swLad(p, k) || {};
+    swLegs(p).forEach(function (lg) { var a = S.legAt(lg); if (a && a[0] === k) out[a[1]] = window.swPriceId(lg) || lg.sel; });
+    if (Array.isArray(d)) d = { 1: d };
+    Object.keys(d).forEach(function (n) { var o = d[n] && d[n][1]; if (swHas(o)) out[n] = o; });
+    return Object.keys(out).map(Number).sort(function (a, b) { return a - b; }).map(function (n) { return [n, out[n]]; });
+  }
+  function swMineAt(p, k) { return swMineAll(p, k).pop() || null; }
+  /* has he a leg on this man, of any kind (live: one still in play, not one
+     the book gave back) */
+  function swMine(p, live) {
+    if (!p) return false;
+    var ok = function (oid) { return !(live && (window.LEGVOID || {})[oid]); };
+    if (swLegs(p).some(function (lg) { return !(live && /^void$/i.test(String(lg.status || ""))) && ok(lg.sel); })) return true;
+    var S = swSp(p);
+    if (S.keys(p).some(function (k) { return swMineAll(p, k).some(function (a) { return ok(a[1]); }); })) return true;
+    var h = S.pair && S.pair(p);
+    return !!(h && swHas(h[1]) && ok(h[1]));
   }
   /* the face follows the leg he placed, before the game and once it is on,
-     until he swipes to another man himself (Jose, Dec 18, 2026: "I didn't
-     take McCain") */
-  function nbFollow(card) {
-    card._nbHand = card._nbHand || {};
+     each side by itself, until he swipes that side himself (Dec 18, 2026: "I
+     didn't take McCain"). A man whose leg is still in play comes before one
+     whose leg was given back. A sport may answer for the side with none */
+  function swFollow(card) {
+    var S = swOf(card), H = swHand(card), L = {}, hit = {};
     ["l", "r"].forEach(function (w) {
-      if (card._nbHand[w]) return;
-      var L = nbList(card, w), cur = L[card._nbAt[w] || 0];
-      if (!L.length || nbMine(cur)) return;
-      for (var i = 0; i < L.length; i++) if (nbMine(L[i])) { card._nbAt[w] = i; return; }
+      L[w] = swMen(card, w); hit[w] = -1;
+      if (H[w] && !S.across) return;
+      [true, false].some(function (live) {
+        var i = swAt(card, w, L[w]);
+        if (!swMine(L[w][i], live)) for (i = 0; i < L[w].length && !swMine(L[w][i], live); i++) {}
+        if (i < L[w].length) hit[w] = i;
+        return hit[w] >= 0;
+      });
+    });
+    ["l", "r"].forEach(function (w) {
+      if (H[w] || !L[w].length) return;
+      var i = hit[w], o = w === "l" ? "r" : "l";
+      if (i < 0 && !S.across) return;
+      if (i < 0) i = hit[o] < 0 ? 0 : S.across(L[w], L[o][hit[o]]);
+      swSet(card, w, L[w], i);
     });
   }
-  function nbMan(card, w) {
-    var L = nbList(card, w), at = (card._nbAt || {})[w] || 0;
-    return L.length ? L[((at % L.length) + L.length) % L.length] : null;
-  }
-  /* a man's price, or his ladder, as the board draws it: the one way to every NBA player price, so what
-     priceHidden leaves out is left out of the card, the sheets and the ticket alike. A ladder comes back
-     without its hidden rungs (it starts at the first one drawn); one with none left is no market */
-  function nbDk(p, k, v) {
-    var d = nbDkOf(p, k);
-    if (!d) return null;
-    if (Array.isArray(d)) return priceHidden("nba", k, null, d) ? null : d;
-    if (v != null) { var s = d[String(v)]; return s && priceHidden("nba", k, +v, s) ? null : s; }
-    var o = {}, any = false;
-    Object.keys(d).forEach(function (n) { if (d[n] && !priceHidden("nba", k, +n, d[n])) { o[n] = d[n]; any = true; } });
-    return any ? o : null;
-  }
-  function nbBtn(slot, leg, sub) {
-    if (!slot || !slot[0]) return GHOST;
-    var h = priceSlot(String(slot[0]), slot[1]);
-    h = h.replace("<button ", '<button data-leg="' + nbEsc(leg) + '" ');
-    if (sub != null) h = h.replace(/class="price([^"]*)"/, 'class="price$1 nbl2"').replace(/>([^<]*)<\/button>$/, "><small>" + sub + "</small><b>$1</b></button>");
-    return h;
-  }
-  function nbBox(card) { return card._nbBox || {}; }
-  function nbState(card) { return card._nbSt || "pre"; }
-  function nbDress(card, again) {
-    if (!card || card.dataset.lg !== "nba") return;
-    card._nbAt = card._nbAt || { l: 0, r: 0 };
-    var G = nbG(card.dataset.nba);
-    if (G && card._nbG !== G) {
-      card._nbG = G;
-      ["l", "r"].forEach(function (w) {
-        var side = card.querySelector(".gside--" + w), car = side && side.querySelector(".nbacar");
+  /* ---- the pictures ----
+     every man a side can show, side by side, the one on show in the middle; a
+     drag moves them under the finger. A roster is a dozen men: each picture
+     is made when he is next to come, never all of them at once */
+  function swCars(card) {
+    var S = swOf(card);
+    ["l", "r"].forEach(function (w) {
+      var side = card.querySelector(".gside--" + w), L = swMen(card, w), car = side && side.querySelector(".nbacar");
+      if (!side || L.length < (S.lead ? 2 : 1)) return;
+      var ids = L.map(function (p) { return p.id; }).join();
+      if (!car || car._ids !== ids) {
         if (car) car.remove();
-        var T = G[w === "l" ? "away" : "home"] || {};
-        if (T.color && side) side.style.setProperty("--hue", nbHue(T.color));
-        var rec = card.querySelector(".grec--" + w);
-        if (rec && T.rec) rec.textContent = T.rec;
-      });
-      var ml = card.querySelectorAll(".nbml .gml");
-      ["away", "home"].forEach(function (s, i) {
-        var d = G.ml && G.ml[s];
-        if (d && ml[i] && !ml[i].querySelector("button.price[data-oid='" + d[1] + "']")) ml[i].innerHTML = priceSlot(d[0], d[1]);
-      });
-    }
-    if (!card._nbWired) nbWire(card);
-    nbFollow(card);
-    nbPaint(card);
-  }
-  function nbPaint(card) {
-    var st = nbState(card), live = st !== "pre", box = nbBox(card), over = st === "post";
-    card.classList.toggle("gcard--nbalive", live);
-    card.classList.toggle("gcard--nbafinal", over);
-    ["l", "r"].forEach(function (w) {
-      var side = card.querySelector(".gside--" + w), p = nbMan(card, w), L = nbList(card, w);
-      if (!side) return;
-      side.classList.toggle("nba--man", !!p);
-      if (L.length && !side.querySelector(".nbacar")) nbCar(card, w);
-      nbPlace(card, w);
-      var nm = side.querySelector(".h2hnm"), ab = (side.querySelector(".gabbr") || {}).textContent || "";
-      var html = p ? '<span class="h2hnmtx">' + nbEsc(nbLast(p).toUpperCase()) + '</span><small class="gschool">' + ab + (p.pos ? " · " + p.pos : "") +
-        injTag(p.inj) + "</small>"
-        : '<span class="h2hnmtx">' + ab + "</span>";
-      if (nm && nm.innerHTML !== html) { nm.innerHTML = html; requestAnimationFrame(function () { fitName(nm); }); }
-    });
-    var stack = card.querySelector(".gstack");
-    if (!stack) return;
-    /* which of the card's rungs are drawn (priceHidden) is part of what the card shows: a leg placed on
-       another device brings its hidden price back with the next paint */
-    var drawn = ["l", "r"].map(function (w) {
-      var p = nbMan(card, w);
-      return p ? NBFACE.concat(NBROWS).map(function (R) { return nbDk(p, R[0], R[1]) ? 1 : 0; }).join("") : "";
-    }).join("/");
-    var key = [st, (nbMan(card, "l") || {}).id, (nbMan(card, "r") || {}).id, JSON.stringify(box), card._nbG ? 1 : 0, drawn].join("|");
-    if (stack._key === key) { nbSettle(card, pl0(card)); nbChips(card); return; }
-    stack._key = key;
-    [].slice.call(stack.querySelectorAll(".nbarow")).forEach(function (x) { x.remove(); });
-    var pl = { l: nbMan(card, "l"), r: nbMan(card, "r") };
-    /* once it tips the face turns into the box score: points, threes,
-       rebounds, assists, each man's own count in the football card's chip
-       (numChip, through nbChips); the prices he could have placed ride
-       hidden under the count so a placed one still edges it (Jose, Dec 16,
-       2026, 8:44 PM) */
-    if (live) {
-      NBROWS.forEach(function (R) {
-        var rungs = NBFACE.filter(function (x) { return x[0] === R[0]; }).map(function (x) { return x[1]; });
-        if (rungs.indexOf(R[1]) < 0) rungs.push(R[1]);
-        var cell = function (w) {
-          var p = pl[w];
-          var b = p ? rungs.map(function (n) {
-            return nbBtn(nbDk(p, R[0], n), nbLast(p) + " " + n + "+ " + R[2]).replace("<button ", '<button data-nbr="' + n + '" ');
-          }).filter(function (h) { return h !== GHOST; }).join("") : "";
-          return '<span class="gh2h">' + b + "</span>";
-        };
-        /* once it tips the marks carry no rung: the count beside each answers it, and the 2 in the
-           threes mark read as a two-pointer next to 6/10; before the tip the rung stays (Jose, Dec 22, 2026) */
-        stack.insertAdjacentHTML("beforeend", '<div class="gline nbarow nbarow--box" data-k="' + R[0] + '" data-n="' + R[1] + '">' + cell("l") +
-          '<i class="gmk">' + window.rungIco(R[0], null) + "</i>" + cell("r") + "</div>");
-      });
-    } else NBFACE.forEach(function (R) {
-      var cell = function (w) {
-        var p = pl[w];
-        var b = p ? nbBtn(nbDk(p, R[0], R[1]), nbLast(p) + " " + R[1] + "+ " + R[2]) : GHOST;
-        var got = p && box[p.id] ? box[p.id][R[0]] : null;
-        var n = live ? '<b class="nbn' + (got != null && got >= R[1] ? " nbn--hit" : "") + '">' + (got == null ? (p ? "0" : "") : got) + "</b>" : "";
-        return '<span class="gh2h">' + b + n + "</span>";
-      };
-      stack.insertAdjacentHTML("beforeend", '<div class="gline nbarow" data-k="' + R[0] + '" data-n="' + R[1] + '">' + cell("l") +
-        '<i class="gmk">' + window.rungIco(R[0], R[1]) + "</i>" + cell("r") + "</div>");
-    });
-    if (typeof markSaved === "function") markSaved(card);
-    if (st !== "pre") lockOne(card);
-    nbSettle(card, pl);
-    nbChips(card);
-  }
-  function pl0(card) { return { l: nbMan(card, "l"), r: nbMan(card, "r") }; }
-  /* a count as the board writes it: threes read made/attempted off ESPN's
-     3PT ("2-6"), the attempts the made number's own size, dimmed; one too
-     wide for the chip (10/14) shrinks whole (Jose, Dec 19, 2026); every
-     other count, and a kept file with no attempts, is the number alone
-     (Dec 18, 2026). One path for the card row and the sheet; the
-     gold/green/red still read the made number. */
-  function nbCount(b, k, v) {
-    var n = v != null ? v : b ? +b[k] || 0 : null;
-    if (n == null) return "";
-    var a = k === "tpm" && b ? parseInt(b.tpa, 10) : NaN;
-    if (isNaN(a)) return String(n);
-    return '<span class="nma' + ((String(n) + a).length >= 4 ? " nma--long" : "") + '">' + n + '<small class="natt">/' + a + "</small></span>";
-  }
-  window.nbCount = nbCount;
-  /* live and final: the score row and the four counts, each in the chip the
-     football card wears (stateV3 draws the score and the clock between it;
-     numChip each count): white for the man in front, the gold edge on a
-     count whose price he marked, green the moment it clears his rung, red
-     once it is over without it */
-  function nbChips(card) {
-    if (nbState(card) === "pre") return;
-    if (window.stateV3) window.stateV3(card);
-    var box = nbBox(card), over = nbState(card) === "post", pl = pl0(card);
-    card.querySelectorAll(".gstack .nbarow--box").forEach(function (row) {
-      var k = row.dataset.k, ends = row.querySelectorAll(":scope > .gh2h");
-      var v = ["l", "r"].map(function (w) { var p = pl[w]; return p ? (box[p.id] ? +box[p.id][k] || 0 : 0) : null; });
-      ends.forEach(function (c, i) {
-        c.querySelectorAll(".pnum").forEach(function (n) { n.remove(); });
-        if (v[i] == null) return;
-        var placed = false, at = 0, oid = "";
-        c.querySelectorAll("button.price[data-nbr]").forEach(function (b) {
-          if (legMine(b)) { placed = true; at = Math.max(at, +b.dataset.nbr); oid = oid || b.dataset.oid || ""; }
-        });
-        var mine = nbMineAt(pl[i ? "r" : "l"], k);
-        if (mine) { placed = true; if (mine[0] > at) { at = mine[0]; oid = mine[1]; } }
-        var won = placed ? (v[i] >= at ? true : over ? false : null) : null;
-        var ch = numChip(v[i], v[i] > v[1 - i], placed, won, oid), p = pl[i ? "r" : "l"];
-        if (k === "tpm" && !ch.classList.contains("pnum--void")) {
-          var tn = [].filter.call(ch.childNodes, function (x) { return x.nodeType === 3; }).pop();
-          if (tn) { var sp = document.createElement("span"); sp.className = "nval"; sp.innerHTML = nbCount(box[p.id], k, v[i]); ch.replaceChild(sp, tn); }
-        }
-        c.appendChild(ch);
-      });
+        car = document.createElement("div");
+        car.className = "nbacar"; car._ids = ids; car._dx = 0;
+        car.innerHTML = L.map(function (p, k) { return '<div class="nbasl" data-k="' + k + '"></div>'; }).join("");
+        side.insertBefore(car, side.firstChild);
+      }
+      swPlace(card, w);
     });
   }
-  /* a final reads like a fight card after the bout: every price it carried
-     stays, and each one that paid turns green (.price.paid, the fight
-     card's own); one he placed that missed keeps its red edge */
-  function nbSettle(card, pl) {
-    if (nbState(card) !== "post") return;
-    var box = nbBox(card);
-    var mark = function (b, hit) {
-      if (!b) return;
-      b.classList.toggle("paid", hit); b.classList.toggle("won", hit);
-      b.classList.toggle("lost", !hit && b.classList.contains("placed"));
-    };
-    card.querySelectorAll(".gstack .nbarow--box").forEach(function (row) {
-      row.querySelectorAll(".gh2h").forEach(function (c, i) {
-        var p = pl[i ? "r" : "l"], got = p && box[p.id] ? box[p.id][row.dataset.k] : null;
-        if (got != null) c.querySelectorAll("button.price[data-nbr]").forEach(function (b) { mark(b, got >= +b.dataset.nbr); });
-      });
-    });
-    card.querySelectorAll(".gstack .nbarow:not(.nbarow--box)").forEach(function (row) {
-      var R = NBFACE.filter(function (x) { return x[0] === row.dataset.k && String(x[1]) === row.dataset.n; })[0];
-      if (!R) return;
-      row.querySelectorAll(".gh2h").forEach(function (c, i) {
-        var p = pl[i ? "r" : "l"], got = p && box[p.id] ? box[p.id][R[0]] : null;
-        if (got != null) mark(c.querySelector("button.price"), got >= R[1]);
-      });
-    });
-    var sc = card._nbSc, ml = card.querySelectorAll(".nbml .gml button.price");
-    if (sc && sc[0] !== sc[1] && ml.length === 2) { mark(ml[0], sc[0] > sc[1]); mark(ml[1], sc[1] > sc[0]); }
-  }
-  /* ---- the men behind a face, every sport's ----
-     The basketball card and the football card both hold a list a side: the
-     carousel (nbCar, nbPlace), the swipe (faceSwipe), the wheel under a held
-     name (nbSel) and the page a held face opens (nbLog) are these four asks
-     and nothing sport-made: who the men are, which is on show, put another on
-     show, and what one looks like. A new sport answers them and has the lot
-     (Dec 27, 2026: "should work as basketball does"). */
-  function swFoot(card) { return card.dataset.lg !== "nba"; }
-  function swMen(card, w) { return swFoot(card) ? nfMen(card, w) : nbList(card, w); }
-  function swAt(card, w) {
-    var L = swMen(card, w), n = L.length || 1, at = swFoot(card) ? nfAt(card, w, L) : (card._nbAt || {})[w] || 0;
-    return ((at % n) + n) % n;
-  }
-  function swPut(card, w, i) {
-    if (swFoot(card)) { nfPut(card, w, nfMen(card, w), i); (card._nfHand = card._nfHand || {})[w] = 1; nfPaint(card); return; }
-    card._nbAt[w] = i; (card._nbHand = card._nbHand || {})[w] = 1; nbPaint(card);
-  }
-  function swPic(card, w, p) {
-    if (!swFoot(card)) return '<img alt="" draggable="false" src="' + NBHS + p.id + '.png">';
-    /* the passer wears the picture his own face has */
-    var own = p.p === "QB" && card.querySelector(".gside--" + w + " .h2hqb"), src = own && own.getAttribute("src");
-    var h = nfFaceTag(p, card.dataset.lg === "college-football" ? "college-football" : "nfl", "");
-    return src ? h.replace(/ src="[^"]*"/, ' src="' + nbEsc(src) + '"') : h;
-  }
-  function swRow(card, w, p) {
-    var foot = swFoot(card);
-    return (foot ? '<span class="nbasel-face">' + swPic(card, w, p) + "</span>" : nbThumb(p, 27, "nbasel-face")) +
-      '<span class="nbasel-nm"><b>' + nbEsc((foot ? nfLast(p) : nbLast(p)).toUpperCase()) + "</b><small>" + nbEsc(foot ? p.p : p.pos) + "</small></span>";
-  }
-  /* the pictures: every man a side can show, side by side, the one on show
-     in the middle; a drag moves them under the finger */
-  function nbCar(card, w) {
-    var side = card.querySelector(".gside--" + w), L = swMen(card, w);
-    var car = document.createElement("div");
-    car.className = "nbacar";
-    /* a roster is a dozen men: each picture is made when he is next to come
-       (nbPlace), never all of them at once */
-    car.innerHTML = L.map(function (p, k) { return '<div class="nbasl" data-k="' + k + '"></div>'; }).join("");
-    car._ids = L.map(function (p) { return p.id; }).join();
-    side.insertBefore(car, side.firstChild);
-    car._dx = 0;
-  }
-  function nbPlace(card, w) {
+  function swPlace(card, w) {
     var side = card.querySelector(".gside--" + w), car = side && side.querySelector(".nbacar");
     if (!car) return;
-    var sl = car.children, n = sl.length, cur = swAt(card, w), W = car.offsetWidth, H = car.offsetHeight, L = swMen(card, w), foot = swFoot(card);
+    var S = swOf(card), L = swMen(card, w), sl = car.children, n = sl.length, cur = swAt(card, w, L), W = car.offsetWidth, H = car.offsetHeight;
     for (var k = 0; k < n; k++) {
       var o = k - cur;
       if (o > n / 2) o -= n;
@@ -1232,34 +1113,32 @@
       e.style.visibility = Math.abs(o) > 1 ? "hidden" : "";
       if (!e.firstChild) {
         if (Math.abs(o) > 1 || !L[k]) continue;
-        e.innerHTML = swPic(card, w, L[k]);
+        e.innerHTML = S.pic(card, w, L[k]);
       }
       var im = e.firstChild, fk = W + "x" + H;
-      if (W && !foot && im.dataset.fit !== fk) { im.dataset.fit = fk; im.style.cssText = nbSideFit(L[k], W, H); }
+      if (W && S.fit && im.dataset.fit !== fk) { im.dataset.fit = fk; im.style.cssText = S.fit(L[k], W, H); }
       im.classList.toggle("qbface", o === 0);
     }
   }
-  function nbStep(card, w, d) {
-    var n = swMen(card, w).length;
-    if (n) swPut(card, w, (((swAt(card, w) + d) % n) + n) % n);
+  /* a card whose own picture stands at rest (the passer face) shows the slide
+     only while a side is moving, and lets go of it once it has come to rest */
+  function swMove(side, rest) {
+    clearTimeout(side._mv);
+    side.classList.add("nfmove");
+    if (rest) side._mv = setTimeout(function () { side.classList.remove("nfmove"); }, 340);
   }
-  /* the one swipe on a card's face, every sport's: more across than down past
-     ten points is a drag; let go past a fifth of the picture it is a step.
-     o.can(e) whether this touch may start one, o.hold(e) what a mouse held
-     still opens (or null), o.drag(dx) under the finger, o.drop(d, dx) the
+  /* the one swipe on a card's face: more across than down past ten points is
+     a drag; let go past a fifth of the picture it is a step. o.can(e) whether
+     this touch may start one, o.drag(dx) under the finger, o.drop(d, dx) the
      finger gone: d is 1 or -1 for a step, 0 for back where it was */
   function faceSwipe(side, o) {
-    var x0 = null, y0 = null, hold = null, horiz = false, dx = 0;
+    var x0 = null, y0 = null, horiz = false, dx = 0;
     side.addEventListener("pointerdown", function (e) {
       if (!o.can(e)) return;
       if (window.boardLocked && window.boardLocked()) return;   /* a sheet is up over it */
       x0 = e.clientX; y0 = e.clientY; horiz = false; dx = 0;
-      clearTimeout(hold); hold = null;
-      var open = o.hold && o.hold(e);
-      if (open) hold = setTimeout(function () { hold = null; x0 = null; open(); }, 450);
     });
     var end = function () {
-      clearTimeout(hold); hold = null;
       if (x0 == null) return;
       x0 = null;
       if (!horiz) return;
@@ -1271,43 +1150,32 @@
       /* a held card owns the finger: the faces go back where they were */
       if (window.__holdArmed) { end(); return; }
       var mx = e.clientX - x0, my = e.clientY - y0;
-      if (hold && (Math.abs(mx) > 10 || Math.abs(my) > 10)) { clearTimeout(hold); hold = null; }
       if (!horiz && Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my)) { horiz = true; try { side.setPointerCapture(e.pointerId); } catch (er) {} }
       if (horiz) { dx = mx; o.drag(dx); }
     });
     side.addEventListener("pointerup", end);
     side.addEventListener("pointercancel", end);
   }
-  /* a side's touches, every sport's: the picture swipes and opens the man
-     held, the name held opens the wheel */
+  /* a side's touches: the picture swipes, the name held opens the wheel. The
+     held picture is the card's one hold (holdSwipe, faceAt) */
   function swWire(card, w) {
     var side = card.querySelector(".gside--" + w);
     if (!side) return;
-    /* the picture: a swipe steps, a hold opens his page. A finger's hold
-       is the card's one hold (holdSwipe, which opens it when the finger
-       lifts in place); the timer here is the mouse's alone, so the two never
-       both fire */
-    var car = function () { return side.querySelector(".nbacar"); }, foot = swFoot(card), dragged = 0;
+    var car = function () { return side.querySelector(".nbacar"); }, dragged = 0;
     faceSwipe(side, {
       can: function (e) {
-        if (e.target.closest(".h2hnm, .nfnm, .nbasel")) return false;
-        if (!foot) return !!car();
-        if (nfMen(card, w).length < 2 || e.target.closest("button, a")) return false;
-        nfCars(card);
+        if (swMen(card, w).length < 2 || e.target.closest(".h2hnm, .nfnm, .nbasel, button, a")) return false;
+        swCars(card);
         return true;
       },
-      hold: function (e) {
-        var r = side.getBoundingClientRect(), fy = (e.clientY - r.top) / (r.height || 1);
-        if (foot && !card.classList.contains("gcard--nfp")) return null;      /* the passer face has its own (40-search) */
-        return e.pointerType === "mouse" && fy > 0.12 && fy < 0.8 ? function () { car()._dx = 0; nbPlace(card, w); nbLog(card, w); } : null;
-      },
-      drag: function (dx) { if (foot) nfMove(side); car().classList.add("drag"); car()._dx = dx; nbPlace(card, w); },
+      drag: function (dx) { swMove(side); car().classList.add("drag"); car()._dx = dx; swPlace(card, w); },
       drop: function (d) {
         if (!car()) return;
         dragged = Date.now();
         car()._dx = 0; car().classList.remove("drag");
-        if (foot) nfMove(side, true);
-        if (d) nbStep(card, w, d); else nbPlace(card, w);
+        swMove(side, true);
+        var n = swMen(card, w).length;
+        if (d) swPut(card, w, (((swAt(card, w) + d) % n) + n) % n); else swPlace(card, w);
       }
     });
     side.addEventListener("contextmenu", function (e) { e.preventDefault(); });
@@ -1317,11 +1185,11 @@
     var on = null, nh = null, sel = null, nx = null, ny = null;
     side.addEventListener("pointerdown", function (e) {
       on = e.target.closest(".h2hnm, .nfnm");
-      if (!on || e.target.closest("button, a") || swMen(card, w).length < (foot ? 2 : 1) || (window.boardLocked && window.boardLocked())) { on = null; return; }
+      if (!on || e.target.closest("button, a") || swMen(card, w).length < 2 || (window.boardLocked && window.boardLocked())) { on = null; return; }
       nx = e.clientX; ny = e.clientY;
       try { on.setPointerCapture(e.pointerId); } catch (er) {}
       clearTimeout(nh);
-      nh = setTimeout(function () { nh = null; sel = nbSel(card, w); dragged = Date.now() + 1e5; try { navigator.vibrate && navigator.vibrate(12); } catch (er) {} }, 450);
+      nh = setTimeout(function () { nh = null; sel = swSel(card, w); dragged = Date.now() + 1e5; try { navigator.vibrate && navigator.vibrate(12); } catch (er) {} }, 450);
     });
     side.addEventListener("pointermove", function (e) {
       if (nx == null) return;
@@ -1332,19 +1200,10 @@
     side.addEventListener("pointerup", nend);
     side.addEventListener("pointercancel", nend);
   }
-  function nbWire(card) {
-    card._nbWired = 1;
-    swWire(card, "l"); swWire(card, "r");
-    var top = card.querySelector(".gtop");
-    top.querySelector(".gtrend:not(.gstatsbtn)").addEventListener("click", function (e) { e.stopPropagation(); nbMore(card); });
-    top.querySelector(".gstatsbtn").addEventListener("click", function (e) { e.stopPropagation(); nbStats(card); });
-    top.querySelector(".gtix").addEventListener("click", function (e) { e.stopPropagation(); nbGame(card); });
-    new ResizeObserver(function () { nbPlace(card, "l"); nbPlace(card, "r"); }).observe(card);
-  }
   /* the room: the day selector stood on its end, endless, last to first */
   var NBROWH = 46;
-  function nbSel(card, w) {
-    var side = card.querySelector(".gside--" + w), L = swMen(card, w), n = L.length;
+  function swSel(card, w) {
+    var side = card.querySelector(".gside--" + w), S = swOf(card), L = swMen(card, w), n = L.length;
     var old = side.querySelector(".nbasel");
     if (old) old.remove();
     var ov = document.createElement("div");
@@ -1363,7 +1222,8 @@
         var k = base + j - SLOTS, idx = mod(k), p = L[idx], d = k - pos;
         if (r.dataset.i !== String(idx)) {
           r.dataset.i = idx;
-          r.innerHTML = swRow(card, w, p);
+          r.innerHTML = S.thumb(card, w, p, 27, "nbasel-face") +
+            '<span class="nbasel-nm"><b>' + nbEsc(S.last(p).toUpperCase()) + "</b><small>" + nbEsc(p.pos || p.p) + "</small></span>";
         }
         r.dataset.k = k;
         r.style.transform = "translateY(" + (H / 2 - NBROWH / 2 + d * NBROWH) + "px)";
@@ -1422,53 +1282,269 @@
     draw();
     return api;
   }
-  /* hold a face: his season and his last ten games, the QB's sheet, numbers
-     green where they cleared the card's lines */
-  var NBQL = null, NBQLAT = 0;
-  window.nbFaceLog = function (card, w) { var car = card.querySelector(".gside--" + w + " .nbacar"); if (car) car._dx = 0; nbPlace(card, w); nbLog(card, w); };
-  function nbLog(card, w) {
-    var p = swMen(card, w)[swAt(card, w)];
-    if (!p || !p.id) return;
-    /* a football man: a passer keeps his own sheet, any other his page */
-    if (swFoot(card)) {
-      var fl = card.dataset.lg === "college-football" ? "cfb" : "nfl";
-      if (p.p === "QB") { if (window._qbLog) window._qbLog(String(p.id), null, fl); }
-      else if (window._favOpen) window._favOpen({ k: "p", lg: fl, id: String(p.id) });
-      return;
+  /* what a held face opens: the page of the man on show, never the one behind
+     him. Handed back as the opener, or null where there is nobody (faceAt) */
+  window.swPage = function (card, w) {
+    var S = swOf(card), p = S && swMan(card, w), go = p && S.page(card, w, p);
+    return !go ? null : function () {
+      var car = card.querySelector(".gside--" + w + " .nbacar");
+      if (car) { car._dx = 0; swPlace(card, w); }
+      go();
+    };
+  };
+  /* who a side shows, by his id: the birthday border is that man's */
+  window.swShowId = function (card, w) { var p = swOf(card) && swMan(card, w); return p ? String(p.id || "") : ""; };
+  /* the two men on show where the card's own face is not what stands, or null */
+  function swMixed(card) { var S = swOf(card); return S && !(S.own && S.own(card)) ? swShow(card) : null; }
+  window.swMixed = swMixed;
+  /* ---- dressing a card ---- */
+  function swDress(card) {
+    var S = swOf(card);
+    if (!S || S.one) return;
+    if (S.before) S.before(card);
+    var many = swMen(card, "l").length > 1 || swMen(card, "r").length > 1;
+    if (S.lead && !many && !card._swWired) return;     /* a passer a side and no more: the card is his own */
+    if (many && !card._swWired) {
+      card._swWired = 1;
+      swWire(card, "l"); swWire(card, "r");
+      if (window.ResizeObserver) new ResizeObserver(function () { swPlace(card, "l"); swPlace(card, "r"); }).observe(card);
     }
-    /* a held face opens his favorite page, the one page every man has
-       (Dec 19, 2026); the season sheet below is the fallback */
-    if (window._favOpen && p.id) { window._favOpen({ k: "p", lg: "nba", id: String(p.id) }); return; }
-    if (!NBQL) {
-      NBQL = document.createElement("div"); NBQL.className = "qblog"; NBQL.hidden = true; document.body.appendChild(NBQL);
-      NBQL.addEventListener("click", function (e) {
-        if (Date.now() - NBQLAT > 600 && !e.target.closest(".ql-card")) { NBQL.hidden = true; document.documentElement.classList.remove("qblog-on"); }
+    swFollow(card);
+    swPaint(card);
+  }
+  /* a card as it is seated on the board (paintCard) */
+  window.swDressCard = function (c) { var S = swOf(c); if (S && S.seat) S.seat(c); else swDress(c); };
+  window.swDress = swDress;
+  /* every player card there is, on the board or put by */
+  function swEach(fn) {
+    var seen = [], one = function (c) { var S = swOf(c); if (S && !S.one && seen.indexOf(c) < 0) { seen.push(c); fn(c); } };
+    Object.keys(MADE).forEach(function (id) { one(MADE[id]); });
+    document.querySelectorAll(".gcard[data-espn], .gcard[data-nba]").forEach(one);
+  }
+  /* the marks moved (a slip or a placed leg read from the site): every card
+     standing is painted again, which is nothing where what it draws did not
+     change */
+  window.swRemark = function () { swEach(function (c) { if (c._swWired) swDress(c); }); };
+  /* the names, the pictures and the middle rows of the two men on show. Each
+     row is {k: the stat, n: the rungs whose prices it holds (left out: his
+     main line, or the one he placed), count: a count and never a price, ico} */
+  function swPaint(card) {
+    var S = swOf(card), st = S.state(card), on = st !== "pre", over = st === "post", pl = swShow(card), own = !!(S.own && S.own(card));
+    S.skin(card, st, pl, own);
+    if (!own || card.querySelector(".nbacar")) swCars(card);
+    ["l", "r"].forEach(function (w) { var side = card.querySelector(".gside--" + w); if (side) S.name(card, side, pl[w], own); });
+    if (typeof seatBday === "function") seatBday(card);
+    swSheet(card);
+    var stack = card.querySelector(".gmid > .gstack");
+    if (!stack) return;
+    var clear = function () { [].slice.call(stack.querySelectorAll("." + S.row)).forEach(function (x) { x.remove(); }); };
+    if (own) { if (stack._key) { stack._key = ""; clear(); } return; }
+    var rows = S.rows(pl, on);
+    var cells = rows.map(function (R) {
+      return ["l", "r"].map(function (w) {
+        var p = pl[w], mine = p && !R.count ? swMineAt(p, R.k) : null;
+        var ns = !p || R.count ? [] : R.n || [mine ? mine[0] : (p.ml || {})[R.k]];
+        return { p: p, mine: mine, v: p && on ? S.count(card, p, R.k) : null,
+                 rungs: ns.map(function (n) { return [n, n == null ? null : swSlot(p, R.k, n)]; }).filter(function (x) { return x[1]; }) };
+      });
+    });
+    var key = [st, JSON.stringify(cells.map(function (c, i) {
+      return [rows[i].k, c.map(function (x) { return [x.p && x.p.id, x.mine, x.rungs]; })];
+    }))].join("|");
+    if (stack._key !== key) {
+      stack._key = key;
+      clear();
+      rows.forEach(function (R, i) {
+        var cell = function (x) {
+          var b = x.rungs.map(function (r) { return S.btn(r[1], x.p, R.k, r[0]).replace("<button ", '<button data-rung="' + r[0] + '" '); }).join("");
+          return '<span class="gh2h">' + (on ? b : !b ? GHOST : S.wrap ? S.wrap + b + "</span>" : b) + "</span>";
+        };
+        stack.insertAdjacentHTML("beforeend", '<div class="gline ' + S.row + (on ? " " + S.row + "--box" : "") + '" data-k="' + R.k + '">' + cell(cells[i][0]) +
+          '<i class="gmk">' + R.ico + "</i>" + cell(cells[i][1]) + "</div>");
+      });
+      if (typeof markSaved === "function") markSaved(card);
+      if (on) lockOne(card);
+    }
+    if (!on) return;
+    if (S.score && window.stateV3) window.stateV3(card);
+    /* the counts, each in the chip every count on the board wears (numChip):
+       white for the man in front, boxed and tagged where he has a leg, green
+       the moment it clears his rung, red once it is over without it. The
+       prices ride hidden under them; over, each that paid is marked paid */
+    stack.querySelectorAll("." + S.row).forEach(function (row, i) {
+      var ends = row.querySelectorAll(":scope > .gh2h"), k = rows[i].k;
+      [0, 1].forEach(function (j) {
+        var c = ends[j], x = cells[i][j], v = x.v;
+        if (!x.p) return;
+        var at = x.mine ? x.mine[0] : 0, oid = x.mine ? x.mine[1] : "", placed = !!x.mine;
+        c.querySelectorAll("button.price[data-rung]").forEach(function (b) {
+          if (legMine(b)) { placed = true; if (+b.dataset.rung > at) { at = +b.dataset.rung; oid = b.dataset.oid || ""; } }
+          if (over && v != null) swPaid(b, v >= +b.dataset.rung);
+        });
+        var won = placed && v != null ? (v >= at ? true : over ? false : null) : null;
+        var ch = numChip(v, v > cells[i][1 - j].v, placed, won, placed ? oid : "");
+        var html = S.html && !ch.classList.contains("pnum--void") ? S.html(card, x.p, k, v) : "";
+        if (html) {
+          var tn = [].filter.call(ch.childNodes, function (y) { return y.nodeType === 3; }).pop();
+          if (tn) { var sp = document.createElement("span"); sp.className = "nval"; sp.innerHTML = html; ch.replaceChild(sp, tn); }
+        }
+        /* a touchdown with a clip plays from its count, the man on show's own */
+        if (S.clip && S.clip[k] && v > 0 && !ch.classList.contains("pnum--void") && window.tdPlay) {
+          var play = window.tdPlay(card, j ? "r" : "l", x.p.n, S.clip[k]);
+          if (play) { ch.appendChild(play); ch.classList.add("has-clip"); }
+        }
+        seatChip(c, ch);
+      });
+    });
+    if (over && S.settle) S.settle(card);
+  }
+  /* a price once its game is over: green where it paid; one he placed that
+     missed keeps its red edge */
+  function swPaid(b, hit) {
+    if (!b) return;
+    b.classList.toggle("paid", hit); b.classList.toggle("won", hit);
+    b.classList.toggle("lost", !hit && b.classList.contains("placed"));
+  }
+  /* ---- the green arrow's two men and what he placed on them ----
+     over the win-probability curve: the two men on show, then every leg he
+     has on the card, each in the count's own chip */
+  function swSheet(card, opening) {
+    var S = swOf(card), dl = S && S.sheet && S.sheet(card);
+    if (!dl || !(opening || dl.open)) return;
+    var sc = dl.querySelector(".sheet__scroll"), hb = dl.querySelector(".nbhits"), pl = swShow(card);
+    if (!sc || !dl.querySelector(".wpx")) return;
+    if (!hb) {
+      var was = sc.querySelector(".hits"), h = '<div class="hits nbhits" hidden></div><div class="nbwho"></div>';
+      if (was) was.insertAdjacentHTML("afterend", h); else sc.insertAdjacentHTML("afterbegin", h);
+      hb = dl.querySelector(".nbhits");
+    }
+    var cols = [].map.call(dl.querySelectorAll(".wpteam"), function (x) { return x.style.color; });
+    var who = function (w, c) {
+      var p = pl[w];
+      if (!p || !(p.name || p.n)) return "<span></span>";
+      var nm = '<b style="color:' + c + '">' + nbEsc(S.last(p).toUpperCase()) + "</b>", f = S.thumb(card, w, p, 24, "nbwf");
+      return "<span>" + (w === "r" ? nm + f : f + nm) + "</span>";
+    };
+    var wh = who("l", cols[0]) + who("r", cols[1]), box = dl.querySelector(".nbwho");
+    putHTML(box, wh);
+    var legs = swPlacedOn(card, pl);
+    hb.hidden = !legs.length;
+    putHTML(hb, !legs.length ? "" : '<div class="hitrow">' + legs.map(function (l) {
+      return '<div class="hitleg">' + numChip(l[0], true, true, l[2], l[3]).outerHTML + '<span class="mkt">' + nbEsc(String(l[1]).toUpperCase()) + "</span></div>";
+    }).join("") + "</div>");
+    if (S.marks) S.marks(card);
+  }
+  window.swSheet = swSheet;
+  /* where a card's win-probability chart stands: its sheet, open or put back */
+  window.swChart = function (card) { var S = swOf(card); return (S && S.sheet && S.sheet(card)) || card; };
+  /* [price, words, won, id] for each: the clubs' moneylines, each man's rungs
+     stat by stat, then whatever else the sport has between two men */
+  function swPlacedOn(card, pl) {
+    var S = swOf(card), st = S.state(card), over = st === "post", out = [], seen = {};
+    var abs = [].map.call(card.querySelectorAll(".gside .gabbr"), function (x) { return x.textContent; });
+    var add = function (slot, words, won) {
+      if (seen[slot[1]]) return;
+      seen[slot[1]] = 1;
+      var t = document.createElement("span"); t.innerHTML = priceSlot(String(slot[0]), slot[1]);
+      out.push([t.textContent.trim(), words, won, slot[1]]);
+    };
+    var sc = [parseInt(card.dataset.ls, 10), parseInt(card.dataset.rs, 10)];
+    [].slice.call(card.querySelectorAll(".gmid > .gstack .gml button.price"), 0, 2).forEach(function (b, i) {
+      if (legMine(b)) add([b.dataset.odds || b.textContent, b.dataset.oid || ""], (abs[i] || "") + " ML", over && sc[0] !== sc[1] ? sc[i] > sc[1 - i] : null);
+    });
+    S.stats.forEach(function (k) {
+      ["l", "r"].forEach(function (w) {
+        var p = pl[w], v = p && st !== "pre" ? S.count(card, p, k) : null, d = swLad(p, k);
+        swMineAll(p, k).forEach(function (a) {
+          var slot = Array.isArray(d) ? d : (d || {})[a[0]];
+          if (slot && slot[0]) add([slot[0], a[1]], S.leg(p, k, a[0]), v != null && v >= a[0] ? true : over && v != null ? false : null);
+        });
+      });
+    });
+    if (S.pairs) S.pairs(card, pl, over).forEach(function (x) { add(x[0], x[1], x[2]); });
+    return out;
+  }
+  /* ---- the basketball card's own: its men, rows and numbers ---- */
+  function nbList(card, w) {
+    var G = nbG(card.dataset.nba);
+    var L = G ? ((G.players || {})[w === "l" ? "away" : "home"] || []) : [];
+    L.forEach(function (p) { p._g = String(card.dataset.nba || ""); p._lg = "nba"; });
+    return L;
+  }
+  var NBLEGK = { tpm: "3PM", pts: "PTS", reb: "REB", ast: "AST", pra: "PRA", pr: "PR", pa: "PA" };
+  /* which market and rung a leg is, read off the words it carries */
+  function nbLegAt(lg) {
+    var m = / (\d+)\+ ([A-Z0-9]+)$/.exec(String((lg && lg.label) || "")), k = m && Object.keys(NBLEGK).filter(function (x) { return NBLEGK[x] === m[2]; })[0];
+    return k ? [k, +m[1]] : null;
+  }
+  /* a man's price, or his ladder, as the board draws it: the one way to every
+     NBA player price in the sheets and the ticket. A ladder comes back without
+     its hidden rungs (it starts at the first one drawn); one with none left is
+     no market */
+  function nbDk(p, k, v) {
+    var d = swLad(p, k);
+    if (!d) return null;
+    if (Array.isArray(d)) return priceHidden("nba", k, null, d) ? null : d;
+    if (v != null) return swSlot(p, k, v);
+    var o = {}, any = false;
+    Object.keys(d).forEach(function (n) { if (d[n] && !priceHidden("nba", k, +n, d[n])) { o[n] = d[n]; any = true; } });
+    return any ? o : null;
+  }
+  function nbBtn(slot, leg, sub) {
+    if (!slot || !slot[0]) return GHOST;
+    var h = priceSlot(String(slot[0]), slot[1]);
+    h = h.replace("<button ", '<button data-leg="' + nbEsc(leg) + '" ');
+    if (sub != null) h = h.replace(/class="price([^"]*)"/, 'class="price$1 nbl2"').replace(/>([^<]*)<\/button>$/, "><small>" + sub + "</small><b>$1</b></button>");
+    return h;
+  }
+  function nbBox(card) { return card._nbBox || {}; }
+  function nbState(card) { return card._nbSt || "pre"; }
+  /* a game's file came, or a newer one: its clubs' records, colors and the
+     two moneylines; and once, the row of buttons over the middle */
+  function nbSeatG(card) {
+    var G = nbG(card.dataset.nba);
+    if (G && card._nbG !== G) {
+      card._nbG = G;
+      ["l", "r"].forEach(function (w) {
+        var side = card.querySelector(".gside--" + w), car = side && side.querySelector(".nbacar");
+        if (car) car.remove();
+        var T = G[w === "l" ? "away" : "home"] || {};
+        if (T.color && side) side.style.setProperty("--hue", nbHue(T.color));
+        var rec = card.querySelector(".grec--" + w);
+        if (rec && T.rec) rec.textContent = T.rec;
+      });
+      var ml = card.querySelectorAll(".nbml .gml");
+      ["away", "home"].forEach(function (s, i) {
+        var d = G.ml && G.ml[s];
+        if (d && ml[i] && !ml[i].querySelector("button.price[data-oid='" + d[1] + "']")) ml[i].innerHTML = priceSlot(d[0], d[1]);
       });
     }
-    var G = nbG(card.dataset.nba) || {}, me = G[w === "l" ? "away" : "home"] || {}, op = G[w === "l" ? "home" : "away"] || {};
-    var f1 = function (x) { return typeof x === "number" ? x.toFixed(1) : "—"; };
-    var hit = function (v, k) { return '<td class="ql-n"><b' + (v >= k ? ' class="hit"' : "") + ">" + v + "</b></td>"; };
-    var rows = (p.log || []).map(function (g) {
-      return '<tr><td class="ql-d">' + g.d + '</td><td><span class="ql-wl ' + (g.r === "W" ? "w" : "l") + '">' + (g.r || " ") + '</span> <span class="ql-sc">' + nbEsc(g.sc) + "</span></td>" +
-        '<td class="ql-o">' + (g.h ? "vs " : "@ ") + nbEsc(g.o) + "</td>" + hit(g.pts, 20) + hit(g.reb, 10) + hit(g.ast, 10) + hit(g.tpm, 2) + "</tr>";
-    }).join("");
-    var wn = nbWhen(card.dataset.kick);
-    /* a game still to come is his next one; a past one is the game itself */
-    var next = (nbState(card) === "post" ? "" : "next: ") + (w === "l" ? "@ " : "vs ") + (op.ab || "") + ", " + wn.wd.charAt(0) + wn.wd.slice(1).toLowerCase() + " " + wn.hm;
-    NBQL.innerHTML = '<div class="ql-card nbalog"><div class="ql-hd">' + nbThumb(p, 46, "qsface") + "<div><b>" + nbEsc(p.name) + "</b><i>" + nbEsc(me.ab || "") + " · " + nbEsc(p.pos) +
-      (p.inj ? " · " + nbEsc(p.inj) : "") + " · " + nbEsc(next) + "</i></div></div>" +
-      '<div class="ql-sum"><div><b>' + f1(p.pts) + "</b><span>PTS</span></div><div><b>" + f1(p.reb) + "</b><span>REB</span></div><div><b>" + f1(p.ast) +
-      "</b><span>AST</span></div><div><b>" + f1(p.tpm) + "</b><span>3PM</span></div><div><b>" + (typeof p.dd === "number" ? p.dd : "—") + "</b><span>DD</span></div></div>" +
-      (rows ? '<table class="ql-t"><tr><th>Date</th><th>Result</th><th>Opp</th><th>PTS</th><th>REB</th><th>AST</th><th>3PM</th></tr>' + rows + "</table>" : p.log ? '<div class="ql-none">No games played yet</div>' : "") +
-      "</div>";
-    /* centered, the same sheet the passers and fighters open (cards are universal) */
-    NBQL.hidden = false; NBQLAT = Date.now(); document.documentElement.classList.add("qblog-on");
+    if (card._nbTop) return;
+    card._nbTop = 1;
+    var top = card.querySelector(".gtop");
+    top.querySelector(".gtrend:not(.gstatsbtn)").addEventListener("click", function (e) { e.stopPropagation(); nbMore(card); });
+    top.querySelector(".gstatsbtn").addEventListener("click", function (e) { e.stopPropagation(); nbStats(card); });
+    top.querySelector(".gtix").addEventListener("click", function (e) { e.stopPropagation(); nbGame(card); });
   }
+  /* a count as the board writes it: threes read made/attempted off ESPN's
+     3PT ("2-6"), the attempts the made number's own size, dimmed; one too
+     wide for the chip (10/14) shrinks whole (Jose, Dec 19, 2026); every
+     other count, and a kept file with no attempts, is the number alone
+     (Dec 18, 2026). One path for the card row and the sheet; the
+     gold/green/red still read the made number. */
+  function nbCount(b, k, v) {
+    var n = v != null ? v : b ? +b[k] || 0 : null;
+    if (n == null) return "";
+    var a = k === "tpm" && b ? parseInt(b.tpa, 10) : NaN;
+    if (isNaN(a)) return String(n);
+    return '<span class="nma' + ((String(n) + a).length >= 4 ? " nma--long" : "") + '">' + n + '<small class="natt">/' + a + "</small></span>";
+  }
+  window.nbCount = nbCount;
   /* the bar chart: the game's numbers -- the clubs, then the two men on the card */
   function nbStats(card) {
     var G = nbG(card.dataset.nba);
     if (!G) return;
-    var A = G.away || {}, H = G.home || {}, pl = { l: nbMan(card, "l"), r: nbMan(card, "r") }, wn = nbWhen(card.dataset.kick);
+    var A = G.away || {}, H = G.home || {}, pl = { l: swMan(card, "l"), r: swMan(card, "r") }, wn = nbWhen(card.dataset.kick);
     var logo = function (t) { var im = card.querySelector(".gside--" + (t === A ? "l" : "r") + " img.glogo"); return im ? im.getAttribute("src") : ""; };
     var l5 = function (a) { return '<span class="nbl5">' + (a || []).map(function (g) { return '<i class="' + (g.r === "W" ? "w" : "l") + '">' + g.r + "</i>"; }).join("") + "</span>"; };
     var opp = function (a) { return '<span class="nbl5o">' + (a || []).map(function (g) { return "<em>" + (g.ha === "away" ? "@" : "") + nbEsc(g.o) + "</em>"; }).join("") + "</span>"; };
@@ -1549,7 +1625,7 @@
      every NBA price now; the green arrow is the win probability (Jose,
      Dec 16, 2026, 3:33 PM) */
   function nbPanes(card) {
-    var L = nbMan(card, "l"), R = nbMan(card, "r"), G = nbG(card.dataset.nba) || {};
+    var L = swMan(card, "l"), R = swMan(card, "r"), G = nbG(card.dataset.nba) || {};
     if (!L && !R) return [];
     var over = nbState(card) === "post";
     var ln = function (p) { return p ? nbEsc(nbLast(p).toUpperCase()) : ""; };
@@ -1682,7 +1758,7 @@
      again every thirty seconds while the game is on and the sheet is open
      (Jose, Dec 16, 2026, 4:35 PM). The curve is placed by the game clock, so
      a game at the half fills half the chart; the two men on the card ride it
-     (nbMarks) and whatever he placed on the card sits on top (nbHits), the
+     (nbMarks) and whatever he placed on the card sits on top (swSheet), the
      football sheet's own chip (Jose, Dec 16, 2026, 8:46 PM; nba-mock-v11) */
   /* a play's place in the game, in seconds from the tip: four quarters of
      twelve minutes, then five-minute overtimes. ESPN writes the clock "4:05"
@@ -1744,53 +1820,19 @@
       });
     });
   }
-  /* what he placed on the card, on top of the chart: the football sheet's
-     chip (.hits, numChip), gold while it is on, green the moment it lands,
-     red once it is over without it */
-  function nbHits(card, dl) {
-    var hb = dl.querySelector(".nbhits");
-    if (!hb) return;
-    var over = nbState(card) === "post", bx = nbBox(card), pl = pl0(card), legs = [], seen = {};
-    var abs = [].map.call(card.querySelectorAll(".gside .gabbr"), function (x) { return x.textContent; });
-    card.querySelectorAll(".gstack button.price").forEach(function (b) {
-      if (!legMine(b) || seen[b.dataset.oid || b.textContent]) return;
-      seen[b.dataset.oid || b.textContent] = 1;
-      var gh = b.closest(".gh2h"), row = b.closest(".nbarow"), won = null;
-      var i = gh ? [].indexOf.call(gh.parentNode.querySelectorAll(":scope > .gh2h"), gh) : 0;
-      if (row) {
-        var p = pl[i ? "r" : "l"], n = +(b.dataset.nbr || row.dataset.n);
-        var got = p && bx[p.id] ? +bx[p.id][row.dataset.k] || 0 : null;
-        won = got != null && got >= n ? true : over ? false : null;
-      } else if (b.closest(".nbml") && over && card._nbSc) {
-        won = i ? card._nbSc[1] > card._nbSc[0] : card._nbSc[0] > card._nbSc[1];
-      }
-      legs.push([b.textContent.trim(), b.dataset.leg || ((abs[i] || "") + " ML"), won, b.dataset.oid || ""]);
-    });
-    if (!legs.length) { hb.hidden = true; hb.innerHTML = ""; return; }
-    hb.innerHTML = '<div class="hitrow">' + legs.map(function (l) {
-      return '<div class="hitleg">' + numChip(l[0], true, true, l[2], l[3]).outerHTML + '<span class="mkt">' + nbEsc(String(l[1]).toUpperCase()) + "</span></div>";
-    }).join("") + "</div>";
-    hb.hidden = false;
-  }
   function nbMore(card) {
     var G = nbG(card.dataset.nba) || {}, A = G.away || {}, H = G.home || {};
     var id = card.dataset.nba;
     var a = A.ab || "", h = H.ab || "";
     nbSheet(card, "nbawp", nbEsc(a) + " v " + nbEsc(h),
-      '<div class="hits nbhits" hidden></div><div class="nbwho"></div>' + chartFor(nbEsc(a), nbEsc(h), "nba"));
+      chartFor(nbEsc(a), nbEsc(h), "nba"));
     var dl = card._nbSheets.nbawp, wpx = dl.querySelector(".wpx");
     wpx.insertAdjacentHTML("afterbegin", '<div class="wpmarks wpmarks--top nbmarks"></div>');
     wpx.insertAdjacentHTML("beforeend", '<div class="wpmarks wpmarks--bot nbmarks"></div>');
     wpx.insertAdjacentHTML("afterend", '<div class="wpqs">' + [1, 2, 3, 4].map(function (q) { return '<span style="left:' + (q * 25 - 12.5) + '%">Q' + q + "</span>"; }).join("") + "</div>");
     var cols = [].map.call(dl.querySelectorAll(".wpteam"), function (x) { return x.style.color; });
     dl.style.setProperty("--lc", cols[0] || "#8e8e93"); dl.style.setProperty("--rc", cols[1] || "#8e8e93");
-    var men = pl0(card), who = function (p, c, r) {
-      if (!p) return "<span></span>";
-      var nm = '<b style="color:' + c + '">' + nbEsc(nbLast(p).toUpperCase()) + "</b>", f = nbThumb(p, 24, "nbwf");
-      return "<span>" + (r ? nm + f : f + nm) + "</span>";
-    };
-    dl.querySelector(".nbwho").innerHTML = who(men.l, cols[0], false) + who(men.r, cols[1], true);
-    nbHits(card, dl);
+    swSheet(card, true);
     var look = function () {
       if (!dl.open && dl._wpAt) return;
       dl._wpAt = Date.now();
@@ -1818,9 +1860,8 @@
           var pp = dl.querySelector(".wpplay");
           if (pp && pp.parentNode.lastElementChild !== pp) pp.parentNode.appendChild(pp);
         }
-        men = pl0(card);
-        nbMarks(dl, d, at, total, men, cols);
-        nbHits(card, dl);
+        nbMarks(dl, d, at, total, swShow(card), cols);
+        swSheet(card);
         var st = (((((d.header || {}).competitions) || [{}])[0] || {}).status || {}).type || {};
         if (st.state === "in") { clearTimeout(dl._wpT); dl._wpT = setTimeout(look, 30000); }
       }).catch(function () {});
@@ -1884,7 +1925,7 @@
         if (r.state === "post") k.done = true;
         if (NBFIN[id]) NBFIN[id].g = null;
         card._nbBox = out;
-        nbPaint(card);
+        swPaint(card);
       }).catch(function () { k.busy = false; });
   }
   function nbLive(card, r) {
@@ -1892,7 +1933,6 @@
     var sc = card.querySelectorAll(".nbml .nbn--sc"), per = card.querySelector(".nbml .nbper");
     if (sc.length === 2) { sc[0].textContent = r.away.score != null ? r.away.score : ""; sc[1].textContent = r.home.score != null ? r.home.score : ""; }
     if (per) per.textContent = r.state === "post" ? "FINAL" : r.state === "in" ? String(r.detail || "").replace(/ - /, " ").replace(/^Halftime$/i, "HALF").toUpperCase() : "";
-    card._nbSc = r.state === "post" ? [+r.away.score, +r.home.score] : null;
     /* what the football card's score row reads (stateV3) */
     if (r.away.score != null) card.dataset.ls = r.away.score;
     if (r.home.score != null) card.dataset.rs = r.home.score;
@@ -1911,20 +1951,10 @@
       if (NBBOX[r.id] && NBBOX[r.id].box) card._nbBox = NBBOX[r.id].box;
       nbBoxRead(card, r);
     }
-    nbDress(card);
+    swDress(card);
   }
   /* a card built late (scrolled into view after the day was painted) is
      dressed as it is added, by paintCard */
-  /* the marks moved (a slip or a placed leg read from the site): every NBA card standing is painted
-     again, which is nothing where what it draws did not change */
-  window.nbRemark = function () {
-    Object.keys(MADE).forEach(function (id) { var c = MADE[id]; if (c && c.dataset.lg === "nba" && c._nbG) nbPaint(c); });
-  };
-  window.nbDressCard = function (c) {
-    var r = null;
-    Object.keys(NBA.rows).forEach(function (y) { NBA.rows[y].forEach(function (x) { if (x.id === c.dataset.nba) r = x; }); });
-    if (r) nbLive(c, r); else nbDress(c);
-  };
   /* ---- the football card's other men (Jose, Dec 27, 2026) ----
      The card opens on the two passers, exactly as it always has. Each side
      swipes on its own, the way the NBA card does: the passer, then every
@@ -1943,13 +1973,8 @@
      side with none showing the other man's position. College runs the same
      path when its file has the game. Nothing is built for a card until it is
      swiped or followed. */
-  var NFC = null, NFCAT = 0, NFMV = 0;
+  var NFC = null, NFCAT = 0;
   function nfFoot(card) { return !!card && !!card.dataset && !!card.dataset.espn && (card.dataset.lg === "nfl" || card.dataset.lg === "college-football"); }
-  function nfEach(fn) {
-    var seen = [];
-    Object.keys(MADE).forEach(function (id) { var c = MADE[id]; if (nfFoot(c)) { seen.push(c); fn(c); } });
-    document.querySelectorAll(".gcard[data-espn]").forEach(function (c) { if (nfFoot(c) && seen.indexOf(c) < 0) fn(c); });
-  }
   function nfcLoad() {
     if (NFCAT && Date.now() - NFCAT < 240000) return;
     NFCAT = Date.now();
@@ -1959,7 +1984,7 @@
         if (!j || !j.games) return;
         var fresh = !NFC || NFC.at !== j.at;
         NFC = j;
-        if (fresh) { NFMV++; if (typeof dkGold === "function") dkGold(); nfEach(nfDress); }
+        if (fresh) { SWMV++; if (typeof dkGold === "function") dkGold(); swEach(function (c) { if (c.dataset.espn) swDress(c); }); }
       }).catch(function () { NFCAT = 0; });
   }
   nfcLoad();
@@ -1970,10 +1995,24 @@
     var g = (NFC && NFC.games) || {};
     if (!NFC || Object.keys(g).some(function (id) { return Date.parse(g[id].k) > Date.now(); })) nfcLoad();
   }, 300000);
+  /* a game's row in the schedule, by its ESPN id. The rows are changed where
+     they stand, so the index is made again only when a schedule is */
+  var NFROW = { a: null, b: null, n: 0, by: {} };
+  function nfRowOf(id) {
+    if (NFROW.a !== SCHED || NFROW.b !== CFB || NFROW.n !== SCHED.length + CFB.length) {
+      NFROW = { a: SCHED, b: CFB, n: SCHED.length + CFB.length, by: {} };
+      SCHED.concat(CFB).forEach(function (x) { if (!NFROW.by[x[1]]) NFROW.by[x[1]] = x; });
+    }
+    return NFROW.by[String(id)] || null;
+  }
   function nfG(id) {
     var g = NFC && NFC.games && NFC.games[String(id)];
     if (!g || !g.men) return null;
-    if (!g._k) { g._k = 1; var row = SCHED.concat(CFB).filter(function (x) { return String(x[1]) === String(id); })[0]; Object.keys(g.men).forEach(function (k) { var p = g.men[k]; p.id = k; p._g = String(id); p._c = (row || [])[3 + p.s] || ""; }); }
+    if (!g._k) {
+      g._k = 1;
+      var row = nfRowOf(id), lg = row && CFB.indexOf(row) >= 0 ? "cfb" : "nfl";
+      Object.keys(g.men).forEach(function (k) { var p = g.men[k]; p.id = k; p._g = String(id); p._lg = lg; p._c = (row || [])[3 + p.s] || ""; });
+    }
     return g;
   }
   window.nfGame = nfG;
@@ -1991,7 +2030,7 @@
      his own touchdown are PROPS', the ones every other part of the page
      reads. Nothing where the game is another passer's */
   function nfQbSlot(gid, pid, k, n) {
-    var pr = (typeof PROPS === "object" && PROPS && PROPS[gid]) || {}, g = SCHED.concat(CFB).filter(function (x) { return String(x[1]) === String(gid); })[0];
+    var pr = (typeof PROPS === "object" && PROPS && PROPS[gid]) || {}, g = nfRowOf(gid);
     var s = !g ? -1 : String(g[6]) === String(pid) ? 0 : String(g[8]) === String(pid) ? 1 : -1;
     var d = s < 0 ? null : k === "h2h" ? (pr.h2h || [])[s] : ((pr[k] || [])[s] || [])[n - 1];
     return d && d[0] ? d : null;
@@ -1999,7 +2038,7 @@
   /* the passer on a side now (qbNow can move him), as one of its men */
   function nfQb(card, w) {
     var gid = String(card.dataset.espn), G = nfG(gid), id = String(card.dataset[w + "qbid"] || ""), s = nfSd(card, w), m = (G && G.men[id]) || {};
-    var q = Object.assign({}, m, { id: id, n: card.dataset[w + "qb"] || m.n || "", p: "QB", s: s, _g: gid, ptd: {} });
+    var q = Object.assign({}, m, { id: id, n: card.dataset[w + "qb"] || m.n || "", p: "QB", s: s, _g: gid, _lg: card.dataset.lg === "nfl" ? "nfl" : "cfb", ptd: {} });
     if (!q._c) q._c = ((card.querySelector(".gside--" + w + " .gabbr") || {}).textContent || "").trim();
     [1, 2, 3, 4].forEach(function (n) { var d = nfQbSlot(gid, id, "ptd", n); if (d) q.ptd[n] = d; });
     q.atd = nfQbSlot(gid, id, "atd", 1) || m.atd;
@@ -2011,53 +2050,25 @@
      marked OUT, so the leg still has a card to stand on */
   function nfMen(card, w) {
     var G = nfG(card.dataset.espn);
-    if (!G) return [];
-    nfLegs(null);
+    if (!G) return [nfQb(card, w)];
+    swLegs(null);
     var s = nfSd(card, w), K = (card._nfS = card._nfS || {})[w];
-    if (!K || K.g !== G || K.n !== NFMV) {
+    if (!K || K.g !== G || K.n !== SWMV) {
       var L = (G.sl || []).map(function (x) { return G.men[x[1 + s]]; }).filter(Boolean), held = {};
       L.forEach(function (p) { held[p.id] = 1; });
       Object.keys(G.men).forEach(function (k) {
         var p = G.men[k], pos = nfPos(p);
-        if (held[k] || p.s !== s || !/^(RB|WR|TE)$/.test(pos) || !nfMine(p)) return;
+        if (held[k] || p.s !== s || !/^(RB|WR|TE)$/.test(pos) || !swMine(p)) return;
         for (var i = L.length; i > 0 && nfPos(L[i - 1]) !== pos; i--) {}
         L.splice(i || L.length, 0, p);
       });
-      K = card._nfS[w] = { g: G, n: NFMV, L: L };
+      K = card._nfS[w] = { g: G, n: SWMV, L: L };
     }
     var q = nfQb(card, w);
     return [q].concat(K.L.filter(function (p) { return p.id !== q.id; }));
   }
-  /* the man on show on a side: kept by who he is, so a list that grows or
-     loses a man never moves the face. The passer is "qb", whoever he is */
-  function nfAt(card, w, L) {
-    var id = (card._nfOn || {})[w] || "qb";
-    for (var i = 1; id !== "qb" && i < L.length; i++) if (L[i].id === id) return i;
-    return 0;
-  }
-  function nfPut(card, w, L, i) { (card._nfOn = card._nfOn || {})[w] = i ? L[i].id : "qb"; }
-  /* the legs he has on a man, by the man's id and the game: a leg read off
-     the book carries an id of the board's own making ("dk-..."), which is no
-     price's id, so the selection id cannot find it */
   var NFLEGK = { ptd: "PTD", rush: "RUSH YDS", rec: "REC", recy: "REC YDS" };
   var NFMKT = { ptd: / Passing Touchdowns$/i, rush: /[^+] Rushing Yards$/i, rec: / Receptions$/i, recy: /[^+] Receiving Yards$/i };
-  var NFMINE = { of: null, n: -1, by: {} };
-  function nfLegs(p) {
-    var B = (typeof DKB === "object" && DKB && DKB.bets) || [];
-    if (NFMINE.of !== B || NFMINE.n !== B.length) {
-      NFMINE = { of: B, n: B.length, by: {}, sel: {} };
-      NFMV++;
-      B.forEach(function (bet) {
-        (bet.legs || []).concat(bet.voidLegs || []).forEach(function (lg) {
-          if (!lg.sel) return;
-          NFMINE.sel[lg.sel] = 1;
-          if (lg.pid && lg.g) (NFMINE.by[lg.g + "|" + lg.pid] = NFMINE.by[lg.g + "|" + lg.pid] || []).push(lg);
-        });
-      });
-    }
-    return p ? NFMINE.by[p._g + "|" + p.id] || [] : [];
-  }
-  function nfHas(oid) { nfLegs(null); return !!(oid && ((NFMINE.sel || {})[oid] || (window.LEGAKA || {})[oid] || (window.isPlaced && window.isPlaced(oid)))); }
   /* which market and rung a leg of his is, read off the words it carries */
   function nfLegAt(lg) {
     var lab = String(lg.label || ""), mk = String(lg.market || "");
@@ -2067,41 +2078,8 @@
     var n = m ? +m[1] : parseInt(lg.pick, 10);
     return k && !isNaN(n) ? [k, n] : null;
   }
-  /* the rung of one market he has placed on a man, and the id it is under */
-  function nfMineAt(p, k) {
-    if (!p) return null;
-    var at = 0, oid = "";
-    nfLegs(p).forEach(function (lg) { var a = nfLegAt(lg); if (a && a[0] === k && a[1] >= at) { at = a[1]; oid = window.nfPriceId(lg) || lg.sel; } });
-    if (k === "atd") { if (!at && p.atd && nfHas(p.atd[1])) { at = 1; oid = p.atd[1]; } }
-    else Object.keys(p[k] || {}).forEach(function (n) { var o = p[k][n][1]; if (+n >= at && nfHas(o)) { at = +n; oid = o; } });
-    return at ? [at, oid] : null;
-  }
-  /* has he a leg on this man, of any kind (live: one still in play, so a
-     void one keeps him reachable and never opens the card on him) */
-  function nfMine(p, live) {
-    if (!p) return false;
-    var dead = function (oid) { return !!(live && (window.LEGVOID || {})[oid]); };
-    if (nfLegs(p).some(function (lg) { return !(live && /^void$/i.test(String(lg.status || ""))); })) return true;
-    if (["ptd", "atd", "rush", "rec", "recy"].some(function (k) { var a = nfMineAt(p, k); return a && !dead(a[1]); })) return true;
-    var h = p.p === "QB" && nfQbSlot(p._g, p.id, "h2h");
-    return !!(h && nfHas(h[1]) && !dead(h[1]));
-  }
-  /* a man's price as the board draws it: the one way to every price of his,
-     on the card and in the ticket. What priceHidden leaves out is left out;
-     a rung he placed that the board holds no price for stands as his leg */
-  function nfSlot(p, k, n) {
-    if (!p) return null;
-    var d = k === "atd" ? p.atd : (p[k] || {})[String(n)];
-    if (d && d[0]) return priceHidden(p._lg || "nfl", k, n, d) ? null : d;
-    var mine = null;
-    nfLegs(p).forEach(function (lg) { var a = nfLegAt(lg); if (a && a[0] === k && a[1] === +n) mine = lg; });
-    return mine ? [String(mine.odds || "").replace("\u2212", "-"), mine.sel] : null;
-  }
-  /* the board's own price for a leg read off a book's slip, which carries an
-     id of our making ("dk-..."): the man, the market and the rung are the
-     leg's own, so his box and every ticket's tag hang on that price, and the
-     price keeps DraftKings' id for the next slip (dkGold) */
-  window.nfPriceId = function (lg) {
+  /* the board's own price for one of his legs (swPriceId) */
+  function nfPriceId(lg) {
     var G = lg && lg.pid && nfG(lg.g), p = G && G.men[String(lg.pid)], a = p && nfLegAt(lg);
     if (lg && lg.pid && !a) { a = nfLegAt(lg); if (!a || !/^(ptd|atd)$/.test(a[0])) a = null; }
     var q = a && /^(ptd|atd)$/.test(a[0]) && nfQbSlot(String(lg.g), String(lg.pid), a[0], a[1]);
@@ -2112,8 +2090,8 @@
     k = { passing: "pass", rushing: "rush", receiving: "recy" }[k[1].toLowerCase()];
     var h = (G.h2h || []).filter(function (x) { return x[0] === k && (x[1] === p.id || x[2] === p.id); })[0];
     return h ? h[h[1] === p.id ? 3 : 4][1] : "";
-  };
-  window.nfSlot = nfSlot;
+  }
+  window.swSlot = swSlot;
   /* what a price of his is, in the book's own words, written on the button
      so the slip keeps it: the market, the pick, his ESPN id, his club, and
      in a head to head the other man (o). Everything that settles or tracks
@@ -2162,9 +2140,10 @@
     rec: '<span class="nfic">' + NFHND + "<b>REC</b></span>", recy: '<span class="nfic">' + NFHND + "<b>YDS</b></span>", atd: NFTD
   };
   /* the rows two men need between them, in the one order */
-  function nfRows(a, b, on) {
-    var has = function (x) { return nfPos(a) === x || nfPos(b) === x; };
-    return (has("QB") ? on ? ["ptd", "py"] : ["ptd"] : []).concat(has("RB") ? on ? ["car", "rush"] : ["rush"] : [], ["rec", "recy", "atd"]);
+  function nfRows(pl, on) {
+    var has = function (x) { return nfPos(pl.l) === x || nfPos(pl.r) === x; };
+    var ks = (has("QB") ? on ? ["ptd", "py"] : ["ptd"] : []).concat(has("RB") ? on ? ["car", "rush"] : ["rush"] : [], ["rec", "recy", "atd"]);
+    return ks.map(function (k) { return { k: k, n: k === "atd" ? [1] : null, count: k === "car" || k === "py", ico: NFICO[k === "atd" && ks[0] === "ptd" ? "atdq" : k] }; });
   }
   var NFSTAT = { ptd: ["passing", "TD"], py: ["passing", "YDS"], car: ["rushing", "CAR"], rush: ["rushing", "YDS"], rec: ["receiving", "REC"], recy: ["receiving", "YDS"] };
   function nfCount(card, p, k) {
@@ -2179,145 +2158,149 @@
       return statLine(box, (a.athlete || {}).id, "passing", "C/ATT") === null; }); }); });
     return isOver(card) && !known ? null : 0;
   }
-  /* the card opens on the man he has a leg on, each side by itself, until he
-     swipes that side: the passer first where he has one on him too. A side
-     with no leg shows the position of the man across from it */
-  function nfFollow(card) {
-    var H = card._nfHand || {}, L = { l: nfMen(card, "l"), r: nfMen(card, "r") }, hit = {};
+  /* the head to heads he has on the two men on show, whoever each is against:
+     [price, words, won] */
+  function nfPairs(card, pl, over) {
+    var G = nfG(card.dataset.espn) || {}, C = { pass: "py", rush: "rush", recy: "recy" }, W = { pass: "", rush: " RUSH YDS", recy: " REC YDS" }, out = [];
     ["l", "r"].forEach(function (w) {
-      var i = nfAt(card, w, L[w]);
-      if (!nfMine(L[w][i], true)) for (i = 0; i < L[w].length && !nfMine(L[w][i], true); i++) {}
-      hit[w] = i < L[w].length ? i : -1;
-    });
-    ["l", "r"].forEach(function (w) {
-      if (H[w]) return;
-      var o = w === "l" ? "r" : "l", i = hit[w];
-      if (i < 0 && hit[o] >= 0) {
-        var pos = nfPos(L[o][hit[o]]);
-        for (i = 0; i < L[w].length && nfPos(L[w][i]) !== pos; i++) {}
-        if (i === L[w].length) i = 0;
-      }
-      nfPut(card, w, L[w], Math.max(0, i));
-    });
-  }
-  function nfDress(card) {
-    if (!nfFoot(card)) return;
-    var n = nfMen(card, "l").length + nfMen(card, "r").length;
-    if (n < 3 && !card._nfOn) return;
-    if (n > 2 && !card._nfWired) nfWire(card);
-    if (n > 2) nfFollow(card);
-    nfPaint(card);
-  }
-  window.nfDress = nfDress;
-  /* the marks moved (a slip or a placed leg read from the site) */
-  window.nfRemark = function () { nfEach(function (c) { if (c._nfWired) nfDress(c); }); };
-  /* the two men on show, or null where they are the two passers: the passer
-     face is the card's own */
-  function nfNow(card) {
-    var o = {}, qb = true;
-    ["l", "r"].forEach(function (w) { var L = nfMen(card, w), i = nfAt(card, w, L); o[w] = L[i] || null; if (i) qb = false; });
-    return qb ? null : o;
-  }
-  /* who a side shows, by his ESPN id: the birthday border is that man's */
-  window.nfShowId = function (card, w) { var sl = nfFoot(card) ? nfNow(card) : null; return sl && sl[w] ? String(sl[w].id) : ""; };
-  function nfPaint(card) {
-    var sl = nfNow(card), on = isOver(card) || started(card), over = isOver(card);
-    var lg = card.dataset.lg === "college-football" ? "college-football" : "nfl";
-    card.classList.toggle("gcard--nfp", !!sl);
-    ["l", "r"].forEach(function (w) {
-      var side = card.querySelector(".gside--" + w), hs = side && side.querySelector(".h2hside");
-      if (!hs) return;
-      side.classList.toggle("nfswipe", nfMen(card, w).length > 1);
-      var p = sl && sl[w], nm = hs.querySelector(".nfnm");
-      if (!sl) { if (nm) nm.remove(); return; }
-      if (p) p._lg = lg === "nfl" ? "nfl" : "cfb";
-      var ab = ((side.querySelector(".gabbr") || {}).textContent || "").trim();
-      var html = !p ? '<span class="nfnmtx">' + nbEsc(ab) + "</span>" : '<span class="nfnmtx">' + nbEsc(nfLast(p)) + '</span><small class="nfsub">' + nbEsc(ab) + (p.p ? " \u00b7 " + nbEsc(p.p) : "") + injTag(p.i) + "</small>";
-      if (p && p.i) html = html.replace('"nfsub"', '"nfsub nfsub--inj"');
-      if (!nm) { nm = document.createElement("span"); nm.className = "nfnm"; hs.appendChild(nm); }
-      if (nm._h !== html) { nm._h = html; nm.innerHTML = html; }
-    });
-    if (sl) nfCars(card);
-    nfLay(card);
-    if (typeof seatBday === "function") seatBday(card);
-    var stack = card.querySelector(".gmid > .gstack");
-    if (!stack) return;
-    if (!sl) {
-      if (stack._nfKey) { stack._nfKey = ""; [].slice.call(stack.querySelectorAll(".nfrow")).forEach(function (x) { x.remove(); }); }
-      return;
-    }
-    var rows = nfRows(sl.l, sl.r, on), two = rows[0] === "ptd";
-    /* each cell: the main line's price, or the one he has placed */
-    var cells = rows.map(function (k) {
-      return ["l", "r"].map(function (w) {
-        var p = sl[w], n = !p ? null : k === "atd" ? 1 : (p.ml || {})[k], mine = k === "car" || k === "py" ? null : nfMineAt(p, k), out = [];
-        /* the rung he placed stands where his main line would */
-        if (mine) n = mine[0];
-        if (k !== "car" && k !== "py" && n != null) out.push([n, nfSlot(p, k, n)]);
-        return { p: p, k: k, rungs: out.filter(function (x) { return x[1] && x[1][0]; }), mine: mine, v: on ? nfCount(card, p, k) : null };
+      var p = pl[w], own = p && p.p === "QB" && nfQbSlot(p._g, p.id, "h2h");
+      if (!p) return;
+      var L = (G.h2h || []).filter(function (h) { return h[1] === p.id || h[2] === p.id; }).map(function (h) { var i = h[1] === p.id ? 0 : 1; return [h[0], h[3 + i], G.men[h[2 - i]]]; });
+      if (own) L.unshift(["pass", own, nfQb(card, w === "l" ? "r" : "l")]);
+      L.forEach(function (x) {
+        if (!x[1] || !swHas(x[1][1])) return;
+        var a = over ? nfCount(card, p, C[x[0]]) : null, b = over ? nfCount(card, x[2], C[x[0]]) : null;
+        out.push([x[1], nfLast(p) + W[x[0]] + " H2H", a != null && b != null && a !== b ? a > b : null]);
+      });
+      /* one the board no longer holds a price for stands as his leg */
+      swLegs(p).forEach(function (lg) {
+        if (/ H2H$/.test(String(lg.label || "")) && !window.swPriceId(lg)) out.push([[lg.odds, lg.sel], lg.label, lg.status === "won" ? true : lg.status === "lost" ? false : null]);
       });
     });
-    var key = [rows.join("+"), on ? 1 : 0, over ? 1 : 0, NFMV, JSON.stringify(cells.map(function (c) {
-      return c.map(function (x) { return [x.p && x.p.id, x.v, x.mine, x.rungs]; });
-    }))].join("|");
-    if (stack._nfKey === key) return;
-    stack._nfKey = key;
-    [].slice.call(stack.querySelectorAll(".nfrow")).forEach(function (x) { x.remove(); });
-    cells.forEach(function (c, i) {
-      var k = rows[i];
-      var cell = function (x) {
-        var b = x.rungs.map(function (r) { return nfBtn(r[1], x.p, k, r[0]).replace("<button ", '<button data-nfr="' + r[0] + '" '); }).join("");
-        return '<span class="gh2h">' + (on ? b : (b ? '<span class="nfpx">' + b + "</span>" : GHOST)) + "</span>";
-      };
-      stack.insertAdjacentHTML("beforeend", '<div class="gline nfrow' + (on ? " nfrow--box" : "") + '" data-k="' + k + '">' + cell(c[0]) +
-        '<i class="gmk">' + NFICO[k === "atd" && two ? "atdq" : k] + "</i>" + cell(c[1]) + "</div>");
-    });
-    if (typeof markSaved === "function") markSaved(card);
-    if (on) {
-      lockOne(card);
-      /* the counts, each in the chip the card's own counts wear: white for
-         the man in front, boxed where he has a leg, green the moment it
-         clears his rung, red once it is over without it */
-      stack.querySelectorAll(".nfrow").forEach(function (row, i) {
-        var ends = row.querySelectorAll(":scope > .gh2h");
-        [0, 1].forEach(function (j) {
-          var x = cells[i][j], oth = cells[i][1 - j], placed = !!x.mine;
-          var won = placed && x.v != null ? (x.v >= x.mine[0] ? true : over ? false : null) : null;
-          if (x.p) ends[j].appendChild(numChip(x.v, x.v > oth.v, placed, won, placed ? x.mine[1] : ""));
+    return out;
+  }
+  /* ---- what each sport hands the player card ----
+     men(card, w) the side's men in order, lead where the first is a place and
+     not a person; state; stats, the order its legs are read in; last, leg,
+     btn a price in its own words; lad, legAt, priceId, keys his prices and his
+     legs; rows, count, html the middle; pic, thumb, fit, name, skin the look;
+     own whether the card's own face stands; page what a held face opens;
+     sheet the green arrow's dialog, marks its plays */
+  var SW = {
+    nba: {
+      row: "nbarow", men: nbList, state: nbState, last: nbLast, score: 1,
+      pos: function (p) { return p.pos || ""; },
+      stats: ["pts", "tpm", "reb", "ast", "pr", "pa", "ra", "pra", "dd", "td"],
+      keys: function (p) { return Object.keys(Object.assign({}, NBLEGK, p.dk || {})); },
+      lad: function (p, k) { return p.dk && p.dk[k]; }, legAt: nbLegAt,
+      priceId: function (lg) {
+        var G = nbG(lg.g) || {}, a = nbLegAt(lg), P = G.players || {};
+        var p = a && (P.away || []).concat(P.home || []).filter(function (x) { return String(x.id) === String(lg.pid); })[0];
+        return p ? (((p.dk || {})[a[0]] || {})[a[1]] || [])[1] || "" : "";
+      },
+      leg: function (p, k, n) { return nbLast(p) + (k === "dd" ? " DOUBLE-DOUBLE" : k === "td" ? " TRIPLE-DOUBLE" : " " + n + "+ " + NBSTATL[k]); },
+      btn: function (slot, p, k, n) { return nbBtn(slot, SW.nba.leg(p, k, n)); },
+      /* before the tip the price rows; once it tips the face turns into the
+         box score, points, threes, rebounds, assists, and the prices he could
+         have placed ride hidden under the counts. The marks carry their rung
+         only while there is no count beside them to answer it (Dec 22, 2026) */
+      rows: function (pl, on) {
+        if (!on) return NBFACE.map(function (R) { return { k: R[0], n: [R[1]], ico: window.rungIco(R[0], R[1]) }; });
+        return NBROWS.map(function (R) {
+          var n = NBFACE.filter(function (x) { return x[0] === R[0]; }).map(function (x) { return x[1]; });
+          return { k: R[0], n: n.indexOf(R[1]) < 0 ? n.concat(R[1]) : n, ico: window.rungIco(R[0], null) };
         });
-      });
+      },
+      count: function (card, p, k) { return nbGot(card, p, k) || 0; },
+      html: function (card, p, k, v) { return k === "tpm" ? nbCount(nbBox(card)[p.id], k, v) : ""; },
+      pic: function (card, w, p) { return '<img alt="" draggable="false" src="' + NBHS + p.id + '.png">'; },
+      fit: nbSideFit,
+      thumb: function (card, w, p, S, cls) { return nbThumb(p, S, cls); },
+      skin: function (card, st, pl) {
+        card.classList.toggle("gcard--nbalive", st !== "pre");
+        card.classList.toggle("gcard--nbafinal", st === "post");
+        ["l", "r"].forEach(function (w) { var s = card.querySelector(".gside--" + w); if (s) s.classList.toggle("nba--man", !!pl[w]); });
+      },
+      name: function (card, side, p) {
+        var nm = side.querySelector(".h2hnm"), ab = (side.querySelector(".gabbr") || {}).textContent || "";
+        var html = p ? '<span class="h2hnmtx">' + nbEsc(nbLast(p).toUpperCase()) + '</span><small class="gschool">' + ab + (p.pos ? " · " + p.pos : "") +
+          injTag(p.inj) + "</small>"
+          : '<span class="h2hnmtx">' + ab + "</span>";
+        if (nm && nm.innerHTML !== html) { nm.innerHTML = html; requestAnimationFrame(function () { fitName(nm); }); }
+      },
+      settle: function (card) {
+        var ml = card.querySelectorAll(".nbml .gml button.price"), a = +card.dataset.ls, h = +card.dataset.rs;
+        if (a !== h && ml.length === 2) { swPaid(ml[0], a > h); swPaid(ml[1], h > a); }
+      },
+      page: function (card, w, p) { return p.id && window._favOpen ? function () { window._favOpen({ k: "p", lg: "nba", id: String(p.id) }); } : null; },
+      sheet: function (card) { return (card._nbSheets || {}).nbawp; },
+      before: nbSeatG,
+      seat: function (c) {
+        var r = null;
+        Object.keys(NBA.rows).forEach(function (y) { NBA.rows[y].forEach(function (x) { if (x.id === c.dataset.nba) r = x; }); });
+        if (r) nbLive(c, r); else swDress(c);
+      }
+    },
+    /* the NFL and college alike: the passer leads each side, and the two
+       passers together are the card's own face, untouched. A side with no leg
+       shows the position of the man across from it */
+    foot: {
+      row: "nfrow", wrap: '<span class="nfpx">', men: nfMen, lead: 1, last: nfLast, pos: nfPos,
+      state: function (card) { return isOver(card) ? "post" : started(card) ? "in" : "pre"; },
+      stats: ["ptd", "rush", "rec", "recy", "atd"],
+      keys: function () { return ["ptd", "atd", "rush", "rec", "recy"]; },
+      lad: function (p, k) { return k === "atd" ? (p.atd ? { 1: p.atd } : null) : p[k]; }, legAt: nfLegAt, priceId: nfPriceId,
+      pair: function (p) { return p.p === "QB" ? nfQbSlot(p._g, p.id, "h2h") : null; },
+      pairs: nfPairs, leg: nfLeg, btn: nfBtn, rows: nfRows, count: nfCount,
+      clip: { ptd: "PTD", atd: "ATD" },
+      across: function (L, him) {
+        for (var i = 0, pos = nfPos(him); i < L.length; i++) if (nfPos(L[i]) === pos) return i;
+        return 0;
+      },
+      own: function (card) { return !swAt(card, "l") && !swAt(card, "r"); },
+      pic: function (card, w, p) {
+        /* the passer wears the picture his own face has */
+        var own = p.p === "QB" && card.querySelector(".gside--" + w + " .h2hqb"), src = own && own.getAttribute("src");
+        var h = nfFaceTag(p, card.dataset.lg, "");
+        return src ? h.replace(/ src="[^"]*"/, ' src="' + nbEsc(src) + '"') : h;
+      },
+      thumb: function (card, w, p, S, cls) { return '<span class="' + cls + '">' + SW.foot.pic(card, w, p) + "</span>"; },
+      skin: function (card, st, pl, own) {
+        card.classList.toggle("gcard--nfp", !own);
+        ["l", "r"].forEach(function (w) { var s = card.querySelector(".gside--" + w); if (s) s.classList.toggle("nfswipe", swMen(card, w).length > 1); });
+      },
+      name: function (card, side, p, own) {
+        var hs = side.querySelector(".h2hside"), nm = hs && hs.querySelector(".nfnm");
+        if (!hs) return;
+        if (own) { if (nm) nm.remove(); return; }
+        var ab = ((side.querySelector(".gabbr") || {}).textContent || "").trim();
+        var html = !p ? '<span class="nfnmtx">' + nbEsc(ab) + "</span>" : '<span class="nfnmtx">' + nbEsc(nfLast(p)) + '</span><small class="nfsub' + (p.i ? " nfsub--inj" : "") + '">' +
+          nbEsc(ab) + (p.p ? " \u00b7 " + nbEsc(p.p) : "") + injTag(p.i) + "</small>";
+        if (!nm) { nm = document.createElement("span"); nm.className = "nfnm"; hs.appendChild(nm); }
+        if (nm._h !== html) { nm._h = html; nm.innerHTML = html; }
+      },
+      page: function (card, w, p) {
+        var lg = card.dataset.lg === "college-football" ? "cfb" : "nfl";
+        if (!p.id) return null;
+        /* a passer keeps his own sheet, any other man his page */
+        if (p.p === "QB") return window._qbLog ? function () { window._qbLog(String(p.id), null, lg); } : null;
+        return window._favOpen ? function () { window._favOpen({ k: "p", lg: lg, id: String(p.id) }); } : null;
+      },
+      sheet: function (card) { var b = card.querySelector(".gmorebtn"); return b && (b._sheet || b.nextElementSibling); },
+      marks: function (card) { if (card._ms) markScores.apply(null, [card].concat(card._ms)); }
+    },
+    /* UFC and boxing: one man a side */
+    bout: {
+      one: 1,
+      men: function (card, w) { return [{ id: card.dataset[w + "fid"] || "", n: card.dataset[w + "f"] || "" }]; },
+      /* a UFC man opens his favorite page; a boxer, who has no ESPN id, keeps
+         the career card */
+      page: function (card, w, p) {
+        if (/^\d+$/.test(p.id) && window._favOpen) return function () { window._favOpen({ k: "p", lg: "ufc", id: p.id }); };
+        return window._rhOpen ? function () { window._rhOpen(card, w); } : null;
+      }
     }
-  }
-  /* the football card's carousels: made at the first touch or the first
-     follow, both sides at once, and again when a list changes. At rest the
-     passer face is the card's own picture and the carousel is out of sight;
-     it is shown while any other pair is up, and on a side being swiped
-     (nfMove), which is let go of once the picture has come to rest */
-  function nfCars(card) {
-    ["l", "r"].forEach(function (w) {
-      var side = card.querySelector(".gside--" + w), L = nfMen(card, w), car = side && side.querySelector(".nbacar");
-      if (!side || L.length < 2) return;
-      if (car && car._ids === L.map(function (p) { return p.id; }).join()) return;
-      if (car) car.remove();
-      nbCar(card, w);
-      nbPlace(card, w);
-    });
-  }
-  function nfLay(card) {
-    if (!card.querySelector(".nbacar")) return;
-    nfCars(card);
-    nbPlace(card, "l"); nbPlace(card, "r");
-  }
-  function nfMove(side, rest) {
-    clearTimeout(side._mv);
-    side.classList.add("nfmove");
-    if (rest) side._mv = setTimeout(function () { side.classList.remove("nfmove"); }, 340);
-  }
-  function nfWire(card) {
-    card._nfWired = 1;
-    swWire(card, "l"); swWire(card, "r");
-    if (window.ResizeObserver) new ResizeObserver(function () { nfLay(card); }).observe(card);
-  }
+  };
   /* a card is kept and handed back (nodeFor), so the clock and the score
      are written onto the one already standing */
   function nbaPaint() {
@@ -2520,7 +2503,7 @@
       });
     }
     var draw = function () {
-      PCAR.innerHTML = cs.map(function (c) {
+      putHTML(PCAR, cs.map(function (c) {
         var src = POSTERS && POSTERS[c[1]];
         var nm = String(c[3] || ""), when = new Date(c[2]).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }).toUpperCase();
         var face, wk = /Contender Series.*Week (\d+)/i.exec(nm), zb = /^Zuffa Boxing (\d+)/i.exec(nm);
@@ -2539,7 +2522,7 @@
           face = '<div class="pcx"><b>' + top + '</b><i>' + sub + '</i><u>' + when + '</u></div>';
         }
         return '<div class="pc' + (c[1] === UFCEV ? " on" : "") + '" data-ev="' + c[1] + '" data-at="' + c[2] + '">' + face + '</div>';
-      }).join("");
+      }).join(""));
     };
     draw();
     /* the posters' file answers late: it redraws the row the board holds
@@ -2548,7 +2531,7 @@
        back for the opening month's, and the row settled on one of those --
        a February card opened January's (Dec 16, 2026) */
     PCAR._draw = draw;
-    BOARD.insertBefore(PCAR, BOARD.firstChild);
+    if (BOARD.firstChild !== PCAR) BOARD.insertBefore(PCAR, BOARD.firstChild);
     var seat = function (smooth) {
       var el = PCAR.querySelector('.pc[data-ev="' + UFCEV + '"]');
       if (el) PCAR.scrollTo({ left: el.offsetLeft + el.offsetWidth / 2 - PCAR.clientWidth / 2, behavior: smooth ? "smooth" : "auto" });
@@ -2735,28 +2718,22 @@
   }
   function buildDays() {
     var list = daysNow();
-    dbar.innerHTML = "";
-    list.forEach(function (d) {
-      var t = document.createElement("button");
-      t.className = "dtab";
-      t.type = "button";
-      t.setAttribute("role", "tab");
-      t.dataset.day = d[0];
+    putHTML(dbar, list.map(function (d) {
+      var t;
       if (/^W\d+$/.test(d[0])) {
-        t.innerHTML = "<b>" + weekName(+d[0].slice(1)) + "</b>";
+        t = "<b>" + weekName(+d[0].slice(1)) + "</b>";
       } else if (/^\d{4}-\d{2}$/.test(d[0])) {
         /* the month alone: "SEP 26" was read as the twenty-sixth, not 2026,
            and every card on the board is this year anyway (Jose, Sep 18, 2026) */
         var mn = ["JAN","FEB","MAR","APR","MAY","JUN",
                   "JUL","AUG","SEP","OCT","NOV","DEC"][+d[0].slice(5) - 1];
-        t.innerHTML = "<b>" + mn + "</b>";
+        t = "<b>" + mn + "</b>";
       } else {
         var bits = d[0].split(" ");
-        t.innerHTML = "<b>" + (d[0] === today ? "Today" : bits[0]) + "</b><i>" +
-                      bits[1] + "</i>";
+        t = "<b>" + (d[0] === today ? "Today" : bits[0]) + "</b><i>" + bits[1] + "</i>";
       }
-      dbar.appendChild(t);
-    });
+      return '<button class="dtab" type="button" role="tab" data-day="' + d[0] + '">' + t + "</button>";
+    }).join(""));
     if (!list.some(function (d) { return d[0] === day; })) {
       var pick = openingDay(list);
       day = pick ? pick[0] : day;
@@ -2975,8 +2952,7 @@
     if (window._headSeat) window._headSeat();
   }
   function clearPane(pane) {
-    pane.querySelectorAll(".gcard").forEach(function (c) { if (c.dataset.pooled) POOL.appendChild(c); });
-    pane.innerHTML = "";
+    emptyBoard(pane);
   }
   function renderInto(pane, st) {
     var keep = stateNow(), keepBoard = BOARD;
@@ -3022,8 +2998,7 @@
       sides = sd || sidesNow();
       [-1, 1].forEach(function (d) {
         var pane = PANES[String(d)];
-        clearPane(pane);
-        if (sides[String(d)]) renderInto(pane, sides[String(d)]);
+        if (sides[String(d)]) renderInto(pane, sides[String(d)]); else clearPane(pane);
       });
       primed = keyOf(sides);
     }
@@ -4492,9 +4467,13 @@
     /* a transition cut short by the next tap is not an error */
     vt0.ready.catch(function () {}); vt0.finished.catch(function () {});
   }, true);
+  var PAGEY = {};
   sbar.addEventListener("click", function (e) {
     var t = e.target.closest(".sptab");
     if (!t) return;
+    /* each page keeps the place he left it at */
+    var from = sport + FIGHTKIND, to = t.dataset.sp + (t.dataset.fk || "");
+    if (from !== to) { PAGEY[from] = window.scrollY; Promise.resolve().then(function () { if (sport + FIGHTKIND === to) window.scrollTo(0, PAGEY[to] || 0); }); }
     sport = t.dataset.sp;
     FIGHTKIND = t.dataset.fk || "";
     if (window._midSync) setTimeout(window._midSync, 0);

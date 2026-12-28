@@ -691,8 +691,7 @@
       if (placed[b.dataset.oid] || (window.LEGAKA || {})[b.dataset.oid]) b.classList.add("placed");
       window.slipPaint(b, b.dataset.oid);
     });
-    if (window.nbRemark && !(root && root.closest && root.closest(".gcard, dialog"))) window.nbRemark();
-    if (window.nfRemark && !(root && root.closest && root.closest(".gcard, dialog"))) window.nfRemark();
+    if (window.swRemark && !(root && root.closest && root.closest(".gcard, dialog"))) window.swRemark();
   }
   /* the open slip a marked leg rides, as its edge: gold, blue, orange, or
      half of each when it rides two */
@@ -2328,11 +2327,18 @@
     while (t.length && /^[A-Z][a-z]+\.$/.test(t[t.length - 1])) last = t.pop() + " " + last;
     return last;
   }
+  /* how a man is found in the scoring plays: by his whole name where they
+     write it, so two men of one last name are never each other's; else by the
+     last name alone */
+  function tdKey(card, who) {
+    var full = String(who || "").replace(/ (Jr\.?|Sr\.?|II|III|IV|V)$/, "").toLowerCase();
+    return full && (card._scoring || []).some(function (p) { return String(p.text || "").toLowerCase().indexOf(full) >= 0; }) ? full : surnameKey(who);
+  }
   /* Every touchdown he threw, in the order he threw them, read off the
      scoring plays the game already handed us -- the same list clipForTd
      counts through, so line n here is clip n there. */
   function tdRows(card, who, kind) {
-    var last = surnameKey(who), out = [], n = 0;
+    var last = tdKey(card, who), out = [], n = 0;
     (card._scoring || []).forEach(function (p) {
       var t = scoreLine(p.text, last, kind);
       if (!t) return;
@@ -2488,7 +2494,7 @@
       (all[2].items || []).forEach(function (p) {
         if (p.wallclock) when[String(p.id)] = Date.parse(p.wallclock);
       });
-      var last = surnameKey(passer);
+      var last = tdKey(card, passer);
       var tds = [];
       ((all[0] || {}).scoringPlays || []).forEach(function (p) {
         var t = scoreLine(p.text, last, kind);
@@ -2932,15 +2938,15 @@
         : "right:0;left:auto;width:" + (100 - st.pos) + "%";
     }
     var fdOld = wrap.querySelector(".drvfd");
-    if (fdOld) fdOld.remove();
+    if (fdOld) fdOld.style.display = "none";
     /* the line to gain sits `distance` yards further along the way they are
        going. Goal to go has no line -- the goal line is the line. */
     var bar = wrap.querySelector(".drvbar");
     if (bar && typeof st.dist === "number" && st.dist > 0) {
       var fd = st.offLeft ? st.pos + st.dist : st.pos - st.dist;
       if (fd > 0 && fd < 100) {
-        bar.insertAdjacentHTML("beforeend",
-          '<i class="drvfd" style="left:' + fd + '%"></i>');
+        if (!fdOld) { bar.insertAdjacentHTML("beforeend", '<i class="drvfd"></i>'); fdOld = bar.lastElementChild; }
+        fdOld.style.display = ""; fdOld.style.left = fd + "%";
       }
     }
     var atEl = wrap.querySelector(".drvat");
@@ -2955,8 +2961,13 @@
       var atHtml = (graph && st.dd ? '<small class="drvatdd">' + st.dd + "</small>" : "") +
                    (jer ? jer + '<small class="drvatspot">' + (st.at || "") + "</small>" : (st.at || ""));
       if (atEl.dataset.said !== atHtml) {
-        atEl.dataset.said = atHtml; atEl.innerHTML = atHtml;
-        var js = atEl.querySelector(".drvjer");
+        /* the same club still has it: the shirt stays and only its words change */
+        var next = document.createElement("span"), worn = offAb && atEl.querySelector('.drvjer[data-ab="' + offAb + '"] > img');
+        next.innerHTML = atHtml;
+        if (worn) next.querySelector(".drvjer").insertAdjacentElement("afterbegin", worn.cloneNode());
+        atEl.dataset.said = atHtml;
+        if (worn) morph(atEl, next); else atEl.innerHTML = atHtml;
+        var js = !worn && atEl.querySelector(".drvjer");
         if (js) {
           var put = function (src) { if (src && js.isConnected) js.insertAdjacentHTML("afterbegin", '<img alt="" src="' + src + '">'); };
           if (lgOf(card) === "nfl") put("ico/jersey/" + offAb.toLowerCase() + ".png");

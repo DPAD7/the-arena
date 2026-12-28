@@ -1,6 +1,6 @@
   function nextLook() {
     var now = Date.now(), soonest = Infinity, live = false;
-    document.querySelectorAll(".board:not([hidden]) .gcard, .hidebox .gcard").forEach(function (c) {
+    document.querySelectorAll(".board:not([hidden]) .gcard, .hidewrap:not([hidden]) .gcard").forEach(function (c) {
       if (c.classList.contains("done") || c.dataset.settled === "1" ||
           c.dataset.settledBout === "1") return;
       var k = c.dataset.kick ? Date.parse(c.dataset.kick) : 0;
@@ -75,7 +75,7 @@
   });
   function refreshVisible() {
     var now = Date.now(), soon = now + 8 * 86400000, reads = [];
-    document.querySelectorAll(".board:not([hidden]) .gcard[data-espn], .hidebox .gcard[data-espn]")
+    document.querySelectorAll(".board:not([hidden]) .gcard[data-espn], .hidewrap:not([hidden]) .gcard[data-espn]")
       .forEach(function (card) {
         var k = card.dataset.kick ? Date.parse(card.dataset.kick) : 0;
         if (k && k > soon) return;
@@ -102,8 +102,7 @@
     if (typeof seatTrend === "function") seatTrend(c);
     if (typeof seatTicket === "function") seatTicket(c);
     if (typeof seatPick === "function") seatPick(c);
-    if (c.dataset && c.dataset.lg === "nba" && window.nbDressCard) window.nbDressCard(c);
-    if (window.nfDress) window.nfDress(c);
+    if (window.swDressCard) window.swDressCard(c);
     if (typeof orderTop === "function") orderTop(c);
     /* its prices from prices.json, already read, not a fetch of
        prices/<id>.json per card (Oct 12, 2026); pullCard stays for the
@@ -448,7 +447,7 @@
      once (LASTTOUCH 0), the way the old handler's second and a half did. */
   function boardLive() {
     var now = Date.now(), on = false;
-    document.querySelectorAll(".board:not([hidden]) .gcard, .hidebox .gcard").forEach(function (c) {
+    document.querySelectorAll(".board:not([hidden]) .gcard, .hidewrap:not([hidden]) .gcard").forEach(function (c) {
       if (on || c.classList.contains("done") || c.dataset.settled === "1" || c.dataset.settledBout === "1") return;
       var k = c.dataset.kick ? Date.parse(c.dataset.kick) : 0;
       if (c.classList.contains("live") || c.querySelector(".glivebar") || (k && k <= now)) on = true;
@@ -562,9 +561,9 @@
       .sort(function (x, y) { return (Date.parse(x.placed) || 0) - (Date.parse(y.placed) || 0); });
     var two = {}, three = {}, mix = {}, on = {}, aka = {}, voided = {};
     /* every id a leg's price stands under: its own, and the board's for a
-       leg that was read off a slip (nfPriceId) */
+       leg that was read off a slip (swPriceId) */
     var idsOf = function (lg) {
-      var o = window.nfPriceId ? window.nfPriceId(lg) : "";
+      var o = window.swPriceId ? window.swPriceId(lg) : "";
       return o && o !== lg.sel ? [lg.sel, o] : [lg.sel];
     };
     open.slice(0, 3).forEach(function (bet, i) {
@@ -2242,7 +2241,7 @@
   }
   /* ---- the alerts: service worker, the bell, the settings, the landing ---- */
   var ALERTKINDS = [["td", "Touchdowns and your next rung"], ["score", "Scores in your games"], ["turnover", "Turnovers"], ["redzone", "Red zone"], ["wp", "Win chance swings"],
-                    ["final", "Finals"], ["leghit", "Each leg that hits"], ["step", "Threes as they drop"], ["shot", "Shots they miss"], ["sub", "Checks in and out"], ["tip", "Tip-off"], ["qtr", "End of a quarter"], ["half", "Halftime"], ["slip", "One leg left and you won"], ["pregame", "Before kickoff"],
+                    ["final", "Finals"], ["leghit", "Each leg that hits"], ["step", "Threes as they drop"], ["shot", "Shots they miss"], ["sub", "Checks in and out"], ["qtr", "End of a quarter"], ["half", "Halftime"], ["slip", "One leg left and you won"], ["pregame", "Before kickoff"],
                     ["change", "Changes after you bet"]];
   var SWREG = null;
   if ("serviceWorker" in navigator) {

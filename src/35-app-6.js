@@ -979,7 +979,7 @@
        all done, what is going on?"). Hidden means out of sight, not struck
        off -- the same rule the football sweep already follows. */
     var cards = [].slice.call(document.querySelectorAll(
-      ".board:not([hidden]) .gcard[data-bout], .hidebox .gcard[data-bout], #favpage .gcard[data-bout]"));
+      ".board:not([hidden]) .gcard[data-bout], .hidewrap:not([hidden]) .gcard[data-bout], #favpage .gcard[data-bout]"));
     /* the readings are handed back, so the fight beat waits on them and not
        on a guessed 1.6 seconds (Oct 12, 2026) */
     if (!cards.length) return Promise.resolve();
@@ -1444,7 +1444,16 @@
        live 11:00 PM row and then went back down (Jose, Sep 20, 2026: "please
        tell me why MONT vs ORST is there"). Nothing that has finished can
        start again, so the mark is put on and left on. */
-    slots.forEach(function (sl) { if (done(sl)) sl.classList.add("done"); });
+    slots.forEach(function (sl) {
+      if (!done(sl)) return;
+      sl.classList.add("done");
+      /* and takes the name a finished row has, so the next drawing finds it */
+      var cs = sl.querySelectorAll(".gcard"), key = sl.dataset.key || "", fin = key.replace(/\|0$/, "|1");
+      if (key !== fin && sl.dataset.lg !== "mma" && cs.length && [].every.call(cs, function (c) { return c.classList.contains("done"); }) &&
+          !(SLOTS[fin] && SLOTS[fin].isConnected && SLOTS[fin].parentNode !== POOL)) {
+        delete SLOTS[key]; SLOTS[fin] = sl; sl.dataset.key = fin;
+      }
+    });
     /* a finished card leaves its row and goes to the foot of the day, with
        the games it kicked off alongside. A row is only a kickoff time, so
        Kansas State and Georgia sat at the top of the board, finished, because
@@ -1476,7 +1485,7 @@
          within its own drop-down"). The row itself only says FINAL when every
          bout on it is done, which the rule above already does. */
       if (sl.dataset.lg === "mma") {
-        over.forEach(function (c) { row.appendChild(c); });
+        if (cards.slice(-over.length).some(function (c) { return over.indexOf(c) < 0; })) over.forEach(function (c) { row.appendChild(c); });
         return;
       }
       var key = "done-" + (sl.dataset.ord || "0");
@@ -1490,6 +1499,11 @@
         seat.dataset.kick = sl.dataset.kick || "";
         seat.dataset.lg = sl.dataset.lg || "";
         seat.dataset.far = sl.dataset.far || "";
+        var kf = (sl.dataset.key || "").replace(/\|0$/, "|1");
+        if (kf && kf !== sl.dataset.key && !(SLOTS[kf] && SLOTS[kf].parentNode === BOARD)) {
+          if (SLOTS[kf]) { delete SLOTS[kf].dataset.key; }
+          SLOTS[kf] = seat; seat.dataset.key = kf;
+        }
         var head = sl.querySelector(":scope > .slot-h");
         if (head) {
           var copy = head.cloneNode(true);
@@ -1503,6 +1517,7 @@
             copy.appendChild(fin);
           }
           seat.appendChild(copy);
+          seat._line = copy.innerHTML;
         }
         var into = document.createElement("div");
         into.className = "caro";
@@ -1558,11 +1573,10 @@
     });
     var same = order.every(function (sl, i) { return sl === slots[i]; });
     if (same) return;
-    /* the hidden-cards drawer sits at the foot, so the slots go in front of it */
-    var tail = BOARD.querySelector(":scope > .hidewrap");
-    order.forEach(function (sl) {
-      if (tail) BOARD.insertBefore(sl, tail); else BOARD.appendChild(sl);
-    });
+    /* only the rows that moved are moved; the posters stay over them and the
+       hidden-cards drawer at the foot */
+    var rest = [].slice.call(BOARD.children).filter(function (c) { return slots.indexOf(c) < 0; });
+    place(BOARD, rest.filter(function (c) { return !c.classList.contains("hidewrap"); }).concat(order, rest.filter(function (c) { return c.classList.contains("hidewrap"); })));
   }
 
   /* The board was put in order once, when it was built, and again two and a
@@ -2056,11 +2070,11 @@
       });
       if (m) panes.push(["H2H", m]);
       /* ATD: every man the book lists, a column a club, in the book's order */
-      var col = function (s) { return (NG.atd || []).map(function (k) { return M[k]; }).filter(function (p) { return p && p.s === s && window.nfSlot(p, "atd", 1); }); };
+      var col = function (s) { return (NG.atd || []).map(function (k) { return M[k]; }).filter(function (p) { return p && p.s === s && window.swSlot(p, "atd", 1); }); };
       var A = col(0), B = col(1), at = "";
       var one = function (p, w, right) {
         if (!p) return '<div class="tkatc"></div>';
-        var q = qOf(p), own = q && ((pr.atd || [])[p.s] || [])[0], ph = price(has(own) ? own : window.nfSlot(p, "atd", 1), q ? famName(side[w].qb) + " 1+ ATD" : window.nfLeg(p, "atd", 1), false);
+        var q = qOf(p), own = q && ((pr.atd || [])[p.s] || [])[0], ph = price(has(own) ? own : window.swSlot(p, "atd", 1), q ? famName(side[w].qb) + " 1+ ATD" : window.nfLeg(p, "atd", 1), false);
         ph = window.nfMeta(ph, p, "atd", 1);
         if (q) {
           var x = cellOf("RTD1", w);
@@ -2110,7 +2124,7 @@
           var a = pp[0], b = pp[1], at2 = {}, rows = "";
           [a, b].forEach(function (p) { if (p) Object.keys(p[k]).forEach(function (v) { at2[v] = 1; }); });
           Object.keys(at2).map(Number).sort(function (x, y) { return x - y; }).forEach(function (v) {
-            var sa = a && a[k][v] ? window.nfSlot(a, k, v) : null, sb = b && b[k][v] ? window.nfSlot(b, k, v) : null;
+            var sa = a && a[k][v] ? window.swSlot(a, k, v) : null, sb = b && b[k][v] ? window.swSlot(b, k, v) : null;
             if (!sa && !sb) return;
             rows += '<div class="mktrow">' + called(window.nfMeta(price(sa, a ? window.nfLeg(a, k, v) : "", false), a, k, v), null) + '<span class="mktlab">' + v + "+</span>" +
               called(window.nfMeta(price(sb, b ? window.nfLeg(b, k, v) : "", false), b, k, v), null) + "</div>";

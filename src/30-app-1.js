@@ -1743,7 +1743,7 @@
          a man swapped off the card loses it by himself */
       /* the border is the man's, not the side's: a swipe to a teammate takes
          it off and the swipe back puts it on (Dec 27, 2026) */
-      side.classList.toggle("gside--bday", !!men[(window.nfShowId && window.nfShowId(card, p[0])) || String(p[1])]);
+      side.classList.toggle("gside--bday", !!men[(window.swShowId && window.swShowId(card, p[0])) || String(p[1])]);
     });
   }
   window.seatBday = seatBday;
