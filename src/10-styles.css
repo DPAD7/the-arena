@@ -1317,6 +1317,12 @@
     padding: 9px 12px 10px; font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
     font-weight: 700; font-size: 12.5px; letter-spacing: 0.12em; color: var(--muted);
     border-bottom: 3px solid transparent; white-space: nowrap; }
+  /* My Bets' and Bet History's filters: under the title, over the list, and it
+     slides sideways where the seven do not fit */
+  .btktabs { flex: none; justify-content: flex-start; margin: 0; padding: 0 10px; touch-action: pan-x; }
+  .btktabs .mtab { display: inline-flex; align-items: center; gap: 7px; padding: 12px 11px 11px; font-size: 16px; letter-spacing: .04em; text-transform: uppercase; }
+  .btktabs .mtab i { min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 6px; background: #2c2c2e; color: #c7c7cc; font: 800 13px/20px "Barlow Condensed", sans-serif; text-align: center; letter-spacing: 0; }
+  .btktabs .mtab[aria-selected="true"] i { background: #fff; color: #111; }
   .mtab[aria-selected="true"], .mtab.on { color: var(--ink); border-bottom-color: var(--amber); }
   .chips { display: flex; gap: 7px; padding: 10px 0 2px; overflow-x: auto; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }

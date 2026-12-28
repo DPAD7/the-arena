@@ -2336,10 +2336,11 @@
       /* a ticket's alert opens MY BETS at that ticket. It still opened the
          old wallet, off the board since Dec (Dec 27, 2026: "That bet slip is
          dead we changed it") */
-      var tkt = decodeURIComponent(m[1]), until = Date.now() + 12000;
+      var tkt = decodeURIComponent(m[1]), until = Date.now() + 12000, all = 0;
       (function seat() {
         var dlg = document.querySelector("dialog.btksheet"), btn = document.getElementById("trkbtn");
         if (btn && !(dlg && dlg.open)) btn.click();
+        else if (!all && dlg && window._btkTab && Date.now() > until - 10500) { all = 1; if (![].some.call(dlg.querySelectorAll("[data-fold]"), function (x) { return x.dataset.fold === tkt; })) window._btkTab("all"); }
         var fold = [].filter.call(document.querySelectorAll("dialog.btksheet[open] .btkcard [data-fold]"), function (x) { return x.dataset.fold === tkt; })[0];
         if (fold) {
           if (fold.getAttribute("aria-expanded") === "false") fold.click();
@@ -3995,9 +3996,55 @@
         '<button class="btkfold" type="button" data-fold="' + h(fid) + '" aria-expanded="' + (shut ? "false" : "true") + '" aria-label="' + (shut ? "Show legs" : "Hide legs") + '">' + CHEV + "</button></div>" +
         '<div class="btklegs">' + (lazy ? "" : rows.map(function (x) { return rowHtml(x.lg, x.o, fid); }).join("")) + "</div></section>";
     }
+    /* ---- the filters over both sheets (Dec 27, 2026: "Let's add these
+       filters to the bet slip and then here", "Then an all too") ----
+       One strip, one rule: a ticket is open until it is settled, live while
+       a game of one of its unsettled legs is on, and settled is won, lost,
+       cashed out or void. MY BETS opens on what is open, or on all when
+       nothing is; Bet History opens on all. The count rides on open and
+       live only. */
+    var TABS = [["all", "All"], ["open", "Open"], ["live", "Live"], ["settled", "Settled"], ["won", "Won"], ["cash", "Cashed Out"], ["lost", "Lost"]];
+    var TAB = { my: "", hist: "all" };
+    function isLive(bet, map) {
+      var byEv = {};
+      (bet.legs || []).forEach(function (lg) { var v = map[lg.sel]; if (v && v.fight && lg.ev) byEv[lg.ev] = v.g; });
+      return (bet.legs || []).some(function (lg) {
+        if (said(lg) || TRKST[lg.sel] === "won" || TRKST[lg.sel] === "lost") return false;
+        var nv = nbLeg(lg);
+        try { return (nv ? nbRow(lg, nv) : anyRow(lg, map, byEv)).state === "live"; } catch (e) { return false; }
+      });
+    }
+    function inTab(bet, k, map) {
+      if (k === "all") return true;
+      var e = betEnd(bet), op = !e && (!bet.status || bet.status === "open");
+      return k === "open" ? op : k === "live" ? op && isLive(bet, map) : k === "settled" ? !op : k === "won" ? e === "w" : k === "cash" ? e === "c" : e === "l";
+    }
+    function tabsDraw(root, key, list, map) {
+      var bar = root.querySelector(".btktabs");
+      if (!bar) return;
+      var n = { open: 0, live: 0 };
+      list.forEach(function (b) { if (inTab(b, "open", map)) { n.open += 1; if (inTab(b, "live", map)) n.live += 1; } });
+      putHTML(bar, TABS.map(function (t) {
+        return '<button type="button" class="mtab" role="tab" data-btab="' + t[0] + '" aria-selected="' + (TAB[key] === t[0] ? "true" : "false") + '">' + t[1] + (n[t[0]] ? "<i>" + n[t[0]] + "</i>" : "") + "</button>";
+      }).join(""));
+    }
+    function tabTap(e, key, root) {
+      var b = e.target.closest && e.target.closest("[data-btab]");
+      if (!b) return false;
+      TAB[key] = b.dataset.btab;
+      root.querySelector(".sheet__scroll").scrollTop = 0;
+      drawNow(); beat();
+      b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+      return true;
+    }
+    var TABBAR = '<div class="mtabs btktabs" role="tablist"></div>';
+    window._btkTab = function (k) { TAB.my = k; drawNow(); };
     function html() {
       var map = legMap();
       var shown = btkShownBets();
+      if (!TAB.my && DKB) TAB.my = shown.some(function (b) { return inTab(b, "open", map); }) ? "open" : "all";
+      tabsDraw(dlg, "my", shown, map);
+      shown = shown.filter(function (b) { return inTab(b, TAB.my || "all", map); });
       if (!shown.length) return '<p class="btknone">No bets</p>';
       /* sorted by the answer each card is drawn with, not by the copy of the
          bets this phone last fetched: a ticket turned red on its box score
@@ -4027,7 +4074,7 @@
       var now = Date.now(), today = dayN(null);
       return ((DKB && DKB.bets) || []).filter(function (b) {
         var t = Date.parse(b.placed);
-        if (!b.status || b.status === "open" || isNaN(t)) return false;
+        if (isNaN(t)) return false;
         if (HR === "all") return true;
         if (HR === "24h") return now - t <= 86400000;
         return today - dayN(b) < +HR;
@@ -4036,7 +4083,9 @@
     function histHtml() {
       var name = RANGES.filter(function (r) { return r[0] === HR; })[0][1];
       var out = '<button class="bhrange" type="button" aria-haspopup="true"><b>' + name + DOWN + "</b><small>DATE RANGE</small></button>";
-      var list = histBets();
+      var map = legMap(), list = histBets();
+      tabsDraw(hdlg, "hist", list, map);
+      list = list.filter(function (b) { return inTab(b, TAB.hist, map); });
       if (!list.length) return out + '<p class="btknone">No bets</p>';
       /* WON is what the won tickets made over their wagers, LOST the wagers
          that went, and the difference is one less the other. A ticket with
@@ -4055,11 +4104,12 @@
         }
       });
       var net = Math.round((up - down) * 100) / 100, sg = function (n) { return (n > 0 ? "+" : n < 0 ? "\u2212" : "") + money(Math.abs(n)); };
-      out += '<div class="bhtot" data-n="' + list.length + '" data-bare="' + bare + '">' +
+      /* nothing open has won or lost yet: no totals over it */
+      if (TAB.hist !== "open" && TAB.hist !== "live") out += '<div class="bhtot" data-n="' + list.length + '" data-bare="' + bare + '">' +
         '<div class="w"><small>WON</small><span><b>' + won + "</b><em>" + sg(up) + "</em></span></div>" +
         '<div class="l"><small>LOST</small><span><b>' + lost + "</b><em>" + sg(-down) + "</em></span></div>" +
         '<div class="d ' + (net > 0 ? "w" : net < 0 ? "l" : "") + '"><small>DIFFERENCE</small><b>' + sg(net) + "</b></div></div>";
-      var map = legMap(), day = "", yr = betDay(null).split("/")[2];
+      var day = "", yr = betDay(null).split("/")[2];
       list.forEach(function (bet, bi) {
         var d = betDay(bet);
         if (d !== day) {
@@ -4068,7 +4118,7 @@
           out += '<h3 class="bhday">' + h(t.toLocaleDateString("en-US", { weekday: "short", timeZone: "America/New_York" }).toUpperCase() + " " +
             t.toLocaleDateString("en-US", d.split("/")[2] === yr ? { month: "numeric", day: "numeric", timeZone: "America/New_York" } : { month: "numeric", day: "numeric", year: "2-digit", timeZone: "America/New_York" })) + "</h3>";
         }
-        out += ticket(bet, bi, map, { past: true, shut: !HOPEN[String(bet.id || "n" + bi)] });
+        out += ticket(bet, bi, map, { past: !inTab(bet, "open", map), shut: !HOPEN[String(bet.id || "n" + bi)] });
       });
       return out;
     }
@@ -4178,7 +4228,7 @@
       if ((!my && !hi) || document.visibilityState !== "visible") return;
       betsFresh(60000);
       var past = [];
-      if (my) {
+      if (my || hi) {
         lpLoad();
         var LK = legMap();
         btkOpenBets().forEach(function (bet) {
@@ -4189,9 +4239,9 @@
           });
         });
         try { trkPull(); } catch (e) {}
-        btkShownBets().forEach(function (bet, bi) { if (bet.status !== "open" && !FOLD[String(bet.id || "n" + bi)]) past.push(bet); });
+        if (my) btkShownBets().forEach(function (bet, bi) { if (bet.status !== "open" && !FOLD[String(bet.id || "n" + bi)]) past.push(bet); });
       }
-      if (hi) histBets().forEach(function (bet, bi) { if (HOPEN[String(bet.id || "n" + bi)]) past.push(bet); });
+      if (hi) histBets().forEach(function (bet, bi) { if (bet.status !== "open" && HOPEN[String(bet.id || "n" + bi)]) past.push(bet); });
       if (past.length) { var map = legMap(); past.forEach(function (bet) { pastRead(bet, map); }); }
     }
     var BACK = '<button class="sheet__x" type="button" data-shut aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' +
@@ -4229,7 +4279,7 @@
         dlg.innerHTML = '<div class="sheet__head sheet__head--add">' + BACK +
           '<h2 class="sheet__title">My Bets</h2><button class="abadd" type="button" data-abadd>' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>ADD BET</button></div>' +
-          '<div class="sheet__scroll"><div class="btk"></div></div><div class="abpick" hidden><div class="bhscrim" data-abx></div><div class="abpanel"></div></div>';
+          TABBAR + '<div class="sheet__scroll"><div class="btk"></div></div><div class="abpick" hidden><div class="bhscrim" data-abx></div><div class="abpanel"></div></div>';
         document.body.appendChild(dlg);
         /* the alerts' bell and its switches live here: the wallet button that
            held them is off the board (Dec 27, 2026: "How do I turn it on") */
@@ -4247,6 +4297,7 @@
         });
         dlg.addEventListener("click", function (e) {
           var t = e.target, c = function (q) { return t.closest && t.closest(q); };
+          if (tabTap(e, "my", dlg)) return;
           if (c("[data-abadd]")) { addOpen(); return; }
           if (c("[data-abx]")) { addShut(); return; }
           if (c("[data-abgo]")) { addGo(c("[data-abgo]")); return; }
@@ -4260,7 +4311,7 @@
         });
       }
       if (dlg.open) return;
-      BTKON = true; last = "";
+      BTKON = true; last = ""; TAB.my = "";
       window.openSheet(dlg);
       betsFresh(3000);
       drawNow(); beat();
@@ -4646,7 +4697,7 @@
         hdlg = document.createElement("dialog");
         hdlg.className = "sheet gsheet btksheet bhsheet";
         hdlg.innerHTML = '<div class="sheet__head">' + BACK +
-          '<h2 class="sheet__title">Bet History</h2><span aria-hidden="true"></span></div><div class="sheet__scroll"><div class="btk"></div></div>' +
+          '<h2 class="sheet__title">Bet History</h2><span aria-hidden="true"></span></div>' + TABBAR + '<div class="sheet__scroll"><div class="btk"></div></div>' +
           '<div class="bhpick" hidden><div class="bhscrim" data-bhx></div><div class="bhpanel" role="radiogroup" aria-label="Select Date Range">' +
           '<div class="bhphd"><b>Select Date Range</b><button type="button" data-bhx aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">' +
           '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>' +
@@ -4655,6 +4706,7 @@
         hdlg.addEventListener("close", function () { pick(false); tick(); });
         hdlg.addEventListener("click", function (e) {
           var t = e.target, c = function (q) { return t.closest && t.closest(q); };
+          if (tabTap(e, "hist", hdlg)) return;
           if (c(".bhrange")) { pick(true); return; }
           if (c("[data-bhx]")) { pick(false); return; }
           var o = c(".bhopt");
@@ -4673,7 +4725,7 @@
         });
       }
       if (hdlg.open) return;
-      HOPEN = {}; hlast = "";
+      HOPEN = {}; hlast = ""; TAB.hist = "all";
       betsFresh(3000);
       window.openSheet(hdlg);
       drawNow(); beat();
