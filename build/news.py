@@ -655,6 +655,23 @@ def main():
         if played_after(pid, held[pid].get("since") or ""):
             moved.append("%s let go, played since %s" % (pid, (held[pid].get("src") or "")[:60]))
             del held[pid]
+    # the finals on file keep only the passers' lines, so that never freed
+    # anybody else: Jahmyr Gibbs sat out in the lineup on a Dec 13 note after
+    # 26 carries on Dec 20 (Dec 28, 2026). ESPN's own report dates every man's
+    # entry, so one written after ours is the newer word, whoever he is.
+    try:
+        r = rq.get("https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries", impersonate="chrome", timeout=20)
+        newer = {}
+        for t in (r.json() or {}).get("injuries") or []:
+            for i in t.get("injuries") or []:
+                m = re.search(r"/id/(\d+)", json.dumps((i.get("athlete") or {}).get("links") or []))
+                pid = str((i.get("athlete") or {}).get("id") or (m.group(1) if m else ""))
+                newer[pid] = max(newer.get(pid, ""), i.get("date") or "")
+    except Exception:
+        newer = {}
+    for pid in [p for p in held if newer.get(p, "") > (held[p].get("since") or "")]:
+        moved.append("%s let go, ESPN is newer (%s)" % (pid, (held[pid].get("src") or "")[:60]))
+        del held[pid]
     # and an NFL man ESPN no longer lists lets go once his club has played
     # since the mark, or two days on (Sam Darnold held Out two days off
     # "breaks out with 5 TDs", Dec 14, 2026): the news is held only until ESPN
