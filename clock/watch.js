@@ -356,7 +356,7 @@ const HOOP_STATS = [
 ];
 /* each man's threes as the last read had them, for the words of an alert */
 const SHOT = {};
-const shotOf = l => SHOT[l.g + ":" + (String(l.pid || "") || l.label)] || "";
+export const shotOf = l => SHOT[l.g + ":" + (String(l.pid || "") || l.label)] || "";
 /* his night beside his usual (Dec 27, 2026: "Can you add avg attempt. And
    mins"): minutes off the same read, and the season's threes tried and
    minutes a game off ESPN's log of his games (hoopAvg, once a day a man) */

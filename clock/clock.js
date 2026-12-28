@@ -28,7 +28,7 @@
    every build writes. A daily cron re-arms it in case an alarm is ever lost.
 */
 import { sendPush } from "./push.js";
-import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, threeSteps, hoopPlays, oneEach, breakAdd, breakSay, AVG, hoopAvg, scored, looseStep, manTds, settleVoids, betState, offBox, satOut } from "./watch.js";
+import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, threeSteps, hoopPlays, oneEach, breakAdd, breakSay, AVG, hoopAvg, scored, looseStep, manTds, settleVoids, threesOf, shotOf, betState, offBox, satOut } from "./watch.js";
 import { LP } from "./legpct.js";
 /* the money line of a game in a sport the board does not draw, read
    straight from ESPN's summary: won or lost once it is final, open before */
@@ -94,6 +94,14 @@ async function xState(l, now, start, posts) {
   if (state !== "post") return { st: "open", why: "", state };
   const me = (c.competitors || []).find(x => x.homeAway === (+l.side === 1 ? "home" : "away"));
   return { st: !me ? "open" : me.winner ? "won" : "lost", why: "", state };
+}
+/* the legs whose count has dropped under what settled them, by first sight */
+const LOW = {};
+/* "Spencer back to 1/1": the call was changed, one more to go */
+function undoSay(bet, l, xs) {
+  const t = threesOf(l), who = t ? t.who : String(l.label || l.pick || "").split(/\s+\d/)[0];
+  return { tag: "man:" + l.g + ":" + l.pid, key: "undo@" + l.g + "@" + l.pid + "@" + xs.stat + xs.need, type: "leghit",
+    title: who + " back to " + ((t && shotOf(l)) || xs.have + " of " + xs.need), body: "The call was changed \u00b7 " + (xs.need - xs.have) + " to go", url: "/#slip=" + bet.id };
 }
 const SITE = "https://the-arenasports.pages.dev";
 // every kind of alert, on until he turns it off (the alert settings)
@@ -700,7 +708,7 @@ export class Clock {
       const tips = {}, clubs = new Set();
       for (const r of sched) if (r[0] === "tip") { tips[String(r[1])] = r; clubs.add(String(r[4]).toUpperCase()); clubs.add(String(r[5]).toUpperCase()); }
       const posts = (await this.ctx.storage.get("xpost")) || {};
-      const H = {};
+      const H = {}, redo = {};
       /* each man's shape for the night, for the chance a break's alert says */
       if (sent.some(b => b.status === "open") && Date.now() - LP.at > 10 * MIN) {
         LP.at = Date.now();
@@ -715,7 +723,28 @@ export class Clock {
           /* and every NBA leg, props and moneylines, a book's id or none:
              they are no football game and no bout, so nothing here ever read
              them (Dec 26, 2026: Jokic 0 threes, the ticket open nine hours) */
-          if ((l.lgx || isHoop(l, rows, tips, clubs)) && l.g && !idx[l.sel] && !/^(won|lost|void)$/i.test(String(l.status || ""))) {
+          const hoop = (l.lgx || isHoop(l, rows, tips, clubs)) && l.g && !idx[l.sel];
+          /* a basket is sometimes changed after it is scored: Spencer's second
+             three became a two and his leg stayed green (Dec 27, 2026). A
+             decided leg on one man is counted again until his game is an old
+             one, and goes back where the box puts it on a second look */
+          if (hoop && l.pid && /^(won|lost)$/i.test(String(l.status || "")) && !cashed(bet)) {
+            const tip = tips[String(l.g)], start = Date.parse(l.kick || "") || (tip ? Date.parse(tip[2]) : 0) || 0;
+            if (!start || now < start || now > start + 5 * 3600000) continue;
+            const xs = await xState(l, now, start, posts), k = bet.id + "@" + l.sel;
+            if (xs.state === "in") hoopLive = true;
+            const off = (xs.st === "open" && xs.state === "in" && xs.have != null) ||
+              (xs.state === "post" && /^(won|lost)$/.test(xs.st) && xs.st !== String(l.status).toLowerCase());
+            if (!off) delete LOW[k];
+            else if (!LOW[k]) LOW[k] = now;
+            else if (now - LOW[k] >= 15000) {
+              delete LOW[k];
+              l.status = xs.st; redo[k] = bet.id; moved = true;
+              if (xs.st === "open") out.push(undoSay(bet, l, xs));
+            }
+            continue;
+          }
+          if (hoop && !/^(won|lost|void)$/i.test(String(l.status || ""))) {
             /* (dnp was the word for a man who did not play before a leg could
                be void, Dec 27, 2026: such a leg is asked about once more) */
             if (l.held) continue;
@@ -793,7 +822,8 @@ export class Clock {
             (b.legs || []).forEach((l, i) => {
               const ml = m.legs[i];
               if (String(ml.sel || "") !== String(l.sel || "")) return;
-              if (/^(won|lost|void)$/.test(String(ml.status || "")) && !/^(won|lost|void)$/i.test(String(l.status || ""))) l.status = ml.status;
+              if (redo[b.id + "@" + l.sel]) l.status = ml.status;
+              else if (/^(won|lost|void)$/.test(String(ml.status || "")) && !/^(won|lost|void)$/i.test(String(l.status || ""))) l.status = ml.status;
               if (ml.held && !l.held) l.held = ml.held;
             });
             const bs = betState(b);
@@ -804,6 +834,13 @@ export class Clock {
           for (const b of fresh) settleVoids(b);
         }
         await this.ctx.storage.put("kv:dkbets:sent", { v: JSON.stringify(fresh), exp: (s1 && s1.exp) || 0 });
+        /* what was said off the basket that was changed can be said again */
+        if (Object.keys(redo).length) {
+          const told = (await this.ctx.storage.get("sent")) || {};
+          for (const [k, id] of Object.entries(redo)) for (const t of Object.keys(told))
+            if (t === "hit@" + k || t === "won@" + id || t.startsWith("one@" + id + "@")) delete told[t];
+          await this.ctx.storage.put("sent", told);
+        }
         /* the alerts below read these: without the void legs, at the new price */
         for (const b of sent) settleVoids(b);
       }
