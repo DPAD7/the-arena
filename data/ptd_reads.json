@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27",
+ "at": "2026-12-28",
  "note": "1+ passing TD model (research/nfl_ptd): trained 2016-21, no odds; blind: 80+ hit 84-86%, 75-79 hit 75%, under 75 hit 63-72%",
  "reads": {
   "4360310": {
@@ -122,22 +122,20 @@
    "p": 0.695,
    "name": "Tommy DeVito"
   },
+  "4432577": {
+   "p": 0.783,
+   "name": "C.J. Stroud"
+  },
+  "4036378": {
+   "p": 0.873,
+   "name": "Jordan Love"
+  },
   "4429955": {
    "p": 0.841,
    "name": "Will Howard"
   }
  },
  "by_game": {
-  "401873143": {
-   "12483": {
-    "p": 0.794,
-    "name": "Matthew Stafford"
-   },
-   "3912547": {
-    "p": 0.793,
-    "name": "Sam Darnold"
-   }
-  },
   "401873145": {
    "3915511": {
     "p": 0.855,
@@ -410,6 +408,16 @@
    "4240391": {
     "p": 0.695,
     "name": "Tommy DeVito"
+   }
+  },
+  "401873171": {
+   "4432577": {
+    "p": 0.783,
+    "name": "C.J. Stroud"
+   },
+   "4036378": {
+    "p": 0.873,
+    "name": "Jordan Love"
    }
   }
  }
