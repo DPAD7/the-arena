@@ -2268,7 +2268,7 @@
     var standalone = window.navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
     if (!SWREG || !SWREG.pushManager || typeof Notification === "undefined") {
       box.innerHTML = "<h4>Alerts</h4><div class='asay'>" + (standalone ? "This phone can't take alerts." :
-        "Add Stacked to your home screen first (Share, then Add to Home Screen), and open it from there.") + "</div>";
+        "Add Dpad to your home screen first (Share, then Add to Home Screen), and open it from there.") + "</div>";
       return;
     }
     box.innerHTML = "<h4>Alerts</h4><div class='asay'>Reading…</div>";
@@ -2290,7 +2290,7 @@
           if (b.dataset.on) {
             /* asked from his tap: the phone only allows it from one */
             Notification.requestPermission().then(function (perm) {
-              if (perm !== "granted") { box.querySelector(".asay").textContent = "Alerts are off in the phone's settings for Stacked."; return; }
+              if (perm !== "granted") { box.querySelector(".asay").textContent = "Alerts are off in the phone's settings for Dpad."; return; }
               return SWREG.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64key(st.key) }).then(function (sub) {
                 return fetch("push", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sub: sub.toJSON() }) });
               }).then(function () { alertBell(); draw(true); });
