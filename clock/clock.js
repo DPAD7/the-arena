@@ -28,7 +28,7 @@
    every build writes. A daily cron re-arms it in case an alarm is ever lost.
 */
 import { sendPush } from "./push.js";
-import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, threeSteps, hoopPlays, breakAdd, breakSay, scored, looseStep, manTds, settleVoids, betState, offBox, satOut } from "./watch.js";
+import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, threeSteps, hoopPlays, breakAdd, breakSay, AVG, hoopAvg, scored, looseStep, manTds, settleVoids, betState, offBox, satOut } from "./watch.js";
 import { LP } from "./legpct.js";
 /* the money line of a game in a sport the board does not draw, read
    straight from ESPN's summary: won or lost once it is final, open before */
@@ -725,6 +725,15 @@ export class Clock {
             if (start && now < start - 5 * MIN) { if (!off && (!this.hoopNext || start - 4 * MIN < this.hoopNext)) this.hoopNext = start - 4 * MIN; continue; }
             // a game ESPN never gave: let go after three days
             if (now > (start || Date.parse(bet.placed || "") || now) + 3 * 86400000) continue;
+            /* the season's tries and minutes a game, once a day a man */
+            const ap = String(l.pid || ""), had1 = AVG[ap];
+            if (ap && !off && (!had1 || now - had1.at > 20 * 3600000)) {
+              AVG[ap] = { at: now };
+              try {
+                const ar = await espnGet("https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/" + ap + "/gamelog");
+                if (ar.ok) Object.assign(AVG[ap], hoopAvg(await ar.json()) || {});
+              } catch (e) {}
+            }
             const xs = await xState(l, now, start, posts);
             if (!off && xs.st === "open" && xs.state === "in") breakAdd(H, bet, l, (xSeen[String(l.g)] || {}).d, null, null);
             if (!off && xs.st === "open" && xs.state === "in") for (const m of hoopPlays(bet, l, xs, (xSeen[String(l.g)] || {}).d, now)) out.push(m);

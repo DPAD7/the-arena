@@ -357,6 +357,25 @@ const HOOP_STATS = [
 /* each man's threes as the last read had them, for the words of an alert */
 const SHOT = {};
 const shotOf = l => SHOT[l.g + ":" + (String(l.pid || "") || l.label)] || "";
+/* his night beside his usual (Dec 27, 2026: "Can you add avg attempt. And
+   mins"): minutes off the same read, and the season's threes tried and
+   minutes a game off ESPN's log of his games (hoopAvg, once a day a man) */
+const MINS = {};
+export const AVG = {};
+export function hoopAvg(j) {
+  const st = ((((j || {}).seasonTypes) || []).find(x => /regular/i.test(String(x.displayName || ""))) || {}).summary;
+  const v = ((((st || {}).stats) || []).find(x => x.type === "avg") || {}).stats, lb = (j || {}).labels || [];
+  if (!v) return null;
+  const t = /-([\d.]+)$/.exec(String(v[lb.indexOf("3PT")] || "")), m = parseFloat(v[lb.indexOf("MIN")]);
+  return { a: t ? +t[1] : null, m: isFinite(m) ? Math.round(m) : null };
+}
+/* "1 for 3 (avg 5.2), 22 min (avg 32), " -- what is not known is not said */
+function hoopNow(l, xs) {
+  const v = AVG[String(l.pid || "")] || {}, so = shotOf(l), mn = MINS[l.g + ":" + String(l.pid || "")];
+  const a = xs.stat !== "tpm" ? "" : !so || so === "0 for 0" ? "no threes up" + (v.a != null ? " (avg " + v.a + " tries)" : "") : so + (v.a != null ? " (avg " + v.a + ")" : "");
+  const b = mn == null ? "" : mn + " min" + (v.m != null ? " (avg " + v.m + ")" : "");
+  return [a, b].filter(Boolean).map(x => x + ", ").join("");
+}
 const hoopFold = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(jr|sr|ii|iii|iv)\b\.?/ig, "").replace(/[^a-z ]/ig, "").replace(/\s+/g, " ").trim().toLowerCase();
 export function hoopStat(l) {
   for (const text of [String(l.market || ""), String(l.label || "")]) {
@@ -529,6 +548,8 @@ export function hoopState(l, d) {
   }
   if (!need) return open("noline");
   const shot = /^(\d+)-(\d+)$/.exec(String(vals[m.labels.indexOf("3PT")] || ""));
+  const mnt = parseInt(vals[m.labels.indexOf("MIN")], 10);
+  if (l.g && pid && isFinite(mnt)) MINS[l.g + ":" + pid] = mnt;
   if (stat[0] === "tpm" && shot && l.g) SHOT[l.g + ":" + (pid || l.label)] = shot[1] + " for " + shot[2];
   /* a whole-number line landing exactly on it is a push: the book gives it back */
   if (whole && post && have === need - 1) return { st: "void", why: "push" };
@@ -575,8 +596,8 @@ export function breakAdd(H, bet, l, d, g, v) {
     t = [n(s("away")), +s("away").score || 0, n(s("home")), +s("home").score || 0];
     const xs = hoopState(l, d), T = { state: "in", detail: String(ty.shortDetail || ""), per: +stt.period || 1, clock: stt.displayClock, sc: [t[1], t[3]] };
     if (xs.need !== undefined && xs.st === "open") {
-      const left = xs.need - xs.have, so = xs.stat === "tpm" ? shotOf(l) : "";
-      line = nm + (so && so !== "0 for 0" ? " " + so : xs.stat === "tpm" ? " no threes up" : " " + xs.have) + ", needs " + (left === 1 ? "one" : left) + (xs.have ? " more" : "") +
+      const left = xs.need - xs.have, now = hoopNow(l, xs);
+      line = nm + " " + (xs.stat === "tpm" ? "" : xs.have + " " + ({ pts: "points", reb: "rebounds", ast: "assists" }[xs.stat] || "") + ", ").replace(" ,", ",") + now + "needs " + (left === 1 ? "one" : left) + (xs.have ? " more" : "") +
         say(propPct(T, { g: gid, k: xs.stat, n: xs.need, p: { id: String(l.pid || "") } }, xs.have));
     } else if (hoopMl(l)) {
       /* the leg's side, asked of the settler itself with a made-up final */
@@ -609,7 +630,7 @@ export function breakSay(H) {
     const [a, x, b, y] = H[gid].t, at = H[gid].at;
     return { tag: "half:" + gid, key: (at === "half" ? "half@" + gid : "qtr@" + gid + "@" + at), type: at === "half" ? "half" : "qtr",
              title: (at === "half" ? "Halftime: " : "End of the " + (at === 1 ? "1st" : "3rd") + ": ") + (y > x ? b + " " + y + ", " + a + " " + x : a + " " + x + ", " + b + " " + y),
-             body: H[gid].lines.length ? H[gid].lines.join(". ") + "." : "", url: "/#slip=" + H[gid].bet };
+             body: H[gid].lines.join("\n"), url: "/#slip=" + H[gid].bet };
   });
 }
 /* everything his man does toward an open leg, off ESPN's own play list (Dec
@@ -624,7 +645,7 @@ export function hoopPlays(bet, l, xs, d, now) {
   const nm = String(l.label || "").split(/\s+\d+\+/)[0] || "He";
   const left = xs.need - xs.have, word = { tpm: "three", pts: "point", reb: "rebound", ast: "assist" }[st];
   const need = !word ? xs.have + " of " + xs.need : "needs " + (left === 1 ? "one" : left) + (xs.have ? " more" : word ? " " + word + (left === 1 ? "" : "s") : "");
-  const so = shotOf(l), has = st !== "tpm" ? "" : !so || so === "0 for 0" ? "No threes up yet, " : so + ", ";
+  const has = hoopNow(l, xs);
   for (const p of (d.plays || []).slice(-60)) {
     const at = Date.parse(p.wallclock || ""), who = (p.participants || []).map(x => String(((x || {}).athlete || {}).id || ""));
     if (!at || now - at > 4 * 60000 || !who.includes(pid)) continue;

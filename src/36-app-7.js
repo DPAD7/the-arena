@@ -4007,9 +4007,9 @@
           (x.o.img || "<em>" + h(String(x.lg.label || "").slice(0, 3)) + "</em>") + (s1 === "hit" ? CHK : s1 === "lost" ? XMK : s1 === "void" ? "<u>VOID</u>" : "") + "</span>";
       }).join("");
       var foldBtn = '<button class="btkfold" type="button" data-fold="' + h(fid) + '" aria-expanded="' + (shut ? "false" : "true") + '" aria-label="' + (shut ? "Show legs" : "Hide legs") + '">' + CHEV + "</button>";
-      var one = '<div class="btkone"><b>' + (legs.length + voids.length) + " LEG</b>" +
+      var one = '<div class="btkone"><div><small>LEG</small><b>' + (legs.length + voids.length) + "</b></div>" +
         (+bet.wager || opt.past ? "<div><small>WAGER</small><b>" + (+bet.wager ? money(bet.wager) : "\u2014") + "</b></div><div><small>" + (gone ? "CASHED OUT" : allVoid ? "RETURNED" : "PAYOUT") + "</small><b>" + paid + "</b></div>" : "") +
-        "<div><small>HIT</small><b>" + hit + "/" + legs.length + "</b></div>" + (odds ? "<b>" + h(odds) + "</b>" : "") + foldBtn + '</div><div class="btkfaces">' + faces + "</div>";
+        "<div><small>HIT</small><b>" + hit + "/" + legs.length + "</b></div>" + (odds ? "<div><small>ODDS</small><b>" + h(odds) + "</b></div>" : "") + foldBtn + '</div><div class="btkfaces">' + faces + "</div>";
       return '<section data-mk="' + h(fid) + '" class="btkcard' + (shut ? " btkcard--fold" : "") + '" style="--c:' + hue + '">' + one + '<div class="btkhd"><b>' + (legs.length + voids.length) + " LEG</b>" +
         (other ? '<small class="btkwas">' + h(other) + "</small>" : "") +
         (odds ? '<b class="btkodds">' + h(odds) + "</b>" : "") + "</div>" +
