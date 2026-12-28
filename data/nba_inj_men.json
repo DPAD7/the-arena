@@ -2,14 +2,14 @@
 "1966": {
 "back": null,
 "club": "PHI",
-"days": 1,
+"days": 2,
 "first": "2026-12-27",
 "grade": null,
 "grp": "back",
 "kind": "Management",
-"last": "2026-12-27",
-"part": "Low Back/Sciatica",
-"st": "out",
+"last": "2026-12-28",
+"part": "Back",
+"st": "questionable",
 "was": [
 {
 "back": "2026-12-25",
@@ -281,7 +281,7 @@
 "kind": "Specified Abdomen Soreness",
 "last": "2026-12-28",
 "part": "Not",
-"st": "out",
+"st": "questionable",
 "was": [
 {
 "back": "2026-12-22",
@@ -317,7 +317,7 @@
 "kind": "",
 "last": "2026-12-28",
 "part": "Illness",
-"st": "out"
+"st": "questionable"
 },
 "3135045": {
 "back": "2026-12-27",
@@ -380,17 +380,27 @@
 ]
 },
 "3907387": {
-"back": "2026-12-27",
+"back": null,
 "club": "SAC",
+"days": 1,
+"first": "2026-12-28",
+"grade": null,
+"grp": "ankle",
+"kind": "Surgery",
+"last": "2026-12-28",
+"part": "Right Achilles",
+"st": "out",
+"was": [
+{
+"back": "2026-12-27",
 "days": 3,
 "first": "2026-12-23",
 "grade": null,
 "grp": "ankle",
 "kind": "Tendon Repair / Surgery",
 "last": "2026-12-27",
-"part": "Right Achilles",
-"st": "available",
-"was": [
+"part": "Right Achilles"
+},
 {
 "back": "2026-12-22",
 "days": 1,
@@ -447,7 +457,7 @@
 "kind": "/ Heel Injury Management",
 "last": "2026-12-28",
 "part": "Right Heel",
-"st": "out"
+"st": "questionable"
 },
 "3914044": {
 "back": "2026-12-27",
@@ -483,7 +493,7 @@
 "kind": "Injury",
 "last": "2026-12-28",
 "part": "Right Achilles",
-"st": "out",
+"st": "questionable",
 "was": [
 {
 "back": "2026-12-25",
@@ -500,14 +510,14 @@
 "3945274": {
 "back": null,
 "club": "LAL",
-"days": 4,
+"days": 5,
 "first": "2026-12-24",
 "grade": null,
 "grp": "soft",
-"kind": "Contusion",
-"last": "2026-12-27",
+"kind": "Bruise",
+"last": "2026-12-28",
 "part": "Right Quadriceps",
-"st": "out"
+"st": "questionable"
 },
 "3975": {
 "back": null,
@@ -575,7 +585,7 @@
 "kind": "Not Specified",
 "last": "2026-12-28",
 "part": "Left Knee",
-"st": "out",
+"st": "questionable",
 "was": [
 {
 "back": "2026-12-27",
@@ -614,14 +624,14 @@
 "4066211": {
 "back": null,
 "club": "POR",
-"days": 1,
+"days": 2,
 "first": "2026-12-27",
 "grade": null,
 "grp": "rest",
 "kind": "",
-"last": "2026-12-27",
+"last": "2026-12-28",
 "part": "Rest",
-"st": "out",
+"st": "questionable",
 "was": [
 {
 "back": "2026-12-23",
@@ -727,7 +737,7 @@
 "kind": "",
 "last": "2026-12-28",
 "part": "Illness",
-"st": "out"
+"st": "questionable"
 },
 "4222252": {
 "back": null,
@@ -898,14 +908,14 @@
 "4395650": {
 "back": null,
 "club": "SAC",
-"days": 4,
+"days": 5,
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
 "kind": "Soreness",
-"last": "2026-12-27",
+"last": "2026-12-28",
 "part": "Left Ankle",
-"st": "out"
+"st": "questionable"
 },
 "4395651": {
 "back": null,
@@ -917,7 +927,7 @@
 "kind": "Strain",
 "last": "2026-12-28",
 "part": "Left Groin",
-"st": "out"
+"st": "questionable"
 },
 "4395723": {
 "back": null,
@@ -1001,7 +1011,7 @@
 "kind": "Sprain",
 "last": "2026-12-28",
 "part": "Left Ankle",
-"st": "out",
+"st": "questionable",
 "was": [
 {
 "back": "2026-12-22",
@@ -1025,7 +1035,7 @@
 "kind": "Soreness",
 "last": "2026-12-28",
 "part": "Right Ankle",
-"st": "out"
+"st": "questionable"
 },
 "4396971": {
 "back": null,
@@ -1037,7 +1047,7 @@
 "kind": "Tendinitis",
 "last": "2026-12-28",
 "part": "Right Knee",
-"st": "out"
+"st": "questionable"
 },
 "4396993": {
 "back": null,
@@ -1263,7 +1273,7 @@
 "kind": "",
 "last": "2026-12-28",
 "part": "Illness",
-"st": "out"
+"st": "questionable"
 },
 "4432171": {
 "back": null,
@@ -1321,7 +1331,7 @@
 "kind": "Strain",
 "last": "2026-12-28",
 "part": "Right Hamstring",
-"st": "out"
+"st": "questionable"
 },
 "4432573": {
 "back": null,
@@ -1333,7 +1343,19 @@
 "kind": "Sprain",
 "last": "2026-12-28",
 "part": "Right Ankle",
-"st": "out"
+"st": "questionable"
+},
+"4432586": {
+"back": null,
+"club": "TOR",
+"days": 1,
+"first": "2026-12-28",
+"grade": null,
+"grp": "ankle",
+"kind": "/ Tibia Inflammation",
+"last": "2026-12-28",
+"part": "Right Shin",
+"st": "probable"
 },
 "4432639": {
 "back": "2026-12-27",
@@ -1393,7 +1415,7 @@
 "kind": "Bruise",
 "last": "2026-12-28",
 "part": "Left Wrist",
-"st": "out"
+"st": "questionable"
 },
 "4432848": {
 "back": null,
@@ -1405,7 +1427,7 @@
 "kind": "Inflammation",
 "last": "2026-12-28",
 "part": "Left Ankle",
-"st": "out",
+"st": "questionable",
 "was": [
 {
 "back": "2026-12-22",
@@ -1501,7 +1523,7 @@
 "kind": "symptoms",
 "last": "2026-12-28",
 "part": "Concussion",
-"st": "out"
+"st": "questionable"
 },
 "4433255": {
 "back": null,
@@ -1537,7 +1559,7 @@
 "kind": "Sprain",
 "last": "2026-12-28",
 "part": "Left Ankle",
-"st": "out",
+"st": "questionable",
 "was": [
 {
 "back": "2026-12-27",
@@ -1576,12 +1598,12 @@
 "4578893": {
 "back": null,
 "club": "POR",
-"days": 5,
+"days": 6,
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
 "kind": "Fracture",
-"last": "2026-12-27",
+"last": "2026-12-28",
 "part": "Left Ankle",
 "st": "out"
 },
@@ -1595,7 +1617,7 @@
 "kind": "Sprain",
 "last": "2026-12-28",
 "part": "Left Thumb",
-"st": "out"
+"st": "questionable"
 },
 "4592492": {
 "back": null,
@@ -1607,7 +1629,7 @@
 "kind": "Sprain",
 "last": "2026-12-28",
 "part": "Right Ankle",
-"st": "out",
+"st": "questionable",
 "was": [
 {
 "back": "2026-12-23",
@@ -1643,7 +1665,7 @@
 "kind": "Sprain",
 "last": "2026-12-28",
 "part": "Left Ankle",
-"st": "out"
+"st": "questionable"
 },
 "4593803": {
 "back": null,
@@ -1711,17 +1733,17 @@
 "kind": "Soreness",
 "last": "2026-12-28",
 "part": "Back",
-"st": "out"
+"st": "questionable"
 },
 "4594327": {
 "back": null,
 "club": "SAC",
-"days": 4,
+"days": 5,
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
 "kind": "Injury Management",
-"last": "2026-12-27",
+"last": "2026-12-28",
 "part": "Left Ankle",
 "st": "out"
 },
@@ -1851,7 +1873,7 @@
 "kind": "Sprain",
 "last": "2026-12-28",
 "part": "Right Thumb",
-"st": "out"
+"st": "questionable"
 },
 "4701230": {
 "back": null,
@@ -1863,7 +1885,7 @@
 "kind": "Sprain",
 "last": "2026-12-28",
 "part": "Left Ankle",
-"st": "out"
+"st": "questionable"
 },
 "4701232": {
 "back": "2026-12-27",
@@ -1916,12 +1938,12 @@
 "4871141": {
 "back": null,
 "club": "PHI",
-"days": 6,
+"days": 7,
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
-"kind": "Tendon Rupture / Tear",
-"last": "2026-12-27",
+"kind": "Surgery",
+"last": "2026-12-28",
 "part": "Right Achilles",
 "st": "out"
 },
@@ -1986,13 +2008,13 @@
 "4914336": {
 "back": null,
 "club": "POR",
-"days": 5,
+"days": 6,
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
 "kind": "Surgery",
-"last": "2026-12-27",
-"part": "Right Meniscus",
+"last": "2026-12-28",
+"part": "Right Knee",
 "st": "out"
 },
 "4997526": {
@@ -2005,7 +2027,7 @@
 "kind": "Fracture",
 "last": "2026-12-28",
 "part": "Left Finger",
-"st": "out",
+"st": "questionable",
 "was": [
 {
 "back": null,
@@ -2056,7 +2078,7 @@
 "st": "available"
 },
 "5041953": {
-"back": null,
+"back": "2026-12-28",
 "club": "PHX",
 "days": 6,
 "first": "2026-12-22",
@@ -2065,7 +2087,7 @@
 "kind": "Boney Edema",
 "last": "2026-12-28",
 "part": "Left Ankle",
-"st": "out"
+"st": "available"
 },
 "5041955": {
 "back": null,
@@ -2101,7 +2123,7 @@
 "kind": "Strain",
 "last": "2026-12-28",
 "part": "Left Hamstring",
-"st": "out"
+"st": "questionable"
 },
 "5061603": {
 "back": null,
@@ -2125,7 +2147,7 @@
 "kind": "Soreness",
 "last": "2026-12-28",
 "part": "Right Foot",
-"st": "out"
+"st": "questionable"
 },
 "5095151": {
 "back": "2026-12-26",
@@ -2185,7 +2207,7 @@
 "kind": "Sprain",
 "last": "2026-12-28",
 "part": "Left Ankle",
-"st": "out",
+"st": "questionable",
 "was": [
 {
 "back": "2026-12-26",
@@ -2276,6 +2298,18 @@
 "last": "2026-12-28",
 "part": "Left Foot",
 "st": "out"
+},
+"5105565": {
+"back": null,
+"club": "POR",
+"days": 1,
+"first": "2026-12-28",
+"grade": null,
+"grp": "ankle",
+"kind": "",
+"last": "2026-12-28",
+"part": "Right Ankle",
+"st": "questionable"
 },
 "5105571": {
 "back": null,
@@ -2444,14 +2478,14 @@
 "5113969": {
 "back": null,
 "club": "LAL",
-"days": 2,
+"days": 3,
 "first": "2026-12-26",
 "grade": null,
 "grp": "other",
-"kind": "Contusion",
-"last": "2026-12-27",
+"kind": "Bruise",
+"last": "2026-12-28",
 "part": "Right Hip",
-"st": "out"
+"st": "questionable"
 },
 "5144126": {
 "back": "2026-12-27",
@@ -2499,7 +2533,7 @@
 "kind": "Injury Management",
 "last": "2026-12-28",
 "part": "Right Knee",
-"st": "out",
+"st": "questionable",
 "was": [
 {
 "back": "2026-12-23",
@@ -2593,7 +2627,7 @@
 "kind": "Strain",
 "last": "2026-12-28",
 "part": "Right Hamstring",
-"st": "out"
+"st": "questionable"
 },
 "5238230": {
 "back": "2026-12-22",
@@ -2617,7 +2651,7 @@
 "kind": "",
 "last": "2026-12-28",
 "part": "Concussion",
-"st": "out",
+"st": "questionable",
 "was": [
 {
 "back": "2026-12-27",
@@ -2690,12 +2724,12 @@
 "5279130": {
 "back": null,
 "club": "BKN",
-"days": 4,
+"days": 5,
 "first": "2026-12-23",
 "grade": null,
 "grp": "soft",
 "kind": "Strain",
-"last": "2026-12-27",
+"last": "2026-12-28",
 "part": "Right Hamstring",
 "st": "out",
 "was": [
@@ -2721,7 +2755,7 @@
 "kind": "Sprain",
 "last": "2026-12-28",
 "part": "Left Knee",
-"st": "out"
+"st": "questionable"
 },
 "5289900": {
 "back": null,
@@ -2842,12 +2876,12 @@
 "6606": {
 "back": null,
 "club": "POR",
-"days": 5,
+"days": 6,
 "first": "2026-12-22",
 "grade": null,
 "grp": "soft",
-"kind": "Injury Management",
-"last": "2026-12-27",
+"kind": "Soreness",
+"last": "2026-12-28",
 "part": "Right Calf",
 "st": "out"
 }
