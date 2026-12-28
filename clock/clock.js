@@ -190,6 +190,21 @@ export class Clock {
       await this.ctx.storage.put("subs", subs);
       return Response.json({ subs: Object.keys(subs).length });
     }
+    /* the subscriptions registered now, each as a salted one-way hash, and how
+       many are at which push service: what proves a device to another of the
+       board's workers. No site function passes this path on, and no address
+       ever leaves (Dec 28, 2026) */
+    if (url.pathname === "/subhash" && request.method === "POST") {
+      const { salt } = await request.json();
+      if (typeof salt !== "string" || salt.length < 32) return Response.json({ h: [] }, { status: 400 });
+      const te = new TextEncoder(), k = await crypto.subtle.importKey("raw", te.encode(salt), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]), h = [], at = {};
+      for (const ep of Object.keys((await this.ctx.storage.get("subs")) || {})) {
+        h.push(btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign("HMAC", k, te.encode(ep))))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""));
+        let w = "?"; try { w = new URL(ep).hostname; } catch (e) {}
+        at[w] = (at[w] || 0) + 1;
+      }
+      return Response.json({ h: h.sort(), at });
+    }
     // which alerts went out, newest first, for checking one was sent
     if (url.pathname.endsWith("/sent")) {
       const sent = (await this.ctx.storage.get("sent")) || {};

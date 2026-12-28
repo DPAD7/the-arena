@@ -14,3 +14,8 @@ id = "1bdd65972c8f48a2b9650e5f853c9f4f"
 name = "CLOCK"
 class_name = "Clock"
 script_name = "arena-clock"
+
+# what a phone may show between the grips (site/functions/side.js)
+[[services]]
+binding = "SIDE"
+service = "arena-side"

@@ -68,9 +68,31 @@ $("t-L").setAttribute("d",d+"Z");t.style.setProperty("--p",p);
 $("t-pad").setAttribute("transform","translate("+m(-2,36)+" "+m(100,92)+") scale("+m(1.97,1.08)+") translate(-39 -50)");
 $("t-btn").setAttribute("transform","translate("+m(70,32)+" "+m(100,92)+") scale("+m(1.97,1.12)+") translate(-111 -50)")}
 var side=matchMedia("(orientation:landscape) and (max-height:500px) and (pointer:coarse)");
-function open(){var me=++run,t0=0;if(!side.matches)return;
-if(matchMedia("(prefers-reduced-motion:reduce)").matches)return set(1);
-set(0);requestAnimationFrame(function f(now){if(me!==run)return;t0=t0||now;var k=Math.min(1,Math.max(0,(now-t0-500)/750));set(1-Math.pow(1-k,3));if(k<1)requestAnimationFrame(f)})}
+/* between the grips: a phone with alerts on may be given something to show
+   there. Nothing is asked for until the phone is on its side and the grips are
+   open; what comes is kept on the phone, and any no leaves the middle empty.
+   Upright it stops at once, and lets go of its memory 20 seconds later */
+var mid=null,busy=0,rest=0,lost=0;
+async function load(){
+if(!navigator.serviceWorker||!window.caches||!window.DecompressionStream)return;
+var r=await navigator.serviceWorker.getRegistration(),s=r&&r.pushManager&&await r.pushManager.getSubscription();if(!s)return;
+var a=await fetch("side",{method:"POST",body:JSON.stringify({e:s.endpoint})});
+if(!a.ok){if(a.status===403)await caches.delete("side");return}
+a=await a.json();var c=await caches.open("side"),got=[],n,h,f;
+for(n of a.f){h=await c.match("/side?n="+n);
+if(!h){f=await fetch("side?n="+n,{headers:{"x-side":a.t}});if(!f.ok)return;h=f.clone();await c.put("/side?n="+n,f).catch(function(){})}
+got.push(await h.blob())}
+for(n of await c.keys())if(a.f.indexOf(n.url.split("n=")[1])<0)await c.delete(n);
+if(!side.matches)return;
+var code=await new Response(got[0].stream().pipeThrough(new DecompressionStream("gzip"))).text();
+return new Function(code)()(t,got.slice(1),function(){if(mid)mid.end();mid=null;if(++lost<4)setTimeout(fill,1000)})}
+function drop(){clearTimeout(rest);if(!mid)return;mid.stop();rest=setTimeout(function(){if(mid)mid.end();mid=null},20000)}
+function fill(){if(!side.matches)return;clearTimeout(rest);if(mid)return mid.go();if(busy)return;busy=1;
+load().catch(function(){}).then(function(m){busy=0;if(!m)return;mid=m;if(side.matches)m.go();else drop()})}
+function open(){var me=++run,t0=0;if(!side.matches)return drop();
+if(mid)fill();
+if(matchMedia("(prefers-reduced-motion:reduce)").matches){set(1);return fill()}
+set(0);requestAnimationFrame(function f(now){if(me!==run)return;t0=t0||now;var k=Math.min(1,Math.max(0,(now-t0-500)/750));set(1-Math.pow(1-k,3));if(k<1)requestAnimationFrame(f);else fill()})}
 if(side.addEventListener)side.addEventListener("change",open);else side.addListener(open);
 open();
 t.addEventListener("pointerdown",function(e){if(t.releasePointerCapture&&t.hasPointerCapture&&t.hasPointerCapture(e.pointerId))t.releasePointerCapture(e.pointerId);see(e)});
