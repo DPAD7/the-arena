@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T18:54:23Z",
+ "at": "2026-12-28T20:07:12Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -7,64 +7,6 @@
   "ptd2": "model 70%+ with an ESPN line"
  },
  "reads": {
-  "401874418": {
-   "away": "JMU",
-   "home": "PITT",
-   "kick": "2026-12-26T19:00Z",
-   "ml": {
-    "pick": "JMU",
-    "p": 0.774186,
-    "call": "take",
-    "why": [
-     "Margin rating: JMU +7.4, PITT -1.5",
-     "Points per game: JMU 37.0, PITT 24.1",
-     "Last 3 games, average margin: JMU +10.7, PITT -19.3",
-     "PITT's QB has no FBS start yet"
-    ],
-    "qbs": [
-     "JC Evans",
-     "Beau Jackson"
-    ]
-   },
-   "h2h": {
-    "pick": "JC Evans",
-    "pick_id": "5172036",
-    "team": "JMU",
-    "p": 0.627889,
-    "call": null,
-    "has_line": true,
-    "qbs": [
-     [
-      "5172036",
-      "JC Evans"
-     ],
-     [
-      "5296230",
-      "Beau Jackson"
-     ]
-    ]
-   },
-   "ptd": {
-    "5296230": {
-     "name": "Beau Jackson",
-     "team": "PITT",
-     "p1": 0.548913,
-     "take1": false,
-     "p2": 0.26206,
-     "take2": false,
-     "has_line": true
-    },
-    "5172036": {
-     "name": "JC Evans",
-     "team": "JMU",
-     "p1": 0.784104,
-     "take1": false,
-     "p2": 0.506427,
-     "take2": false,
-     "has_line": true
-    }
-   }
-  },
   "401874419": {
    "away": "ILL",
    "home": "UNC",
@@ -319,7 +261,7 @@
     "pick": "Noah Fifita",
     "pick_id": "4801717",
     "team": "ARIZ",
-    "p": 0.835473,
+    "p": 0.835476,
     "call": "take",
     "has_line": true,
     "qbs": [
@@ -337,18 +279,18 @@
     "4801717": {
      "name": "Noah Fifita",
      "team": "ARIZ",
-     "p1": 0.891863,
+     "p1": 0.891853,
      "take1": false,
-     "p2": 0.686818,
+     "p2": 0.686801,
      "take2": false,
      "has_line": true
     },
     "5185699": {
      "name": "Dan Mahan",
      "team": "DUKE",
-     "p1": 0.507433,
+     "p1": 0.507415,
      "take1": false,
-     "p2": 0.217442,
+     "p2": 0.21744,
      "take2": false,
      "has_line": true
     }
@@ -377,7 +319,7 @@
     "pick": "LaNorris Sellers",
     "pick_id": "4875127",
     "team": "SC",
-    "p": 0.737367,
+    "p": 0.737368,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -395,18 +337,18 @@
     "4433829": {
      "name": "Mitch Griffis",
      "team": "ECU",
-     "p1": 0.586549,
+     "p1": 0.586511,
      "take1": false,
-     "p2": 0.284459,
+     "p2": 0.284432,
      "take2": false,
      "has_line": true
     },
     "4875127": {
      "name": "LaNorris Sellers",
      "team": "SC",
-     "p1": 0.843019,
+     "p1": 0.842999,
      "take1": false,
-     "p2": 0.586782,
+     "p2": 0.58675,
      "take2": false,
      "has_line": true
     }
@@ -434,7 +376,7 @@
     "pick": "Drew Mestemaker",
     "pick_id": "5219834",
     "team": "OKST",
-    "p": 0.637969,
+    "p": 0.633793,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -452,18 +394,18 @@
     "5219834": {
      "name": "Drew Mestemaker",
      "team": "OKST",
-     "p1": 0.828915,
+     "p1": 0.826332,
      "take1": false,
-     "p2": 0.565165,
+     "p2": 0.561008,
      "take2": false,
      "has_line": true
     },
     "5081434": {
      "name": "Trent Pearman",
      "team": "CLEM",
-     "p1": 0.655838,
+     "p1": 0.659876,
      "take1": false,
-     "p2": 0.346938,
+     "p2": 0.350755,
      "take2": false,
      "has_line": true
     }
@@ -492,7 +434,7 @@
     "pick": "Dylan Raiola",
     "pick_id": "5079572",
     "team": "ORE",
-    "p": 0.690963,
+    "p": 0.690964,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -510,18 +452,18 @@
     "5159035": {
      "name": "Keisean Henderson",
      "team": "HOU",
-     "p1": 0.775085,
+     "p1": 0.775078,
      "take1": false,
-     "p2": 0.506039,
+     "p2": 0.506041,
      "take2": false,
      "has_line": true
     },
     "5079572": {
      "name": "Dylan Raiola",
      "team": "ORE",
-     "p1": 0.833269,
+     "p1": 0.83326,
      "take1": false,
-     "p2": 0.580677,
+     "p2": 0.580666,
      "take2": false,
      "has_line": true
     }
@@ -550,7 +492,7 @@
     "pick": "Byrum Brown",
     "pick_id": "4880272",
     "team": "AUB",
-    "p": 0.623139,
+    "p": 0.623138,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -568,18 +510,18 @@
     "4880272": {
      "name": "Byrum Brown",
      "team": "AUB",
-     "p1": 0.815309,
+     "p1": 0.815305,
      "take1": false,
-     "p2": 0.541275,
+     "p2": 0.541283,
      "take2": false,
      "has_line": true
     },
     "5078278": {
      "name": "Lincoln Kienholz",
      "team": "LOU",
-     "p1": 0.648762,
+     "p1": 0.648756,
      "take1": false,
-     "p2": 0.338966,
+     "p2": 0.338975,
      "take2": false,
      "has_line": true
     }
@@ -608,7 +550,7 @@
     "pick": "Kenny Minchey",
     "pick_id": "4918099",
     "team": "UK",
-    "p": 0.5854,
+    "p": 0.585398,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -626,18 +568,18 @@
     "4801299": {
      "name": "Rocco Becht",
      "team": "PSU",
-     "p1": 0.684702,
+     "p1": 0.684694,
      "take1": false,
-     "p2": 0.384319,
+     "p2": 0.384321,
      "take2": false,
      "has_line": true
     },
     "4918099": {
      "name": "Kenny Minchey",
      "team": "UK",
-     "p1": 0.720787,
+     "p1": 0.720779,
      "take1": false,
-     "p2": 0.391609,
+     "p2": 0.391612,
      "take2": false,
      "has_line": true
     }
@@ -666,7 +608,7 @@
     "pick": "Darian Mensah",
     "pick_id": "5121169",
     "team": "MIA",
-    "p": 0.573397,
+    "p": 0.573398,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -684,18 +626,18 @@
     "5121169": {
      "name": "Darian Mensah",
      "team": "MIA",
-     "p1": 0.872194,
+     "p1": 0.872181,
      "take1": false,
-     "p2": 0.648571,
+     "p2": 0.64855,
      "take2": false,
      "has_line": true
     },
     "5105849": {
      "name": "Devon Dampier",
      "team": "UTAH",
-     "p1": 0.832959,
+     "p1": 0.832942,
      "take1": false,
-     "p2": 0.591912,
+     "p2": 0.591891,
      "take2": false,
      "has_line": true
     }
@@ -724,7 +666,7 @@
     "pick": "Anthony Colandrea",
     "pick_id": "5044387",
     "team": "NEB",
-    "p": 0.613628,
+    "p": 0.613631,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -742,18 +684,18 @@
     "5044387": {
      "name": "Anthony Colandrea",
      "team": "NEB",
-     "p1": 0.753485,
+     "p1": 0.753457,
      "take1": false,
-     "p2": 0.455032,
+     "p2": 0.455007,
      "take2": false,
      "has_line": true
     },
     "5132812": {
      "name": "Aaron Philo",
      "team": "FLA",
-     "p1": 0.640786,
+     "p1": 0.640752,
      "take1": false,
-     "p2": 0.304019,
+     "p2": 0.303999,
      "take2": false,
      "has_line": true
     }
@@ -782,7 +724,7 @@
     "pick": "Ty Dieffenbach",
     "pick_id": "5092275",
     "team": "UCLA",
-    "p": 0.534353,
+    "p": 0.534354,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -800,18 +742,18 @@
     "5084084": {
      "name": "Kevin Jennings",
      "team": "SMU",
-     "p1": 0.759664,
+     "p1": 0.759649,
      "take1": false,
-     "p2": 0.454916,
+     "p2": 0.454913,
      "take2": false,
      "has_line": true
     },
     "5092275": {
      "name": "Ty Dieffenbach",
      "team": "UCLA",
-     "p1": 0.746681,
+     "p1": 0.746669,
      "take1": false,
-     "p2": 0.434589,
+     "p2": 0.434593,
      "take2": false,
      "has_line": true
     }
@@ -839,7 +781,7 @@
     "pick": "Trinidad Chambliss",
     "pick_id": "4911529",
     "team": "MISS",
-    "p": 0.558474,
+    "p": 0.558473,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -859,16 +801,16 @@
      "team": "MISS",
      "p1": 0.857203,
      "take1": false,
-     "p2": 0.618651,
+     "p2": 0.618666,
      "take2": false,
      "has_line": true
     },
     "4685454": {
      "name": "Jayden Maiava",
      "team": "USC",
-     "p1": 0.874289,
+     "p1": 0.874288,
      "take1": false,
-     "p2": 0.663523,
+     "p2": 0.663537,
      "take2": false,
      "has_line": true
     }
@@ -897,7 +839,7 @@
     "pick": "Nate Bennett",
     "pick_id": "5145459",
     "team": "BAY",
-    "p": 0.614392,
+    "p": 0.614397,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -915,7 +857,7 @@
     "5195300": {
      "name": "Matt Zollers",
      "team": "MIZ",
-     "p1": 0.671653,
+     "p1": 0.67164,
      "take1": false,
      "p2": 0.353422,
      "take2": false,
@@ -924,9 +866,9 @@
     "5145459": {
      "name": "Nate Bennett",
      "team": "BAY",
-     "p1": 0.654694,
+     "p1": 0.654689,
      "take1": false,
-     "p2": 0.354566,
+     "p2": 0.354579,
      "take2": false,
      "has_line": true
     }
@@ -955,7 +897,7 @@
     "pick": "CJ Carr",
     "pick_id": "5079369",
     "team": "ND",
-    "p": 0.75909,
+    "p": 0.759093,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -973,7 +915,7 @@
     "5089314": {
      "name": "Hank Brown",
      "team": "IOWA",
-     "p1": 0.580656,
+     "p1": 0.580646,
      "take1": false,
      "p2": 0.2595,
      "take2": false,
@@ -982,9 +924,9 @@
     "5079369": {
      "name": "CJ Carr",
      "team": "ND",
-     "p1": 0.801763,
+     "p1": 0.801756,
      "take1": false,
-     "p2": 0.504292,
+     "p2": 0.504293,
      "take2": false,
      "has_line": true
     }
@@ -1031,18 +973,18 @@
     "5141367": {
      "name": "Bear Bachmeier",
      "team": "BYU",
-     "p1": 0.596724,
+     "p1": 0.596702,
      "take1": false,
-     "p2": 0.27887,
+     "p2": 0.278861,
      "take2": false,
      "has_line": true
     },
     "4685578": {
      "name": "Gunner Stockton",
      "team": "UGA",
-     "p1": 0.823544,
+     "p1": 0.823531,
      "take1": false,
-     "p2": 0.550326,
+     "p2": 0.550314,
      "take2": false,
      "has_line": true
     }
@@ -1071,7 +1013,7 @@
     "pick": "Gio Lopez",
     "pick_id": "4920227",
     "team": "WAKE",
-    "p": 0.522498,
+    "p": 0.522499,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1089,18 +1031,18 @@
     "4920227": {
      "name": "Gio Lopez",
      "team": "WAKE",
-     "p1": 0.695519,
+     "p1": 0.695502,
      "take1": false,
-     "p2": 0.378981,
+     "p2": 0.378968,
      "take2": false,
      "has_line": true
     },
     "4870906": {
      "name": "Arch Manning",
      "team": "TEX",
-     "p1": 0.774056,
+     "p1": 0.774042,
      "take1": false,
-     "p2": 0.47519,
+     "p2": 0.475175,
      "take2": false,
      "has_line": true
     }
@@ -1129,7 +1071,7 @@
     "pick": "John Mateer",
     "pick_id": "4915980",
     "team": "OU",
-    "p": 0.586357,
+    "p": 0.586358,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1147,18 +1089,18 @@
     "4915980": {
      "name": "John Mateer",
      "team": "OU",
-     "p1": 0.7296,
+     "p1": 0.729586,
      "take1": false,
-     "p2": 0.406054,
+     "p2": 0.406042,
      "take2": false,
      "has_line": true
     },
     "5125715": {
      "name": "Colton Joseph",
      "team": "WIS",
-     "p1": 0.580885,
+     "p1": 0.580867,
      "take1": false,
-     "p2": 0.266297,
+     "p2": 0.266287,
      "take2": false,
      "has_line": true
     }
@@ -1186,7 +1128,7 @@
     "pick": "Marcus Stokes",
     "pick_id": "5165807",
     "team": "MEM",
-    "p": 0.537155,
+    "p": 0.537158,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1204,16 +1146,16 @@
     "5150998": {
      "name": "Blake Baker",
      "team": "LT",
-     "p1": 0.719706,
+     "p1": 0.719694,
      "take1": false,
-     "p2": 0.432741,
+     "p2": 0.43274,
      "take2": false,
      "has_line": true
     },
     "5165807": {
      "name": "Marcus Stokes",
      "team": "MEM",
-     "p1": 0.864287,
+     "p1": 0.86428,
      "take1": false,
      "p2": 0.639962,
      "take2": false,
@@ -1244,7 +1186,7 @@
     "pick": "Nathan Hayes",
     "pick_id": "5087156",
     "team": "NDSU",
-    "p": 0.686254,
+    "p": 0.686255,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1262,18 +1204,18 @@
     "5228762": {
      "name": "Nick Poulos",
      "team": "OHIO",
-     "p1": 0.552948,
+     "p1": 0.552941,
      "take1": false,
-     "p2": 0.247479,
+     "p2": 0.247485,
      "take2": false,
      "has_line": true
     },
     "5087156": {
      "name": "Nathan Hayes",
      "team": "NDSU",
-     "p1": 0.762875,
+     "p1": 0.762868,
      "take1": false,
-     "p2": 0.461128,
+     "p2": 0.461132,
      "take2": false,
      "has_line": true
     }
@@ -1302,7 +1244,7 @@
     "pick": "Sam Leavitt",
     "pick_id": "5078810",
     "team": "LSU",
-    "p": 0.772459,
+    "p": 0.772462,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1320,18 +1262,18 @@
     "5080403": {
      "name": "Jaylen Raynor",
      "team": "ISU",
-     "p1": 0.697144,
+     "p1": 0.697142,
      "take1": false,
-     "p2": 0.380546,
+     "p2": 0.380553,
      "take2": false,
      "has_line": true
     },
     "5078810": {
      "name": "Sam Leavitt",
      "team": "LSU",
-     "p1": 0.837873,
+     "p1": 0.837872,
      "take1": false,
-     "p2": 0.584345,
+     "p2": 0.584353,
      "take2": false,
      "has_line": true
     }
