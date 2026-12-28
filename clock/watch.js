@@ -372,7 +372,8 @@ export function hoopAvg(j) {
 /* "1 for 3 (avg 5.2), 22 min (avg 32), " -- what is not known is not said */
 function hoopNow(l, xs) {
   const v = AVG[String(l.pid || "")] || {}, so = shotOf(l), mn = MINS[l.g + ":" + String(l.pid || "")];
-  const a = xs.stat !== "tpm" ? "" : !so || so === "0 for 0" ? "no threes up" + (v.a != null ? " (avg " + v.a + ")" : "") : so + (v.a != null ? " (avg " + v.a + ")" : "");
+  /* 0/0, 1/3 (Dec 27, 2026: "No threes up can be 0/0") */
+  const a = xs.stat !== "tpm" ? "" : (so || "0/0") + (v.a != null ? " (avg " + v.a + ")" : "");
   const b = mn == null ? "" : mn + " min" + (v.m != null ? " (avg " + v.m + ")" : "");
   return [a, b].filter(Boolean).map(x => x + ", ").join("");
 }
@@ -550,7 +551,7 @@ export function hoopState(l, d) {
   const shot = /^(\d+)-(\d+)$/.exec(String(vals[m.labels.indexOf("3PT")] || ""));
   const mnt = parseInt(vals[m.labels.indexOf("MIN")], 10);
   if (l.g && pid && isFinite(mnt)) MINS[l.g + ":" + pid] = mnt;
-  if (stat[0] === "tpm" && shot && l.g) SHOT[l.g + ":" + (pid || l.label)] = shot[1] + " for " + shot[2];
+  if (stat[0] === "tpm" && shot && l.g) SHOT[l.g + ":" + (pid || l.label)] = shot[1] + "/" + shot[2];
   /* a whole-number line landing exactly on it is a push: the book gives it back */
   if (whole && post && have === need - 1) return { st: "void", why: "push" };
   if (under) return have >= need ? { st: "lost", why: "" } : post ? { st: "won", why: "" } : open();
