@@ -816,6 +816,26 @@
   .btkfold svg { transform: rotate(90deg); transition: transform .2s ease; }
   .btkcard--fold .btkfold svg { transform: none; }
   .btkcard--fold .btklegs { display: none; }
+  .btkone, .btkfaces, .btkcard--fold .btkhd, .btkcard--fold .btkmoney { display: none; }
+  .btkcard--fold { padding: 14px 14px 14px; }
+  .btkcard--fold .btkone { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .btkone b { font: 800 19px/1 "Barlow Condensed", "Arial Narrow", sans-serif; color: #fff; white-space: nowrap; }
+  .btkone > b { font-size: 21px; }
+  .btkone small { display: block; margin-bottom: 4px; font: 700 11px/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .06em; color: #8e8e93; white-space: nowrap; }
+  .btkone .btkfold { margin: -8px -10px -8px -8px; width: 36px; }
+  .btkcard--fold .btkfaces { display: flex; flex-wrap: wrap; gap: 8px 7px; margin-top: 13px; }
+  .btkf { position: relative; width: 39px; height: 39px; border: 2px solid #48484a; border-radius: 10px; background: #2c2c2e; box-sizing: border-box; display: grid; place-items: center; }
+  .btkf img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 8px; display: block; }
+  .btkf--logo img { object-fit: contain; padding: 4px; box-sizing: border-box; }
+  .btkf em { font: 800 13px/1 "Barlow Condensed", sans-serif; color: #c7c7cc; font-style: normal; text-transform: uppercase; }
+  .btkf--live { border-color: var(--c); }
+  .btkf--hit { border-color: #17c257; }
+  .btkf--lost { border-color: #ff453a; }
+  .btkf--lost img { opacity: .5; }
+  .btkf--void { border: 2px dashed #48484a; }
+  .btkf--void img { filter: grayscale(1); opacity: .4; }
+  .btkf u { position: absolute; left: -2px; right: -2px; top: 50%; transform: translateY(-50%); background: #48484a; color: #fff; font: 800 12px/15px "Barlow Condensed", sans-serif; letter-spacing: .04em; text-align: center; text-decoration: none; }
+  .btkf .btkchk { position: absolute; right: -6px; bottom: -6px; left: auto; top: auto; width: 17px; height: 17px; border: 0; border-radius: 50%; box-shadow: 0 0 0 2px #1c1c1e; }
   @media (prefers-reduced-motion: reduce) { .btkfold svg { transition: none; } }
   .btkmoney small { display: block; font: 700 11px Barlow, sans-serif; color: #8e8e93; letter-spacing: .08em; }
   .btkmoney b { font: 800 21px "Barlow Condensed", "Arial Narrow", sans-serif; }

@@ -3920,6 +3920,12 @@
        bar and says what it was. Folded there, its legs are not drawn at all
        until it is opened. */
     var ENDS = {}, OUTBY = {};
+    /* a folded settled ticket's leg: its picture alone, nothing read for it */
+    function picOf(lg, map, byEv) {
+      try { var nv = nbLeg(lg), o = nv ? nbRow(lg, nv) : anyRow(lg, map, byEv); /* a past night's NBA club, its game not read: the logo by its own letters */
+        var m = nv && !o.img && /^([A-Z]{2,4}) ML$/.exec(String(lg.label || ""));
+        return m ? { img: img("https://a.espncdn.com/i/teamlogos/nba/500/" + m[1].toLowerCase() + ".png"), logo: true } : { img: o.img, logo: o.logo }; } catch (e) { return {}; }
+    }
     function ticket(bet, bi, map, opt) {
       opt = opt || {};
       var legs = bet.legs || [], byEv = {}, hit = 0, gone = betCashed(bet);
@@ -3929,12 +3935,12 @@
       /* the card's color is its ticket's, the one its tags wear */
       var hue = HUES[(((window.BETNUM || {})[bet.id] || bi + 1) - 1) % HUES.length];
       var lazy = !!(opt.past && opt.shut);
-      if (!lazy) legs.forEach(function (lg) { var v = map[lg.sel]; if (v && v.fight && lg.ev) byEv[lg.ev] = v.g; });
+      legs.forEach(function (lg) { var v = map[lg.sel]; if (v && v.fight && lg.ev) byEv[lg.ev] = v.g; });
       /* the wallet's own tracker settles every football and fight leg as
          it draws (TRKST); it is run for that, and its picture left */
       if (!opt.past) try { slipTrack(bet); } catch (e) {}
       var rows = legs.map(function (lg, i) {
-        if (lazy) { var s0 = said(lg); if (s0 === "hit") hit += 1; return { i: i, o: { state: s0 || "pre" }, lg: lg }; }
+        if (lazy) { var s0 = said(lg); if (s0 === "hit") hit += 1; return { i: i, o: Object.assign(picOf(lg, map, byEv), { state: s0 || "pre" }), lg: lg }; }
         var nv = nbLeg(lg), o = nv ? nbRow(lg, nv) : anyRow(lg, map, byEv);
         var st = said(lg) || (!opt.past && !nv && TRKST[lg.sel] ? (TRKST[lg.sel] === "won" ? "hit" : "lost") : "");
         if (st) o.state = st;
@@ -3981,19 +3987,36 @@
          2026: "Sort by date time"); a leg that hit sinks to the bottom, and
          legs of one game, or with no time known, keep the slip's order */
       if (!lazy) rows.forEach(function (x) { x.t = legKick(x.lg, map, byEv); });
-      if (!lazy) voids.forEach(function (lg, i) {
+      voids.forEach(function (lg, i) {
+        if (lazy) { rows.push({ i: legs.length + i, lg: lg, t: 0, o: Object.assign(picOf(lg, map, byEv), { state: "void" }) }); return; }
         var nv = nbLeg(lg), o = nv ? nbRow(lg, nv) : anyRow(lg, map, byEv);
         rows.push({ i: legs.length + i, lg: lg, t: 0, o: Object.assign(o, { state: "void", bar: "", side: "", mid: "", cnt: "", pct: null, wait: false }) });
       });
       rows.sort(function (a, b) { return ((a.o.state === "void") - (b.o.state === "void")) || ((a.o.state === "hit") - (b.o.state === "hit")) || ((a.t || Infinity) === (b.t || Infinity) ? 0 : (a.t || Infinity) - (b.t || Infinity)) || a.i - b.i; });
       var odds = odds1(bet.odds || ""), fid = String(bet.id || "n" + bi), shut = !!opt.shut;
-      return '<section data-mk="' + h(fid) + '" class="btkcard' + (shut ? " btkcard--fold" : "") + '" style="--c:' + hue + '"><div class="btkhd"><b>' + (legs.length + voids.length) + " LEG</b>" +
+      /* folded, a ticket is one line and its legs' pictures (his words, Dec
+         27, 2026: "so at a glance I can see the 6/10", "In one line. The
+         images below it"): what hit first, then lost, playing, still to
+         start, and void last. Not started is in full color; void is black
+         and white with the word on it, so the two are never mistaken */
+      var paid = gone || allVoid ? (bet.returned != null && isFinite(+bet.returned) ? money(+bet.returned) : "\u2014") : +bet.topay ? money(bet.topay) : "\u2014";
+      var RK = { hit: 0, lost: 1, live: 2, pre: 3, void: 4 };
+      var faces = rows.slice().sort(function (a, b) { return RK[a.o.state] - RK[b.o.state] || a.i - b.i; }).map(function (x) {
+        var s1 = x.o.state;
+        return '<span data-mk="f|' + h(x.lg.sel || x.lg.label || "") + '" class="btkf btkf--' + s1 + (x.o.logo ? " btkf--logo" : "") + '">' +
+          (x.o.img || "<em>" + h(String(x.lg.label || "").slice(0, 3)) + "</em>") + (s1 === "hit" ? CHK : s1 === "lost" ? XMK : s1 === "void" ? "<u>VOID</u>" : "") + "</span>";
+      }).join("");
+      var foldBtn = '<button class="btkfold" type="button" data-fold="' + h(fid) + '" aria-expanded="' + (shut ? "false" : "true") + '" aria-label="' + (shut ? "Show legs" : "Hide legs") + '">' + CHEV + "</button>";
+      var one = '<div class="btkone"><b>' + (legs.length + voids.length) + " LEG</b>" +
+        (+bet.wager || opt.past ? "<div><small>WAGER</small><b>" + (+bet.wager ? money(bet.wager) : "\u2014") + "</b></div><div><small>" + (gone ? "CASHED OUT" : allVoid ? "RETURNED" : "PAYOUT") + "</small><b>" + paid + "</b></div>" : "") +
+        "<div><small>HIT</small><b>" + hit + "/" + legs.length + "</b></div>" + (odds ? "<b>" + h(odds) + "</b>" : "") + foldBtn + '</div><div class="btkfaces">' + faces + "</div>";
+      return '<section data-mk="' + h(fid) + '" class="btkcard' + (shut ? " btkcard--fold" : "") + '" style="--c:' + hue + '">' + one + '<div class="btkhd"><b>' + (legs.length + voids.length) + " LEG</b>" +
         (other ? '<small class="btkwas">' + h(other) + "</small>" : "") +
         (odds ? '<b class="btkodds">' + h(odds) + "</b>" : "") + "</div>" +
-        '<div class="btkmoney">' + (+bet.wager || opt.past ? "<div><small>WAGER</small><b>" + (+bet.wager ? money(bet.wager) : "\u2014") + "</b></div><div><small>" + (gone ? "CASHED OUT" : allVoid ? "RETURNED" : "PAYOUT") + "</small><b>" + (gone || allVoid ? (bet.returned != null && isFinite(+bet.returned) ? money(+bet.returned) : "\u2014") : +bet.topay ? money(bet.topay) : "\u2014") + "</b></div>" +
+        '<div class="btkmoney">' + (+bet.wager || opt.past ? "<div><small>WAGER</small><b>" + (+bet.wager ? money(bet.wager) : "\u2014") + "</b></div><div><small>" + (gone ? "CASHED OUT" : allVoid ? "RETURNED" : "PAYOUT") + "</small><b>" + paid + "</b></div>" +
           (known && shaky && hit < legs.length ? "<div><small>CASH OUT</small><b>" + money(worth) + "+</b></div>" : "") : "") +
         "<div><small>HIT</small><b>" + hit + " / " + legs.length + "</b></div>" +
-        '<button class="btkfold" type="button" data-fold="' + h(fid) + '" aria-expanded="' + (shut ? "false" : "true") + '" aria-label="' + (shut ? "Show legs" : "Hide legs") + '">' + CHEV + "</button></div>" +
+        foldBtn + "</div>" +
         '<div class="btklegs">' + (lazy ? "" : rows.map(function (x) { return rowHtml(x.lg, x.o, fid); }).join("")) + "</div></section>";
     }
     /* ---- the filters over both sheets (Dec 27, 2026: "Let's add these
