@@ -369,12 +369,12 @@ export function hoopAvg(j) {
   const t = /-([\d.]+)$/.exec(String(v[lb.indexOf("3PT")] || "")), m = parseFloat(v[lb.indexOf("MIN")]);
   return { a: t ? +t[1] : null, m: isFinite(m) ? Math.round(m) : null };
 }
-/* "1 for 3 (avg 5.2), 22 min (avg 32), " -- what is not known is not said */
+/* "1 for 3 (5.2/g), 22 min (32/g), " -- what is not known is not said */
 function hoopNow(l, xs) {
   const v = AVG[String(l.pid || "")] || {}, so = shotOf(l), mn = MINS[l.g + ":" + String(l.pid || "")];
   /* 0/0, 1/3 (Dec 27, 2026: "No threes up can be 0/0") */
-  const a = xs.stat !== "tpm" ? "" : (so || "0/0") + (v.a != null ? " (avg " + v.a + ")" : "");
-  const b = mn == null ? "" : mn + " min" + (v.m != null ? " (avg " + v.m + ")" : "");
+  const a = xs.stat !== "tpm" ? "" : (so || "0/0") + (v.a != null ? " (" + v.a + "/g)" : "");
+  const b = mn == null ? "" : mn + " min" + (v.m != null ? " (" + v.m + "/g)" : "");
   return [a, b].filter(Boolean).map(x => x + ", ").join("");
 }
 const hoopFold = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(jr|sr|ii|iii|iv)\b\.?/ig, "").replace(/[^a-z ]/ig, "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -605,7 +605,7 @@ export function breakAdd(H, bet, l, d, g, v) {
       for (const tm of ((d.boxscore || {}).players) || []) for (const x of ((tm.statistics || [])[0] || {}).athletes || [])
         if (String((x.athlete || {}).id) === String(l.pid)) on = !!x.starter;
       line = nm + (on === null ? "" : on ? " starting" : " off the bench") + ", " + want.replace("3PM", "threes") +
-        (hoopStat(l)[0] === "tpm" && av.a != null ? " (avg " + av.a + ")" : "");
+        (hoopStat(l)[0] === "tpm" && av.a != null ? " (" + av.a + "/g)" : "");
     } else if (xs.need !== undefined && xs.st === "open") {
       const left = xs.need - xs.have, now = hoopNow(l, xs);
       line = nm + " " + (xs.stat === "tpm" ? "" : xs.have + " " + ({ pts: "points", reb: "rebounds", ast: "assists" }[xs.stat] || "") + ", ").replace(" ,", ",") + now + left + " to go" +
