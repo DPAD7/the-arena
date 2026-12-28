@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28 04:49 UTC",
+ "at": "2026-12-28 14:10 UTC",
  "week": 16,
  "note": "a read only when the H2H and the line of every receiver with 10%+ of his team's targets (last 3 games) are posted on both sides",
  "reads": [
@@ -308,21 +308,15 @@
     "Jared Goff",
     "J.J. McCarthy"
    ],
-   "pick": "J.J. McCarthy",
-   "lead": 2,
-   "complete": false,
-   "missing": [
-    "DET J.Williams (23%)",
-    "DET S.LaPorta (22%)"
-   ],
+   "pick": null,
+   "lead": 0,
+   "complete": true,
+   "missing": [],
    "score": [
-    -1,
-    1
+    0,
+    0
    ],
-   "why": [
-    "His receivers are set 75.5 yards higher in total on their lines",
-    "New coach for his side"
-   ],
+   "why": [],
    "checks": [
     0,
     0,
@@ -338,17 +332,18 @@
     "Jacoby Brissett",
     "Joe Burrow"
    ],
-   "pick": null,
-   "lead": 0,
-   "complete": false,
-   "missing": [
-    "BAL J.Hill (12%)"
-   ],
+   "pick": "Jacoby Brissett",
+   "lead": 4,
+   "complete": true,
+   "missing": [],
    "score": [
-    1,
-    1
+    2,
+    -2
    ],
-   "why": [],
+   "why": [
+    "Faces a defense that gives up more yards after the catch",
+    "New coach for his side"
+   ],
    "checks": [
     0,
     0,
@@ -358,6 +353,35 @@
    "game": "BAL@CIN",
    "eid": 22026,
    "kick": "2027-01-01 01:15:00Z"
+  },
+  {
+   "qbs": [
+    "Justin Herbert",
+    "Patrick Mahomes II"
+   ],
+   "pick": "Patrick Mahomes II",
+   "lead": 12,
+   "complete": true,
+   "missing": [],
+   "score": [
+    -3,
+    9
+   ],
+   "why": [
+    "Faces the softer pass defense (EPA per pass allowed)",
+    "His offense is more efficient (EPA per play)",
+    "His receivers are set 51.5 yards higher in total on their lines",
+    "3 of 4 combined boxes checked"
+   ],
+   "checks": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "game": "KC@LAC",
+   "eid": 22101,
+   "kick": "2027-01-03 01:00:00Z"
   }
  ]
 }
