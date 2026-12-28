@@ -664,7 +664,6 @@
     font-family: Barlow, "Helvetica Neue", Arial, sans-serif; }
   .lgpage[hidden] { display: none; }
   html.lgon, html.lgon body { overflow: hidden; }
-  html.lgon #pbbtn { display: none !important; }
   .lgwrap { max-width: 520px; margin: 0 auto; }
   /* the title sits where every other page's < label > does: centered, the
      header row's height and type, no how-to line under it (Jose, Dec 16,
@@ -795,10 +794,10 @@
   .betday #trkbtn svg { width: 22px; height: 20px; }
   /* X and O, the day, the parlay button: the two seats the same width, so
      the day sits dead center with either one away */
-  #betday .bdc { display: grid; grid-template-columns: 44px auto 44px; }
-  #betday .bdc > #trkbtn { grid-column: 1; grid-row: 1; }
-  #betday .bdc > b { grid-column: 2; grid-row: 1; }
-  #betday .bdc > #pbbtn { grid-column: 3; grid-row: 1; }
+  .betday .bdc { display: grid; grid-template-columns: 44px auto 44px; }
+  .betday .bdc > #trkbtn { grid-column: 1; grid-row: 1; }
+  .betday .bdc > b { grid-column: 2; grid-row: 1; }
+  .betday .bdc > #pbbtn { grid-column: 3; grid-row: 1; }
   html.betsmode #trkbtn { display: none !important; }
   /* the tracker's sheet: a card a slip, a row a leg (the mock of Dec 23, 2026) */
   dialog.btksheet { background: #000; }

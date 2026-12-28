@@ -2972,6 +2972,7 @@
     WKHEAD.querySelector("b").textContent = lab;
     WKHEAD.querySelector('[data-bd="-1"]').disabled = !neighborState(-1);
     WKHEAD.querySelector('[data-bd="1"]').disabled = !neighborState(1);
+    if (window._headSeat) window._headSeat();
   }
   function clearPane(pane) {
     pane.querySelectorAll(".gcard").forEach(function (c) { if (c.dataset.pooled) POOL.appendChild(c); });

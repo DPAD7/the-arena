@@ -1272,9 +1272,11 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
 
     function onDay() {
       var t = document.querySelector("#sportbar .sptab[aria-selected='true']");
-      /* the middle button's TODAY tab only: not MY BETS, not a league page */
+      /* wherever the day's header stands, a league page too: it went missing
+         when he crossed from TODAY to a league (Dec 27, 2026: "the parlay
+         thing is gone") */
       if (document.documentElement.classList.contains("betsmode")) return false;
-      return !!t && t.dataset.sp === "all";
+      return !!t;
     }
     function idOf(c) { return c ? c.dataset.espn || c.dataset.bout || c.dataset.fight || c.dataset.nba || "" : ""; }
     /* the market's own mark off the card: the middle column's icon for the

@@ -519,9 +519,12 @@
      highlighting") */
   /* the day a ticket was placed on: a day turns at 6 a.m. Eastern, so a
      late game does not split one */
+  var BETDS = {};
   function betDay(bet) {
     var t = bet && bet.placed ? Date.parse(bet.placed) || 0 : Date.now();
-    try { return new Date(t - 6 * 3600000).toLocaleDateString("en-US", {timeZone: "America/New_York"}); } catch (e) { return ""; }
+    var k = Math.floor(t / 60000);
+    if (BETDS[k]) return BETDS[k];
+    try { return BETDS[k] = new Date(t - 6 * 3600000).toLocaleDateString("en-US", {timeZone: "America/New_York"}); } catch (e) { return ""; }
   }
   /* a finished football card draws its numbers once, often before his marks
      and his tickets have landed, and nothing draws it again: so when they
@@ -619,15 +622,17 @@
     window.SLIP2 = two; window.SLIP3 = three; window.SLIPMIX = mix; window.LEGAKA = aka; window.LEGVOID = voided;
     document.querySelectorAll("button.price[data-oid]").forEach(function (b) { window.slipPaint(b, b.dataset.oid); });
     document.querySelectorAll(".pnum[data-leg]").forEach(function (b) { window.slipPaint(b, b.dataset.leg); });
+    var want = {}, any = 0;
     DKB.bets.forEach(function (bet) {
       (bet.legs || []).forEach(function (lg) {
         if (!lg.sel) return;
         if (!(lg.sel in placed)) { placed[lg.sel] = true; added = true; }
-        if (!placed[lg.sel]) return;                 /* taken off by hand */
-        document.querySelectorAll("button.price[data-oid]").forEach(function (b) {
-          if ((b.dataset.oid === lg.sel || aka[b.dataset.oid]) && !b.classList.contains("placed")) b.classList.add("placed");
-        });
+        if (placed[lg.sel]) want[lg.sel] = any = 1;  /* else taken off by hand */
       });
+    });
+    /* one walk over the prices, not one for every leg he ever placed */
+    if (any) document.querySelectorAll("button.price[data-oid]").forEach(function (b) {
+      if ((want[b.dataset.oid] || aka[b.dataset.oid]) && !b.classList.contains("placed")) b.classList.add("placed");
     });
     window.finalMarks();
     if (added) {
@@ -1212,7 +1217,15 @@
      wallet-slip-tracker). Every leg is tied to its game by DraftKings' own
      selection id, the same id each price on the board carries, never by a
      written name. */
+  /* read once and kept two seconds: it walks every price on the board, and
+     each ticket drawn asked for it again (Dec 27, 2026) */
+  var LEGM = null, LEGMAT = 0;
   function legMap() {
+    if (LEGM && Date.now() - LEGMAT < 2000) return LEGM;
+    LEGM = legMap0(); LEGMAT = Date.now();
+    return LEGM;
+  }
+  function legMap0() {
     var m = {};
     var put = function (oid, v) { if (oid && !m[oid]) m[oid] = v; };
     [[typeof SCHED === "object" ? SCHED : [], "nfl", 10], [typeof CFB === "object" ? CFB : [], "college-football", 11]]
@@ -2162,10 +2175,15 @@
   }
   /* the Eastern day a slip was placed on, as 2026-12-16; no argument is today */
   var BETDAY = "";
+  /* a date's day never changes, so it is worked out once: the formatter is
+     slow, and every ticket asked it on every draw */
+  var BETKF = null, BETKS = {};
   function betKey(iso) {
-    var d = iso ? new Date(iso) : new Date();
+    var d = iso ? new Date(iso) : new Date(), k = iso ? "i" + iso : "m" + Math.floor(d / 60000);
     if (isNaN(d)) return "";
-    return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(d);
+    if (BETKS[k]) return BETKS[k];
+    BETKF = BETKF || new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" });
+    return BETKS[k] = BETKF.format(d);
   }
   var CASHDAY = 0;
   function cashDay(b) {
@@ -2464,6 +2482,15 @@
         '</div>';
     }).join("") + '</div>';
   }
+  var TRKSWEEP = 0;
+  function iconCount() {
+      /* the icon's badge while the app is open: slips still being played (the clock sets it while the app is closed) */
+      try {
+        var liveN = (DKB.bets || []).filter(function (b0) { return (!b0.status || b0.status === "open") && !(b0.legs || []).some(function (lg) { return String(lg.status || "").toLowerCase() === "lost" || (BANK.legs[lg.sel] || {}).st === "lost" || TRKLOST[lg.sel]; }); })
+          .reduce(function (t, b0) { return t + ((b0.legs || []).some(function (lg) { var st = String(lg.status || "").toLowerCase(); return st !== "won" && st !== "lost" && TRKST[lg.sel] !== "won"; }) ? 1 : 0); }, 0);   /* one a slip, not one a leg (Jose, Oct 12, 2026) */
+        if (navigator.setAppBadge) { if (liveN) navigator.setAppBadge(liveN); else navigator.clearAppBadge(); }
+      } catch (e) {}
+  }
   function bankDraw() {
     var box = document.getElementById("cashlegs"), amt = document.getElementById("cashamt");
     if (!box || !amt || !BANKMET) return;
@@ -2570,7 +2597,17 @@
     amt.textContent = cm(BANK.bal);
     /* the book's open slips, each as its own card; none, and the balance
        stands alone (Jose, Sep 26, 2026) */
-    if (DKB && DKB.at) {
+    /* the wallet is put away, off the board since December: nothing of it is
+       drawn while it is hidden. It still took a third of the phone's time on
+       every live reading (Dec 27, 2026). What the rest of the page needs from
+       it is kept: each open leg settled by the tracker, and the icon's count */
+    if (DKB && DKB.at && (document.getElementById("cashsheet") || {}).hidden) {
+      if (Date.now() - TRKSWEEP > 20000) {
+        TRKSWEEP = Date.now();
+        (DKB.bets || []).forEach(function (bet) { if (bet.status === "open") try { slipTrack(bet); } catch (e) {} });
+      }
+      iconCount();
+    } else if (DKB && DKB.at) {
       /* each leg's kickoff, off its card on the board: the legs in a slip run
          in the order they are played, and the slips by their first game --
          Texas at noon before Georgia at 3:30 (Jose, Sep 26, 2026) */
@@ -2776,12 +2813,7 @@
       /* a leg the tracker just saw lose is only known once its slip is drawn:
          draw again at once, and the dead slip is gone */
       if (open.some(function (bet) { return betKey(bet.placed) !== (BETDAY || betKey()) && (bet.legs || []).some(function (lg) { return TRKLOST[lg.sel] || TRKST[lg.sel] === "lost"; }); })) setTimeout(bankDraw, 0);
-      /* the icon's badge while the app is open: slips still being played (the clock sets it while the app is closed) */
-      try {
-        var liveN = (DKB.bets || []).filter(function (b0) { return (!b0.status || b0.status === "open") && !(b0.legs || []).some(function (lg) { return String(lg.status || "").toLowerCase() === "lost" || (BANK.legs[lg.sel] || {}).st === "lost" || TRKLOST[lg.sel]; }); })
-          .reduce(function (t, b0) { return t + ((b0.legs || []).some(function (lg) { var st = String(lg.status || "").toLowerCase(); return st !== "won" && st !== "lost" && TRKST[lg.sel] !== "won"; }) ? 1 : 0); }, 0);   /* one a slip, not one a leg (Jose, Oct 12, 2026) */
-        if (navigator.setAppBadge) { if (liveN) navigator.setAppBadge(liveN); else navigator.clearAppBadge(); }
-      } catch (e) {}
+      iconCount();
       /* the day's totals stand still under the slips, which scroll between
          the balance and them (Jose, Sep 26, 2026) */
       var dayEl = document.getElementById("cashday");
@@ -2825,8 +2857,17 @@
   }
   function morph(a, b) {
     var ak = a.childNodes, bk = b.childNodes, i;
+    var keyOf = function (n) { return n && n.nodeType === 1 ? n.getAttribute("data-mk") || "" : ""; };
     for (i = 0; i < bk.length; i++) {
-      var x = ak[i], y = bk[i];
+      var x = ak[i], y = bk[i], yk = keyOf(y);
+      /* a keyed row that moved is moved, never made again (a leg that hit
+         sinks to the foot of its ticket) */
+      if (yk && keyOf(x) !== yk) {
+        for (var s = i + 1; s < ak.length && keyOf(ak[s]) !== yk; s++) {}
+        if (s < ak.length) a.insertBefore(ak[s], x); else a.insertBefore(y.cloneNode(true), x || null);
+        if (s >= ak.length) continue;
+        x = ak[i];
+      }
       if (!x) { a.appendChild(y.cloneNode(true)); continue; }
       if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName ||
           (x.nodeType === 1 && (x.getAttribute("data-bet") || "") !== (y.getAttribute("data-bet") || ""))) {
@@ -2834,8 +2875,13 @@
       }
       if (x.nodeType === 3 || x.nodeType === 8) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; continue; }
       var an = x.attributes, bn = y.attributes, j;
-      for (j = an.length - 1; j >= 0; j--) if (!y.hasAttribute(an[j].name)) x.removeAttribute(an[j].name);
-      for (j = 0; j < bn.length; j++) if (x.getAttribute(bn[j].name) !== bn[j].value) x.setAttribute(bn[j].name, bn[j].value);
+      /* a name fit() has sized keeps its size; a picture is only given a new
+         source when the page asks for a new one, so a face that fell back to
+         another host is not fetched and dropped again on every beat */
+      var img = x.nodeName === "IMG", want = img ? y.getAttribute("src") : null, same = img && x._want === want;
+      if (img) x._want = want;
+      for (j = an.length - 1; j >= 0; j--) if (!y.hasAttribute(an[j].name) && !(x._fit && an[j].name === "style") && !same) x.removeAttribute(an[j].name);
+      for (j = 0; j < bn.length; j++) if (x.getAttribute(bn[j].name) !== bn[j].value && !(same && !/^(class|alt)$/.test(bn[j].name))) x.setAttribute(bn[j].name, bn[j].value);
       morph(x, y);
     }
     while (ak.length > bk.length) a.removeChild(a.lastChild);
@@ -3828,13 +3874,13 @@
          is one line: the mark, the leg as written, the price */
       var mark = o.state === "hit" ? CHK : o.state === "lost" ? XMK : "";
       if (!o.img && !o.wait && !big && !o.mid && !o.game)
-        return '<div class="btkleg btkleg--bare btk--' + o.state + '">' + (mark ? '<span class="btkmk">' + mark + "</span>" : "") +
+        return '<div data-mk="' + h(bid + "|" + (lg.sel || lg.label || "")) + '" class="btkleg btkleg--bare btk--' + o.state + '">' + (mark ? '<span class="btkmk">' + mark + "</span>" : "") +
           '<b class="btkbl">' + h(nm[1] || nm[0] || lg.label || "") + "</b>" + (od ? '<span class="btkod">' + h(od) + "</span>" : "") + "</div>";
       var rk = lg.rec ? bid + "|" + (lg.sel || lg.label || "") : "";
       var rec = rk ? '<button class="btkrec" type="button" data-rec="' + h(rk) + '" aria-expanded="' + (RECOPEN[rk] ? "true" : "false") + '" aria-label="Claude recommended">' + RECSVG + "</button>" : "";
       var face = o.img ? '<div class="btkface' + (rec ? " btkface--rec" : "") + (o.logo ? " btkface--logo" : "") + '">' + o.img + (o.state === "hit" ? CHK : "") + rec + "</div>"
         : mark && !o.wait ? '<div class="btkface btkface--none">' + mark + rec + "</div>" : '<div class="btkface"><img alt="" style="visibility:hidden">' + rec + "</div>";
-      return '<div class="btkleg btk--' + o.state + '"><div class="btkleft">' + face +
+      return '<div data-mk="' + h(bid + "|" + (lg.sel || lg.label || "")) + '" class="btkleg btk--' + o.state + '"><div class="btkleft">' + face +
         (a ? '<b class="btkbig' + (a.replace(/&[a-z]+;/g, "x").length > 4 ? " btkbig--long" : "") + '">' + a + "</b>" : "") + (b ? '<small class="btkstat">' + b + "</small>" : "") +
         (od ? '<span class="btkod">' + h(od) + "</span>" : "") + "</div>" +
         '<div class="btkbody"><div class="btkband"><div class="btknm">' + (nm[0] ? "<span>" + h(nm[0]) + "</span>" : "") + (nm[1] ? "<b>" + h(nm[1]) + "</b>" : "") + "</div>" +
@@ -3844,10 +3890,15 @@
     /* a name wider than its seat shrinks to fit: never a third line, never cut */
     function fit(root) {
       if (!root) return;
-      root.querySelectorAll(".btknm > *").forEach(function (el) {
-        el.style.fontSize = "";
-        if (el.scrollWidth > el.clientWidth + 1) el.style.fontSize = Math.max(9, Math.floor(parseFloat(getComputedStyle(el).fontSize) * el.clientWidth / el.scrollWidth)) + "px";
-      });
+      /* only a name that is new, changed or was not on show is measured, and
+         every measure is read before any is written */
+      var els = [].filter.call(root.querySelectorAll(".btknm > *"), function (el) { return el._fit !== el.textContent; });
+      els.forEach(function (el) { if (el.style.fontSize) el.style.fontSize = ""; });
+      els.map(function (el) {
+        var c = el.clientWidth, s = c ? el.scrollWidth : 0;
+        if (c) el._fit = el.textContent;
+        return s > c + 1 ? Math.max(9, Math.floor(parseFloat(getComputedStyle(el).fontSize) * c / s)) + "px" : "";
+      }).forEach(function (f, i) { if (f) els[i].style.fontSize = f; });
     }
     function money(n) { return "$" + (+n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     /* when a leg's game starts */
@@ -3935,7 +3986,7 @@
       });
       rows.sort(function (a, b) { return ((a.o.state === "void") - (b.o.state === "void")) || ((a.o.state === "hit") - (b.o.state === "hit")) || ((a.t || Infinity) === (b.t || Infinity) ? 0 : (a.t || Infinity) - (b.t || Infinity)) || a.i - b.i; });
       var odds = odds1(bet.odds || ""), fid = String(bet.id || "n" + bi), shut = !!opt.shut;
-      return '<section class="btkcard' + (shut ? " btkcard--fold" : "") + '" style="--c:' + hue + '"><div class="btkhd"><b>' + (legs.length + voids.length) + " LEG</b>" +
+      return '<section data-mk="' + h(fid) + '" class="btkcard' + (shut ? " btkcard--fold" : "") + '" style="--c:' + hue + '"><div class="btkhd"><b>' + (legs.length + voids.length) + " LEG</b>" +
         (other ? '<small class="btkwas">' + h(other) + "</small>" : "") +
         (odds ? '<b class="btkodds">' + h(odds) + "</b>" : "") + "</div>" +
         '<div class="btkmoney">' + (+bet.wager || opt.past ? "<div><small>WAGER</small><b>" + (+bet.wager ? money(bet.wager) : "\u2014") + "</b></div><div><small>" + (gone ? "CASHED OUT" : allVoid ? "RETURNED" : "PAYOUT") + "</small><b>" + (gone || allVoid ? (bet.returned != null && isFinite(+bet.returned) ? money(+bet.returned) : "\u2014") : +bet.topay ? money(bet.topay) : "\u2014") + "</b></div>" +
@@ -4021,14 +4072,33 @@
       });
       return out;
     }
+    /* What changed is changed in place (putHTML): a clock, a count, a bar.
+       It used to write the whole sheet again, every picture with it, each
+       time any live game's clock ticked, so it flashed, the scroll caught
+       and a tap on the arrow could land on a node already gone (Dec 27,
+       2026: "Why is it loading all over again and again"). Many answers at
+       once are one draw, and none is made under a finger or a scroll. */
+    var drawT = null, drawAt = 0, HANDS = 0;
+    ["touchstart", "touchmove", "scroll", "wheel"].forEach(function (k) {
+      document.addEventListener(k, function () { if ((dlg && dlg.open) || (hdlg && hdlg.open)) HANDS = Date.now(); }, { capture: true, passive: true });
+    });
     function draw() {
+      if (drawT || !((dlg && dlg.open) || (hdlg && hdlg.open))) return;
+      drawT = setTimeout(function go() {
+        drawT = null;
+        if (Date.now() - HANDS < 350 && Date.now() - drawAt < 4000) { drawT = setTimeout(go, 200); return; }
+        drawNow();
+      }, Math.max(0, 500 - (Date.now() - drawAt)));
+    }
+    function drawNow() {
+      clearTimeout(drawT); drawT = null; drawAt = Date.now();
       if (dlg && dlg.open) {
         var out = html();
-        if (out !== last) { last = out; dlg.querySelector(".btk").innerHTML = out; fit(dlg); }
+        if (out !== last) { last = out; putHTML(dlg.querySelector(".btk"), out); fit(dlg); }
       }
       if (hdlg && hdlg.open) {
         var out2 = histHtml();
-        if (out2 !== hlast) { hlast = out2; hdlg.querySelector(".btk").innerHTML = out2; fit(hdlg); }
+        if (out2 !== hlast) { hlast = out2; putHTML(hdlg.querySelector(".btk"), out2); fit(hdlg); }
       }
     }
     /* who ESPN lists out for a game still to start, by id: asked of its own
@@ -4193,7 +4263,7 @@
       BTKON = true; last = "";
       window.openSheet(dlg);
       betsFresh(3000);
-      draw(); beat();
+      drawNow(); beat();
       tick();
     }
     /* ---- ADD BET (Dec 26, 2026: "upload screenshot of bet slip") ----
@@ -4559,7 +4629,7 @@
           return dkPull();
         })
         .then(function () {
-          last = ""; draw(); beat();
+          last = ""; drawNow(); beat();
           if (n !== ADDN) return;
           ADDQ.shift();
           if (ADDQ.length) addCheck(); else addShut();
@@ -4591,14 +4661,14 @@
           if (o) {
             HR = o.dataset.r;
             try { localStorage.setItem(HRKEY, HR); } catch (e2) {}
-            pick(false); draw(); beat();
+            pick(false); drawNow(); beat();
             hdlg.querySelector(".sheet__scroll").scrollTop = 0;
             return;
           }
           /* a ticket opened here draws its legs then, and its games are read */
           foldTap(e, hdlg, function (id) { return !HOPEN[id]; }, function (id, shut) {
             if (shut) delete HOPEN[id]; else HOPEN[id] = 1;
-            draw(); beat();
+            drawNow(); beat();
           });
         });
       }
@@ -4606,7 +4676,7 @@
       HOPEN = {}; hlast = "";
       betsFresh(3000);
       window.openSheet(hdlg);
-      draw(); beat();
+      drawNow(); beat();
       tick();
     }
     window._betHistory = showHist;
@@ -4618,10 +4688,18 @@
     /* seated on the left of TODAY, the parlay builder's button on its
        right (Jose, Dec 23, 2026), and always there, open slip or not
        (Dec 25, 2026). Called every time the bets are drawn. */
-    window._btkSync = function () {
-      var bdc = document.querySelector("#betday .bdc");
+    /* both buttons stand in whichever header is on show, the day's or a
+       league's: they were the day's alone, so they went missing on every
+       league page (Dec 27, 2026: "all the shit should be there") */
+    window._headSeat = function () {
+      var bdc = document.querySelector(".sheet > header > .betday:not([hidden]) .bdc") || document.querySelector("#betday .bdc"), pb = document.getElementById("pbbtn");
       if (bdc && (btn.parentNode !== bdc || bdc.firstChild !== btn)) bdc.insertBefore(btn, bdc.firstChild);
+      if (bdc && pb && pb.parentNode !== bdc) bdc.appendChild(pb);
+      if (pb && bdc) pb.hidden = false;
       btn.hidden = false;
+    };
+    window._btkSync = function () {
+      window._headSeat();
       draw();
     };
     (function seat(n) { window._btkSync(); if (!btn.parentNode && n < 50) setTimeout(function () { seat(n + 1); }, 200); })(0);
@@ -4734,9 +4812,6 @@
       /* the yellow parlay button rides beside the day, every time the page
          is drawn, whoever seated it first (Jose, Dec 16, 2026, 5:14 PM: his
          phone showed the day and the arrows without it) */
-      var pb = document.getElementById("pbbtn"), bdc = head.querySelector(".bdc");
-      if (pb && bdc && pb.parentNode !== bdc) bdc.appendChild(pb);
-      if (pb && on) pb.hidden = false;
       if (window._btkSync) window._btkSync();
       root.classList.toggle("midon", false);
       root.classList.toggle("betsmode", on && cur === "bets");

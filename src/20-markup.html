@@ -3295,7 +3295,13 @@
   var sport = "all";
   var ET = {timeZone: "America/New_York"};
 
+  /* an instant's Eastern day and time never change: worked out once */
+  var ETP = {};
   function etParts(iso) {
+    if (typeof iso !== "string") return etParts0(iso);
+    return ETP[iso] || (ETP[iso] = etParts0(iso));
+  }
+  function etParts0(iso) {
     var d = new Date(iso);
     var f = new Intl.DateTimeFormat("en-US", {
       timeZone: "America/New_York", weekday: "short",
