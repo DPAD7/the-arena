@@ -4,28 +4,6 @@
  "note": "rank by call then won-before within each week; TAKE = model 75+ or model 60+ with the book 65+ on the same team; LEAN = model 60-74; book = sportsbook implied %, shown as information",
  "reads": [
   {
-   "gid": "401873148",
-   "away": "ARI",
-   "home": "NO",
-   "pick": "NO",
-   "model": 72,
-   "book": 76,
-   "bookpick": "NO",
-   "agree": true,
-   "won": 77,
-   "n": 47,
-   "call": "take",
-   "rank": 1,
-   "why": [
-    "Points allowed per game: NO 27.2, ARI 30.2",
-    "Points per game: NO 22.2, ARI 18.6",
-    "QB play (EPA per dropback): NO -0.11, ARI -0.25",
-    "Passing offense (EPA): NO +0.03, ARI -0.08"
-   ],
-   "week": 16,
-   "kick": "2026-12-27T18:00Z"
-  },
-  {
    "gid": "401873155",
    "away": "NYG",
    "home": "DET",
@@ -37,7 +15,7 @@
    "won": 77,
    "n": 47,
    "call": "take",
-   "rank": 2,
+   "rank": 1,
    "why": [
     "Points per game: DET 28.6, NYG 22.4",
     "Last 3 games, win %: DET 100%, NYG 33%",
@@ -46,72 +24,6 @@
    ],
    "week": 16,
    "kick": "2026-12-29T01:15Z"
-  },
-  {
-   "gid": "401873146",
-   "away": "TB",
-   "home": "ATL",
-   "pick": "TB",
-   "model": 63,
-   "book": 62,
-   "bookpick": "TB",
-   "agree": true,
-   "won": 67,
-   "n": 78,
-   "call": "lean",
-   "rank": 3,
-   "why": [
-    "ATL is starting a backup QB",
-    "Points per game: TB 22.6, ATL 18.7",
-    "Points allowed per game: TB 23.1, ATL 25.3",
-    "Last 3 games, win %: TB 67%, ATL 33%"
-   ],
-   "week": 16,
-   "kick": "2026-12-27T18:00Z"
-  },
-  {
-   "gid": "401873151",
-   "away": "NE",
-   "home": "NYJ",
-   "pick": "NYJ",
-   "model": 63,
-   "book": 55,
-   "bookpick": "NYJ",
-   "agree": true,
-   "won": 66,
-   "n": 61,
-   "call": "lean",
-   "rank": 4,
-   "why": [
-    "NE is starting a backup QB",
-    "QB play (EPA per dropback): NYJ +0.06, NE -0.11",
-    "Turnovers per game: NYJ 1.0, NE 1.7",
-    "Pass defense, EPA allowed: NYJ +0.14, NE +0.07"
-   ],
-   "week": 16,
-   "kick": "2026-12-27T18:00Z"
-  },
-  {
-   "gid": "401873144",
-   "away": "CAR",
-   "home": "PIT",
-   "pick": "CAR",
-   "model": 59,
-   "book": 61,
-   "bookpick": "CAR",
-   "agree": true,
-   "won": 61,
-   "n": 119,
-   "call": null,
-   "rank": 5,
-   "why": [
-    "Points per game: CAR 29.0, PIT 19.7",
-    "PIT is starting a backup QB",
-    "Last 3 games, win %: CAR 67%, PIT 50%",
-    "Pass defense, EPA allowed: CAR +0.11, PIT -0.02"
-   ],
-   "week": 16,
-   "kick": "2026-12-27T18:00Z"
   },
   {
    "gid": "401873153",
@@ -125,7 +37,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 6,
+   "rank": 2,
    "why": [
     "Points per game: SF 30.5, KC 24.1",
     "Last 3 games, win %: SF 100%, KC 33%",
@@ -147,7 +59,7 @@
    "won": 58,
    "n": 153,
    "call": null,
-   "rank": 7,
+   "rank": 3,
    "why": [
     "Points allowed per game: JAX 16.6, DAL 29.8",
     "Last 3 games, win %: JAX 67%, DAL 0%",
@@ -156,28 +68,6 @@
    ],
    "week": 16,
    "kick": "2026-12-28T01:20Z"
-  },
-  {
-   "gid": "401873149",
-   "away": "CLE",
-   "home": "BAL",
-   "pick": "BAL",
-   "model": 50,
-   "book": 57,
-   "bookpick": "BAL",
-   "agree": true,
-   "won": 58,
-   "n": 153,
-   "call": null,
-   "rank": 8,
-   "why": [
-    "Points per game: BAL 22.1, CLE 19.1",
-    "QB play (EPA per dropback): BAL -0.02, CLE -0.12",
-    "Last 3 games, point margin: BAL -1.3, CLE +7.7",
-    "Pass defense, EPA allowed: BAL +0.08, CLE +0.04"
-   ],
-   "week": 16,
-   "kick": "2026-12-27T18:00Z"
   },
   {
    "gid": "401873152",
@@ -191,7 +81,7 @@
    "won": 40,
    "n": 149,
    "call": null,
-   "rank": 9,
+   "rank": 4,
    "why": [
     "LV is starting a backup QB",
     "Last 3 games, win %: TEN 67%, LV 33%",
@@ -202,34 +92,12 @@
    "kick": "2026-12-27T21:05Z"
   },
   {
-   "gid": "401873150",
-   "away": "LAC",
-   "home": "MIA",
-   "pick": "MIA",
-   "model": 53,
-   "book": 67,
-   "bookpick": "LAC",
-   "agree": false,
-   "won": 40,
-   "n": 149,
-   "call": null,
-   "rank": 10,
-   "why": [
-    "Last 3 games, point margin: MIA -19.3, LAC +1.7",
-    "QB play (EPA per dropback): MIA +0.00, LAC -0.05",
-    "Turnovers per game: MIA 1.0, LAC 1.9",
-    "Pass defense, EPA allowed: MIA +0.19, LAC +0.11"
-   ],
-   "week": 16,
-   "kick": "2026-12-27T18:00Z"
-  },
-  {
    "gid": "401873168",
    "away": "LV",
    "home": "ARI",
    "pick": "LV",
    "model": 61,
-   "book": 70,
+   "book": 71,
    "bookpick": "LV",
    "agree": true,
    "won": 88,
@@ -273,7 +141,7 @@
    "home": "SF",
    "pick": "SF",
    "model": 88,
-   "book": 90,
+   "book": 91,
    "bookpick": "SF",
    "agree": true,
    "won": 83,
@@ -361,7 +229,7 @@
    "home": "CLE",
    "pick": "CLE",
    "model": 66,
-   "book": 67,
+   "book": 68,
    "bookpick": "CLE",
    "agree": true,
    "won": 64,
@@ -405,7 +273,7 @@
    "home": "DAL",
    "pick": "DAL",
    "model": 69,
-   "book": 60,
+   "book": 62,
    "bookpick": "DAL",
    "agree": true,
    "won": 64,
