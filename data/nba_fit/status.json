@@ -1,7 +1,7 @@
 {
- "at": "2026-12-28T14:22Z",
- "through": "2026-12-27",
- "games": 478,
+ "at": "2026-12-29T05:13Z",
+ "through": "2026-12-28",
+ "games": 481,
  "rows": 1811977,
  "new_games": 79,
  "more": [
@@ -15,7 +15,7 @@
   "pts": {
    "TAKE": {
     "ok": true,
-    "n": 61027,
+    "n": 61026,
     "hit": 0.852,
     "worst": "2026-10 83% (3096)",
     "bad_months": []
@@ -31,14 +31,14 @@
   "reb": {
    "TAKE": {
     "ok": true,
-    "n": 58822,
+    "n": 58821,
     "hit": 0.849,
     "worst": "2026-01 84% (9597)",
     "bad_months": []
    },
    "LEAN": {
     "ok": true,
-    "n": 26465,
+    "n": 26466,
     "hit": 0.551,
     "worst": "2026-01 52% (4705)",
     "bad_months": []
@@ -54,7 +54,7 @@
    },
    "LEAN": {
     "ok": true,
-    "n": 15852,
+    "n": 15851,
     "hit": 0.552,
     "worst": "2026-10 51% (754)",
     "bad_months": []
@@ -70,7 +70,7 @@
    },
    "LEAN": {
     "ok": true,
-    "n": 10578,
+    "n": 10577,
     "hit": 0.536,
     "worst": "2025-11 51% (1501)",
     "bad_months": []
@@ -95,14 +95,14 @@
   "pa": {
    "TAKE": {
     "ok": true,
-    "n": 42657,
+    "n": 42658,
     "hit": 0.894,
     "worst": "2026-10 88% (2103)",
     "bad_months": []
    },
    "LEAN": {
     "ok": true,
-    "n": 20909,
+    "n": 20907,
     "hit": 0.529,
     "worst": "2026-10 46% (1057)",
     "bad_months": []
@@ -111,14 +111,14 @@
   "pra": {
    "TAKE": {
     "ok": true,
-    "n": 59177,
+    "n": 59176,
     "hit": 0.905,
     "worst": "2025-11 89% (8519)",
     "bad_months": []
    },
    "LEAN": {
     "ok": true,
-    "n": 21762,
+    "n": 21764,
     "hit": 0.528,
     "worst": "2026-01 50% (3798)",
     "bad_months": []
@@ -127,8 +127,8 @@
   "moneyline_pair": {
    "TAKE": {
     "ok": false,
-    "n": 842,
-    "hit": 0.776,
+    "n": 846,
+    "hit": 0.771,
     "worst": "2026-10 59% (27)",
     "bad_months": [
      "2025-12",
@@ -137,17 +137,17 @@
    },
    "LEAN": {
     "ok": true,
-    "n": 739,
-    "hit": 0.581,
-    "worst": "2026-11 50% (88)",
+    "n": 738,
+    "hit": 0.583,
+    "worst": "2026-11 45% (84)",
     "bad_months": []
    }
   },
   "moneyline": {
    "TAKE": {
     "ok": false,
-    "n": 918,
-    "hit": 0.759,
+    "n": 904,
+    "hit": 0.761,
     "worst": "2026-10 62% (26)",
     "bad_months": [
      "2025-12",
@@ -156,8 +156,8 @@
    },
    "LEAN": {
     "ok": true,
-    "n": 862,
-    "hit": 0.553,
+    "n": 871,
+    "hit": 0.555,
     "worst": "2026-11 48% (69)",
     "bad_months": []
    }
@@ -165,63 +165,63 @@
   "h2h_pts": {
    "TAKE": {
     "ok": true,
-    "n": 11877,
+    "n": 11899,
     "hit": 0.733,
     "worst": "2026-10 67% (81)",
     "bad_months": []
    },
    "LEAN": {
     "ok": true,
-    "n": 10361,
-    "hit": 0.565,
-    "worst": "2026-11 55% (1376)",
+    "n": 10395,
+    "hit": 0.564,
+    "worst": "2026-11 55% (1374)",
     "bad_months": []
    }
   },
   "h2h_reb": {
    "TAKE": {
     "ok": true,
-    "n": 8125,
-    "hit": 0.736,
-    "worst": "2026-10 69% (49)",
+    "n": 8121,
+    "hit": 0.737,
+    "worst": "2025-12 70% (1163)",
     "bad_months": []
    },
    "LEAN": {
     "ok": true,
-    "n": 6672,
-    "hit": 0.564,
-    "worst": "2026-10 49% (51)",
+    "n": 6717,
+    "hit": 0.562,
+    "worst": "2026-10 50% (52)",
     "bad_months": []
    }
   },
   "h2h_ast": {
    "TAKE": {
     "ok": true,
-    "n": 8426,
+    "n": 8450,
     "hit": 0.747,
     "worst": "2026-10 70% (54)",
     "bad_months": []
    },
    "LEAN": {
     "ok": true,
-    "n": 5909,
+    "n": 5926,
     "hit": 0.56,
-    "worst": "2026-10 40% (45)",
+    "worst": "2026-10 42% (45)",
     "bad_months": []
    }
   },
   "h2h_tpm": {
    "TAKE": {
     "ok": true,
-    "n": 4213,
-    "hit": 0.681,
-    "worst": "2026-11 66% (360)",
+    "n": 4216,
+    "hit": 0.682,
+    "worst": "2026-11 66% (346)",
     "bad_months": []
    },
    "LEAN": {
     "ok": true,
-    "n": 7498,
-    "hit": 0.558,
+    "n": 7520,
+    "hit": 0.553,
     "worst": "2025-12 52% (1129)",
     "bad_months": []
    }
@@ -229,14 +229,14 @@
   "tog": {
    "TAKE": {
     "ok": true,
-    "n": 32769,
+    "n": 32833,
     "hit": 0.769,
     "worst": "2025-12 74% (4528)",
     "bad_months": []
    },
    "LEAN": {
     "ok": true,
-    "n": 29586,
+    "n": 29523,
     "hit": 0.563,
     "worst": "2026-01 52% (5473)",
     "bad_months": []
@@ -245,5 +245,5 @@
  },
  "passed": true,
  "passed_moneyline": false,
- "model": "replaced: fitted through 2026-12-27; the moneyline kept (its new fit failed its gate)"
+ "model": "replaced: fitted through 2026-12-28; the moneyline kept (its new fit failed its gate)"
 }
