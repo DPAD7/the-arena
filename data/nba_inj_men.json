@@ -214,8 +214,8 @@
 "st": "questionable"
 },
 "3102531": {
-"back": "2026-12-29",
-"club": "GS",
+"back": null,
+"club": "WSH",
 "days": 3,
 "first": "2026-12-27",
 "grade": null,
@@ -223,7 +223,7 @@
 "kind": "",
 "last": "2026-12-29",
 "part": "Illness",
-"st": "available",
+"st": "out",
 "was": [
 {
 "back": "2026-12-26",
@@ -1400,8 +1400,8 @@
 "st": "probable"
 },
 "4432171": {
-"back": "2026-12-29",
-"club": "GS",
+"back": null,
+"club": "WSH",
 "days": 3,
 "first": "2026-12-27",
 "grade": null,
@@ -1409,7 +1409,7 @@
 "kind": "Surgery",
 "last": "2026-12-29",
 "part": "Left Knee",
-"st": "available",
+"st": "out",
 "was": [
 {
 "back": "2026-12-26",
@@ -3034,29 +3034,51 @@
 "st": "out"
 },
 "6583": {
+"back": null,
+"club": "GS",
+"days": 1,
+"first": "2026-12-29",
+"grade": null,
+"grp": "other",
+"kind": "Injury Related",
+"last": "2026-12-29",
+"part": "Not",
+"st": "questionable",
+"was": [
+{
 "back": "2026-12-27",
-"club": "WSH",
 "days": 4,
 "first": "2026-12-23",
 "grade": null,
 "grp": "back",
 "kind": "Soreness",
 "last": "2026-12-27",
-"part": "Back",
-"st": "available"
+"part": "Back"
+}
+]
 },
 "6589": {
+"back": null,
+"club": "WSH",
+"days": 1,
+"first": "2026-12-29",
+"grade": null,
+"grp": "other",
+"kind": "Injury Related",
+"last": "2026-12-29",
+"part": "Not",
+"st": "questionable",
+"was": [
+{
 "back": "2026-12-29",
-"club": "GS",
 "days": 1,
 "first": "2026-12-29",
 "grade": null,
 "grp": "rest",
 "kind": "",
 "last": "2026-12-29",
-"part": "Rest",
-"st": "available",
-"was": [
+"part": "Rest"
+},
 {
 "back": null,
 "days": 1,
@@ -3076,16 +3098,6 @@
 "kind": "",
 "last": "2026-12-28",
 "part": "Rest"
-},
-{
-"back": "2026-12-25",
-"days": 2,
-"first": "2026-12-24",
-"grade": null,
-"grp": "rest",
-"kind": "Injury Management",
-"last": "2026-12-25",
-"part": "Left Abdominal"
 }
 ]
 },
