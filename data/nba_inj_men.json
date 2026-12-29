@@ -88,7 +88,7 @@
 "first": "2026-12-29",
 "grade": null,
 "grp": "knee",
-"kind": "Surgery",
+"kind": "Arthroscopy",
 "last": "2026-12-29",
 "part": "Right Knee",
 "st": "out",
@@ -525,7 +525,7 @@
 "kind": "Injury Management",
 "last": "2026-12-29",
 "part": "Left Hamstring",
-"st": "questionable"
+"st": "out"
 },
 "3934672": {
 "back": "2026-12-23",
@@ -1264,7 +1264,7 @@
 "grp": "knee",
 "kind": "Sprain",
 "last": "2026-12-29",
-"part": "Left Knee",
+"part": "Right Knee",
 "st": "questionable",
 "was": [
 {
@@ -1607,12 +1607,22 @@
 "days": 1,
 "first": "2026-12-29",
 "grade": null,
-"grp": "other",
+"grp": "soft",
 "kind": "Band Tightness",
 "last": "2026-12-29",
 "part": "Left IT",
 "st": "questionable",
 "was": [
+{
+"back": null,
+"days": 1,
+"first": "2026-12-29",
+"grade": null,
+"grp": "other",
+"kind": "Band Tightness",
+"last": "2026-12-29",
+"part": "Left IT"
+},
 {
 "back": "2026-12-23",
 "days": 2,
@@ -3114,7 +3124,7 @@
 ]
 },
 "6606": {
-"back": null,
+"back": "2026-12-29",
 "club": "POR",
 "days": 7,
 "first": "2026-12-22",
@@ -3123,6 +3133,6 @@
 "kind": "Injury Management",
 "last": "2026-12-29",
 "part": "Right Calf",
-"st": "questionable"
+"st": "available"
 }
 }
