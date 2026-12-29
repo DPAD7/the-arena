@@ -1,5 +1,5 @@
 {
-"at": "2026-12-29T00:03Z",
+"at": "2026-12-29T00:20Z",
 "games": [
 "401910207",
 "401910208",
@@ -16,30 +16,6 @@
 "401910219"
 ],
 "log": [
-[
-"2026-12-26T23:15Z",
-"4432823",
-"questionable",
-"out",
-"nba",
-"Injury/Illness - Illness"
-],
-[
-"2026-12-26T23:15Z",
-"2991350",
-null,
-"out",
-"nba",
-"Injury/Illness - Left Ankle Soreness"
-],
-[
-"2026-12-26T23:15Z",
-"4278073",
-null,
-"out",
-"nba",
-"Injury/Illness - Right Ankle Sprain"
-],
 [
 "2026-12-26T23:15Z",
 "3135045",
@@ -3239,6 +3215,30 @@ null,
 "available",
 "nba",
 ""
+],
+[
+"2026-12-29T00:20Z",
+"5157066",
+null,
+"available",
+"nba",
+""
+],
+[
+"2026-12-29T00:20Z",
+"4396909",
+null,
+"available",
+"nba",
+""
+],
+[
+"2026-12-29T00:20Z",
+"3913176",
+null,
+"available",
+"nba",
+""
 ]
 ],
 "men": {
@@ -3378,6 +3378,7 @@ null,
 },
 "3149673": {
 "all": {
+"dk": "questionable",
 "espn": "questionable",
 "nba": "questionable",
 "score": "questionable"
@@ -3385,6 +3386,7 @@ null,
 "club": "IND",
 "grp": "none",
 "said": {
+"dk": "Personal",
 "espn": "Personal",
 "nba": "Personal Reasons",
 "score": "Personal"
@@ -3443,6 +3445,19 @@ null,
 "src": "espn",
 "st": "out",
 "why": "Right Achilles Surgery"
+},
+"3913176": {
+"all": {
+"dk": "questionable"
+},
+"club": "LAC",
+"grp": "ankle",
+"said": {
+"dk": "Foot"
+},
+"src": "nba",
+"st": "available",
+"why": ""
 },
 "3945274": {
 "all": {
@@ -3744,6 +3759,7 @@ null,
 },
 "4396818": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3751,6 +3767,7 @@ null,
 "club": "LAC",
 "grp": "other",
 "said": {
+"dk": "Shoulder",
 "espn": "Left Shoulder Surgery",
 "nba": "Injury/Illness - Left Rotator Cuff Surgery",
 "score": "Left Shoulder Surgery"
@@ -3761,6 +3778,7 @@ null,
 },
 "4396907": {
 "all": {
+"dk": "questionable",
 "espn": "questionable",
 "nba": "questionable",
 "score": "questionable"
@@ -3768,6 +3786,7 @@ null,
 "club": "LAC",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Left Ankle Sprain",
 "nba": "Injury/Illness - Left Ankle Sprain",
 "score": "Left Ankle Sprain"
@@ -3775,6 +3794,19 @@ null,
 "src": "nba",
 "st": "questionable",
 "why": "Injury/Illness - Left Ankle Sprain"
+},
+"4396909": {
+"all": {
+"dk": "questionable"
+},
+"club": "IND",
+"grp": "ankle",
+"said": {
+"dk": "Ankle"
+},
+"src": "nba",
+"st": "available",
+"why": ""
 },
 "4396971": {
 "all": {
@@ -3797,6 +3829,7 @@ null,
 },
 "4396993": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3804,6 +3837,7 @@ null,
 "club": "IND",
 "grp": "soft",
 "said": {
+"dk": "Leg",
 "espn": "Left Hamstring Strain",
 "nba": "Injury/Illness - Left Hamstring Strain",
 "score": "Left Hamstring Strain"
@@ -3897,6 +3931,7 @@ null,
 },
 "4432170": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "questionable",
 "score": "questionable"
@@ -3904,6 +3939,7 @@ null,
 "club": "LAC",
 "grp": "illness",
 "said": {
+"dk": "Illness",
 "espn": "Illness",
 "nba": "Injury/Illness - Illness",
 "score": "Illness"
@@ -4043,6 +4079,7 @@ null,
 },
 "4433076": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4050,6 +4087,7 @@ null,
 "club": "IND",
 "grp": "knee",
 "said": {
+"dk": "Meniscus",
 "espn": "Left Knee",
 "nba": "Injury/Illness - Left Meniscus Surgery",
 "score": "Left Knee"
@@ -4208,6 +4246,7 @@ null,
 },
 "4592829": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4215,6 +4254,7 @@ null,
 "club": "IND",
 "grp": "ankle",
 "said": {
+"dk": "Foot",
 "espn": "Foot Fracture",
 "nba": "Injury/Illness - Left 5th Metatarsal Fracture (Jones Fracture)",
 "score": "Foot Fracture"
@@ -4731,6 +4771,7 @@ null,
 },
 "5075626": {
 "all": {
+"dk": "questionable",
 "espn": "questionable",
 "nba": "questionable",
 "score": "questionable"
@@ -4738,6 +4779,7 @@ null,
 "club": "LAC",
 "grp": "ankle",
 "said": {
+"dk": "Foot",
 "espn": "Right Foot Soreness",
 "nba": "Injury/Illness - Right Foot Inflammation / Soreness",
 "score": "Right Foot Soreness"
@@ -5004,6 +5046,19 @@ null,
 "st": "questionable",
 "why": "Right Hip Bruise"
 },
+"5157066": {
+"all": {
+"dk": "questionable"
+},
+"club": "IND",
+"grp": "rest",
+"said": {
+"dk": "Injury Management"
+},
+"src": "nba",
+"st": "available",
+"why": ""
+},
 "5170947": {
 "all": {
 "nba": "out"
@@ -5191,6 +5246,7 @@ null,
 },
 "6580": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -5198,6 +5254,7 @@ null,
 "club": "LAC",
 "grp": "knee",
 "said": {
+"dk": "Knee",
 "espn": "Right Knee Inflammation",
 "nba": "Injury/Illness - Right Knee Injury Management",
 "score": "Right Knee Inflammation"
@@ -5242,7 +5299,7 @@ null,
 }
 },
 "n": {
-"dk": 64,
+"dk": 76,
 "espn": 111,
 "nba": 94,
 "score": 87,
@@ -5430,14 +5487,18 @@ null,
 19,
 33
 ],
-"Under 8.5 Points": [
-19,
+"Under 9.5 Points": [
+26,
 33
 ]
 },
 "3138196": {
 "First Basket": [
 2,
+27
+],
+"Over 1.5 3-Pointers": [
+16,
 27
 ],
 "To Record A Double Double": [
@@ -5448,12 +5509,8 @@ null,
 16,
 27
 ],
-"Under 18.5 Points, Rebounds & Assists": [
+"Under 17.5 Points, Rebounds & Assists": [
 14,
-27
-],
-"Under 2.5 3-Pointers": [
-21,
 27
 ],
 "Under 2.5 Assists": [
@@ -5463,6 +5520,16 @@ null,
 "Under 3.5 Rebounds": [
 16,
 27
+]
+},
+"3442": {
+"First Basket": [
+0,
+10
+],
+"To Record A Double Double": [
+0,
+10
 ]
 },
 "3907497": {
@@ -5796,8 +5863,8 @@ null,
 21,
 26
 ],
-"Under 9.5 Points": [
-17,
+"Under 8.5 Points": [
+16,
 26
 ]
 },
@@ -5970,8 +6037,8 @@ null,
 16,
 29
 ],
-"Over 22.5 Points": [
-17,
+"Over 21.5 Points": [
+21,
 29
 ],
 "Over 30.5 Points, Rebounds & Assists": [
@@ -5984,6 +6051,10 @@ null,
 ],
 "To Record A Double Double": [
 2,
+29
+],
+"To Record A Triple Double": [
+0,
 29
 ]
 },
@@ -6324,6 +6395,10 @@ null,
 4,
 30
 ],
+"Over 20.5 Points, Rebounds & Assists": [
+17,
+30
+],
 "Over 3.5 Rebounds": [
 16,
 30
@@ -6337,10 +6412,6 @@ null,
 30
 ],
 "Under 14.5 Points": [
-15,
-30
-],
-"Under 21.5 Points, Rebounds & Assists": [
 15,
 30
 ],
@@ -6506,12 +6577,16 @@ null,
 ]
 },
 "4869780": {
-"Over 15.5 Points, Rebounds & Assists": [
-23,
+"Over 1.5 Assists": [
+20,
 33
 ],
-"Over 5.5 Rebounds": [
-19,
+"Over 14.5 Points, Rebounds & Assists": [
+24,
+33
+],
+"Over 4.5 Rebounds": [
+26,
 33
 ],
 "Over 7.5 Points": [
@@ -6520,10 +6595,6 @@ null,
 ],
 "To Record A Double Double": [
 7,
-33
-],
-"Under 2.5 Assists": [
-21,
 33
 ]
 },
@@ -6618,18 +6689,6 @@ null,
 ]
 },
 "5061589": {
-"First Basket": [
-3,
-21
-],
-"Over 4.5 Points": [
-11,
-21
-],
-"Over 5.5 Rebounds": [
-14,
-21
-],
 "To Record A Double Double": [
 1,
 21
@@ -6640,8 +6699,16 @@ null,
 1,
 25
 ],
+"Over 0.5 3-Pointers": [
+13,
+25
+],
 "To Record A Double Double": [
 1,
+25
+],
+"To Record A Triple Double": [
+0,
 25
 ],
 "Under 14.5 Points": [
@@ -6666,8 +6733,16 @@ null,
 3,
 33
 ],
-"Over 23.5 Points, Rebounds & Assists": [
-17,
+"Over 0.5 3-Pointers": [
+21,
+33
+],
+"Over 13.5 Points": [
+18,
+33
+],
+"Over 22.5 Points, Rebounds & Assists": [
+19,
 33
 ],
 "Over 3.5 Rebounds": [
@@ -6684,14 +6759,6 @@ null,
 ],
 "To Record A Triple Double": [
 1,
-33
-],
-"Under 1.5 3-Pointers": [
-22,
-33
-],
-"Under 14.5 Points": [
-18,
 33
 ]
 },
@@ -6766,17 +6833,17 @@ null,
 ]
 }
 },
-"report": "2026-12-28_07_00PM",
-"sig": "8113bea8e51058f6b53a28c430f24e06a9a6ee19",
+"report": "2026-12-28_07_15PM",
+"sig": "d07ebef4a1745faf60658e48c67c9dd44751101e",
 "start": {
 "3032976": "Expected",
 "3078576": "Expected",
 "3112335": "Expected",
-"3134908": "Expected",
+"3134908": "Confirmed",
 "3136193": "Expected",
 "3136196": "Expected",
 "3138196": "Expected",
-"3442": "Expected",
+"3442": "Confirmed",
 "3907497": "Expected",
 "3908809": "Expected",
 "3936099": "Expected",
@@ -6787,10 +6854,10 @@ null,
 "4066383": "Expected",
 "4066757": "Expected",
 "4251": "Expected",
-"4278104": "Expected",
-"4395625": "Expected",
-"4395628": "Expected",
-"4395724": "Expected",
+"4278104": "Confirmed",
+"4395625": "Confirmed",
+"4395628": "Confirmed",
+"4395724": "Confirmed",
 "4397002": "Expected",
 "4397424": "Expected",
 "4397886": "Expected",
@@ -6798,15 +6865,15 @@ null,
 "4431767": "Expected",
 "4432158": "Expected",
 "4432816": "Expected",
-"4437244": "Expected",
+"4437244": "Confirmed",
 "4683689": "Expected",
-"4684272": "Expected",
+"4684272": "Confirmed",
 "4709138": "Expected",
 "4888725": "Expected",
 "4897449": "Expected",
 "4997536": "Expected",
-"5093267": "Expected",
-"5144091": "Expected",
+"5093267": "Confirmed",
+"5144091": "Confirmed",
 "5175737": "Expected",
 "5203685": "Expected"
 },
