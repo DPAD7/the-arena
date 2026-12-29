@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29 14:11 UTC",
+ "at": "2026-12-29 17:04 UTC",
  "week": 17,
  "note": "a read only when the H2H and the line of every receiver with 10%+ of his team's targets (last 3 games) are posted on both sides",
  "reads": [
@@ -307,20 +307,21 @@
     "Patrick Mahomes II"
    ],
    "pick": "Patrick Mahomes II",
-   "lead": 8,
+   "lead": 12,
    "complete": true,
    "missing": [],
    "score": [
-    -2,
-    6
+    -3,
+    9
    ],
    "why": [
     "Faces the softer pass defense (EPA per pass allowed)",
     "His offense is more efficient (EPA per play)",
-    "2 of 4 combined boxes checked"
+    "His receivers are set 45.5 yards higher in total on their lines",
+    "3 of 4 combined boxes checked"
    ],
    "checks": [
-    0,
+    1,
     1,
     1,
     0
@@ -353,6 +354,30 @@
    ],
    "game": "SEA@CAR",
    "eid": 22028,
+   "kick": "2027-01-03 18:00:00Z"
+  },
+  {
+   "qbs": [
+    "Baker Mayfield",
+    "Matthew Stafford"
+   ],
+   "pick": null,
+   "lead": 0,
+   "complete": true,
+   "missing": [],
+   "score": [
+    0,
+    0
+   ],
+   "why": [],
+   "checks": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "game": "LAR@TB",
+   "eid": 22102,
    "kick": "2027-01-03 18:00:00Z"
   },
   {
@@ -412,13 +437,8 @@
    ],
    "pick": "Jordan Love",
    "lead": 2,
-   "complete": false,
-   "missing": [
-    "HOU D.Schultz (14%)",
-    "HOU W.Marks (11%)",
-    "HOU X.Hutchinson (19%)",
-    "GB S.Williams (18%)"
-   ],
+   "complete": true,
+   "missing": [],
    "score": [
     -1,
     1
