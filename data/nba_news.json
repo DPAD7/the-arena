@@ -1,5 +1,5 @@
 {
-"at": "2026-12-29T20:12Z",
+"at": "2026-12-29T20:36Z",
 "games": [
 "401910211",
 "401910212",
@@ -18,22 +18,6 @@
 "401910225"
 ],
 "log": [
-[
-"2026-12-27T17:34Z",
-"3975",
-"available",
-"probable",
-"nba",
-"Injury/Illness - Right Elbow Injury Management"
-],
-[
-"2026-12-27T17:34Z",
-"4997537",
-"questionable",
-"out",
-"nba",
-"Injury/Illness - Left Hip Impingement"
-],
 [
 "2026-12-27T17:34Z",
 "5104157",
@@ -3233,6 +3217,14 @@ null,
 "out",
 "score",
 "Left Knee Strain"
+],
+[
+"2026-12-29T20:36Z",
+"4433192",
+null,
+"questionable",
+"nba",
+"Injury/Illness - Left IT Band Tightness"
 ]
 ],
 "men": {
@@ -4112,6 +4104,19 @@ null,
 "src": "score",
 "st": "out",
 "why": "Right Knee"
+},
+"4433192": {
+"all": {
+"nba": "questionable"
+},
+"club": "HOU",
+"grp": "other",
+"said": {
+"nba": "Injury/Illness - Left IT Band Tightness"
+},
+"src": "nba",
+"st": "questionable",
+"why": "Injury/Illness - Left IT Band Tightness"
 },
 "4433249": {
 "all": {
@@ -5349,7 +5354,7 @@ null,
 "n": {
 "dk": 67,
 "espn": 116,
-"nba": 92,
+"nba": 93,
 "score": 93,
 "start": 90
 },
@@ -5461,10 +5466,6 @@ null,
 1,
 26
 ],
-"Over 10.5 Points": [
-14,
-26
-],
 "Over 18.5 Points, Rebounds & Assists": [
 19,
 26
@@ -5479,6 +5480,10 @@ null,
 ],
 "To Record A Double Double": [
 0,
+26
+],
+"Under 11.5 Points": [
+13,
 26
 ],
 "Under 5.5 Assists": [
@@ -5667,8 +5672,8 @@ null,
 ]
 },
 "3064482": {
-"Over 7.5 Points": [
-17,
+"Over 6.5 Points": [
+19,
 32
 ],
 "To Record A Double Double": [
@@ -5757,8 +5762,8 @@ null,
 17,
 32
 ],
-"Under 16.5 Points, Rebounds & Assists": [
-23,
+"Under 15.5 Points, Rebounds & Assists": [
+19,
 32
 ],
 "Under 4.5 Rebounds": [
@@ -5787,8 +5792,8 @@ null,
 13,
 26
 ],
-"Under 20.5 Points, Rebounds & Assists": [
-15,
+"Under 21.5 Points, Rebounds & Assists": [
+16,
 26
 ],
 "Under 3.5 Rebounds": [
@@ -6029,8 +6034,8 @@ null,
 6,
 25
 ],
-"Over 31.5 Points": [
-16,
+"Over 32.5 Points": [
+14,
 25
 ],
 "Over 4.5 3-Pointers": [
@@ -6185,8 +6190,8 @@ null,
 6,
 30
 ],
-"Over 19.5 Points": [
-17,
+"Over 18.5 Points": [
+20,
 30
 ],
 "Over 3.5 3-Pointers": [
@@ -6287,10 +6292,6 @@ null,
 17,
 30
 ],
-"Over 19.5 Points, Rebounds & Assists": [
-17,
-30
-],
 "Over 7.5 Rebounds": [
 20,
 30
@@ -6301,6 +6302,10 @@ null,
 ],
 "Under 10.5 Points": [
 16,
+30
+],
+"Under 20.5 Points, Rebounds & Assists": [
+15,
 30
 ]
 },
@@ -6351,12 +6356,12 @@ null,
 23,
 30
 ],
-"Under 12.5 Points": [
-21,
+"Under 11.5 Points": [
+19,
 30
 ],
-"Under 22.5 Points, Rebounds & Assists": [
-19,
+"Under 21.5 Points, Rebounds & Assists": [
+18,
 30
 ],
 "Under 7.5 Rebounds": [
@@ -6583,7 +6588,7 @@ null,
 16,
 28
 ],
-"Under 25.5 Points, Rebounds & Assists": [
+"Under 24.5 Points, Rebounds & Assists": [
 19,
 28
 ]
@@ -6713,15 +6718,15 @@ null,
 7,
 12
 ],
-"Over 9.5 Points": [
-8,
-12
-],
 "To Record A Double Double": [
 0,
 12
 ],
 "Under 0.5 3-Pointers": [
+6,
+12
+],
+"Under 10.5 Points": [
 6,
 12
 ],
@@ -7371,12 +7376,8 @@ null,
 3,
 30
 ],
-"Over 14.5 Points": [
-20,
-30
-],
-"Over 24.5 Points, Rebounds & Assists": [
-18,
+"Over 15.5 Points": [
+17,
 30
 ],
 "Over 6.5 Rebounds": [
@@ -7389,6 +7390,10 @@ null,
 ],
 "To Record A Triple Double": [
 0,
+30
+],
+"Under 25.5 Points, Rebounds & Assists": [
+15,
 30
 ],
 "Under 3.5 Assists": [
@@ -7545,8 +7550,8 @@ null,
 22,
 31
 ],
-"Under 26.5 Points, Rebounds & Assists": [
-19,
+"Under 25.5 Points, Rebounds & Assists": [
+18,
 31
 ],
 "Under 6.5 Assists": [
@@ -7561,10 +7566,6 @@ null,
 ],
 "Over 0.5 3-Pointers": [
 21,
-28
-],
-"Over 37.5 Points, Rebounds & Assists": [
-16,
 28
 ],
 "Over 6.5 Assists": [
@@ -7584,6 +7585,10 @@ null,
 28
 ],
 "Under 21.5 Points": [
+14,
+28
+],
+"Under 38.5 Points, Rebounds & Assists": [
 14,
 28
 ]
@@ -7709,8 +7714,8 @@ null,
 16,
 22
 ],
-"Under 14.5 Points, Rebounds & Assists": [
-15,
+"Under 15.5 Points, Rebounds & Assists": [
+16,
 22
 ],
 "Under 3.5 Assists": [
@@ -7837,12 +7842,12 @@ null,
 1,
 25
 ],
-"Under 5.5 Rebounds": [
+"Under 10.5 Points": [
 20,
 25
 ],
-"Under 9.5 Points": [
-19,
+"Under 5.5 Rebounds": [
+20,
 25
 ]
 },
@@ -7915,6 +7920,10 @@ null,
 14,
 27
 ],
+"Over 3.5 Assists": [
+17,
+27
+],
 "To Record A Double Double": [
 0,
 27
@@ -7928,10 +7937,6 @@ null,
 27
 ],
 "Under 24.5 Points, Rebounds & Assists": [
-17,
-27
-],
-"Under 4.5 Assists": [
 17,
 27
 ]
@@ -8053,8 +8058,8 @@ null,
 17,
 30
 ],
-"Over 7.5 Points": [
-16,
+"Under 8.5 Points": [
+17,
 30
 ]
 },
@@ -8301,10 +8306,6 @@ null,
 ]
 },
 "5214640": {
-"Over 2.5 Assists": [
-13,
-22
-],
 "Over 2.5 Rebounds": [
 13,
 22
@@ -8313,12 +8314,16 @@ null,
 18,
 22
 ],
-"Under 15.5 Points, Rebounds & Assists": [
-14,
+"Under 10.5 Points": [
+15,
 22
 ],
-"Under 9.5 Points": [
+"Under 16.5 Points, Rebounds & Assists": [
 15,
+22
+],
+"Under 3.5 Assists": [
+14,
 22
 ]
 },
@@ -8389,8 +8394,8 @@ null,
 17,
 31
 ],
-"Over 13.5 Points": [
-16,
+"Over 12.5 Points": [
+17,
 31
 ],
 "Over 16.5 Points, Rebounds & Assists": [
@@ -8411,8 +8416,8 @@ null,
 0,
 28
 ],
-"Under 1.5 3-Pointers": [
-25,
+"Under 0.5 3-Pointers": [
+15,
 28
 ],
 "Under 18.5 Points, Rebounds & Assists": [
@@ -8463,8 +8468,8 @@ null,
 ]
 }
 },
-"report": "2026-12-29_03_00PM",
-"sig": "ea4f3058baf1070587bd1ce8a4bc561b3a93687c",
+"report": "2026-12-29_03_30PM",
+"sig": "d9a9923bbb7f813af6b75056f89465ac2661df72",
 "start": {
 "1966": "Expected",
 "2595516": "Expected",
