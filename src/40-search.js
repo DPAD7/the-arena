@@ -1840,11 +1840,11 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
        average rounded to a whole number (Dec 29, 2026) */
     function fiveHtml(v) {
       if (!v || !v.games.length) return "";
-      var H = 130, all = v.vals, mean = all.reduce(function (a, b) { return a + b; }, 0) / all.length;
+      var H = 65, all = v.vals, mean = all.reduce(function (a, b) { return a + b; }, 0) / all.length;
       var line = Math.max(1, Math.round(mean)), vals = all.slice(0, 5), top = Math.max.apply(null, vals.concat(line * 1.25));
       return '<div class="fv5"><h4>' + esc(v.word) + ' \u00b7 LAST ' + v.games.length + '</h4><div class="fv5ch">' + v.games.map(function (e, i) {
         var q = vals[i];
-        return '<div class="fv5c"><div class="fv5b"><i class="' + (q >= line ? "hit" : q ? "" : "z") + '" style="height:' + Math.max(30, q / top * H).toFixed(0) + 'px">' + q + '</i></div><b>' +
+        return '<div class="fv5c"><div class="fv5b"><i class="' + (q >= line ? "hit" : q ? "" : "z") + '" style="height:' + Math.max(21, q / top * H).toFixed(0) + 'px">' + q + '</i></div><b>' +
           (e.atVs === "@" ? "at " : "vs ") + esc((e.opponent || {}).abbreviation || "") + '</b><span>' + etMD(e.gameDate) + '</span></div>';
       }).reverse().join("") + '</div></div>';
     }

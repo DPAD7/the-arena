@@ -5658,11 +5658,11 @@ html.favon .cashfab, html.favon #pbbtn { display: none !important; }
 .favsum--6 { grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .favsum--6 b { font-size: 28px; }
 .fv5 { margin: 4px 2px 16px; }
-.fv5 h4 { margin: 0 0 14px; font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .12em; color: #8e8e93; }
+.fv5 h4 { margin: 0 0 8px; font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .12em; color: #8e8e93; }
 .fv5ch { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); }
 .fv5c { text-align: center; }
-.fv5b { height: 130px; display: flex; align-items: flex-end; justify-content: center; }
-.fv5b i { display: flex; align-items: flex-end; justify-content: center; width: 42px; padding-bottom: 5px; box-sizing: border-box; border-radius: 6px 6px 0 0; background: #3a3a3c; color: #d1d1d6; font: 800 22px/1 "Barlow Condensed", sans-serif; font-style: normal; }
+.fv5b { height: 65px; display: flex; align-items: flex-end; justify-content: center; }
+.fv5b i { display: flex; align-items: flex-end; justify-content: center; width: 42px; padding-bottom: 3px; box-sizing: border-box; border-radius: 6px 6px 0 0; background: #3a3a3c; color: #d1d1d6; font: 800 18px/1 "Barlow Condensed", sans-serif; font-style: normal; }
 .fv5b i.hit { background: #6cc866; color: #0a0a0a; }
 .fv5b i.z { background: none; }
 .fv5c b { display: block; margin-top: 7px; font: 700 15px/1.1 "Barlow Condensed", sans-serif; color: #d1d1d6; }
