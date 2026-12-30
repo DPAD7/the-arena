@@ -205,12 +205,15 @@
       }
       if (pm) {
         /* a stray mark between the line and its price ("2+ v -400") */
-        var rest = r.slice(0, pm.index).trim(), stray = /^(.*\S)\s+[A-Za-z|]$/.exec(rest);
+        var rest = r.slice(0, pm.index).trim(), stray = /^(.*\S)\s+[A-Za-z|\d]$/.exec(rest);
         if (stray && LINE.test(stray[1])) rest = stray[1];
         /* the edge of the painted-out button between a count and its price ("2+ | h -120") */
         var edge = /^(\W{0,3}\d{1,3}\+)\s+[^A-Za-z0-9]*(?:[A-Za-z|0-9]{1,2}[^A-Za-z0-9]*){0,2}$/.exec(rest);
         if (edge && !LINE.test(rest)) rest = edge[1];
         var lm = LINE.exec(rest), line = lm ? lm[1].replace(/\s+/g, " ") : "";
+        /* the bolt Fanatics draws beside a boosted price is read as a lone mark
+           after the name ("Utah Utes 4 +109"); no club or man ends in one */
+        if (!lm) rest = rest.replace(/(\S{3,})(?:\s+(?:\d|[a-z]|[^A-Za-z0-9\s]{1,2}\d?))+$/, "$1");
         var who = name(lm ? rest.slice(0, lm.index) : rest);
         if (!lm && !who) { out.push({ t: "bad", raw: r }); continue; }
         var nx = rows[i + 1] || "";
@@ -289,6 +292,9 @@
       if (x.t === "orphan") { cur.orphans.push(x); return; }
       if (x.t === "bad") { cur.bad.push(x.raw); return; }
       if (x.t === "labels") { if (!cur.labels) cur.labels = x.labels; return; }
+      /* a bet of one leg has no "N Leg" head: its leg, then its money under it,
+         and the leg's price is the bet's (a parlay's money sits above its legs) */
+      if (x.t === "amt" && x.wager && !cur.own && !cur.heads.length && !cur.cuts && cur.legs.length === 1 && cur.legs[0].odds) cur.own = { n: 1, odds: cur.legs[0].odds };
       if (x.t === "amt") { if (x.wager || !x.part) cur.wager = x.wager; if (x.topay || !x.part) cur.topay = x.topay; return; }
       if (x.t === "id") { cur.id = x.id; cur.dk = x.dk; cur.placed = x.placed; fresh(); }
     });
