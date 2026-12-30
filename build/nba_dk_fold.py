@@ -92,5 +92,33 @@ def main():
     print("nba_dk_fold: %d rungs added from the board's own ladders" % wrote)
 
 
+def twos():
+    """site/nba_twos.json: each man's 2+ threes price in his last dozen games,
+       {pid: {gid: price}}, for the last-five chart on his page. A game the
+       season file does not hold yet comes off the board's own last read."""
+    got = {}
+    for f in sorted(glob.glob(os.path.join(D, "data", "nba_dk", "*.csv.gz")))[-1:]:
+        for r in csv.DictReader(io.TextIOWrapper(gzip.open(f), newline="")):
+            if r["mkt"] == "tpm" and r["k"] == "r" and r["N"] == "2":
+                got.setdefault(r["pid"], {})[r["gid"]] = (r["date"], int(r["price"]))
+    for f in sorted(glob.glob(os.path.join(D, "data", "nba_prices", "*.json"))):
+        try:
+            j = json.load(open(f))
+        except (OSError, ValueError):
+            continue
+        for pid, mk in (((j.get("close") or {}).get("dk")) or {}).items():
+            p = price((mk.get("tpm") or {}).get("2")) if isinstance(mk, dict) else None
+            if p is not None:
+                got.setdefault(str(pid), {}).setdefault(str(j.get("gid")), (str(j.get("when"))[:10], p))
+    out = {p: {g: v[1] for g, v in sorted(m.items(), key=lambda x: x[1][0])[-12:]} for p, m in sorted(got.items())}
+    txt = json.dumps(out, separators=(",", ":"))
+    dst = os.path.join(D, "site", "nba_twos.json")
+    if not os.path.exists(dst) or open(dst).read() != txt:
+        open(dst, "w").write(txt)
+    print("nba_twos: %d men" % len(out))
+
+
 if __name__ == "__main__":
     main()
+    if "--dry" not in sys.argv:
+        twos()
