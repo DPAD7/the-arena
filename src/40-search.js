@@ -1836,18 +1836,17 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
         });
       }, 30000);
     }
-    /* his last five games as bars, the line at his season average rounded to
-       a whole number; green is a game at or over it (Dec 29, 2026) */
+    /* his last five games as bars; green is a game at or over his season
+       average rounded to a whole number (Dec 29, 2026) */
     function fiveHtml(v) {
       if (!v || !v.games.length) return "";
       var H = 130, all = v.vals, mean = all.reduce(function (a, b) { return a + b; }, 0) / all.length;
       var line = Math.max(1, Math.round(mean)), vals = all.slice(0, 5), top = Math.max.apply(null, vals.concat(line * 1.25));
-      var y = H - line / top * H;
       return '<div class="fv5"><h4>' + esc(v.word) + ' \u00b7 LAST ' + v.games.length + '</h4><div class="fv5ch">' + v.games.map(function (e, i) {
         var q = vals[i];
         return '<div class="fv5c"><div class="fv5b"><i class="' + (q >= line ? "hit" : q ? "" : "z") + '" style="height:' + Math.max(30, q / top * H).toFixed(0) + 'px">' + q + '</i></div><b>' +
           (e.atVs === "@" ? "at " : "vs ") + esc((e.opponent || {}).abbreviation || "") + '</b><span>' + etMD(e.gameDate) + '</span></div>';
-      }).reverse().join("") + '<div class="fv5ln" style="top:' + y.toFixed(1) + 'px"></div></div></div>';
+      }).reverse().join("") + '</div></div>';
     }
     function markRow(html, i, x) {
       var c = "favrow" + (x ? " xok" : "");
