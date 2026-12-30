@@ -528,12 +528,15 @@ export function hoopState(l, d) {
   const m = fit[0], vals = m.a.stats || [];
   if (m.a.didNotPlay || !vals.length) return post ? { st: "void", why: "dnp" } : open();
   const num = lab => { const i = m.labels.indexOf(lab); return i < 0 ? NaN : parseFloat(String(vals[i]).split("-")[0]); };
-  let have, need = 0, under = false, whole = false;
+  let have, need = 0, under = false, whole = false, tally = "";
   const pick = String(l.pick || "").split(" \u00b7 ")[0].trim(), words = pick + " " + String(l.label || "");
   if (!stat[2]) {
     // ten or more in two (or three) of the five counted columns
     const tens = ["PTS", "REB", "AST", "STL", "BLK"].map(num);
     if (tens.slice(0, 3).some(x => !isFinite(x))) return open("nostat");
+    /* his real numbers, never "0 of 2" (Dec 29, 2026): points, rebounds and
+       assists, and steals or blocks only once they are near ten */
+    tally = tens.map((x, i) => i < 3 || x >= 5 ? x + " " + ["pts", "reb", "ast", "stl", "blk"][i] : "").filter(Boolean).join(", ");
     have = tens.filter(x => x >= 10).length; need = stat[0] === "td" ? 3 : 2;
     under = /\bno\b/i.test(pick);
   } else {
@@ -555,7 +558,7 @@ export function hoopState(l, d) {
   /* a whole-number line landing exactly on it is a push: the book gives it back */
   if (whole && post && have === need - 1) return { st: "void", why: "push" };
   if (under) return have >= need ? { st: "lost", why: "" } : post ? { st: "won", why: "" } : open();
-  return have >= need ? { st: "won", why: "", sure: true } : post ? { st: "lost", why: "" } : Object.assign(open(), { have, need, stat: stat[0], at: hoopWhen(comp.status) });
+  return have >= need ? { st: "won", why: "", sure: true } : post ? { st: "lost", why: "" } : Object.assign(open(), { have, need, stat: stat[0], tally, at: hoopWhen(comp.status) });
 }
 /* "with 4:12 left in the 2nd", "at halftime" */
 function hoopWhen(st) {
@@ -586,7 +589,7 @@ export function breakOf(per, text, clock, len) {
 }
 export function breakAdd(H, bet, l, d, g, v) {
   if ((bet.legs || []).some(x => /^lost$/i.test(String(x.status || "")))) return;
-  const gid = String((v && v.gid) || l.g || ""), nm = String(l.label || "").split(/\s+(?:\d+\+|ATD\b)/)[0];
+  const gid = String((v && v.gid) || l.g || ""), nm = String(l.label || "").split(/\s+(?:\d+\+|ATD\b|(?:double|triple).?double)/i)[0];
   const say = p => p == null ? "" : " (" + p + "%)", hund = p => Math.max(1, Math.min(99, Math.round(100 * p)));
   let t = null, line = "", at = 0;
   if (d) {
@@ -608,7 +611,7 @@ export function breakAdd(H, bet, l, d, g, v) {
         (hoopStat(l)[0] === "tpm" && av.a != null ? " (" + av.a + "/g)" : "");
     } else if (xs.need !== undefined && xs.st === "open") {
       const left = xs.need - xs.have, now = hoopNow(l, xs);
-      line = nm + " " + (xs.stat === "tpm" ? "" : xs.have + " " + ({ pts: "points", reb: "rebounds", ast: "assists" }[xs.stat] || "") + ", ").replace(" ,", ",") + now + left + " to go" +
+      line = xs.tally ? nm + " " + now + xs.tally + say(propPct(T, { g: gid, k: xs.stat, n: xs.need, p: { id: String(l.pid || "") } }, xs.have)) : nm + " " + (xs.stat === "tpm" ? "" : xs.have + " " + ({ pts: "points", reb: "rebounds", ast: "assists" }[xs.stat] || "") + ", ").replace(" ,", ",") + now + left + " to go" +
         say(propPct(T, { g: gid, k: xs.stat, n: xs.need, p: { id: String(l.pid || "") } }, xs.have));
     } else if (hoopMl(l)) {
       /* the leg's side, asked of the settler itself with a made-up final */
@@ -654,9 +657,9 @@ export function breakSay(H) {
 export function hoopPlays(bet, l, xs, d, now) {
   if (!d || xs.need === undefined || !l.pid || (bet.legs || []).some(x => /^lost$/i.test(String(x.status || "")))) return [];
   const pid = String(l.pid), st = xs.stat, out = [];
-  const nm = String(l.label || "").split(/\s+\d+\+/)[0] || "He";
+  const nm = String(l.label || "").split(/\s+(?:\d+\+|(?:double|triple).?double)/i)[0] || "He";
   const left = xs.need - xs.have, word = { tpm: "three", pts: "point", reb: "rebound", ast: "assist" }[st];
-  const need = !word ? xs.have + " of " + xs.need : left + " to go";
+  const need = xs.tally ? xs.tally : !word ? xs.have + " of " + xs.need : left + " to go";
   const has = hoopNow(l, xs);
   for (const p of (d.plays || []).slice(-60)) {
     const at = Date.parse(p.wallclock || ""), who = (p.participants || []).map(x => String(((x || {}).athlete || {}).id || ""));
