@@ -1847,7 +1847,7 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
         var q = vals[i];
         return '<div class="fv5c"><div class="fv5b"><i class="' + (q >= line ? "hit" : q ? "" : "z") + '" style="height:' + Math.max(30, q / top * H).toFixed(0) + 'px">' + q + '</i></div><b>' +
           (e.atVs === "@" ? "at " : "vs ") + esc((e.opponent || {}).abbreviation || "") + '</b><span>' + etMD(e.gameDate) + '</span></div>';
-      }).reverse().join("") + '<div class="fv5ln" style="top:' + y.toFixed(1) + 'px"></div><div class="fv5pl" style="top:' + (y - 14).toFixed(1) + 'px">' + line + '+</div></div></div>';
+      }).reverse().join("") + '<div class="fv5ln" style="top:' + y.toFixed(1) + 'px"></div></div></div>';
     }
     function markRow(html, i, x) {
       var c = "favrow" + (x ? " xok" : "");
