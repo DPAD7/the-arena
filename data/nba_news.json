@@ -1,5 +1,5 @@
 {
-"at": "2026-12-30T19:04Z",
+"at": "2026-12-30T19:15Z",
 "games": [
 "401910220",
 "401910221",
@@ -18,94 +18,6 @@
 "401910234"
 ],
 "log": [
-[
-"2026-12-28T14:11Z",
-"4997526",
-null,
-"out",
-"score",
-"Left Finger Fracture"
-],
-[
-"2026-12-28T14:11Z",
-"4683692",
-null,
-"out",
-"score",
-"Left Shoulder Surgery"
-],
-[
-"2026-12-28T14:11Z",
-"4900671",
-null,
-"out",
-"espn",
-"Left Knee"
-],
-[
-"2026-12-28T14:11Z",
-"4278073",
-null,
-"questionable",
-"score",
-"Right Ankle Sprain"
-],
-[
-"2026-12-28T14:11Z",
-"5157066",
-null,
-"out",
-"espn",
-"Right Knee"
-],
-[
-"2026-12-28T14:11Z",
-"4397183",
-null,
-"out",
-"score",
-"Left Achilles Tendinitis"
-],
-[
-"2026-12-28T14:11Z",
-"4065733",
-null,
-"out",
-"espn",
-"Right Hamstring Strain"
-],
-[
-"2026-12-28T14:11Z",
-"4432823",
-null,
-"questionable",
-"score",
-"Illness"
-],
-[
-"2026-12-28T14:11Z",
-"4566434",
-null,
-"out",
-"espn",
-"Left Ankle Sprain"
-],
-[
-"2026-12-28T14:11Z",
-"4396909",
-null,
-"out",
-"score",
-"Right Ankle Soreness"
-],
-[
-"2026-12-28T14:11Z",
-"4683688",
-null,
-"out",
-"espn",
-"Right Foot Surgery"
-],
 [
 "2026-12-28T17:05Z",
 "5157066",
@@ -3305,6 +3217,14 @@ null,
 "out",
 "nba",
 "Injury/Illness - Right Foot / Heel Injury Management"
+],
+[
+"2026-12-30T19:15Z",
+"6589",
+"questionable",
+"out",
+"espn",
+"Not Injury Related"
 ]
 ],
 "men": {
@@ -5042,7 +4962,7 @@ null,
 "6589": {
 "all": {
 "dk": "questionable",
-"espn": "questionable",
+"espn": "out",
 "score": "questionable"
 },
 "club": "WSH",
@@ -5052,8 +4972,8 @@ null,
 "espn": "Not Injury Related",
 "score": "Not Injury Related"
 },
-"src": "score",
-"st": "questionable",
+"src": "espn",
+"st": "out",
 "why": "Not Injury Related"
 }
 },
@@ -5096,8 +5016,8 @@ null,
 13,
 22
 ],
-"Under 23.5 Points, Rebounds & Assists": [
-13,
+"Under 22.5 Points, Rebounds & Assists": [
+11,
 22
 ]
 },
@@ -5162,7 +5082,7 @@ null,
 15,
 27
 ],
-"Under 22.5 Points, Rebounds & Assists": [
+"Under 21.5 Points, Rebounds & Assists": [
 16,
 27
 ],
@@ -5582,7 +5502,7 @@ null,
 18,
 30
 ],
-"Under 41.5 Points, Rebounds & Assists": [
+"Under 40.5 Points, Rebounds & Assists": [
 17,
 30
 ],
@@ -5738,10 +5658,6 @@ null,
 2,
 33
 ],
-"Over 1.5 3-Pointers": [
-22,
-33
-],
 "Over 8.5 Assists": [
 20,
 33
@@ -5756,6 +5672,10 @@ null,
 ],
 "Under 19.5 Points": [
 21,
+33
+],
+"Under 2.5 3-Pointers": [
+19,
 33
 ],
 "Under 2.5 Rebounds": [
@@ -5806,8 +5726,8 @@ null,
 16,
 22
 ],
-"Under 7.5 Rebounds": [
-18,
+"Under 6.5 Rebounds": [
+17,
 22
 ],
 "Under 9.5 Points": [
@@ -5974,12 +5894,12 @@ null,
 ]
 },
 "4395626": {
-"Over 10.5 Points": [
-23,
+"Over 11.5 Points": [
+20,
 32
 ],
-"Over 17.5 Points, Rebounds & Assists": [
-22,
+"Over 18.5 Points, Rebounds & Assists": [
+19,
 32
 ],
 "Under 2.5 Rebounds": [
@@ -6130,8 +6050,8 @@ null,
 19,
 30
 ],
-"Under 12.5 Points": [
-18,
+"Under 11.5 Points": [
+15,
 30
 ],
 "Under 2.5 Assists": [
@@ -6203,6 +6123,10 @@ null,
 "To Record A Double Double": [
 1,
 28
+],
+"Under 9.5 Points": [
+14,
+28
 ]
 },
 "4432174": {
@@ -6210,7 +6134,7 @@ null,
 7,
 12
 ],
-"Under 12.5 Points": [
+"Under 11.5 Points": [
 7,
 12
 ],
@@ -6226,6 +6150,14 @@ null,
 ],
 "To Record A Triple Double": [
 0,
+32
+],
+"Under 6.5 Assists": [
+23,
+32
+],
+"Under 8.5 Points": [
+19,
 32
 ]
 },
@@ -6608,8 +6540,20 @@ null,
 0,
 27
 ],
-"To Record A Triple Double": [
-0,
+"Under 1.5 3-Pointers": [
+17,
+27
+],
+"Under 2.5 Assists": [
+20,
+27
+],
+"Under 2.5 Rebounds": [
+22,
+27
+],
+"Under 7.5 Points": [
+18,
 27
 ]
 },
@@ -6968,8 +6912,8 @@ null,
 21,
 29
 ],
-"Under 20.5 Points": [
-21,
+"Under 19.5 Points": [
+19,
 29
 ],
 "Under 3.5 Assists": [
@@ -7022,6 +6966,14 @@ null,
 "5149115": {
 "To Record A Double Double": [
 1,
+32
+],
+"Under 4.5 Rebounds": [
+18,
+32
+],
+"Under 7.5 Points": [
+23,
 32
 ]
 },
@@ -7106,10 +7058,20 @@ null,
 18,
 32
 ]
+},
+"5238230": {
+"Under 12.5 Points": [
+22,
+30
+],
+"Under 2.5 Rebounds": [
+24,
+30
+]
 }
 },
-"report": "2026-12-30_02_00PM",
-"sig": "e0b94d31addaa60dfdf36006c0d43f3bb6fc0618",
+"report": "2026-12-30_02_15PM",
+"sig": "7dbfb09f6ff30ab6991fa73cb97a1e56b6f10c15",
 "start": {
 "1966": "Expected",
 "2595516": "Expected",
