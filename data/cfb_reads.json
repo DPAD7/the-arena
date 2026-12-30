@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T20:08:54Z",
+ "at": "2026-12-30T22:03:12Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -7,64 +7,6 @@
   "ptd2": "model 70%+ with an ESPN line"
  },
  "reads": {
-  "401915453": {
-   "away": "DUKE",
-   "home": "ARIZ",
-   "kick": "2026-12-28T22:00Z",
-   "ml": {
-    "pick": "ARIZ",
-    "p": 0.782018,
-    "call": "take",
-    "why": [
-     "Margin rating: ARIZ +10.3, DUKE +5.3",
-     "Points per game: ARIZ 35.4, DUKE 25.2",
-     "Last 3 games, average margin: ARIZ +9.0, DUKE -15.0",
-     "AP rank: ARIZ #16, DUKE unranked"
-    ],
-    "qbs": [
-     "Dan Mahan",
-     "Noah Fifita"
-    ]
-   },
-   "h2h": {
-    "pick": "Noah Fifita",
-    "pick_id": "4801717",
-    "team": "ARIZ",
-    "p": 0.835476,
-    "call": "take",
-    "has_line": true,
-    "qbs": [
-     [
-      "5185699",
-      "Dan Mahan"
-     ],
-     [
-      "4801717",
-      "Noah Fifita"
-     ]
-    ]
-   },
-   "ptd": {
-    "4801717": {
-     "name": "Noah Fifita",
-     "team": "ARIZ",
-     "p1": 0.891853,
-     "take1": false,
-     "p2": 0.686801,
-     "take2": false,
-     "has_line": true
-    },
-    "5185699": {
-     "name": "Dan Mahan",
-     "team": "DUKE",
-     "p1": 0.507415,
-     "take1": false,
-     "p2": 0.21744,
-     "take2": false,
-     "has_line": true
-    }
-   }
-  },
   "401874424": {
    "away": "ECU",
    "home": "SC",
@@ -378,7 +320,7 @@
     "pick": "Darian Mensah",
     "pick_id": "5121169",
     "team": "MIA",
-    "p": 0.546714,
+    "p": 0.57339,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -396,18 +338,18 @@
     "5121169": {
      "name": "Darian Mensah",
      "team": "MIA",
-     "p1": 0.867482,
+     "p1": 0.875813,
      "take1": false,
-     "p2": 0.64134,
+     "p2": 0.656383,
      "take2": false,
      "has_line": true
     },
     "5105849": {
      "name": "Devon Dampier",
      "team": "UTAH",
-     "p1": 0.855853,
+     "p1": 0.837482,
      "take1": false,
-     "p2": 0.63232,
+     "p2": 0.600207,
      "take2": false,
      "has_line": true
     }
@@ -512,18 +454,18 @@
     "5084084": {
      "name": "Kevin Jennings",
      "team": "SMU",
-     "p1": 0.752898,
+     "p1": 0.759093,
      "take1": false,
-     "p2": 0.446491,
+     "p2": 0.455135,
      "take2": false,
      "has_line": true
     },
     "5092275": {
      "name": "Ty Dieffenbach",
      "team": "UCLA",
-     "p1": 0.75332,
+     "p1": 0.759508,
      "take1": false,
-     "p2": 0.442812,
+     "p2": 0.451442,
      "take2": false,
      "has_line": true
     }
@@ -569,18 +511,18 @@
     "4911529": {
      "name": "Trinidad Chambliss",
      "team": "MISS",
-     "p1": 0.884825,
+     "p1": 0.888204,
      "take1": false,
-     "p2": 0.672955,
+     "p2": 0.680592,
      "take2": false,
      "has_line": true
     },
     "4685454": {
      "name": "Jayden Maiava",
      "team": "USC",
-     "p1": 0.861268,
+     "p1": 0.865232,
      "take1": false,
-     "p2": 0.64114,
+     "p2": 0.649132,
      "take2": false,
      "has_line": true
     }
@@ -627,18 +569,18 @@
     "5195300": {
      "name": "Matt Zollers",
      "team": "MIZ",
-     "p1": 0.674967,
+     "p1": 0.667556,
      "take1": false,
-     "p2": 0.357551,
+     "p2": 0.349572,
      "take2": false,
      "has_line": true
     },
     "5145459": {
      "name": "Nate Bennett",
      "team": "BAY",
-     "p1": 0.666201,
+     "p1": 0.658691,
      "take1": false,
-     "p2": 0.366575,
+     "p2": 0.358507,
      "take2": false,
      "has_line": true
     }
@@ -1014,7 +956,7 @@
     "pick": "Sam Leavitt",
     "pick_id": "5078810",
     "team": "LSU",
-    "p": 0.769259,
+    "p": 0.772447,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -1032,18 +974,18 @@
     "5080403": {
      "name": "Jaylen Raynor",
      "team": "ISU",
-     "p1": 0.700805,
+     "p1": 0.697015,
      "take1": false,
-     "p2": 0.384439,
+     "p2": 0.380466,
      "take2": false,
      "has_line": true
     },
     "5078810": {
      "name": "Sam Leavitt",
      "team": "LSU",
-     "p1": 0.835328,
+     "p1": 0.83779,
      "take1": false,
-     "p2": 0.580171,
+     "p2": 0.584263,
      "take2": false,
      "has_line": true
     }
