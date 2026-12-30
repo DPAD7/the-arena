@@ -1,5 +1,5 @@
 {
-"at": "2026-12-30T00:34Z",
+"at": "2026-12-30T00:54Z",
 "games": [
 "401910214",
 "401910215",
@@ -15,30 +15,6 @@
 "401910225"
 ],
 "log": [
-[
-"2026-12-27T21:02Z",
-"4593016",
-"questionable",
-"out",
-"nba",
-"Injury/Illness - Left Ankle Sprain"
-],
-[
-"2026-12-27T21:02Z",
-"3135045",
-"available",
-null,
-"off the report",
-""
-],
-[
-"2026-12-27T21:02Z",
-"5037878",
-"out",
-null,
-"off the report",
-""
-],
 [
 "2026-12-27T21:02Z",
 "6583",
@@ -3238,6 +3214,14 @@ null,
 null,
 "off the report",
 ""
+],
+[
+"2026-12-30T00:54Z",
+"3213",
+"questionable",
+null,
+"off the report",
+""
 ]
 ],
 "men": {
@@ -3411,21 +3395,6 @@ null,
 "st": "out",
 "why": "Injury/Illness - Left Knee Tendon Strain"
 },
-"3213": {
-"all": {
-"espn": "questionable",
-"score": "questionable"
-},
-"club": "GS",
-"grp": "rest",
-"said": {
-"espn": "Rest",
-"score": "Rest"
-},
-"src": "score",
-"st": "questionable",
-"why": "Rest"
-},
 "3907387": {
 "all": {
 "dk": "out",
@@ -3519,9 +3488,9 @@ null,
 },
 "3975": {
 "all": {
-"espn": "questionable",
+"espn": "out",
 "nba": "out",
-"score": "questionable"
+"score": "out"
 },
 "club": "GS",
 "grp": "knee",
@@ -3576,7 +3545,7 @@ null,
 "all": {
 "espn": "out",
 "nba": "out",
-"score": "questionable"
+"score": "out"
 },
 "club": "GS",
 "grp": "knee",
@@ -4976,9 +4945,9 @@ null,
 },
 "n": {
 "dk": 43,
-"espn": 108,
+"espn": 107,
 "nba": 95,
-"score": 68,
+"score": 67,
 "start": 65
 },
 "rec": {
@@ -5583,6 +5552,10 @@ null,
 0,
 29
 ],
+"Under 0.5 3-Pointers": [
+25,
+29
+],
 "Under 24.5 Points, Rebounds & Assists": [
 18,
 29
@@ -5617,8 +5590,8 @@ null,
 19,
 30
 ],
-"Under 21.5 Points, Rebounds & Assists": [
-18,
+"Under 22.5 Points, Rebounds & Assists": [
+19,
 30
 ],
 "Under 7.5 Rebounds": [
@@ -5705,10 +5678,6 @@ null,
 ],
 "Over 8.5 Points": [
 16,
-26
-],
-"Under 2.5 Rebounds": [
-15,
 26
 ]
 },
@@ -5797,7 +5766,7 @@ null,
 0,
 27
 ],
-"Under 27.5 Points, Rebounds & Assists": [
+"Under 28.5 Points, Rebounds & Assists": [
 14,
 27
 ],
@@ -5815,7 +5784,7 @@ null,
 20,
 32
 ],
-"Under 14.5 Points, Rebounds & Assists": [
+"Under 15.5 Points, Rebounds & Assists": [
 26,
 32
 ],
@@ -5952,6 +5921,16 @@ null,
 32
 ]
 },
+"4431785": {
+"Over 0.5 3-Pointers": [
+9,
+15
+],
+"Under 7.5 Points": [
+9,
+15
+]
+},
 "4432194": {
 "First Basket": [
 1,
@@ -5980,6 +5959,16 @@ null,
 "Under 9.5 Points": [
 19,
 31
+]
+},
+"4432582": {
+"Under 1.5 3-Pointers": [
+17,
+27
+],
+"Under 7.5 Points": [
+18,
+27
 ]
 },
 "4432639": {
@@ -6059,8 +6048,8 @@ null,
 19,
 34
 ],
-"Under 6.5 Assists": [
-18,
+"Under 7.5 Assists": [
+24,
 34
 ]
 },
@@ -6289,16 +6278,16 @@ null,
 18,
 32
 ],
-"Under 2.5 3-Pointers": [
-18,
-32
-],
 "Under 2.5 Assists": [
 22,
 32
 ],
-"Under 23.5 Points, Rebounds & Assists": [
-18,
+"Under 24.5 Points, Rebounds & Assists": [
+20,
+32
+],
+"Under 3.5 3-Pointers": [
+20,
 32
 ]
 },
@@ -6457,10 +6446,6 @@ null,
 17,
 33
 ],
-"Over 27.5 Points, Rebounds & Assists": [
-20,
-33
-],
 "Over 3.5 Assists": [
 17,
 33
@@ -6479,6 +6464,10 @@ null,
 ],
 "Under 2.5 3-Pointers": [
 18,
+33
+],
+"Under 28.5 Points, Rebounds & Assists": [
+17,
 33
 ]
 },
@@ -6593,7 +6582,7 @@ null,
 1,
 29
 ],
-"Under 29.5 Points": [
+"Under 30.5 Points": [
 18,
 29
 ],
@@ -6611,12 +6600,12 @@ null,
 ]
 },
 "5061568": {
-"Over 0.5 3-Pointers": [
-23,
-34
-],
 "Over 4.5 Points": [
 18,
+34
+],
+"Under 1.5 3-Pointers": [
+23,
 34
 ],
 "Under 2.5 Rebounds": [
@@ -6731,12 +6720,12 @@ null,
 19,
 32
 ],
-"Over 9.5 Points": [
-20,
+"Over 10.5 Rebounds": [
+17,
 32
 ],
-"Over 9.5 Rebounds": [
-23,
+"Over 9.5 Points": [
+20,
 32
 ],
 "To Record A Double Double": [
@@ -6777,8 +6766,8 @@ null,
 23,
 33
 ],
-"Under 28.5 Points, Rebounds & Assists": [
-23,
+"Under 27.5 Points, Rebounds & Assists": [
+22,
 33
 ]
 },
@@ -6917,16 +6906,16 @@ null,
 1,
 27
 ],
-"Under 0.5 3-Pointers": [
-14,
+"Under 1.5 3-Pointers": [
+19,
 27
 ],
 "Under 3.5 Rebounds": [
 16,
 27
 ],
-"Under 7.5 Points": [
-16,
+"Under 8.5 Points": [
+18,
 27
 ]
 },
@@ -7107,36 +7096,35 @@ null,
 ]
 }
 },
-"report": "2026-12-29_07_30PM",
-"sig": "dd1137a8e17e803042c80eab135624176840add6",
+"report": "2026-12-29_07_45PM",
+"sig": "f63789d4285c31461e1b7fcabed5ef88e1ae2bf7",
 "start": {
 "1966": "Expected",
 "2595516": "Confirmed",
 "2991230": "Expected",
-"2991350": "Expected",
-"3032977": "Expected",
+"2991350": "Confirmed",
+"3032977": "Confirmed",
 "3059318": "Expected",
 "3064440": "Expected",
 "3064514": "Expected",
-"3133626": "Expected",
-"3138160": "Expected",
+"3133626": "Confirmed",
+"3138160": "Confirmed",
 "3155942": "Expected",
 "3202": "Expected",
 "3907498": "Expected",
 "3945274": "Expected",
 "4065732": "Expected",
-"4066261": "Expected",
+"4066261": "Confirmed",
 "4066457": "Expected",
-"4222252": "Expected",
-"4278049": "Expected",
-"4278053": "Expected",
+"4222252": "Confirmed",
+"4278049": "Confirmed",
+"4278053": "Confirmed",
 "4278067": "Confirmed",
-"4278073": "Expected",
+"4278073": "Confirmed",
 "4279888": "Expected",
-"4395630": "Expected",
-"4395725": "Expected",
-"4397233": "Expected",
-"4397475": "Expected",
+"4395630": "Confirmed",
+"4395725": "Confirmed",
+"4397475": "Confirmed",
 "4397688": "Expected",
 "4431678": "Expected",
 "4431679": "Expected",
@@ -7144,37 +7132,38 @@ null,
 "4432194": "Expected",
 "4432639": "Expected",
 "4432822": "Confirmed",
-"4433083": "Expected",
+"4433083": "Confirmed",
 "4433136": "Expected",
-"4592479": "Expected",
+"4592479": "Confirmed",
 "4592691": "Expected",
-"4600663": "Expected",
-"4601025": "Expected",
+"4600663": "Confirmed",
+"4601025": "Confirmed",
 "4683021": "Expected",
-"4683778": "Expected",
+"4683778": "Confirmed",
 "4684740": "Expected",
 "4703889": "Expected",
 "4711294": "Confirmed",
-"4845367": "Expected",
+"4845367": "Confirmed",
 "4870562": "Expected",
 "4871144": "Expected",
 "4871145": "Confirmed",
-"4873153": "Expected",
-"4903027": "Expected",
-"5037871": "Expected",
-"5041935": "Expected",
-"5041939": "Expected",
-"5082206": "Expected",
+"4873153": "Confirmed",
+"4903027": "Confirmed",
+"5037871": "Confirmed",
+"5041935": "Confirmed",
+"5041939": "Confirmed",
+"5082206": "Confirmed",
 "5101761": "Expected",
-"5104157": "Expected",
+"5104157": "Confirmed",
 "5105565": "Expected",
-"5105623": "Expected",
+"5105623": "Confirmed",
 "5107173": "Expected",
-"5112087": "Expected",
+"5112087": "Confirmed",
 "5124612": "Expected",
 "5142620": "Expected",
-"5211175": "Expected",
-"6475": "Expected"
+"5164559": "Confirmed",
+"5211175": "Confirmed",
+"6475": "Confirmed"
 },
 "untied": [
 "Adou Thiero|HOU",
