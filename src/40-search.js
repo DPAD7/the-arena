@@ -1811,7 +1811,7 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
       page.innerHTML = topbar(f) +
         '<div class="favhero"><div class="favface' + (f.k === "t" ? " favface--logo" : "") + '">' + picOf(f) + '</div><h1>' + esc(m.name || f.n) + '</h1><p>' + esc(m.sub || "") + '</p></div>' +
         '<div class="favsum' + (m.sum.length > 4 ? " favsum--6" : "") + '">' + m.sum.map(function (s) { return '<div><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div>'; }).join("") + '</div>' +
-        fiveHtml(m.five) +
+        (m.five ? '<div class="fv5"></div>' : "") +
         (m.next ? '<button type="button" class="favnext" aria-expanded="true"><span>NEXT ' + nw + ' \u00b7 ' + esc(m.next.label) + '</span>' + CHEV + '</button><div class="favnc"></div>' : "") +
         '<h3 class="favph">' + m.prev + '</h3>' +
         (m.rows.length ? '<table class="ql-t favt ' + (m.tcls || "") + '"><thead><tr>' + m.head + '</tr></thead><tbody>' +
@@ -1826,6 +1826,10 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
         else if (host) { var nb = page.querySelector(".favnext"); if (nb) nb.remove(); host.remove(); }
       });
       if (m.after) m.after(page, P);
+      if (m.five) {
+        fiveDraw();
+        var tick5 = setInterval(function () { if (!P || P.tok !== my) { clearInterval(tick5); return; } fiveDraw(); }, 1500);
+      }
       /* a game on is read again every half minute */
       P.live = setInterval(function () {
         if (!P) return;
@@ -1836,18 +1840,30 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
         });
       }, 30000);
     }
-    /* his last five games as bars; green is a game with two or more, the
-       rung the price under it is for (Dec 29, 2026) */
-    function fiveHtml(v) {
-      if (!v || !v.games.length) return "";
-      var H = 65, line = 2, vals = v.vals.slice(0, 5), top = Math.max.apply(null, vals.concat(line * 1.25));
-      /* what DraftKings had his 2+ threes at that night (site/nba_twos.json) */
-      var some = (v.odds || []).some(function (o) { return o; });
-      return '<div class="fv5"><h4>' + esc(v.word) + ' \u00b7 LAST ' + v.games.length + '</h4><div class="fv5ch">' + v.games.map(function (e, i) {
-        var q = vals[i];
-        return '<div class="fv5c"><div class="fv5b"><i class="' + (q >= line ? "hit" : q ? "" : "z") + '" style="height:' + Math.max(21, q / top * H).toFixed(0) + 'px">' + q + '</i></div><b>' +
-          (e.atVs === "@" ? "at " : "vs ") + esc((e.opponent || {}).abbreviation || "") + '</b><span>' + etMD(e.gameDate) + '</span>' + (some ? '<em>' + (v.odds[i] ? esc(window.shortOdds((v.odds[i] > 0 ? "+" : "") + v.odds[i])) : "\u2013") + '</em>' : "") + '</div>';
-      }).reverse().join("") + '</div></div>';
+    /* his last five games as bars, threes made over taken; green is a game
+       with two or more, the rung the price under it is for (what DraftKings
+       had it at that night, site/nba_twos.json). Once tonight's game is on
+       and he is in it, it is his last four and tonight, off the same box
+       score the card below reads (Dec 29, 2026) */
+    function fiveHtml(v, card) {
+      if (!v) return "";
+      var L = v.games.slice(0, 5), b = card && /^(in|post)$/.test(card._nbSt || "") && String(card.dataset.nba) === v.gid ? (card._nbBox || {})[v.id] : null;
+      if (b) L = [{ n: b.tpm || 0, of: b.tpa || 0, op: v.op, day: "TODAY", odds: v.odds }].concat(L.slice(0, 4));
+      if (!L.length) return "";
+      var H = 65, top = Math.max.apply(null, L.map(function (g) { return g.n; }).concat(2.5));
+      var some = L.some(function (g) { return g.odds; });
+      return '<h4>' + esc(v.word) + ' \u00b7 LAST ' + L.length + '</h4><div class="fv5ch">' + L.map(function (g) {
+        return '<div class="fv5c"><div class="fv5b"><i class="' + (g.n >= 2 ? "hit" : g.n ? "" : "z") + '" style="height:' + Math.max(21, g.n / top * H).toFixed(0) + 'px">' + g.n + "/" + g.of + '</i></div><b>' +
+          esc(g.op) + '</b><span>' + esc(g.day) + '</span>' + (some ? '<em>' + (g.odds ? esc(window.shortOdds((g.odds > 0 ? "+" : "") + g.odds)) : "\u2013") + '</em>' : "") + '</div>';
+      }).reverse().join("") + '</div>';
+    }
+    function fiveDraw() {
+      var el = page.querySelector(".fv5"), c = P && P.nextCard;
+      if (!el || !P.m || !P.m.five) return;
+      if (c && !c.matches(".gcard")) c = c.querySelector(".gcard");
+      var h = fiveHtml(P.m.five, c);
+      if (el._h !== h) { el._h = h; el.innerHTML = h; }
+      el.hidden = !h;
     }
     function markRow(html, i, x) {
       var c = "favrow" + (x ? " xok" : "");
@@ -2153,7 +2169,7 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
           if (t[0] !== "tip" || (t[4] !== ab && t[5] !== ab) || played[String(t[1])]) return;
           var k = Date.parse(t[2]);
           if (k < now - 4 * 3600000) return;
-          if (!nxt || k < Date.parse(nxt.kick)) nxt = { kick: t[2], id: String(t[1]) };
+          if (!nxt || k < Date.parse(nxt.kick)) nxt = { kick: t[2], id: String(t[1]), op: t[4] === ab ? "at " + t[5] : "vs " + t[4] };
         });
         var rows = all.map(function (x) {
           var e = x.e, won = e.gameResult === "W";
@@ -2167,7 +2183,8 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
         return {
           ent: { n: at.displayName || f.n }, name: at.displayName || f.n, sub: sub,
           sum: [[w + "-" + l, "Record"], [avg(M_), "Min/g"], [avg(P_), "Pts/g"], [avg(R_), "Reb/g"], [avg(A_), "Ast/g"], [avg(T_), "3PM/g"]],
-          five: all.length ? { word: "3PM", odds: all.slice(0, 5).map(function (x) { return ((a[3] || {})[f.id] || {})[x.id]; }), vals: T_, games: all.slice(0, 5).map(function (x) { return x.e; }) } : null,
+          five: { word: "3PM", id: String(f.id), gid: nxt ? nxt.id : "", op: nxt ? nxt.op : "", odds: ((a[3] || {})[f.id] || {})[nxt ? nxt.id : ""] || "",
+            games: all.slice(0, 5).map(function (x) { var t = String(x.s[i3] || "0-0").split("-"); return { n: +t[0] || 0, of: +t[1] || 0, op: (x.e.atVs === "@" ? "at " : "vs ") + ((x.e.opponent || {}).abbreviation || ""), day: etMD(x.e.gameDate), odds: ((a[3] || {})[f.id] || {})[x.id] }; }) },
           next: nxt ? { lg: "nba", id: nxt.id, label: etWhen(nxt.kick) } : null, prev: "PREVIOUS GAMES", nextWord: "GAME",
           head: "<th>Date</th><th>Result</th><th>Opp</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>3PT</th>",
           rows: rows, tcls: "favt--nba"
