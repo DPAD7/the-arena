@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30 00:04 UTC",
+ "at": "2026-12-30 00:33 UTC",
  "week": 17,
  "note": "a read only when the H2H and the line of every receiver with 10%+ of his team's targets (last 3 games) are posted on both sides",
  "reads": [
@@ -60,22 +60,23 @@
     "Jayden Daniels"
    ],
    "pick": "Trevor Lawrence",
-   "lead": 2,
+   "lead": 4,
    "complete": false,
    "missing": [
     "JAX B.Thomas Jr. (14%)"
    ],
    "score": [
-    1,
+    3,
     -1
    ],
    "why": [
-    "Opponent gives up more yards to the top receiver (+37 a game)"
+    "Opponent gives up more yards to the top receiver (+37 a game)",
+    "1 of 4 combined boxes checked"
    ],
    "checks": [
     0,
     0,
-    0,
+    1,
     0
    ],
    "game": "WAS@JAC",
@@ -131,7 +132,7 @@
     1
    ],
    "why": [
-    "His receivers are set 138.5 yards higher in total on their lines",
+    "His receivers are set 136.5 yards higher in total on their lines",
     "New coach for his side"
    ],
    "checks": [
@@ -196,6 +197,35 @@
   },
   {
    "qbs": [
+    "Carson Beck",
+    "Fernando Mendoza"
+   ],
+   "pick": null,
+   "lead": 0,
+   "complete": false,
+   "missing": [
+    "ARI R.Virgil (22%)",
+    "LV A.Jeanty (21%)",
+    "LV I.Thomas (11%)",
+    "LV T.Tucker (11%)"
+   ],
+   "score": [
+    0,
+    0
+   ],
+   "why": [],
+   "checks": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "game": "LV@ARI",
+   "eid": 22034,
+   "kick": "2027-01-03 21:05:00Z"
+  },
+  {
+   "qbs": [
     "Jared Goff",
     "Caleb Williams"
    ],
@@ -249,22 +279,20 @@
     "C.J. Stroud",
     "Jordan Love"
    ],
-   "pick": "Jordan Love",
-   "lead": 2,
+   "pick": null,
+   "lead": 0,
    "complete": true,
    "missing": [],
    "score": [
-    -1,
+    1,
     1
    ],
-   "why": [
-    "Faces a defense that gives up more yards after the catch"
-   ],
+   "why": [],
    "checks": [
     0,
     0,
     0,
-    0
+    1
    ],
    "game": "HOU@GB",
    "eid": 22037,
