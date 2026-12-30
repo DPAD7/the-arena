@@ -93,8 +93,8 @@ def main():
 
 
 def twos():
-    """site/nba_twos.json: each man's 2+ threes price in his last dozen games,
-       {pid: {gid: price}}, for the last-five chart on his page. A game the
+    """site/nba_twos.json: each man's 2+ threes price in every game this season,
+       {pid: {gid: price}}, for the last-five chart and the game list on his page. A game the
        season file does not hold yet comes off the board's own last read."""
     got = {}
     for f in sorted(glob.glob(os.path.join(D, "data", "nba_dk", "*.csv.gz")))[-1:]:
@@ -110,7 +110,7 @@ def twos():
             p = price((mk.get("tpm") or {}).get("2")) if isinstance(mk, dict) else None
             if p is not None:
                 got.setdefault(str(pid), {}).setdefault(str(j.get("gid")), (str(j.get("when"))[:10], p))
-    out = {p: {g: v[1] for g, v in sorted(m.items(), key=lambda x: x[1][0])[-12:]} for p, m in sorted(got.items())}
+    out = {p: {g: v[1] for g, v in sorted(m.items(), key=lambda x: x[1][0])} for p, m in sorted(got.items())}
     txt = json.dumps(out, separators=(",", ":"))
     dst = os.path.join(D, "site", "nba_twos.json")
     if not os.path.exists(dst) or open(dst).read() != txt:

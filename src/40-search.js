@@ -2171,12 +2171,14 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
           if (k < now - 4 * 3600000) return;
           if (!nxt || k < Date.parse(nxt.kick)) nxt = { kick: t[2], id: String(t[1]), op: t[4] === ab ? "at " + t[5] : "vs " + t[4] };
         });
+        /* what DraftKings had his 2+ threes at that night */
+        var twoAt = function (g) { var o = ((a[3] || {})[f.id] || {})[g]; return o ? esc(window.shortOdds((o > 0 ? "+" : "") + o)) : "\u2013"; };
         var rows = all.map(function (x) {
           var e = x.e, won = e.gameResult === "W";
           return { html: '<tr><td class="ql-d">' + etMD(e.gameDate) + '</td><td><span class="ql-wl ' + (won ? "w" : "l") + '">' + esc(e.gameResult || "") + '</span> <span class="ql-sc">' + esc(e.score || "") + '</span></td>' +
             '<td class="ql-o">' + (e.atVs === "@" ? "@ " : "vs ") + esc((e.opponent || {}).abbreviation || "") + '</td>' +
             '<td class="ql-n">' + esc(x.s[iMin]) + '</td><td class="ql-n">' + esc(x.s[iPts]) + '</td><td class="ql-n">' + esc(x.s[iReb]) + '</td><td class="ql-n">' + esc(x.s[iAst]) +
-            '</td><td class="ql-n">' + esc(String(x.s[i3] || "").replace("-", "/")) + '</td></tr>',
+            '</td><td class="ql-n">' + esc(String(x.s[i3] || "").replace("-", "/")) + '</td><td class="ql-n favpr">' + twoAt(x.id) + '</td></tr>',
             x: { lg: "nba", id: String(x.id), file: "final/nbacard-" + x.id + ".json" } };
         });
         var sub = [at.team && at.team.displayName, at.position && at.position.abbreviation].filter(Boolean).join(" \u00b7 ");
@@ -2186,7 +2188,7 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
           five: { word: "3PM", id: String(f.id), gid: nxt ? nxt.id : "", op: nxt ? nxt.op : "", odds: ((a[3] || {})[f.id] || {})[nxt ? nxt.id : ""] || "",
             games: all.slice(0, 5).map(function (x) { var t = String(x.s[i3] || "0-0").split("-"); return { n: +t[0] || 0, of: +t[1] || 0, op: (x.e.atVs === "@" ? "at " : "vs ") + ((x.e.opponent || {}).abbreviation || ""), day: etMD(x.e.gameDate), odds: ((a[3] || {})[f.id] || {})[x.id] }; }) },
           next: nxt ? { lg: "nba", id: nxt.id, label: etWhen(nxt.kick) } : null, prev: "PREVIOUS GAMES", nextWord: "GAME",
-          head: "<th>Date</th><th>Result</th><th>Opp</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>3PT</th>",
+          head: "<th>Date</th><th>Result</th><th>Opp</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>3PT</th><th>2+</th>",
           rows: rows, tcls: "favt--nba"
         };
       });
