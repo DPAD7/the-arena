@@ -1,5 +1,5 @@
 {
-"at": "2026-12-30T01:05Z",
+"at": "2026-12-30T01:15Z",
 "games": [
 "401910217",
 "401910218",
@@ -12,14 +12,6 @@
 "401910225"
 ],
 "log": [
-[
-"2026-12-27T21:22Z",
-"3913176",
-null,
-"out",
-"nba",
-"Injury/Illness - Right Foot / Heel Injury Management"
-],
 [
 "2026-12-27T21:22Z",
 "4396818",
@@ -3219,6 +3211,14 @@ null,
 "out",
 "nba",
 "G League - Two-Way"
+],
+[
+"2026-12-30T01:15Z",
+"5105565",
+"questionable",
+"available",
+"nba",
+"Injury/Illness - Right Ankle Sprain"
 ]
 ],
 "men": {
@@ -4127,20 +4127,18 @@ null,
 "5105565": {
 "all": {
 "dk": "questionable",
-"espn": "questionable",
-"nba": "questionable",
+"nba": "available",
 "score": "questionable"
 },
 "club": "POR",
 "grp": "ankle",
 "said": {
 "dk": "Ankle",
-"espn": "Right Ankle Sprain",
 "nba": "Injury/Illness - Right Ankle Sprain",
 "score": "Right Ankle Sprain"
 },
 "src": "nba",
-"st": "questionable",
+"st": "available",
 "why": "Injury/Illness - Right Ankle Sprain"
 },
 "5105837": {
@@ -4386,7 +4384,7 @@ null,
 },
 "n": {
 "dk": 19,
-"espn": 107,
+"espn": 106,
 "nba": 67,
 "score": 43,
 "start": 35
@@ -4699,12 +4697,12 @@ null,
 21,
 27
 ],
-"Over 12.5 Points": [
-14,
+"Over 11.5 Points": [
+18,
 27
 ],
-"Over 20.5 Points, Rebounds & Assists": [
-18,
+"Over 19.5 Points, Rebounds & Assists": [
+20,
 27
 ],
 "Over 3.5 Rebounds": [
@@ -4789,7 +4787,11 @@ null,
 3,
 16
 ],
-"Over 26.5 Points, Rebounds & Assists": [
+"Over 2.5 Rebounds": [
+11,
+16
+],
+"Over 25.5 Points, Rebounds & Assists": [
 9,
 16
 ],
@@ -4803,10 +4805,6 @@ null,
 ],
 "Under 16.5 Points": [
 8,
-16
-],
-"Under 3.5 Rebounds": [
-11,
 16
 ],
 "Under 5.5 Assists": [
@@ -4955,8 +4953,8 @@ null,
 1,
 31
 ],
-"Under 21.5 Points, Rebounds & Assists": [
-20,
+"Under 20.5 Points, Rebounds & Assists": [
+19,
 31
 ],
 "Under 9.5 Points": [
@@ -5081,12 +5079,16 @@ null,
 18,
 30
 ],
-"Over 36.5 Points, Rebounds & Assists": [
-19,
+"Over 35.5 Points, Rebounds & Assists": [
+21,
 30
 ],
 "Over 5.5 Assists": [
 18,
+30
+],
+"Over 6.5 Rebounds": [
+19,
 30
 ],
 "To Record A Double Double": [
@@ -5095,10 +5097,6 @@ null,
 ],
 "To Record A Triple Double": [
 0,
-30
-],
-"Under 7.5 Rebounds": [
-15,
 30
 ]
 },
@@ -5317,6 +5315,10 @@ null,
 16,
 30
 ],
+"Over 2.5 Rebounds": [
+23,
+30
+],
 "Over 34.5 Points, Rebounds & Assists": [
 17,
 30
@@ -5333,10 +5335,6 @@ null,
 15,
 30
 ],
-"Under 3.5 Rebounds": [
-18,
-30
-],
 "Under 7.5 Assists": [
 20,
 30
@@ -5347,15 +5345,15 @@ null,
 14,
 25
 ],
+"Over 13.5 Points, Rebounds & Assists": [
+15,
+25
+],
 "Over 2.5 Assists": [
 13,
 25
 ],
 "Over 9.5 Points": [
-13,
-25
-],
-"Under 14.5 Points, Rebounds & Assists": [
 13,
 25
 ]
@@ -5365,16 +5363,16 @@ null,
 4,
 18
 ],
-"Over 15.5 Points": [
-14,
+"Over 14.5 Points": [
+15,
 18
 ],
 "Over 2.5 Rebounds": [
 13,
 18
 ],
-"Over 21.5 Points, Rebounds & Assists": [
-14,
+"Over 20.5 Points, Rebounds & Assists": [
+15,
 18
 ],
 "Over 3.5 Assists": [
@@ -5391,8 +5389,8 @@ null,
 ]
 }
 },
-"report": "2026-12-29_08_00PM",
-"sig": "1c891ab28d4c3932c8e60c0057c8862f6e5b42ab",
+"report": "2026-12-29_08_15PM",
+"sig": "419a313e130b3d58b81dcec29e2c96071869b291",
 "start": {
 "1966": "Expected",
 "2595516": "Confirmed",
