@@ -5655,6 +5655,20 @@ html.favon .cashfab, html.favon #pbbtn { display: none !important; }
 .favsum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 16px 0 14px; text-align: center; }
 .favsum b { display: block; font: 800 30px/1 "Barlow Condensed", sans-serif; }
 .favsum span { display: block; margin-top: 4px; font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .12em; color: #8e8e93; text-transform: uppercase; }
+.favsum--6 { grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.favsum--6 b { font-size: 28px; }
+.fv5 { margin: 4px 2px 16px; }
+.fv5 h4 { margin: 0 0 14px; font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .12em; color: #8e8e93; }
+.fv5ch { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); padding-right: 46px; }
+.fv5c { text-align: center; }
+.fv5b { height: 130px; display: flex; align-items: flex-end; justify-content: center; }
+.fv5b i { display: flex; align-items: flex-end; justify-content: center; width: 42px; padding-bottom: 5px; box-sizing: border-box; border-radius: 6px 6px 0 0; background: #3a3a3c; color: #d1d1d6; font: 800 22px/1 "Barlow Condensed", sans-serif; font-style: normal; }
+.fv5b i.hit { background: #6cc866; color: #0a0a0a; }
+.fv5b i.z { background: none; }
+.fv5c b { display: block; margin-top: 7px; font: 700 15px/1.1 "Barlow Condensed", sans-serif; color: #d1d1d6; }
+.fv5c span { font: 600 14px "Barlow Condensed", sans-serif; color: #8e8e93; }
+.fv5ln { position: absolute; left: 0; right: 46px; border-top: 2px dashed rgba(255,255,255,.28); }
+.fv5pl { position: absolute; right: 0; min-width: 40px; height: 28px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: #fff; color: #000; font: 800 18px/28px "Barlow Condensed", sans-serif; text-align: center; }
 .favnext { width: calc(100% - 4px); margin: 6px 2px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #1c1c1e; border: 0; border-radius: 12px;
   padding: 12px 14px; color: #8e8e93; cursor: pointer; font: 700 16px/1 "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase; text-align: left; }
 .favnext svg { width: 20px; height: 20px; flex: none; transition: transform .2s ease; }

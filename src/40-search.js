@@ -1810,7 +1810,8 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
       var cols = m.cols;
       page.innerHTML = topbar(f) +
         '<div class="favhero"><div class="favface' + (f.k === "t" ? " favface--logo" : "") + '">' + picOf(f) + '</div><h1>' + esc(m.name || f.n) + '</h1><p>' + esc(m.sub || "") + '</p></div>' +
-        '<div class="favsum">' + m.sum.map(function (s) { return '<div><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div>'; }).join("") + '</div>' +
+        '<div class="favsum' + (m.sum.length > 4 ? " favsum--6" : "") + '">' + m.sum.map(function (s) { return '<div><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div>'; }).join("") + '</div>' +
+        fiveHtml(m.five) +
         (m.next ? '<button type="button" class="favnext" aria-expanded="true"><span>NEXT ' + nw + ' \u00b7 ' + esc(m.next.label) + '</span>' + CHEV + '</button><div class="favnc"></div>' : "") +
         '<h3 class="favph">' + m.prev + '</h3>' +
         (m.rows.length ? '<table class="ql-t favt ' + (m.tcls || "") + '"><thead><tr>' + m.head + '</tr></thead><tbody>' +
@@ -1834,6 +1835,19 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
           if (c.dataset.nba) { var id = c.dataset.nba; nbaRowFor(id, true).then(function (r) { if (r && c.isConnected) nbLive(c, r); }); }
         });
       }, 30000);
+    }
+    /* his last five games as bars, the line at his season average rounded to
+       a whole number; green is a game at or over it (Dec 29, 2026) */
+    function fiveHtml(v) {
+      if (!v || !v.games.length) return "";
+      var H = 130, all = v.vals, mean = all.reduce(function (a, b) { return a + b; }, 0) / all.length;
+      var line = Math.max(1, Math.round(mean)), vals = all.slice(0, 5), top = Math.max.apply(null, vals.concat(line * 1.25));
+      var y = H - line / top * H;
+      return '<div class="fv5"><h4>' + esc(v.word) + ' \u00b7 LAST ' + v.games.length + '</h4><div class="fv5ch">' + v.games.map(function (e, i) {
+        var q = vals[i];
+        return '<div class="fv5c"><div class="fv5b"><i class="' + (q >= line ? "hit" : q ? "" : "z") + '" style="height:' + Math.max(30, q / top * H).toFixed(0) + 'px">' + q + '</i></div><b>' +
+          (e.atVs === "@" ? "at " : "vs ") + esc((e.opponent || {}).abbreviation || "") + '</b><span>' + etMD(e.gameDate) + '</span></div>';
+      }).reverse().join("") + '<div class="fv5ln" style="top:' + y.toFixed(1) + 'px"></div><div class="fv5pl" style="top:' + (y - 14).toFixed(1) + 'px">' + line + '+</div></div></div>';
     }
     function markRow(html, i, x) {
       var c = "favrow" + (x ? " xok" : "");
@@ -2127,10 +2141,10 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
           (st.categories || []).forEach(function (c) { (c.events || []).forEach(function (e) { if (evs[e.eventId]) all.push({ e: evs[e.eventId], s: e.stats, id: e.eventId }); }); });
         });
         all.sort(function (x, y) { return x.e.gameDate < y.e.gameDate ? 1 : -1; });
-        var w = 0, l = 0, P_ = [], R_ = [], A_ = [];
+        var w = 0, l = 0, M_ = [], P_ = [], R_ = [], A_ = [], T_ = [];
         all.forEach(function (x) {
           if (x.e.gameResult === "W") w++; else if (x.e.gameResult === "L") l++;
-          P_.push(+x.s[iPts] || 0); R_.push(+x.s[iReb] || 0); A_.push(+x.s[iAst] || 0);
+          M_.push(parseInt(x.s[iMin], 10) || 0); T_.push(parseInt(x.s[i3], 10) || 0); P_.push(+x.s[iPts] || 0); R_.push(+x.s[iReb] || 0); A_.push(+x.s[iAst] || 0);
         });
         var ab = all.length ? (all[0].e.team || {}).abbreviation : (at.team && at.team.abbreviation) || "";
         var played = {}; all.forEach(function (x) { played[x.id] = 1; });
@@ -2152,7 +2166,8 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
         var sub = [at.team && at.team.displayName, at.position && at.position.abbreviation].filter(Boolean).join(" \u00b7 ");
         return {
           ent: { n: at.displayName || f.n }, name: at.displayName || f.n, sub: sub,
-          sum: [[w + "-" + l, "Record"], [avg(P_), "Pts / game"], [avg(R_), "Reb / game"], [avg(A_), "Ast / game"]],
+          sum: [[w + "-" + l, "Record"], [avg(M_), "Min/g"], [avg(P_), "Pts/g"], [avg(R_), "Reb/g"], [avg(A_), "Ast/g"], [avg(T_), "3PM/g"]],
+          five: all.length ? { word: "3PM", vals: T_, games: all.slice(0, 5).map(function (x) { return x.e; }) } : null,
           next: nxt ? { lg: "nba", id: nxt.id, label: etWhen(nxt.kick) } : null, prev: "PREVIOUS GAMES", nextWord: "GAME",
           head: "<th>Date</th><th>Result</th><th>Opp</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>3PT</th>",
           rows: rows, tcls: "favt--nba"
