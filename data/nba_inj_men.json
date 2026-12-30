@@ -1,16 +1,26 @@
 {
 "1966": {
-"back": "2026-12-30",
+"back": null,
 "club": "PHI",
+"days": 1,
+"first": "2026-12-30",
+"grade": null,
+"grp": "back",
+"kind": "Management",
+"last": "2026-12-30",
+"part": "Low Back/Sciatica",
+"st": "out",
+"was": [
+{
+"back": "2026-12-30",
 "days": 1,
 "first": "2026-12-30",
 "grade": null,
 "grp": "rest",
 "kind": "Management",
 "last": "2026-12-30",
-"part": "Injury",
-"st": "available",
-"was": [
+"part": "Injury"
+},
 {
 "back": "2026-12-29",
 "days": 3,
@@ -29,16 +39,6 @@
 "grp": "back",
 "kind": "Management",
 "last": "2026-12-25",
-"part": "Low Back/Sciatica"
-},
-{
-"back": "2026-12-23",
-"days": 2,
-"first": "2026-12-22",
-"grade": null,
-"grp": "back",
-"kind": "Management",
-"last": "2026-12-23",
 "part": "Low Back/Sciatica"
 }
 ]
@@ -188,17 +188,27 @@
 ]
 },
 "3059318": {
-"back": "2026-12-30",
+"back": null,
 "club": "PHI",
+"days": 1,
+"first": "2026-12-30",
+"grade": null,
+"grp": "ankle",
+"kind": "Sprain/Bone Bruise Injury Management",
+"last": "2026-12-30",
+"part": "Left Ankle",
+"st": "out",
+"was": [
+{
+"back": "2026-12-30",
 "days": 1,
 "first": "2026-12-30",
 "grade": null,
 "grp": "rest",
 "kind": "Management",
 "last": "2026-12-30",
-"part": "Injury",
-"st": "available",
-"was": [
+"part": "Injury"
+},
 {
 "back": "2026-12-29",
 "days": 2,
@@ -560,7 +570,7 @@
 ]
 },
 "3917376": {
-"back": null,
+"back": "2026-12-30",
 "club": "PHI",
 "days": 2,
 "first": "2026-12-29",
@@ -569,7 +579,7 @@
 "kind": "Injury Management",
 "last": "2026-12-30",
 "part": "Hamstring",
-"st": "questionable"
+"st": "available"
 },
 "3934672": {
 "back": "2026-12-23",
@@ -824,7 +834,7 @@
 "first": "2026-12-27",
 "grade": null,
 "grp": "knee",
-"kind": "Soreness",
+"kind": "Injury Management",
 "last": "2026-12-30",
 "part": "Left Knee",
 "st": "out",
@@ -2312,7 +2322,7 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
-"kind": "Surgery",
+"kind": "Tendon Rupture / Tear",
 "last": "2026-12-30",
 "part": "Right Achilles",
 "st": "out"
@@ -2360,7 +2370,7 @@
 "grp": "back",
 "kind": "Soreness",
 "last": "2026-12-30",
-"part": "Back",
+"part": "Left Low Back",
 "st": "questionable"
 },
 "4900671": {
@@ -3292,15 +3302,25 @@
 "6589": {
 "back": null,
 "club": "WSH",
+"days": 1,
+"first": "2026-12-30",
+"grade": null,
+"grp": "other",
+"kind": "Injury Related",
+"last": "2026-12-30",
+"part": "Not",
+"st": "out",
+"was": [
+{
+"back": null,
 "days": 2,
 "first": "2026-12-29",
 "grade": null,
 "grp": "rest",
 "kind": "Injury Related",
 "last": "2026-12-30",
-"part": "Not",
-"st": "out",
-"was": [
+"part": "Not"
+},
 {
 "back": null,
 "days": 1,
@@ -3320,16 +3340,6 @@
 "kind": "",
 "last": "2026-12-29",
 "part": "Rest"
-},
-{
-"back": null,
-"days": 1,
-"first": "2026-12-28",
-"grade": null,
-"grp": "back",
-"kind": "Injury Management",
-"last": "2026-12-28",
-"part": "Bilateral Low Back"
 }
 ]
 },
