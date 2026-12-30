@@ -1,5 +1,5 @@
 {
-"at": "2026-12-30T01:15Z",
+"at": "2026-12-30T01:34Z",
 "games": [
 "401910217",
 "401910218",
@@ -12,14 +12,6 @@
 "401910225"
 ],
 "log": [
-[
-"2026-12-27T21:22Z",
-"4396818",
-"out",
-"available",
-"nba",
-""
-],
 [
 "2026-12-27T21:22Z",
 "4433134",
@@ -4127,15 +4119,13 @@ null,
 "5105565": {
 "all": {
 "dk": "questionable",
-"nba": "available",
-"score": "questionable"
+"nba": "available"
 },
 "club": "POR",
 "grp": "ankle",
 "said": {
 "dk": "Ankle",
-"nba": "Injury/Illness - Right Ankle Sprain",
-"score": "Right Ankle Sprain"
+"nba": "Injury/Illness - Right Ankle Sprain"
 },
 "src": "nba",
 "st": "available",
@@ -4386,7 +4376,7 @@ null,
 "dk": 19,
 "espn": 106,
 "nba": 67,
-"score": 43,
+"score": 42,
 "start": 35
 },
 "rec": {
@@ -4489,7 +4479,7 @@ null,
 1,
 22
 ],
-"Under 22.5 Points": [
+"Under 23.5 Points": [
 13,
 22
 ],
@@ -4705,11 +4695,11 @@ null,
 20,
 27
 ],
-"Over 3.5 Rebounds": [
-15,
+"Over 3.5 Assists": [
+18,
 27
 ],
-"Over 4.5 Assists": [
+"Over 3.5 Rebounds": [
 15,
 27
 ],
@@ -4746,6 +4736,20 @@ null,
 "To Record A Double Double": [
 1,
 28
+]
+},
+"4066211": {
+"Over 6.5 Rebounds": [
+14,
+25
+],
+"To Record A Double Double": [
+2,
+25
+],
+"Under 5.5 Points": [
+13,
+25
 ]
 },
 "4066457": {
@@ -4953,8 +4957,8 @@ null,
 1,
 31
 ],
-"Under 20.5 Points, Rebounds & Assists": [
-19,
+"Under 21.5 Points, Rebounds & Assists": [
+20,
 31
 ],
 "Under 9.5 Points": [
@@ -5143,10 +5147,6 @@ null,
 21,
 28
 ],
-"Over 37.5 Points, Rebounds & Assists": [
-16,
-28
-],
 "Over 6.5 Assists": [
 20,
 28
@@ -5160,6 +5160,10 @@ null,
 28
 ],
 "Under 21.5 Points": [
+14,
+28
+],
+"Under 38.5 Points, Rebounds & Assists": [
 14,
 28
 ],
@@ -5363,16 +5367,16 @@ null,
 4,
 18
 ],
-"Over 14.5 Points": [
-15,
+"Over 17.5 Points": [
+14,
 18
 ],
 "Over 2.5 Rebounds": [
 13,
 18
 ],
-"Over 20.5 Points, Rebounds & Assists": [
-15,
+"Over 24.5 Points, Rebounds & Assists": [
+13,
 18
 ],
 "Over 3.5 Assists": [
@@ -5389,8 +5393,8 @@ null,
 ]
 }
 },
-"report": "2026-12-29_08_15PM",
-"sig": "419a313e130b3d58b81dcec29e2c96071869b291",
+"report": "2026-12-29_08_30PM",
+"sig": "cbbb7f68cdd018dff8099c7dac798c3235b7c2b0",
 "start": {
 "1966": "Expected",
 "2595516": "Confirmed",
@@ -5417,7 +5421,6 @@ null,
 "4592691": "Expected",
 "4683021": "Expected",
 "4684740": "Expected",
-"4703889": "Expected",
 "4711294": "Confirmed",
 "4870562": "Expected",
 "4871144": "Expected",
@@ -5426,7 +5429,8 @@ null,
 "5105565": "Expected",
 "5107173": "Expected",
 "5124612": "Expected",
-"5142620": "Expected"
+"5142620": "Expected",
+"6606": "Expected"
 },
 "untied": [
 "Adou Thiero|HOU",
