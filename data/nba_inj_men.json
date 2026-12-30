@@ -184,7 +184,7 @@
 "first": "2026-12-28",
 "grade": null,
 "grp": "ankle",
-"kind": "Sprain/Bone Bruise Injury",
+"kind": "Sprain/Bone Bruise Injury Management",
 "last": "2026-12-29",
 "part": "Left Ankle",
 "st": "questionable",
@@ -362,7 +362,7 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Tendon",
+"kind": "Tendon Strain",
 "last": "2026-12-29",
 "part": "Left Knee",
 "st": "out"
@@ -683,11 +683,23 @@
 "days": 1,
 "first": "2026-12-29",
 "grade": null,
+"grp": "other",
+"kind": "",
+"last": "2026-12-29",
+"part": "",
+"st": "questionable",
+"was": [
+{
+"back": null,
+"days": 1,
+"first": "2026-12-29",
+"grade": null,
 "grp": "back",
 "kind": "",
 "last": "2026-12-29",
-"part": "Back",
-"st": "questionable"
+"part": "Back"
+}
+]
 },
 "4065733": {
 "back": null,
@@ -1942,7 +1954,7 @@
 "st": "out"
 },
 "4594326": {
-"back": null,
+"back": "2026-12-29",
 "club": "MEM",
 "days": 3,
 "first": "2026-12-27",
@@ -1951,7 +1963,7 @@
 "kind": "Soreness",
 "last": "2026-12-29",
 "part": "Low Back",
-"st": "questionable"
+"st": "available"
 },
 "4594327": {
 "back": null,
@@ -2016,7 +2028,7 @@
 "first": "2026-12-26",
 "grade": null,
 "grp": "knee",
-"kind": "Repair / Surgery",
+"kind": "Repair /",
 "last": "2026-12-29",
 "part": "Left ACL",
 "st": "out",
@@ -2118,7 +2130,7 @@
 "st": "out"
 },
 "4701232": {
-"back": "2026-12-29",
+"back": null,
 "club": "PHX",
 "days": 2,
 "first": "2026-12-28",
@@ -2127,7 +2139,7 @@
 "kind": "Surgery",
 "last": "2026-12-29",
 "part": "Left Shoulder",
-"st": "available",
+"st": "out",
 "was": [
 {
 "back": "2026-12-27",
@@ -2344,7 +2356,7 @@
 "st": "available"
 },
 "5041953": {
-"back": "2026-12-29",
+"back": null,
 "club": "PHX",
 "days": 7,
 "first": "2026-12-22",
@@ -2353,7 +2365,7 @@
 "kind": "Boney Edema",
 "last": "2026-12-29",
 "part": "Left Ankle",
-"st": "available"
+"st": "out"
 },
 "5041955": {
 "back": null,
@@ -2464,7 +2476,7 @@
 ]
 },
 "5104157": {
-"back": null,
+"back": "2026-12-29",
 "club": "SA",
 "days": 3,
 "first": "2026-12-27",
@@ -2473,7 +2485,7 @@
 "kind": "Sprain",
 "last": "2026-12-29",
 "part": "Left Ankle",
-"st": "questionable",
+"st": "available",
 "was": [
 {
 "back": "2026-12-26",
