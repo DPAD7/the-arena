@@ -534,9 +534,9 @@ export function hoopState(l, d) {
     // ten or more in two (or three) of the five counted columns
     const tens = ["PTS", "REB", "AST", "STL", "BLK"].map(num);
     if (tens.slice(0, 3).some(x => !isFinite(x))) return open("nostat");
-    /* his real numbers, never "0 of 2" (Dec 29, 2026): points, rebounds and
+    /* his real numbers, 9P-2R-2A, never "0 of 2" (Dec 29, 2026): points, rebounds and
        assists, and steals or blocks only once they are near ten */
-    tally = tens.map((x, i) => i < 3 || x >= 5 ? x + " " + ["pts", "reb", "ast", "stl", "blk"][i] : "").filter(Boolean).join(", ");
+    tally = tens.map((x, i) => i < 3 || x >= 5 ? x + ["P", "R", "A", "S", "B"][i] : "").filter(Boolean).join("-");
     have = tens.filter(x => x >= 10).length; need = stat[0] === "td" ? 3 : 2;
     under = /\bno\b/i.test(pick);
   } else {
