@@ -5659,6 +5659,9 @@ html.favon .cashfab, html.favon #pbbtn { display: none !important; }
 .favsum--6 b { font-size: 28px; }
 .fv5 { margin: 4px 2px 16px; }
 .fv5 h4 { margin: 0 0 8px; font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .12em; color: #8e8e93; }
+.fv5 h4 { display: flex; align-items: center; justify-content: space-between; }
+.fv5 h4 b { margin-left: 5px; font: 800 20px/1 "Barlow Condensed", sans-serif; letter-spacing: 0; color: #fff; }
+.fv5 h4 span { display: flex; align-items: center; }
 .fv5ch { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); }
 .fv5c { text-align: center; }
 .fv5b { height: 65px; display: flex; align-items: flex-end; justify-content: center; }

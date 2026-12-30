@@ -1842,7 +1842,7 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
       if (!v || !v.games.length) return "";
       var H = 65, all = v.vals, mean = all.reduce(function (a, b) { return a + b; }, 0) / all.length;
       var line = Math.max(1, Math.round(mean)), vals = all.slice(0, 5), top = Math.max.apply(null, vals.concat(line * 1.25));
-      return '<div class="fv5"><h4>' + esc(v.word) + ' \u00b7 LAST ' + v.games.length + '</h4><div class="fv5ch">' + v.games.map(function (e, i) {
+      return '<div class="fv5"><h4>' + esc(v.word) + ' \u00b7 LAST ' + v.games.length + (v.price ? '<span>2+ ' + esc(v.word) + ' <b>' + esc(window.shortOdds(v.price)) + '</b></span>' : "") + '</h4><div class="fv5ch">' + v.games.map(function (e, i) {
         var q = vals[i];
         return '<div class="fv5c"><div class="fv5b"><i class="' + (q >= line ? "hit" : q ? "" : "z") + '" style="height:' + Math.max(21, q / top * H).toFixed(0) + 'px">' + q + '</i></div><b>' +
           (e.atVs === "@" ? "at " : "vs ") + esc((e.opponent || {}).abbreviation || "") + '</b><span>' + etMD(e.gameDate) + '</span></div>';
@@ -2130,6 +2130,17 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
       arr.forEach(function (r) { if (String(r[1]) === id) hit = id; });
       return hit;
     }
+    /* DraftKings' price on his 2+ threes in a game not tipped yet, off the
+       same cards the board draws; nothing where none is posted */
+    function nbTwo(gid, pid) {
+      var G = (window._nbac && window._nbac.games()[String(gid)]) || {}, got = "";
+      [G.players, G.bench].forEach(function (x) {
+        ["away", "home"].forEach(function (s) {
+          ((x || {})[s] || []).forEach(function (p) { var t = String(p.id) === String(pid) && p.dk && p.dk.tpm && p.dk.tpm["2"]; if (t && t[0]) got = got || t[0]; });
+        });
+      });
+      return got;
+    }
     function modelNba(f) {
       return Promise.all([athlete(f), jget(ESPNAPI + SPORT.nba + "/athletes/" + f.id + "/gamelog"), jget("schedule.json")]).then(function (a) {
         var at = (a[0] || {}).athlete || {}, d = a[1] || {}, evs = d.events || {}, all = [];
@@ -2166,7 +2177,7 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
         return {
           ent: { n: at.displayName || f.n }, name: at.displayName || f.n, sub: sub,
           sum: [[w + "-" + l, "Record"], [avg(M_), "Min/g"], [avg(P_), "Pts/g"], [avg(R_), "Reb/g"], [avg(A_), "Ast/g"], [avg(T_), "3PM/g"]],
-          five: all.length ? { word: "3PM", vals: T_, games: all.slice(0, 5).map(function (x) { return x.e; }) } : null,
+          five: all.length ? { word: "3PM", price: nxt && Date.parse(nxt.kick) > now ? nbTwo(nxt.id, f.id) : "", vals: T_, games: all.slice(0, 5).map(function (x) { return x.e; }) } : null,
           next: nxt ? { lg: "nba", id: nxt.id, label: etWhen(nxt.kick) } : null, prev: "PREVIOUS GAMES", nextWord: "GAME",
           head: "<th>Date</th><th>Result</th><th>Opp</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>3PT</th>",
           rows: rows, tcls: "favt--nba"
