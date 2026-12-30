@@ -1183,7 +1183,7 @@
         if (r.dataset.i !== String(idx)) {
           r.dataset.i = idx;
           r.innerHTML = S.thumb(card, w, p, 27, "nbasel-face") +
-            '<span class="nbasel-nm"><b>' + nbEsc(S.last(p).toUpperCase()) + "</b><small>" + nbEsc(p.pos || p.p) + (S.mark ? S.mark(card, p) : "") + "</small></span>";
+            '<span class="nbasel-nm"><b>' + nbEsc(S.last(p).toUpperCase()) + (S.on ? S.on(card, p) : "") + "</b><small>" + nbEsc(p.pos || p.p) + (S.mark ? S.mark(card, p) : "") + "</small></span>";
         }
         r.dataset.k = k;
         r.style.transform = "translateY(" + (H / 2 - NBROWH / 2 + d * NBROWH) + "px)";
@@ -1891,6 +1891,12 @@
      ESPN's box score, read with the scoreboard while it is on and once
      after it is over */
   var NBBOX = {};
+  /* a dot beside his name while he is on the floor: the box score's own word,
+     and only while the game is on (Jose, Dec 29, 2026) */
+  function nbOn(card, p) {
+    var b = p && card._nbSt === "in" && (nbBox(card) || {})[p.id];
+    return b && b.on ? '<i class="nbon" aria-label="On the court"></i>' : "";
+  }
   function nbBoxRead(card, r) {
     var id = r.id, k = NBBOX[id] || (NBBOX[id] = { at: 0, done: false });
     if (k.busy || k.done || Date.now() - k.at < 25000) return;
@@ -1909,7 +1915,7 @@
             var g = function (n) { var i = L.indexOf(n); return i < 0 ? 0 : s[i]; };
             if (!s.length) return;
             out[String((a.athlete || {}).id)] = { pts: +g("PTS") || 0, reb: +g("REB") || 0, ast: +g("AST") || 0, tpm: parseInt(String(g("3PT")).split("-")[0], 10) || 0, tpa: parseInt(String(g("3PT")).split("-")[1], 10),
-              s: sd, st: a.starter ? 1 : 0, n: (a.athlete || {}).displayName || "", p: (((a.athlete || {}).position) || {}).abbreviation || "", min: parseInt(g("MIN"), 10) || 0 };
+              s: sd, st: a.starter ? 1 : 0, on: a.active ? 1 : 0, n: (a.athlete || {}).displayName || "", p: (((a.athlete || {}).position) || {}).abbreviation || "", min: parseInt(g("MIN"), 10) || 0 };
           });
         });
         if (k.done) return;        /* the kept file answered first */
@@ -2188,6 +2194,7 @@
         var box = nbBox(card), said = Object.keys(box).some(function (id) { return box[id].st; });
         return p.inj === "Out" ? injTag(p.inj) : (said && box[p.id] ? !box[p.id].st : p.b) ? " · BENCH" : "";
       },
+      on: function (card, p) { return nbOn(card, p); },
       stats: ["pts", "tpm", "reb", "ast", "pr", "pa", "ra", "pra", "dd", "td"],
       keys: function (p) { return Object.keys(Object.assign({}, NBLEGK, p.dk || {})); },
       lad: function (p, k) { return p.dk && p.dk[k]; }, legAt: nbLegAt,
@@ -2220,7 +2227,7 @@
       },
       name: function (card, side, p) {
         var nm = side.querySelector(".h2hnm"), ab = (side.querySelector(".gabbr") || {}).textContent || "";
-        var html = p ? '<span class="h2hnmtx">' + nbEsc(nbLast(p).toUpperCase()) + '</span><small class="gschool">' + ab + (p.pos ? " · " + p.pos : "") +
+        var html = p ? '<span class="h2hnmtx">' + nbEsc(nbLast(p).toUpperCase()) + nbOn(card, p) + '</span><small class="gschool">' + ab + (p.pos ? " · " + p.pos : "") +
           injTag(p.inj) + "</small>"
           : '<span class="h2hnmtx">' + ab + "</span>";
         if (nm && nm.innerHTML !== html) { nm.innerHTML = html; requestAnimationFrame(function () { fitName(nm); }); }

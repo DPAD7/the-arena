@@ -5424,6 +5424,9 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .gcard--v3 .nbasel-nm { display: flex; flex-direction: column; align-items: flex-start; text-align: left; flex: 1 1 auto; min-width: 0; line-height: 1; font-family: "Barlow Condensed","Arial Narrow",sans-serif; }
 .gcard--v3 .nbasel-nm b { font-size: 13px; font-weight: 700; letter-spacing: 0; color: #9a9ca3; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gcard--v3 .nbasel-nm small { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: #6c6e75; margin-top: 2px; display: block; text-align: left; }
+.gcard--v3 .nbon { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #34d058; box-shadow: 0 0 0 1.5px rgba(0,0,0,.45); flex: none; }
+.gcard--v3 .h2hnmtx { position: relative; } .gcard--v3 .h2hnmtx .nbon { position: absolute; left: 100%; top: 50%; margin: -3.5px 0 0 5px; }
+.gcard--v3 .nbasel-nm .nbon { width: 6px; height: 6px; margin-left: 5px; vertical-align: middle; position: relative; top: -1px; }
 .gcard--v3 .nbasel-row.on .nbasel-nm b { color: #fff; } .gcard--v3 .nbasel-row.on .nbasel-nm small { color: #b4b6bc; }
 .gcard--v3 .nbasel-row.on .nbasel-face { border-color: rgba(255,255,255,.6); }
 /* the game's stats sheet: the panel is dialog.sheet, the frosted one every sheet shares */
