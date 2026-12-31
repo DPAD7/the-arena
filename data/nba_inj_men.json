@@ -332,7 +332,7 @@
 "grp": "knee",
 "kind": "Sprain",
 "last": "2026-12-31",
-"part": "Right MCL",
+"part": "Right Knee",
 "st": "out",
 "was": [
 {
@@ -378,9 +378,9 @@
 "first": "2026-12-26",
 "grade": null,
 "grp": "other",
-"kind": "oblique muscle strain",
+"kind": "Specified Abdomen Soreness",
 "last": "2026-12-31",
-"part": "Right External",
+"part": "Not",
 "st": "out",
 "was": [
 {
@@ -616,17 +616,27 @@
 "st": "available"
 },
 "3914044": {
-"back": "2026-12-30",
+"back": null,
 "club": "NY",
+"days": 1,
+"first": "2026-12-31",
+"grade": null,
+"grp": "soft",
+"kind": "Injury Recovery",
+"last": "2026-12-31",
+"part": "Right Calf",
+"st": "out",
+"was": [
+{
+"back": "2026-12-30",
 "days": 2,
 "first": "2026-12-29",
 "grade": null,
 "grp": "soft",
 "kind": "Strain",
 "last": "2026-12-30",
-"part": "Right Calf",
-"st": "available",
-"was": [
+"part": "Right Calf"
+},
 {
 "back": "2026-12-27",
 "days": 6,
@@ -652,16 +662,28 @@
 "st": "available"
 },
 "3934672": {
-"back": "2026-12-23",
+"back": null,
 "club": "NY",
+"days": 1,
+"first": "2026-12-31",
+"grade": null,
+"grp": "back",
+"kind": "Compression",
+"last": "2026-12-31",
+"part": "Right Cervical",
+"st": "questionable",
+"was": [
+{
+"back": "2026-12-23",
 "days": 2,
 "first": "2026-12-22",
 "grade": null,
 "grp": "other",
 "kind": "Soreness",
 "last": "2026-12-23",
-"part": "Left Wrist",
-"st": "available"
+"part": "Left Wrist"
+}
+]
 },
 "3934673": {
 "back": "2026-12-28",
@@ -686,6 +708,18 @@
 "part": "Right Achilles"
 }
 ]
+},
+"3934719": {
+"back": null,
+"club": "NY",
+"days": 1,
+"first": "2026-12-31",
+"grade": null,
+"grp": "ankle",
+"kind": "Sprain",
+"last": "2026-12-31",
+"part": "Left Toe",
+"st": "out"
 },
 "3936099": {
 "back": null,
@@ -774,7 +808,7 @@
 "first": "2026-12-28",
 "grade": null,
 "grp": "knee",
-"kind": "Injury Management",
+"kind": "Not Specified",
 "last": "2026-12-31",
 "part": "Left Knee",
 "st": "out",
@@ -1186,9 +1220,9 @@
 "first": "2026-12-28",
 "grade": null,
 "grp": "other",
-"kind": "pectoral tendon",
+"kind": "Ruptured",
 "last": "2026-12-31",
-"part": "Left ruptured",
+"part": "Left Pectoral",
 "st": "out",
 "was": [
 {
@@ -1318,9 +1352,9 @@
 "first": "2026-12-28",
 "grade": null,
 "grp": "other",
-"kind": "Cuff Surgery",
+"kind": "Surgery",
 "last": "2026-12-31",
-"part": "Left Rotator",
+"part": "Left Shoulder",
 "st": "out",
 "was": [
 {
@@ -1616,7 +1650,7 @@
 "grp": "soft",
 "kind": "Pubalgia",
 "last": "2026-12-31",
-"part": "Left Groin",
+"part": "Left Athletic",
 "st": "out"
 },
 "4431893": {
@@ -1720,9 +1754,9 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
-"kind": "Ankle Sprain",
+"kind": "Sprain",
 "last": "2026-12-31",
-"part": "Right High",
+"part": "Right Ankle",
 "st": "out"
 },
 "4432586": {
@@ -1816,7 +1850,7 @@
 "first": "2026-12-23",
 "grade": null,
 "grp": "ankle",
-"kind": "Synovitis",
+"kind": "Inflammation",
 "last": "2026-12-31",
 "part": "Left Ankle",
 "st": "out",
@@ -2078,7 +2112,7 @@
 "grp": "back",
 "kind": "spine spasm",
 "last": "2026-12-31",
-"part": "Lumbar",
+"part": "Back",
 "st": "out"
 },
 "4592427": {
@@ -2434,7 +2468,7 @@
 "st": "out"
 },
 "4838721": {
-"back": null,
+"back": "2026-12-31",
 "club": "NY",
 "days": 2,
 "first": "2026-12-30",
@@ -2443,7 +2477,7 @@
 "kind": "",
 "last": "2026-12-31",
 "part": "Left Hamstring",
-"st": "questionable",
+"st": "available",
 "was": [
 {
 "back": "2026-12-29",
@@ -2752,7 +2786,7 @@
 "grp": "ankle",
 "kind": "Injury Management",
 "last": "2026-12-31",
-"part": "Right Foot",
+"part": "Foot",
 "st": "out",
 "was": [
 {
@@ -3088,9 +3122,9 @@
 "first": "2026-12-28",
 "grade": null,
 "grp": "ankle",
-"kind": "injury recovery",
+"kind": "Surgery",
 "last": "2026-12-31",
-"part": "Left ankle",
+"part": "Left Ankle",
 "st": "out",
 "was": [
 {
@@ -3286,9 +3320,9 @@
 "first": "2026-12-28",
 "grade": null,
 "grp": "soft",
-"kind": "torn hamstring",
+"kind": "Strain",
 "last": "2026-12-31",
-"part": "Right partially",
+"part": "Right Hamstring",
 "st": "out",
 "was": [
 {
@@ -3520,7 +3554,7 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Injury Management",
+"kind": "Inflammation",
 "last": "2026-12-31",
 "part": "Right Knee",
 "st": "out"
