@@ -5446,7 +5446,8 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .gcard--v3 .nbasel-row.on .nbasel-nm b { color: #fff; } .gcard--v3 .nbasel-row.on .nbasel-nm small { color: #b4b6bc; }
 .gcard--v3 .nbasel-row.on .nbasel-face { border-color: rgba(255,255,255,.6); }
 /* the game's stats sheet: the panel is dialog.sheet, the frosted one every sheet shares */
-.gamepage .nbstats { padding: 6px 14px 14px; margin-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,.12); }
+.gamepage .nbstats { padding: 6px 14px 18px; }
+.gamepage .nbstats--men { padding: 10px 14px 0; }
 .nbstats { padding: 6px 16px 14px; font-family: Barlow,"Helvetica Neue",Arial,sans-serif; color: #fff; }
 .nbstats .sh-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .nbstats .sh-head img { width: 40px; height: 40px; object-fit: contain; }

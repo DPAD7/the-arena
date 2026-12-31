@@ -1578,9 +1578,9 @@
   }
   window.nbCount = nbCount;
   /* the game's numbers -- the clubs, then the two men on the card */
-  /* the numbers lead the ticket page now, over the moneyline, and the bars
-     are off the card (Jose, Dec 31, 2026) */
-  function nbStats(card) {
+  /* on the ticket page, in two parts: the clubs over the moneyline, the two
+     men's season averages under it (Jose, Dec 31, 2026) */
+  function nbStats(card, men) {
     var G = nbG(card.dataset.nba);
     if (!G) return "";
     var A = G.away || {}, H = G.home || {}, pl = { l: swMan(card, "l"), r: swMan(card, "r") }, wn = nbWhen(card.dataset.kick);
@@ -1588,17 +1588,17 @@
     var row = function (lbl, a, b) { return '<div class="sr"><span class="sv">' + a + '</span><span class="sl">' + lbl + '</span><span class="sv">' + b + "</span></div>"; };
     var f1 = function (p, k) { return p && typeof p[k] === "number" ? p[k].toFixed(1) : "—"; };
     var dd = function (p) { return p && typeof p.dd === "number" && typeof p.gp === "number" && p.gp ? p.dd + " of " + p.gp : "—"; };
-    return '<div class="nbstats">' +
+    if (men && !pl.l && !pl.r) return "";
+    if (!men) return '<div class="nbstats">' +
       '<div class="sh-head"><img src="' + logo(A) + '" alt=""><div><small>' + wn.wd + " " + wn.md + " · " + wn.hm + '</small></div><img src="' + logo(H) + '" alt=""></div>' +
       '<div class="sh-sec">TEAMS</div>' + row("RECORD", A.rec || "—", H.rec || "—") +
-      row(nbEsc(A.ab) + " ROAD · " + nbEsc(H.ab) + " HOME", A.road || "—", H.home || "—") +
-      (pl.l || pl.r ? '<div class="sh-sec">SEASON AVERAGES</div>' +
+      row(nbEsc(A.ab) + " ROAD · " + nbEsc(H.ab) + " HOME", A.road || "—", H.home || "—") + "</div>";
+    return '<div class="nbstats nbstats--men"><div class="sh-sec">SEASON AVERAGES</div>' +
         '<div class="sr sr--p"><span class="sp">' + (pl.l ? nbThumb(pl.l, 32, "sf") + "<b>" + nbEsc(nbLast(pl.l).toUpperCase()) + "</b>" : "") + '</span><span class="sl"></span><span class="sp sp--r">' +
         (pl.r ? "<b>" + nbEsc(nbLast(pl.r).toUpperCase()) + "</b>" + nbThumb(pl.r, 32, "sf") : "") + "</span></div>" +
         row("PTS", f1(pl.l, "pts"), f1(pl.r, "pts")) + row("REB", f1(pl.l, "reb"), f1(pl.r, "reb")) + row("AST", f1(pl.l, "ast"), f1(pl.r, "ast")) +
         row("3PM", f1(pl.l, "tpm"), f1(pl.r, "tpm")) +
-        row("DOUBLE-DOUBLES", dd(pl.l), dd(pl.r)) : "") +
-      "</div>";
+        row("DOUBLE-DOUBLES", dd(pl.l), dd(pl.r)) + "</div>";
   }
   window.nbStats = nbStats;
   /* a sheet hung on the card, so a price in it is the card's own leg */
