@@ -3327,27 +3327,6 @@
   #picksheet .pkmore { margin-top: 14px; width: 100%; height: 46px; border-radius: 12px; border: 1.5px solid #3a3a3f; background: #1f1f22;
     color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
     font: 800 16px/1 "Barlow Condensed", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
-  /* See more: every pane in one scroll, our answer on every market, and a green
-     corner tab with a target on each market we expect (never gold: gold is placed) */
-  .sheet__scroll.xpall .mtabs { display: none; }
-  .sheet__scroll.xpall .tpane { display: block !important; }
-  .xphd { font: 800 12px/1 "Barlow Condensed", sans-serif; letter-spacing: .1em; color: #fff; padding: 16px 2px 8px;
-    border-bottom: 2px solid #3a3a3f; margin-bottom: 6px; }
-  .xpleg { display: flex; align-items: center; gap: 8px; font: 700 12.5px/1.25 Barlow, sans-serif; color: #aeaeb2; padding: 4px 2px 4px; }
-  .xpleg .xpf { position: relative; top: auto; right: auto; flex: none; }
-  .xpf { position: absolute; top: -7px; right: -7px; width: 17px; height: 17px; border-radius: 5px; background: #17c257;
-    border: 2px solid #161618; display: grid; place-items: center; z-index: 3; box-sizing: border-box; pointer-events: none; }
-  .xpf svg { width: 11px; height: 11px; display: block; }
-  .xphost { position: relative; overflow: visible !important; }
-  .mktrow.xprow, .fs5cell.xprow { background: rgba(23,194,87,.10); border-radius: 12px; }
-  .mktrow.xprow { margin: 0 -6px; padding-left: 6px; padding-right: 6px; }
-  .fs5cell.xprow { padding: 4px; margin: -4px; }
-  .mktlab:has(.ans) { flex-wrap: wrap; row-gap: 4px; }
-  .ans { flex-basis: 100%; text-align: center; font: 800 12px/1 "Barlow Condensed", sans-serif; letter-spacing: .06em; color: #8e8e93; margin-top: 2px; }
-  .ans b { color: #fff; font-weight: 800; }
-  .ans s { text-decoration: none; color: #636366; font-size: 10.5px; }
-  .ans.yes, .ans.yes b { color: #17c257; }
-  .fs5cell .ans { margin-top: 3px; font-size: 11px; }
   .cliptile .crank { position: absolute; left: -5px; top: -5px; min-width: 26px; height: 26px; padding: 0 6px; box-sizing: border-box;
     border-radius: 8px; background: #fff; color: #000; display: grid; place-items: center;
     font: 800 14px Barlow, "Helvetica Neue", Arial, sans-serif; border: 2px solid #000; }
@@ -4782,160 +4761,10 @@
     background: none; cursor: pointer; flex: none; }
   .gtix img { width: 15px; height: auto; display: block; }
   .gamepage .gp { padding: 6px 12px 24px; color: #fff; font-family: Barlow, "Helvetica Neue", Arial, sans-serif; }
-  .gpsides { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .gpside { background: #1c1c1e; border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 14px 12px 12px;
-    display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; }
-  .gpside.on { border-color: #17c257; box-shadow: 0 0 0 1px rgba(23,194,87,.35), 0 0 14px rgba(23,194,87,.25); }
-  .gpclub { display: flex; align-items: center; gap: 8px; font: 800 22px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .06em; }
-  .gpclub img { width: 34px; height: 34px; object-fit: contain; }
-  .gpclub small { font-size: 12px; letter-spacing: .14em; color: #9a9aa0; margin-left: 2px; }
-  .gpml, .gpp { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; }
-  .gpml i, .gpp i { font: 700 11px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .16em; color: #9a9aa0; font-style: normal; }
-  .gp button.price { width: 100%; padding: 12px 0; border-radius: 12px; font: 800 24px/1 "Barlow Condensed", "Arial Narrow", sans-serif;
-    letter-spacing: .04em; background: #0c0c0e; border: 1.5px solid rgba(255,255,255,.22); color: #fff; }
-  .gp button.price.on { background: rgba(23,194,87,.16); border-color: #17c257; color: #17c257; }
-  .gp .ghost { display: block; width: 100%; padding: 12px 0; border-radius: 12px; border: 1.5px dashed rgba(255,255,255,.18); text-align: center; color: #555; }
-  .gp .ghost::after { content: "\2014"; }
-  .gpvs { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 44px; height: 38px; color: #fff; background: #000; padding: 4px 0; border-radius: 8px; }
-  .gpvs svg, .gpvs2 svg { width: 100%; height: 100%; }
   .gpbox { margin: 10px 0 0; padding: 14px; background: #1c1c1e; border: 1px solid rgba(255,255,255,.1); border-radius: 16px; font: 500 15px/1.4 Barlow, "Helvetica Neue", Arial, sans-serif; color: #e5e5ea; }
-  .gpc { display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: 6px; background: #17c257; color: #000;
-    font: 800 12px/1.3 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .1em; vertical-align: 1px; }
-  .gpc--lean { background: #c7c7cc; } .gpc--pass { background: #ff453a; color: #fff; } .gpc--side { background: #fff; }
-  .gpc--cold { background: #5ac8fa; color: #000; }
-  .gpc--heavy { background: #3a3a3c; color: #fff; }
   .gpbox--none { color: #9a9aa0; }
-  .pkcall { color: #fff; } .pkcall b { color: #17c257; }
-  /* the last-5 bars inside the head-to-head box (Oct 12, 2026) */
-  .l5 { margin-top: 12px; padding-top: 10px; border-top: 1px solid #2c2c2e; }
-  .l5hd { display: flex; justify-content: space-between; align-items: baseline; font: 800 11px Barlow, "Helvetica Neue", Arial, sans-serif; letter-spacing: .12em; color: #8e8e93; }
-  .l5hd span:nth-child(2) { color: #fff; letter-spacing: .02em; font-size: 13px; }
-  .l5rows { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-  .l5r { display: grid; grid-template-columns: 52px 1fr 1fr 52px; align-items: center; }
-  .l5o { font: 800 11.5px/1.15 Barlow, "Helvetica Neue", Arial, sans-serif; color: #fff; }
-  .l5o small { display: block; font: 600 10px Barlow, "Helvetica Neue", Arial, sans-serif; color: #8e8e93; }
-  .l5o.rt { text-align: right; }
-  .l5s { height: 36px; display: flex; }
-  .l5s.l { justify-content: flex-end; border-right: 2px solid #3a3a3f; }
-  .l5b { height: 100%; display: flex; align-items: center; box-sizing: border-box; font: 800 14px/1 "Barlow Condensed", Barlow, sans-serif; }
-  .l5b span { display: flex; flex-direction: column; }
-  .l5b i { font: 800 10.5px Barlow, "Helvetica Neue", Arial, sans-serif; font-style: normal; margin-top: 2px; opacity: .75; }
-  .l5s.l .l5b { background: linear-gradient(270deg, #e5e5ea, #8e8e93); color: #000; border-radius: 7px 2px 2px 7px; padding-left: 6px; }
-  .l5s.r .l5b { background: linear-gradient(90deg, #8e8e93, #e5e5ea); color: #000; border-radius: 2px 7px 7px 2px; justify-content: flex-end; padding-right: 6px; }
-  .l5s.l.on .l5b { background: linear-gradient(270deg, #0b5f2b, #17c257); color: #fff; }
-  .l5s.r.on .l5b { background: linear-gradient(90deg, #0b5f2b, #17c257); color: #fff; }
-  .l5s.r .l5b span { align-items: flex-end; }
-  .l5ft { display: flex; justify-content: space-between; margin-top: 10px; font: 700 11px Barlow, "Helvetica Neue", Arial, sans-serif; color: #8e8e93; }
-  .l5ft b { color: #fff; }
-  .gpsep { height: 1px; background: rgba(255,255,255,.14); margin: 18px 0; }
-  .gph2h { display: flex; align-items: center; justify-content: center; gap: 10px; }
-  .gph2h .gpp { flex: 1; max-width: 92px; }
-  .gpvs2 { width: 40px; height: 34px; color: #fff; flex: none; }
-  .gpface { width: 68px; height: 68px; border-radius: 20px; object-fit: cover; background: #1c1c1e; border: 3px solid rgba(255,255,255,.18); opacity: .45; cursor: pointer; flex: none; }
-  .gpface.on { opacity: 1; border-color: #17c257; box-shadow: 0 0 12px rgba(23,194,87,.35); }
-  /* the board's own lean wears the gold ring; his pick stays green */
-  .gpside.lean, .gpface.lean { outline: 3px solid #e3b341; outline-offset: 3px; }
-  .gpface.lean { opacity: .85; }
-  .gpchecks .gpchd { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .gpchecks .gpchd span { font-weight: 700; }
-  .gpck { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.08); color: #8e8e93; }
-  .gpck svg { flex: none; stroke: #636366; }
-  .gpck.ok { color: #fff; }
-  .gpck.ok svg { stroke: #17c257; }
-  .gpnums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .gpnums > div { background: #111; border-radius: 10px; padding: 8px 4px; text-align: center; }
-  .gpnums b { display: block; font: 800 26px/1.1 "Barlow Condensed", Barlow, sans-serif; color: #fff; }
-  .gpnums span { font: 700 11px Barlow, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8e8e93; }
-  .gpnums .won--take b { color: #17c257; }
-  .gpnums .won--lean b { color: #e3b341; }
-  .gpml3 .gpnote { margin-top: 8px; color: #aeaeb2; font-size: 14px; }
-  .gp .gpnote--props { margin: 2px 4px 10px; color: #aeaeb2; font-size: 13px; line-height: 1.35; }
-  .gpml3 .gpc--lean { background: #e3b341; color: #000; }
-  .gpml3 .gpc--none { background: #3a3a3f; color: #fff; }
-  .gpvs3 { width: 100%; border-collapse: collapse; margin-top: 4px; }
-  .gpvs3 th { font: 800 15px "Barlow Condensed", Barlow, sans-serif; color: #aeaeb2; text-align: center; padding: 4px 0; }
-  .gpvs3 td { padding: 8px 0; border-top: 1px solid rgba(255,255,255,.08); text-align: center; font: 800 24px "Barlow Condensed", Barlow, sans-serif; color: #c7c7cc; }
-  .gpvs3 td:first-child { text-align: left; font: 700 12px Barlow, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8e8e93; }
-  .gpvs3 td.pk { color: #fff; }
-  .gpwhy { margin-top: 10px; }
-  .gptdhd { font: 800 13px Barlow, sans-serif; letter-spacing: .1em; color: #8e8e93; margin-bottom: 8px; }
-  .gptdhd .r, .gptcols .r { color: #76CE4F; }
-  .gptrow { display: grid; grid-template-columns: 58px repeat(3, 1fr); gap: 6px; align-items: start; margin-bottom: 12px; }
-  .gptcols { margin-bottom: 4px; }
-  .gptcols b { text-align: center; font: 800 14px Barlow, sans-serif; color: #8e8e93; }
-  .gptfc { display: grid; justify-items: center; gap: 3px; }
-  .gptfc .gpface { width: 54px; height: 54px; border-radius: 16px; opacity: 1; cursor: default; }
-  .gptfc small { font: 800 12px "Barlow Condensed", Barlow, sans-serif; letter-spacing: .06em; color: #aeaeb2; }
-  .gptc { display: grid; gap: 4px; min-width: 0; }
-  .gptc button.price { width: 100%; min-width: 0; padding-left: 0; padding-right: 0; }
-  .gptc button.price { font-size: 17px; letter-spacing: -.02em; }
-  .gptc .ghost { display: block; height: 40px; border: 1.5px dashed #3a3a3f; border-radius: 11px; }
-  .gptc.sp { border-left: 1.5px solid #3a3a3f; padding-left: 5px; }
-  .gptcols .sp { border-left: 1.5px solid #3a3a3f; }
-  .gptw { display: block; height: 18px; border-radius: 6px; font: 800 11px/18px Barlow, sans-serif; letter-spacing: .06em; text-align: center; font-style: normal; }
-  .gptw { white-space: nowrap; overflow: hidden; box-sizing: border-box; cursor: default; }
-  .gptw--take { background: #17c257; color: #000; cursor: pointer; }
-  .gptw--lean { background: #e3b341; color: #000; }
-  .gptw--hv { letter-spacing: .03em; font-size: 10.5px; }
-  /* the price's other words beside a TAKE or a LEAN: the condensed face, so SHORT FAVORITE fits the cell */
-  .gptw--pw, .gpml i.gptw--pw, .gpp i.gptw--pw { font: 800 11px/18px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .02em; }
-  .gptw--pw2, .gpml i.gptw--pw2, .gpp i.gptw--pw2 { font-size: 9.5px; letter-spacing: 0; }
-  /* the price group beside the word, each its own color, and the row's price at the far end */
-  .gpg--heavy { background: #ff9f0a; color: #000; } .gpg--fav { background: #2a6fdb; color: #fff; } .gpg--splus { background: #0f8a8a; color: #fff; }
-  .gpg--mplus { background: #c27a00; color: #fff; } .gpg--long { background: #8a3fd1; color: #fff; }
-  .gptw.gptw--g { display: flex; padding: 0; } .gptw--g b { font: inherit; }
-  .gptw--g .gpg { flex: 1 1 auto; min-width: 0; padding: 0 2px; overflow: hidden; } .gptw--g .gpw { flex: 0 0 auto; padding: 0 4px; }
-  .gptw--coin { background: #2c2c2e; color: #aeaeb2; font-size: 10px; }
-  .gptw[data-tdwhy] { cursor: pointer; }
-  .gptw--pass { background: #2c2c2e; color: #8e8e93; } .gptw--long { background: #2c2c2e; color: #76CE4F; font-size: 10px; cursor: pointer; }
-  .gptc.gold button.price { outline: 3px solid #e3b341; outline-offset: 2px; }
-  /* no model behind the price: said, not left blank (Dec 16, 2026) */
-  .gptw--price.gptw--g .gpg { padding: 0 1px; }
-  .gptw--none { background: none; border: 1px dashed #3a3a3f; color: #636366; font-size: 10px; line-height: 16px; }
-  /* over: a price that paid wears the cards' own green */
-  .gp button.price.won, .gp button.price.paid { border-color: var(--green); color: var(--green); }
-  /* a call under each moneyline price and each H2H price */
-  .gpml i.gptw, .gpp i.gptw { width: 100%; font: 800 11px/18px Barlow, sans-serif; letter-spacing: .06em; }
-  .gp i.gptw--take, .gp i.gptw--lean { color: #000; } .gp i.gptw--pass { color: #8e8e93; } .gp i.gptw--none { color: #636366; line-height: 16px; font-size: 10px; }
-  /* NBA's and UFC's market rows: the price and its call stacked in the cell */
-  .gp .mktrow .gptc { align-self: start; }
-  .gp .mktrow .gptc button.price { padding: 8px 0; font-size: 19px; }
-  .gp .mktrow .gptc .ghost { height: auto; }
-  .gp .mtabs { margin-top: 4px; }
-  .gp .gpchd { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .gp .gpchd span { font-weight: 700; }
-  .gp .gpmore { display: block; margin: 12px 0 0; padding: 9px 14px; border-radius: 10px; border: 1.5px solid #3a3a3f; background: none; color: #fff;
-    font: 800 13px/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
-  .gpwhyhd { font: 700 12px Barlow, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8e8e93; margin-bottom: 2px; }
-  .gprow small.gold { color: #e3b341; }
-  .gpnames { display: flex; justify-content: center; gap: 88px; margin: 6px 0 0; font: 800 13px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .12em; color: #9a9aa0; }
-  .gpttl { margin: 0 0 8px; font: 800 13px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .16em; color: #9a9aa0; }
-  .gpsl { display: grid; grid-template-columns: 1fr 54px; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 14px 14px 10px;
-    background: #1c1c1e; border: 1px solid rgba(255,255,255,.1); border-radius: 16px; }
-  .gpsl input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 2px; margin: 10px 0 8px;
-    background: linear-gradient(90deg, #17c257 var(--p, 0%), rgba(255,255,255,.18) var(--p, 0%)); }
-  .gpsl input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
-  .gplab { display: flex; justify-content: space-between; font: 700 11px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .14em; color: #9a9aa0; }
-  .gpval { grid-column: 2; grid-row: 1 / 3; width: 54px; height: 54px; border-radius: 12px; background: #0c0c0e; border: 1.5px solid rgba(255,255,255,.22);
-    display: grid; place-items: center; font: 800 26px "Barlow Condensed", "Arial Narrow", sans-serif; }
-  .gprow { display: flex; align-items: center; gap: 10px; padding: 14px 0 6px; font: 800 19px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .06em; }
-  .gprow .gpface { width: 62px; height: 62px; border-radius: 18px; }
-  .gprow b { padding-left: 4px; } .gprow b.gpnone { flex: 1; }
-  .gprow .gpwho { flex: 1; display: flex; flex-direction: column; gap: 3px; padding-left: 4px; }
-  .gprow .gpwho b { padding: 0; }
-  .gprow small { font-size: 12px; letter-spacing: .14em; color: #9a9aa0; white-space: nowrap; }
-  .gprow .gpp { width: 88px; flex: none; }
-  .gpwheel { flex: none; width: 54px; height: 54px; border-radius: 12px; background: #0c0c0e; border: 1.5px solid rgba(255,255,255,.22);
-    overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
-  .gpwheel::-webkit-scrollbar { display: none; }
-  .gpwn { height: 54px; scroll-snap-align: start; display: grid; place-items: center; font: 800 26px "Barlow Condensed", "Arial Narrow", sans-serif; }
-  .gprow--2 { padding-top: 0; } .gpgap { width: 134px; flex: none; }
-  .gpline { display: flex; align-items: center; gap: 12px; padding: 8px 4px 4px; font: 800 19px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .06em; }
-  .gpline small { flex: 1; font-size: 12px; letter-spacing: .14em; color: #9a9aa0; }
-  .gpline .gpp { width: 92px; flex: none; }
-  .gpadd { display: block; width: 100%; margin: 22px 0 8px; padding: 15px 0; border: 0; border-radius: 14px; background: #fff; color: #000;
-    font: 800 17px/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .12em; cursor: pointer; }
   .gpfoot { height: 24px; }
+  .gp .mtabs { margin-top: 4px; }
   /* the game page is a black page of its own, not the glass the sheets wear (Jose, Sep 30, 2026: "make it all black full page") */
   dialog.gamepage { background: #000 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   dialog.gamepage .sheet__head { background: #000; }
@@ -5462,23 +5291,23 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .gcard--nba .gmid .gtop > * { flex: none; }
 .gcard--v3 .nbasl { overflow: hidden; }
 .gcard--nba .gstack .gline.nbarow:last-child { border-bottom: 0; }
-/* the NBA ticket (nbPage): the game and its two moneylines in one row, then a
-   row a man, his last five as bars and tonight in the sixth spot */
-.nbapage .sheet__head { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 20px 12px 13px; position: relative; }
-.nbapage .sheet__x { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
-.nbapage .sheet__x:focus-visible { width: 32px; height: 32px; left: 6px; top: 2px; clip-path: none; color: #fff; font: 700 22px/32px Barlow, sans-serif; z-index: 2; }
-.nbapage:focus { outline: none; } .nbapage .sheet__scroll { overflow-x: clip; }
-.nbapage .sheet__title { display: flex; flex-direction: column; align-items: center; gap: 5px; line-height: 1; flex: none; overflow: visible; }
-.nbapage .sheet__title small { font: 700 12px/1 "Barlow Condensed", sans-serif; letter-spacing: .08em; color: #8e8e93; }
+/* the ticket: the game and its two moneylines in one row, every sport's (gpHead);
+   then the NBA's row a man, his last five as bars and tonight in the sixth spot */
+.gamepage .sheet__head { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 20px 12px 13px; position: relative; }
+.gamepage .sheet__x { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.gamepage .sheet__x:focus-visible { width: 32px; height: 32px; left: 6px; top: 2px; clip-path: none; color: #fff; font: 700 22px/32px Barlow, sans-serif; z-index: 2; }
+.gamepage:focus { outline: none; } .gamepage .sheet__scroll { overflow-x: clip; }
+.gamepage .sheet__title { display: flex; flex-direction: column; align-items: center; gap: 5px; line-height: 1; flex: none; overflow: visible; }
+.gamepage .sheet__title small { font: 700 12px/1 "Barlow Condensed", sans-serif; letter-spacing: .08em; color: #8e8e93; }
 .nbhd { display: flex; align-items: center; gap: 9px; } .nbhd i { font-style: normal; } .nbhd img { width: 30px; height: 30px; object-fit: contain; }
 .nbhml { flex: none; width: 80px; }
-.nbapage .nbhml :is(button.price, .ghost) { display: flex; align-items: center; justify-content: center; width: 100%; height: 36px; min-width: 0; margin: 0; padding: 0; box-sizing: border-box;
+.gamepage .nbhml :is(button.price, .ghost) { display: flex; align-items: center; justify-content: center; width: 100%; height: 36px; min-width: 0; margin: 0; padding: 0; box-sizing: border-box;
   border-radius: 11px; font: 800 20px/1 "Barlow Condensed", sans-serif; letter-spacing: 0; }
-.nbapage .nbhml .ghost { border: 1.5px dashed #48484a; color: #636366; } .nbapage .nbhml .ghost::after { content: "\2013"; }
-.nbapage button.price { background: #0c0c0e; color: #fff; border: 1.5px solid #48484a; }
-.nbapage button.price.on { background: rgba(23,194,87,.16); border-color: #17c257; color: #17c257; }
-.nbapage button.price:is(.won, .paid) { border-color: var(--green); color: var(--green); }
-.nbapage button.price[data-shut]:not(.placed, .won, .paid, .l6o--bar) { opacity: .45; cursor: default; }
+.gamepage .nbhml .ghost { border: 1.5px dashed #48484a; color: #636366; } .gamepage .nbhml .ghost::after { content: "\2013"; }
+.gamepage button.price { background: #0c0c0e; color: #fff; border: 1.5px solid #48484a; }
+.gamepage button.price.on { background: rgba(23,194,87,.16); border-color: #17c257; color: #17c257; }
+.gamepage button.price:is(.won, .paid) { border-color: var(--green); color: var(--green); }
+.gamepage button.price[data-shut]:not(.placed, .won, .paid, .l6o--bar) { opacity: .45; cursor: default; }
 .l6sec { font: 700 11px "Barlow Condensed", sans-serif; letter-spacing: .14em; color: #8e8e93; margin: 12px 0 2px; }
 .l6 { display: grid; grid-template-columns: 118px repeat(5, 1fr) 52px; gap: 4px; align-items: end; padding: 12px 0 10px; border-bottom: 1px dashed rgba(255,255,255,.12); }
 .l6w { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding-right: 6px; }
@@ -5495,25 +5324,84 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .l6c i { width: 100%; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; box-sizing: border-box; border-radius: 6px 6px 0 0; background: #3a3a3c; color: #d1d1d6;
   font: 800 14.5px/1 "Barlow Condensed", sans-serif; font-style: normal; }
 .l6c i.hit { background: #6cc866; color: #0a0a0a; } .l6c i.z { background: none; } .l6c i.long { font-size: 13px; }
-.nbapage .l6 .l6o { width: 100%; min-width: 0; height: 62px; margin: 0; padding: 0; box-sizing: border-box; border-radius: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; letter-spacing: 0; }
+.gamepage .l6 .l6o { width: 100%; min-width: 0; height: 62px; margin: 0; padding: 0; box-sizing: border-box; border-radius: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; letter-spacing: 0; }
 .l6o small { font: 800 14px/1 "Barlow Condensed", sans-serif; color: #3ddc68; } .l6o b { font: 800 17px/1 "Barlow Condensed", sans-serif; }
 .l6o--no { border: 1.5px dashed #48484a; background: #0c0c0e; color: #636366; }
 /* tonight's own bar, in the price's box: the box shows where he has a leg or it paid */
-.nbapage .l6 .l6o--bar { justify-content: flex-end; }
-.nbapage .l6 .l6o--bar:not(.placed, .won, .paid) { border: 0; background: none; }
-.nbapage .l6 .l6o--bar:is(.placed, .won, .paid) { background: none; } .l6o--bar:is(.placed, .won, .paid) i { border-radius: 6px 6px 9px 9px; max-height: 100%; }
+.gamepage .l6 .l6o--bar { justify-content: flex-end; }
+.gamepage .l6 .l6o--bar:not(.placed, .won, .paid) { border: 0; background: none; }
+.gamepage .l6 .l6o--bar:is(.placed, .won, .paid) { background: none; } .l6o--bar:is(.placed, .won, .paid) i { border-radius: 6px 6px 9px 9px; max-height: 100%; }
 /* the tag hangs outside the row, in the page's own margin */
 dialog .nbpx .price.placed.placed.placed[data-tg]::before, dialog .nbpx .price.placed.placed.placed[data-tg]::after { width: 36px; height: 36px; top: calc(75% - 18px) !important; left: calc(100% - 13px) !important; }
 dialog .nbpx--l .price.placed.placed.placed[data-tg]::before, dialog .nbpx--l .price.placed.placed.placed[data-tg]::after { left: auto !important; right: calc(100% - 13px) !important; }
 @media (max-width: 400px) {
-  .nbapage .sheet__head { gap: 8px; } .nbhml { width: 70px; } .nbhd { gap: 7px; } .nbhd img { width: 28px; height: 28px; }
+  .gamepage .sheet__head { gap: 8px; } .nbhml { width: 70px; } .nbhd { gap: 7px; } .nbhd img { width: 28px; height: 28px; }
   .nbapage .gp { padding-left: 4px; padding-right: 4px; }
   .l6 { grid-template-columns: 110px repeat(5, 1fr) 48px; gap: 3px; } .l6w { padding-right: 2px; } .l6n { gap: 5px; }
   dialog .nbpx .price.placed.placed.placed[data-tg]::before, dialog .nbpx .price.placed.placed.placed[data-tg]::after { width: 32px; height: 32px; top: calc(75% - 16px) !important; }
   .l6c i { font-size: 13px; } .l6c i.long { font-size: 11px; } .l6c > b { font-size: 11px; }
 }
-.nbamore .mktrow { grid-template-columns: 84px 1fr 84px; }
-.nbamore .nbms { margin-bottom: 8px; }
+/* the NFL's page: the looping faces, one man's averages, his rows, his head to heads */
+/* one height whoever is on it, so the faces never move under his finger */
+dialog.sheet.gamepage--men { height: 100vh; } .gamepage--men .gp { padding-left: 6px; padding-right: 6px; }
+.gpfs, .l6rs { touch-action: pan-x pan-y; }
+.gpf { display: block; border-radius: 16px; overflow: hidden; border: 2.5px solid #3a3a3c; background: #1c1c1e; box-sizing: border-box; }
+.gpf img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: top; }
+.gpf--logo img { object-fit: contain; padding: 7px; box-sizing: border-box; }
+.gpfs { display: flex; gap: 12px; height: 122px; margin: 4px -20px 0; padding: 4px calc(50% - 31px) 10px; box-sizing: border-box; overflow-x: auto; overflow-y: hidden; position: relative;
+  scrollbar-width: none; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.gpfs::-webkit-scrollbar { display: none; }
+.gpfs button { flex: none; width: 62px; height: 108px; padding: 20px 0 0; border: 0; background: none; color: #8e8e93; opacity: .55; cursor: pointer; scroll-snap-align: center;
+  transform: translateX(-24px); transition: transform .18s, opacity .18s; -webkit-tap-highlight-color: transparent; }
+.gpfs .gpf { width: 58px; height: 58px; margin: 0 auto 6px; transform-origin: 50% 0; transition: transform .18s; }
+.gpfs b { display: block; font: 800 11px/1 "Barlow Condensed", sans-serif; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gpfs .on { opacity: 1; color: #fff; transform: none; z-index: 1; } .gpfs .on ~ button { transform: translateX(24px); }
+.gpfs .on .gpf { border-color: #fff; border-width: 2px; transform: translateY(-20px) scale(1.7); } .gpfs .on b { visibility: hidden; }
+/* put back on the middle copy: nothing moves that he can see */
+.gpfs.js { scroll-snap-type: none; } .gpfs.js, .gpfs.js * { transition: none !important; }
+.gpwho { text-align: center; padding: 0 0 8px; } .gpwho b { display: block; font: 800 26px/1 "Barlow Condensed", sans-serif; }
+.gpwho small { display: block; margin-top: 4px; font: 700 12px/1 "Barlow Condensed", sans-serif; letter-spacing: .08em; color: #8e8e93; }
+.gpavg { display: flex; justify-content: space-between; padding: 8px 8px 14px; border-bottom: 1px dashed rgba(255,255,255,.12); } .gpavg span { flex: 1; text-align: center; }
+.gpavg b { display: block; font: 800 21px/1.1 "Barlow Condensed", sans-serif; font-variant-numeric: tabular-nums; } .gpavg small { font: 700 11px "Barlow Condensed", sans-serif; letter-spacing: .06em; color: #8e8e93; }
+.l6--td { grid-template-columns: repeat(5, 1fr) 52px; } .l6--one { grid-template-columns: 72px; justify-content: center; }
+.l6--nf .l6w { justify-content: center; gap: 6px; padding-bottom: 17px; }
+.l6l { width: 112px; text-align: center; font: 800 15px/1.2 "Barlow Condensed", sans-serif; letter-spacing: .06em; }
+.l6r { position: relative; width: 112px; }
+.l6rs { display: flex; align-items: center; width: 112px; height: 34px; padding: 0 28px; box-sizing: border-box; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.l6rs::-webkit-scrollbar { display: none; }
+.l6rs b { flex: none; width: 56px; text-align: center; scroll-snap-align: center; opacity: 0; font: 800 28px/34px "Barlow Condensed", sans-serif; } .l6rs .on { opacity: 1; }
+.l6ar { position: absolute; top: -5px; width: 34px; height: 44px; padding: 0; border: 0; background: none; z-index: 2; display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.l6ar--l { left: -6px; } .l6ar--r { right: -6px; } .l6ar:disabled { visibility: hidden; }
+.l6ar svg { width: 9px; height: 15px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.l6--nf .l6b { flex-direction: column; align-items: stretch; justify-content: flex-end; }
+.l6--nf u { text-decoration: none; font: 800 14px/1 "Barlow Condensed", sans-serif; color: #fff; margin-bottom: 3px; text-align: center; font-variant-numeric: tabular-nums; }
+.l6--nf .l6c i { white-space: nowrap; }
+/* two men and a price each */
+.gphh h3 { margin: 26px 0 10px; text-align: center; font: 800 13px/1 "Barlow Condensed", sans-serif; letter-spacing: .12em; color: #8e8e93; }
+.gpvv { display: grid; grid-template-columns: 1fr 58px 36px 58px 1fr; gap: 7px 9px; align-items: center; }
+.gpvv .gpf { height: 58px; } .gpvx { display: block; width: 100%; } .gpvx text { font: 800 18px "Barlow Condensed", sans-serif; fill: #fff; }
+.gpvv b { font: 800 13px/1.2 "Barlow Condensed", sans-serif; letter-spacing: .08em; color: #aeaeb2; white-space: nowrap; } .gpvv .n1 { grid-column: 1 / 3; text-align: right; } .gpvv .n2 { grid-column: 4 / 6; }
+.gpvv--big { grid-template-columns: 1fr 68px 40px 68px 1fr; gap: 10px; padding-top: 10px; } .gpvv--big .gpf { height: 68px; border-width: 3px; border-radius: 20px; }
+.gpnames { display: grid; grid-template-columns: 1fr 1fr; gap: 58px; margin: 9px 0 20px; font: 800 13px "Barlow Condensed", sans-serif; letter-spacing: .12em; color: #9a9aa0; }
+.gpnames span { white-space: nowrap; } .gpnames span:first-child { text-align: right; padding-right: 14px; } .gpnames span:last-child { padding-left: 14px; }
+/* a price, what it is for, a price */
+.gprw { display: grid; grid-template-columns: 1fr 72px 1fr; gap: 10px; align-items: center; margin-bottom: 20px; }
+.gpm { text-align: center; } .gpm b { display: block; font: 800 24px/1 "Barlow Condensed", sans-serif; color: #fff; }
+.gpm small { display: block; margin-top: 5px; font: 800 13px/1 Barlow, sans-serif; letter-spacing: .06em; color: #8e8e93; white-space: nowrap; } .gpm--r :is(b, small) { color: #76CE4F; }
+.gpm--ico svg { display: block; width: 24px; height: 24px; margin: 0 auto; color: #fff; }
+.gamepage--ufc .gp { padding: 14px 6px 24px; } .gamepage--ufc .gprw { grid-template-columns: 1fr 84px 1fr; }
+.gamepage :is(.gprw, .gpvv) button.price { display: flex; align-items: center; justify-content: center; width: 100%; height: 48px; min-width: 0; margin: 0; padding: 0; box-sizing: border-box; border-radius: 13px;
+  font: 800 23px/1 "Barlow Condensed", sans-serif; letter-spacing: 0; }
+.gamepage .gpvv--big button.price { height: 53px; font-size: 25px; }
+/* the fight's two names, with their faces where a club's logo goes */
+.gamepage--ufc .sheet__head { gap: 9px; } .nbhd--vs { gap: 7px; font-size: 20px; letter-spacing: .04em; white-space: nowrap; }
+.nbhf { flex: none; width: 34px; height: 34px; border-radius: 10px; overflow: hidden; border: 1.5px solid #3a3a3c; background: #1c1c1e; box-sizing: border-box; }
+.nbhd .nbhf img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; border: 0; border-radius: 0; object-fit: cover; object-position: top; }
+@media (max-width: 400px) {
+  .gpvv--big { grid-template-columns: 1fr 60px 36px 60px 1fr; gap: 8px; } .gpvv--big .gpf { height: 60px; border-radius: 18px; } .gamepage .gpvv--big button.price { height: 48px; font-size: 23px; }
+  .l6--td { grid-template-columns: repeat(5, 1fr) 48px; } .l6--nf .l6w { padding-right: 0; } .l6l, .l6r, .l6rs { width: 106px; } .l6rs { padding: 0 25px; }
+  .l6--nf .l6c i { font-size: 12.5px; }
+}
 
 /* the NBA card's own (Dec 16, 2026) */
 .gcard--nba .gside { overflow: hidden; }
@@ -5763,29 +5651,3 @@ html.favon .cashfab, html.favon #pbbtn { display: none !important; }
 .gcard.gcard--v3:not(.gcard--bout).gcard--on .gstack .pnum.pnum--void { font-size: 13px !important; letter-spacing: .04em; color: #8e8e93 !important; }
 .slav .slavmk .slmkw { display: none; }
 .slmkw { margin-left: 3px; }
-/* ---- the football ticket's tabs: the NBA ticket's own (.mtabs, .tpane, .mkt), with a face beside each name ---- */
-.tkf .tkfc { width: 38px; height: 38px; border-radius: 10px; border: 1px solid #3a3a3c; background: #1c1c1e; overflow: hidden; flex: none; position: relative; display: block; }
-.tkf .tkfc img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none !important; object-fit: cover; object-position: 50% 12%; }
-.tkf .tkfc--logo img { inset: 4px; width: 28px !important; height: 28px !important; object-fit: contain; }
-.tkf .tkfc[data-h2h] { cursor: pointer; }
-.tkf .tkfc.on { border-color: var(--amber); }
-.tkf .tkhd { display: flex; justify-content: space-between; align-items: center; padding: 13px 0 9px; font: 700 14px "Barlow Condensed", sans-serif; letter-spacing: .1em; color: #8e8e93; text-transform: uppercase; }
-.tkf .tkhd > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.tkf .tkpr { display: grid; grid-template-columns: 84px 1fr 84px; align-items: center; padding: 12px 0; border-top: 1px dashed #2a2a2c; }
-.tkf .tkpr .price { width: 84px !important; height: 46px !important; }
-.tkf .tkpr .m { text-align: center; font: 700 14px "Barlow Condensed", sans-serif; letter-spacing: .1em; color: #fff; display: flex; align-items: center; justify-content: center; gap: 9px; }
-.tkf .tkpr .m svg { color: #fff; flex: none; }
-.tkf .tkatr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 9px 0; border-top: 1px dashed #2a2a2c; }
-.tkf .tkatc { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.tkf .tkatc .tkfc { width: 34px; height: 34px; }
-.tkf .tkatc > span:not(.tkfc):not(.ghost) { flex: 1; min-width: 0; font: 700 12.5px "Barlow Condensed", sans-serif; letter-spacing: 0; color: #c7c7cc; line-height: 1.05; text-transform: uppercase;
-  /* a long name is set smaller to the room beside the price, never broken (--n: its longest word) */
-  font-size: clamp(8px, calc(((100vw - 74px) / 2 - 106px) / (var(--n, 8) * .5)), 12.5px); }
-.tkf .tkatc.r > span:not(.tkfc):not(.ghost) { text-align: right; }
-.tkf .tkatc .gptc { width: 62px; }
-.tkf .tkatc .gptw--pw { font-size: 9px; letter-spacing: 0; }
-.tkf .tkatc .price { width: 62px !important; height: 38px !important; flex: none; font-size: 19px !important; }
-.tkf .tkatr .price, .tkf .tkpr .price { padding: 0 !important; display: grid !important; place-items: center !important; line-height: 1 !important; margin: 0 !important; }
-.tkf .gptc { flex: none; }
-.tkf .mtabs { overflow: hidden; }
-.tkf .mktlab { color: #fff; }

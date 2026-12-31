@@ -443,7 +443,7 @@ def sweeps_due(seen):
 # ------------------------------------------------------------ the passes ---
 # The three daily sweeps (and the day's close-out) run every job.
 FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "nba_final.py", "kicks.py", "advance.py", "news.py", "wire.py", "depth.py", "starters.py",
-        "dk_sitemap.py", "dk_people.py", "ledger.py", "alt_ptd.py", "mma_year.py", "fill_week.py", "nfl_cards.py",
+        "dk_sitemap.py", "dk_people.py", "ledger.py", "alt_ptd.py", "mma_year.py", "fill_week.py", "nfl_cards.py", "nfl_last5.py",
         "nba_cards.py", "dk_promos.py", "cfb_ml.py", "close_prices.py", "keep_prices.py", "fill_fights.py", "dk_kicks.py", "dk_settle.py", "books.py", "boxing.py", "posters.py",
         "alerts.py", "lineups.py", "qbwire.py", "anim_rebuild.py", "guard.py", "qb_search.py", "fav_index.py",
         "qb_clips.py", "ask_fold.py", "networks.py", "birthdays.py", "faces.py", "mirror.py", "face_frame.py",
@@ -459,7 +459,7 @@ FULL = ("settle.py", "played_qb.py", "cfb_post.py", "nfl_post.py", "nba.py", "nb
 # is hurt and who starts, the prices, the lineups and the alerts, and the
 # reads built on them -- not the other thirty jobs (Oct 12, 2026). Same
 # order as FULL.
-PREGAME = ("nba.py", "nba_final.py", "news.py", "wire.py", "depth.py", "starters.py", "dk_people.py", "fill_week.py", "nfl_cards.py", "nba_cards.py", "close_prices.py",
+PREGAME = ("nba.py", "nba_final.py", "news.py", "wire.py", "depth.py", "starters.py", "dk_people.py", "fill_week.py", "nfl_cards.py", "nfl_last5.py", "nba_cards.py", "close_prices.py",
            "fill_fights.py", "dk_kicks.py", "dk_settle.py", "books.py", "alerts.py", "lineups.py", "guard.py", "h2h_week.py", "nfl_reads.py",
            "cfb_reads.py", "rush_td.py", "ufc_reads.py", "ufc_model.py", "suggest.py", "nba_news.py", "nba_reads.py", "nba_box.py", "nba_props_grade.py", "nba_props.py", "nba_calls.py", "nba_threes.py", "nba_loop.py", "nba_learn.py", "nba_ml_read.py", "ticket.py", "log_reads.py")
 # nba_sql.py and nba_match.py (FULL only, Dec 22, 2026), behind nba_com.py: every
@@ -517,7 +517,7 @@ PREGAME = ("nba.py", "nba_final.py", "news.py", "wire.py", "depth.py", "starters
 # model held against the close, Dec 16, 2026), and ticket.py calls from it
 # after the whistle, the clips; the rest of what settle_late used to run is
 # in FULL already, and runs once
-CLIPS = ("settle.py", "played_qb.py", "advance.py", "starters.py", "ledger.py", "alt_ptd.py",
+CLIPS = ("settle.py", "played_qb.py", "advance.py", "starters.py", "ledger.py", "alt_ptd.py", "nfl_last5.py",
          "nfl_clips.py", "build_nflindex.py", "club_clips.py", "x_clips.py", "qb_clips.py")
 CARD_DONE = ("mma_year.py", "bfo_odds.py", "ufc_records.py", "ufc_market.py")
 
@@ -616,6 +616,12 @@ def price_drawn(jobs):
     # an NFL card -- the backs, the receivers and the tight ends, their
     # prices and the book's head to heads -- to site/nfl_cards.json (Jose,
     # Dec 27, 2026: the NFL player swipe and the ticket's tabs).
+    # nfl_last5.py rides behind nfl_cards.py: each man on those cards' last
+    # five games and what DraftKings priced him at in each, to
+    # site/nfl5/<game>.json, which the NFL ticket draws as bars. It reads a
+    # man again only when his club has a new final, keeps our own prices as a
+    # game kicked (data/nfl_lines/), stops itself at 150 seconds and never
+    # fails the run (Dec 31, 2026).
     # covered.py is last and fetches nothing. It reads what the sweep has
     # just written and says, per league, how much of the week in front of
     # us has a kickoff, a starter, a price and a price on the men -- naming

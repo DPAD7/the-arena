@@ -589,10 +589,6 @@
   }).catch(function () {});
   /* The fight's ticket: men's bouts only, a women's bout gets none. (Mock B
      of Dec 12 wrote the pick beside it; the pick moved inside, Dec 16.) */
-  var PK_TARGET = '<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="#000" stroke-width="1.6"><circle cx="6" cy="6" r="4.4"/><circle cx="6" cy="6" r="1.4" fill="#000" stroke="none"/></svg>';
-  function pkEsc(t) {
-    return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
-  }
   function pkMen(card, p) {
     var id = card && card.dataset.bout;
     if (!p || !p.ticket || !p.ticket.ml || !p.ticket.finish) return false;
@@ -601,8 +597,8 @@
     return true;
   }
   /* a fight's ticket is the same ticket as a game's: the rank in its
-     window and nothing on the card's face -- the calls live inside it (Jose,
-     Dec 16, 2026, 5:10 PM: the pick's name and chances came off the pill).
+     window and nothing on the card's face (Jose, Dec 16, 2026, 5:10 PM: the
+     pick's name and chances came off the pill).
      A tap opens the shared ticket page (gamePage). Before the bout and once
      it is decided; not while it is on (CSS). */
   function seatPick(card) {
@@ -636,84 +632,6 @@
     }
     var slot = ((FPROPS[id] || {})[key] || [])[i];
     return slot && slot[0] ? priceSlot(slot[0], slot[1]) : GHOST;
-  }
-  /* See more: the fight's own odds sheet, every pane in one scroll, the
-     card's four lines on top as THE FIGHT, our answer under every market and
-     each market we expect marked with a green corner tab and a target on a
-     tinted row. Never gold: gold is a placed price. */
-  window.seeMore = function (p, card) { seeMore(p, card); };
-  function seeMore(p, card) {
-    var btn = card.querySelector(".gmorebtn");
-    if (!btn) return;
-    btn.click();
-    var dlg = btn._sheet || (btn.nextElementSibling && btn.nextElementSibling.tagName === "DIALOG" ? btn.nextElementSibling : null);
-    var scroll = dlg && dlg.querySelector(".sheet__scroll");
-    if (!scroll) return;
-    var id = card.dataset.bout, flip = card.dataset.flip === "1", sides = p.sides || [];
-    var col = function (i) { return flip ? 1 - i : i; };
-    var expect = p.expect || [];
-    var M = p.markets || {};
-    /* THE FIGHT: ML, KO, SUB, DEC, each man in his own column as the card shows him */
-    var lab = function (mk, t) {
-      return '<span class="mktlab"><span class="mktmk">' + (mk ? '<svg aria-hidden="true"><use href="#' + mk + '"/></svg>' : "") + "</span>" + t + "</span>";
-    };
-    var disp = flip ? [sides[1], sides[0]] : [sides[0], sides[1]];
-    var fight = '<div class="xpfight"><div class="xphd">THE FIGHT</div><div class="mkt">' +
-      '<div class="mktrow mktrow--head"><span>' + pkEsc(lastName(disp[0])) + "</span><span></span><span>" + pkEsc(lastName(disp[1])) + "</span></div>" +
-      [["ml", "", "MONEYLINE"], ["ko", "mko", "BY KO/TKO"], ["sub", "msub", "BY SUB"], ["dec", "mdec", "BY DEC"]].map(function (r) {
-        return '<div class="mktrow" data-mkt="' + r[0] + '">' + pkPrice(id, r[0], col(0)) + lab(r[1], r[2]) + pkPrice(id, r[0], col(1)) + "</div>";
-      }).join("") + "</div></div>";
-    var tabs = scroll.querySelector(".mtabs");
-    var leg = '<div class="xpleg"><span class="xpf">' + PK_TARGET + "</span><span>What we expect. Every market carries our answer, its chance and how often reads like it hit.</span></div>";
-    if (tabs) tabs.insertAdjacentHTML("beforebegin", leg + fight); else scroll.insertAdjacentHTML("afterbegin", leg + fight);
-    scroll.classList.add("xpall");
-    scroll.querySelectorAll(".tpane").forEach(function (pn) {
-      pn.classList.remove("off");
-      pn.insertAdjacentHTML("afterbegin", '<div class="xphd">' + pkEsc(pn.dataset.tab) + "</div>");
-    });
-    var flag = function (el) {
-      if (!el) return;
-      el.classList.add("xphost");
-      el.insertAdjacentHTML("beforeend", '<span class="xpf" aria-label="We expect this">' + PK_TARGET + "</span>");
-    };
-    scroll.querySelectorAll(".mktrow[data-mkt], .fs5cell[data-mkt]").forEach(function (el) {
-      var k = el.dataset.mkt, m = M[k];
-      if (!m || !m.length) return;
-      var cell = el.classList.contains("fs5cell");
-      var txt, x, hit = false, side = -1;
-      if (m.length === 2) {
-        var y = m[0].ans === "yes" ? 0 : (m[1].ans === "yes" ? 1 : -1);
-        if (y >= 0) { x = m[y]; txt = lastName(sides[y]) + " <b>" + x.p + "%</b>"; side = y; hit = expect.indexOf(k + ":" + y) >= 0; }
-        else { x = m[0].p >= m[1].p ? m[0] : m[1]; txt = "NO <b>" + Math.max(0, 100 - m[0].p - m[1].p) + "%</b>"; }
-      } else {
-        x = m[0];
-        txt = x.ans === "yes" ? "YES <b>" + x.p + "%</b>" : "NO <b>" + (100 - x.p) + "%</b>";
-        hit = x.ans === "yes" && expect.indexOf(k) >= 0;
-      }
-      var a = document.createElement("span");
-      a.className = "ans" + (hit ? " yes" : "");
-      a.innerHTML = txt + (x.won != null ? ' <s>HIT ' + x.won + "%</s>" : "");
-      if (cell) { var ii = el.querySelector("i"); if (ii) ii.insertAdjacentElement("afterend", a); }
-      else { var lb = el.querySelector(".mktlab"); if (lb) lb.appendChild(a); }
-      if (!hit) return;
-      el.classList.add("xprow");
-      var ps = el.querySelectorAll(":scope > button.price, :scope > .price, :scope > .ghost");
-      if (cell || ps.length < 2) flag(ps[ps.length - 1]);
-      else flag(ps[col(side)]);
-    });
-    /* put the sheet back as it was when it closes, for an open off the arrow */
-    if (dlg && !dlg._xpWired) {
-      dlg._xpWired = true;
-      dlg.addEventListener("close", function () {
-        var sc = dlg.querySelector(".sheet__scroll");
-        if (!sc || !sc.classList.contains("xpall")) return;
-        sc.classList.remove("xpall");
-        sc.querySelectorAll(".xpfight, .xpleg, .xphd, .ans, .xpf").forEach(function (n) { n.remove(); });
-        sc.querySelectorAll(".xprow, .xphost").forEach(function (n) { n.classList.remove("xprow", "xphost"); });
-        sc.querySelectorAll(".tpane").forEach(function (pn, i) { pn.classList.toggle("off", i > 0); });
-        sc.querySelectorAll(".mtab").forEach(function (tb, i) { tb.classList.toggle("on", i === 0); });
-      });
-    }
   }
   /* the rewind and the live badge are built after the first paint, so the
      trend is sent to the back again once they exist */

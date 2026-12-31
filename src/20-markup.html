@@ -870,7 +870,7 @@
     lockBoard("cash", cl.contains("cashlock"));
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   (function () {
-    var y0 = 0;
+    var y0 = 0, xs = 0, ys = 0;
     /* the scrollers a finger may move while the board is held: inside the
        open sheet or the season card, and only while it has room that way */
     function scrollerIn(node, top) {
@@ -885,12 +885,14 @@
     }
     function room(e) { return e.target.closest && e.target.closest("dialog.sheet[open], .qblog:not([hidden]), .rh-pop:not([hidden]), .cashsheet:not([hidden])"); }
     document.addEventListener("touchstart", function (e) {
-      if (e.touches && e.touches[0]) y0 = e.touches[0].clientY;
+      if (e.touches && e.touches[0]) { y0 = ys = e.touches[0].clientY; xs = e.touches[0].clientX; }
     }, { passive: true, capture: true });
     document.addEventListener("touchmove", function (e) {
       if (!window.boardLocked()) return;
       var y = e.touches && e.touches[0] ? e.touches[0].clientY : y0, dy = y - y0;
       y0 = y;
+      /* the ticket's faces and its number wheels go sideways under the finger */
+      if (e.touches && e.touches[0] && e.target.closest && e.target.closest(".gpfs, .l6rs") && Math.abs(e.touches[0].clientX - xs) > Math.abs(y - ys)) return;
       var top = room(e), sc = top && scrollerIn(e.target, top);
       if (sc) {
         var atTop = sc.scrollTop <= 0, atEnd = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
@@ -1076,7 +1078,7 @@
       var open = e.target.closest && e.target.closest("dialog.sheet[open]");
       if (!open) return;
       /* a button is a button, and the chart reads under its own finger */
-      if (e.target.closest("button, a, input, label, select, textarea, svg")) return;
+      if (e.target.closest("button, a, input, label, select, textarea, svg, .gpfs, .l6rs")) return;
       sheet = open;
       scroller = scrollerUnder(e.target, open);
       from = e.clientY; at = 0; began = Date.now(); pulling = false;

@@ -1658,15 +1658,14 @@
     return !on("l") && on("r") ? "home" : "away";
   };
   window.nbPage = function (dlg, card, st) {
-    var G = nbG(card.dataset.nba) || {}, A = G.away || {}, H = G.home || {}, wn = nbWhen(card.dataset.kick), root = dlg.querySelector(".gp");
+    var G = nbG(card.dataset.nba) || {}, A = G.away || {}, H = G.home || {}, root = dlg.querySelector(".gp");
     var over = nbState(card) === "post", ab = ["l", "r"].map(function (w, i) { return (i ? H : A).ab || (card.querySelector(".gside--" + w + " .gabbr") || {}).textContent || ""; });
     var logo = function (w) { var im = card.querySelector(".gside--" + w + " img.glogo"); return im ? '<img src="' + im.getAttribute("src") + '" alt="">' : ""; };
-    var ml = function (i) { return '<span class="nbhml nbpx' + (i ? "" : " nbpx--l") + '">' + window.nbMlBtn(card, i, ab[i]) + "</span>"; };
     var rec = function (w) { return (card.querySelector(".grec--" + w + " b, .grec--" + w) || {}).textContent || "—"; };
     var row = function (lbl, a, b) { return '<div class="sr"><span class="sv">' + nbEsc(a) + '</span><span class="sl">' + lbl + '</span><span class="sv">' + nbEsc(b) + "</span></div>"; };
     dlg.setAttribute("aria-label", ab[0] + " at " + ab[1]);
-    putHTML(dlg.querySelector(".sheet__head"), '<button class="sheet__x" type="button" data-shut aria-label="Close">×</button>' + ml(0) +
-      '<h2 class="sheet__title"><span class="nbhd">' + logo("l") + nbEsc(ab[0]) + "<i>@</i>" + nbEsc(ab[1]) + logo("r") + "</span><small>" + wn.wd + " " + wn.md + " · " + wn.hm + "</small></h2>" + ml(1));
+    gpHead(dlg, [0, 1].map(function (i) { return window.nbMlBtn(card, i, ab[i]); }),
+      '<span class="nbhd">' + logo("l") + nbEsc(ab[0]) + "<i>@</i>" + nbEsc(ab[1]) + logo("r") + "</span>", card.dataset.kick);
     var h = '<div class="nbstats">' + row("RECORD", A.rec || rec("l"), H.rec || rec("r")) + row(nbEsc(ab[0]) + " ROAD · " + nbEsc(ab[1]) + " HOME", A.road || "—", H.home || "—") + "</div>";
     var men = [nbPageMen(card, "l"), nbPageMen(card, "r")];
     if (men.some(function (m) { return m[0].length || m[1].length; })) h += tabSheet(men.map(function (m, i) {
@@ -1681,13 +1680,9 @@
       root.querySelectorAll("." + c[0]).forEach(function (x, i) { x.classList.toggle(c[1], (i === (st.tab === "home" ? 1 : 0)) === c[2]); });
     });
     /* the board's own marks, locks and results, on the board's own prices */
-    markSaved(dlg);
+    gpSeal(dlg, nbState(card) !== "pre" || started(card), over);
     var mls = [].slice.call(dlg.querySelectorAll(".nbhml")).map(function (x) { return x.querySelector("button.price"); }), a = +card.dataset.ls, hs = +card.dataset.rs;
     if (over && a !== hs) { swPaid(mls[0], a > hs); swPaid(mls[1], hs > a); }
-    dlg.querySelectorAll("button.price").forEach(function (b) {
-      if (nbState(card) !== "pre" || started(card)) { shutPrice(b); b.classList.remove("on"); }
-      else b.classList.toggle("on", !!window.slipHas(b.dataset.oid));
-    });
     men.forEach(function (m) {
       m[0].concat(m[1]).forEach(function (p) {
         var x = nbThree(p), v = x && nbState(card) !== "pre" ? nbGot(card, p, "tpm") : null, b = x && root.querySelector('button.l6o[data-oid="' + x[2] + '"]');
@@ -2057,7 +2052,6 @@
     return '<img class="' + cls + '" alt="" draggable="false" decoding="sync" data-id="' + nbEsc(p.id) + '" data-lg="' + lg + '" src="' +
       (ok ? "face/" + lg + "/" + p.id + ".png" : NOFACE) + '" onerror="nfFaceErr(this)">';
   }
-  window.nfThumb = function (p, lg, attr) { return '<span class="tkfc"' + (attr || "") + ">" + nfFaceTag(p, lg, "") + "</span>"; };
   /* the marks: the runner for the ground, the raised hands for a catch, the
      thrown ball for passing yards, a small white word under each; the
      touchdown arms alone, or with PTD and ATD under them where a passer is on
@@ -2118,6 +2112,8 @@
      legs; rows, count, html the middle; pic, thumb, fit, name, skin the look;
      own whether the card's own face stands; page what a held face opens;
      sheet the green arrow's dialog, marks its plays */
+  /* its ticket, while it is open: a box score, a start or a tag that came */
+  function swTicket(card) { document.querySelectorAll("dialog.gamepage[open]").forEach(function (d) { if (d._card === card) d.querySelector(".gp")._draw(); }); }
   var SW = {
     nba: {
       row: "nbarow", men: nbList, state: nbState, last: nbLast, score: 1,
@@ -2172,8 +2168,7 @@
       },
       page: function (card, w, p) { return p.id && window._favOpen ? function () { window._favOpen({ k: "p", lg: "nba", id: String(p.id) }); } : null; },
       sheet: function (card) { return (card._nbSheets || {}).nbawp; },
-      /* its ticket, while it is open: a box score, a tip or a tag that came */
-      paint: function (card) { document.querySelectorAll("dialog.gamepage[open]").forEach(function (d) { if (d._card === card) d.querySelector(".gp")._draw(); }); },
+      paint: swTicket,
       before: nbSeatG,
       seat: function (c) {
         var r = null;
@@ -2192,7 +2187,7 @@
       lad: function (p, k) { return k === "atd" ? (p.atd ? { 1: p.atd } : null) : p[k]; }, legAt: nfLegAt, priceId: nfPriceId,
       pair: function (p) { return p.p === "QB" ? nfQbSlot(p._g, p.id, "h2h") : null; },
       pairs: nfPairs, leg: nfLeg, btn: nfBtn, rows: nfRows, count: nfCount,
-      clip: { ptd: "PTD", atd: "ATD" },
+      clip: { ptd: "PTD", atd: "ATD" }, paint: swTicket,
       across: function (L, him) {
         for (var i = 0, pos = nfPos(him); i < L.length; i++) if (nfPos(L[i]) === pos) return i;
         return 0;
