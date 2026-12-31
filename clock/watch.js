@@ -88,6 +88,13 @@ export function readBout(bid, board) {
 
 const last = (n) => String(n || "").split(" ").filter(w => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).pop() || n;
 
+/* "1st & Goal at MIA 3" is the red zone for the club with the ball unless the
+   yard line named is its own; a down that names no spot is not one */
+export function inRedZone(down, club) {
+  const m = / at (\S+) (\d{1,2})$/.exec(String(down || "").trim());
+  return !!m && m[1] !== club && +m[2] <= 20;
+}
+
 /* one game as ESPN has it now: status, score, win chance, possession, red
    zone, and each passer's TDs and yards */
 export async function readGame(gid, lg, board) {
@@ -111,7 +118,10 @@ export async function readGame(gid, lg, board) {
     /* ESPN's flag is up inside either 20: only the other side's 20 is the red
        zone (OSU sacked to its own 16 was sent as "in the red zone", Oct 17, 2026) */
     const side = String(s.possessionText || "").split(" ")[0];
-    g.rz = !!s.isRedZone && !!side && side !== g.teamId[g.poss];
+    /* and the down as written must be in there too: on an 85-yard touchdown
+       the flag was already up at the goal line while the down still read "2nd
+       & 10 at UTAH 15", their own 15 (Dec 30, 2026) */
+    g.rz = !!s.isRedZone && !!side && side !== g.teamId[g.poss] && inRedZone(g.down, g.teamId[g.poss]);
   }
   if (g.state !== "pre") {
     try {
