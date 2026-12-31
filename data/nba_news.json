@@ -1,5 +1,5 @@
 {
-"at": "2026-12-31T22:03Z",
+"at": "2026-12-31T22:33Z",
 "games": [
 "401910231",
 "401910232",
@@ -13,46 +13,6 @@
 "401910240"
 ],
 "log": [
-[
-"2026-12-29T14:12Z",
-"4065663",
-null,
-"questionable",
-"score",
-"Back"
-],
-[
-"2026-12-29T14:12Z",
-"4432907",
-null,
-"out",
-"score",
-"Right Foot Not Specified"
-],
-[
-"2026-12-29T14:12Z",
-"2990962",
-null,
-"out",
-"score",
-"Right Knee Surgery"
-],
-[
-"2026-12-29T14:12Z",
-"3908845",
-null,
-"questionable",
-"score",
-"Left Ankle Sprain"
-],
-[
-"2026-12-29T14:12Z",
-"5144126",
-null,
-"questionable",
-"score",
-"Head"
-],
 [
 "2026-12-29T14:12Z",
 "4432166",
@@ -3252,6 +3212,14 @@ null,
 "questionable",
 "nba",
 "G League - Two-Way"
+],
+[
+"2026-12-31T22:33Z",
+"3134907",
+"out",
+"questionable",
+"score",
+"Not Specified Abdomen Soreness"
 ]
 ],
 "men": {
@@ -3384,7 +3352,7 @@ null,
 "3134907": {
 "all": {
 "espn": "out",
-"score": "out"
+"score": "questionable"
 },
 "club": "MIL",
 "grp": "other",
@@ -3393,7 +3361,7 @@ null,
 "score": "Not Specified Abdomen Soreness"
 },
 "src": "score",
-"st": "out",
+"st": "questionable",
 "why": "Not Specified Abdomen Soreness"
 },
 "3134908": {
@@ -4866,6 +4834,34 @@ null,
 "First Basket": [
 2,
 28
+],
+"To Record A Double Double": [
+4,
+28
+],
+"To Record A Triple Double": [
+1,
+28
+],
+"Under 1.5 3-Pointers": [
+15,
+28
+],
+"Under 10.5 Points": [
+17,
+28
+],
+"Under 23.5 Points, Rebounds & Assists": [
+18,
+28
+],
+"Under 5.5 Assists": [
+18,
+28
+],
+"Under 7.5 Rebounds": [
+18,
+28
 ]
 },
 "3064440": {
@@ -4889,6 +4885,10 @@ null,
 13,
 24
 ],
+"To Record A Double Double": [
+0,
+24
+],
 "Under 2.5 Assists": [
 13,
 24
@@ -4903,16 +4903,16 @@ null,
 21,
 33
 ],
-"Over 22.5 Points": [
-17,
-33
-],
 "To Record A Double Double": [
 3,
 33
 ],
 "To Record A Triple Double": [
 0,
+33
+],
+"Under 23.5 Points": [
+18,
 33
 ],
 "Under 34.5 Points, Rebounds & Assists": [
@@ -4975,12 +4975,16 @@ null,
 0,
 33
 ],
+"To Record A Triple Double": [
+0,
+33
+],
 "Under 2.5 3-Pointers": [
 21,
 33
 ],
-"Under 3.5 Rebounds": [
-20,
+"Under 2.5 Rebounds": [
+17,
 33
 ],
 "Under 36.5 Points, Rebounds & Assists": [
@@ -5005,8 +5009,8 @@ null,
 18,
 31
 ],
-"Over 38.5 Points, Rebounds & Assists": [
-17,
+"Over 37.5 Points, Rebounds & Assists": [
+18,
 31
 ],
 "To Record A Double Double": [
@@ -5061,6 +5065,10 @@ null,
 20,
 30
 ],
+"Over 13.5 Points": [
+17,
+30
+],
 "Over 3.5 Assists": [
 17,
 30
@@ -5077,8 +5085,8 @@ null,
 1,
 30
 ],
-"Under 14.5 Points": [
-16,
+"Under 0.5 3-Pointers": [
+24,
 30
 ]
 },
@@ -5109,7 +5117,7 @@ null,
 11,
 20
 ],
-"Under 19.5 Points, Rebounds & Assists": [
+"Under 18.5 Points, Rebounds & Assists": [
 12,
 20
 ],
@@ -5145,7 +5153,7 @@ null,
 17,
 32
 ],
-"Over 34.5 Points, Rebounds & Assists": [
+"Over 33.5 Points, Rebounds & Assists": [
 17,
 32
 ],
@@ -5531,18 +5539,38 @@ null,
 0,
 24
 ],
-"Under 16.5 Points": [
+"Under 15.5 Points": [
 12,
 24
 ],
-"Under 23.5 Points, Rebounds & Assists": [
+"Under 22.5 Points, Rebounds & Assists": [
 12,
 24
 ]
 },
 "4431679": {
+"First Basket": [
+1,
+28
+],
+"To Record A Double Double": [
+2,
+28
+],
+"Under 0.5 3-Pointers": [
+20,
+28
+],
+"Under 1.5 Assists": [
+19,
+28
+],
 "Under 11.5 Points": [
 19,
+28
+],
+"Under 19.5 Points, Rebounds & Assists": [
+18,
 28
 ],
 "Under 6.5 Rebounds": [
@@ -5567,7 +5595,7 @@ null,
 1,
 32
 ],
-"Under 22.5 Points, Rebounds & Assists": [
+"Under 21.5 Points, Rebounds & Assists": [
 21,
 32
 ],
@@ -5661,19 +5689,27 @@ null,
 0,
 17
 ],
-"Over 11.5 Points": [
-10,
+"Over 10.5 Points": [
+11,
 17
 ],
-"Over 3.5 Rebounds": [
-10,
+"Over 16.5 Points, Rebounds & Assists": [
+9,
 17
 ],
 "To Record A Double Double": [
 1,
 17
 ],
-"Under 17.5 Points, Rebounds & Assists": [
+"Under 1.5 3-Pointers": [
+9,
+17
+],
+"Under 1.5 Assists": [
+9,
+17
+],
+"Under 4.5 Rebounds": [
 9,
 17
 ]
@@ -5765,7 +5801,7 @@ null,
 7,
 11
 ],
-"Under 7.5 Points": [
+"Under 6.5 Points": [
 6,
 11
 ]
@@ -5973,8 +6009,8 @@ null,
 ]
 }
 },
-"report": "2026-12-31_05_00PM",
-"sig": "d9a4d81b7a471eeb4df4a6bc17d0dfa4b512d0d0",
+"report": "2026-12-31_05_30PM",
+"sig": "abcaac7a710ef99ed128d267bf74da65f3120c2c",
 "start": {
 "2528426": "Expected",
 "2991350": "Expected",

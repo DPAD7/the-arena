@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T22:03:05Z",
+ "at": "2026-12-31T22:33:02Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -7,64 +7,6 @@
   "ptd2": "model 70%+ with an ESPN line"
  },
  "reads": {
-  "401874425": {
-   "away": "OKST",
-   "home": "CLEM",
-   "kick": "2026-12-29T22:30Z",
-   "ml": {
-    "pick": "CLEM",
-    "p": 0.54277,
-    "call": null,
-    "why": [
-     "Average margin: CLEM -0.5, OKST +5.1",
-     "Points allowed per game: CLEM 21.2, OKST 33.7",
-     "OKST's QB has no FBS start yet",
-     "Rushing yards allowed per game: CLEM 146, OKST 176"
-    ],
-    "qbs": [
-     "Broderick Vehrs",
-     "Trent Pearman"
-    ]
-   },
-   "h2h": {
-    "pick": "Broderick Vehrs",
-    "pick_id": "5291690",
-    "team": "OKST",
-    "p": 0.609685,
-    "call": null,
-    "has_line": true,
-    "qbs": [
-     [
-      "5291690",
-      "Broderick Vehrs"
-     ],
-     [
-      "5081434",
-      "Trent Pearman"
-     ]
-    ]
-   },
-   "ptd": {
-    "5291690": {
-     "name": "Broderick Vehrs",
-     "team": "OKST",
-     "p1": 0.655473,
-     "take1": false,
-     "p2": 0.352169,
-     "take2": false,
-     "has_line": true
-    },
-    "5081434": {
-     "name": "Trent Pearman",
-     "team": "CLEM",
-     "p1": 0.664965,
-     "take1": false,
-     "p2": 0.354008,
-     "take2": false,
-     "has_line": true
-    }
-   }
-  },
   "401874426": {
    "away": "HOU",
    "home": "ORE",
@@ -476,7 +418,7 @@
    "kick": "2027-01-01T00:30Z",
    "ml": {
     "pick": "MIZ",
-    "p": 0.575936,
+    "p": 0.576204,
     "call": null,
     "why": [
      "Rushing yards allowed per game: MIZ 116, BAY 152",
@@ -493,7 +435,7 @@
     "pick": "Nate Bennett",
     "pick_id": "5145459",
     "team": "BAY",
-    "p": 0.610084,
+    "p": 0.610109,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -511,18 +453,18 @@
     "5195300": {
      "name": "Matt Zollers",
      "team": "MIZ",
-     "p1": 0.704206,
+     "p1": 0.704189,
      "take1": false,
-     "p2": 0.389966,
+     "p2": 0.389931,
      "take2": false,
      "has_line": true
     },
     "5145459": {
      "name": "Nate Bennett",
      "team": "BAY",
-     "p1": 0.680445,
+     "p1": 0.680417,
      "take1": false,
-     "p2": 0.383336,
+     "p2": 0.383286,
      "take2": false,
      "has_line": true
     }
@@ -534,11 +476,11 @@
    "kick": "2027-01-01T17:00Z",
    "ml": {
     "pick": "ND",
-    "p": 0.784019,
+    "p": 0.779282,
     "call": "take",
     "why": [
      "Points per game: ND 39.2, IOWA 26.1",
-     "Margin rating: ND +17.4, IOWA +12.6",
+     "Margin rating: ND +17.3, IOWA +12.7",
      "Last 3 games, average margin: ND +25.7, IOWA +14.0",
      "AP rank: ND #3, IOWA #11"
     ],
@@ -551,7 +493,7 @@
     "pick": "CJ Carr",
     "pick_id": "5079369",
     "team": "ND",
-    "p": 0.762365,
+    "p": 0.762376,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -569,18 +511,18 @@
     "5089314": {
      "name": "Hank Brown",
      "team": "IOWA",
-     "p1": 0.576031,
+     "p1": 0.576041,
      "take1": false,
-     "p2": 0.256178,
+     "p2": 0.256182,
      "take2": false,
      "has_line": true
     },
     "5079369": {
      "name": "CJ Carr",
      "team": "ND",
-     "p1": 0.80446,
+     "p1": 0.804466,
      "take1": false,
-     "p2": 0.508364,
+     "p2": 0.508369,
      "take2": false,
      "has_line": true
     }
@@ -592,7 +534,7 @@
    "kick": "2027-01-01T21:00Z",
    "ml": {
     "pick": "UGA",
-    "p": 0.853919,
+    "p": 0.853712,
     "call": "take",
     "why": [
      "Margin rating: UGA +21.1, BYU +11.4",
@@ -609,7 +551,7 @@
     "pick": "Gunner Stockton",
     "pick_id": "4685578",
     "team": "UGA",
-    "p": 0.736881,
+    "p": 0.736884,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -627,18 +569,18 @@
     "5141367": {
      "name": "Bear Bachmeier",
      "team": "BYU",
-     "p1": 0.596495,
+     "p1": 0.596493,
      "take1": false,
-     "p2": 0.278763,
+     "p2": 0.278757,
      "take2": false,
      "has_line": true
     },
     "4685578": {
      "name": "Gunner Stockton",
      "team": "UGA",
-     "p1": 0.823406,
+     "p1": 0.823404,
      "take1": false,
-     "p2": 0.550195,
+     "p2": 0.550187,
      "take2": false,
      "has_line": true
     }
@@ -650,7 +592,7 @@
    "kick": "2027-01-02T01:00Z",
    "ml": {
     "pick": "WAKE",
-    "p": 0.588227,
+    "p": 0.582217,
     "call": null,
     "why": [
      "Points per game: WAKE 39.8, TEX 30.3",
@@ -667,7 +609,7 @@
     "pick": "Gio Lopez",
     "pick_id": "4920227",
     "team": "WAKE",
-    "p": 0.517988,
+    "p": 0.517993,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -685,18 +627,18 @@
     "4920227": {
      "name": "Gio Lopez",
      "team": "WAKE",
-     "p1": 0.669582,
+     "p1": 0.669591,
      "take1": false,
-     "p2": 0.350686,
+     "p2": 0.350689,
      "take2": false,
      "has_line": true
     },
     "4870906": {
      "name": "Arch Manning",
      "team": "TEX",
-     "p1": 0.759078,
+     "p1": 0.759085,
      "take1": false,
-     "p2": 0.453181,
+     "p2": 0.453185,
      "take2": false,
      "has_line": true
     }
@@ -708,7 +650,7 @@
    "kick": "2027-01-02T17:00Z",
    "ml": {
     "pick": "WIS",
-    "p": 0.524933,
+    "p": 0.530319,
     "call": null,
     "why": [
      "Rushing yards allowed per game: WIS 85, OU 113",
@@ -725,7 +667,7 @@
     "pick": "John Mateer",
     "pick_id": "4915980",
     "team": "OU",
-    "p": 0.581966,
+    "p": 0.581973,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -743,18 +685,18 @@
     "4915980": {
      "name": "John Mateer",
      "team": "OU",
-     "p1": 0.732471,
+     "p1": 0.732476,
      "take1": false,
-     "p2": 0.41028,
+     "p2": 0.410287,
      "take2": false,
      "has_line": true
     },
     "5125715": {
      "name": "Colton Joseph",
      "team": "WIS",
-     "p1": 0.593157,
+     "p1": 0.593164,
      "take1": false,
-     "p2": 0.276408,
+     "p2": 0.276413,
      "take2": false,
      "has_line": true
     }
@@ -766,7 +708,7 @@
    "kick": "2027-01-02T20:30Z",
    "ml": {
     "pick": "MEM",
-    "p": 0.514549,
+    "p": 0.514864,
     "call": null,
     "why": [
      "Points per game: MEM 37.3, LT 29.4",
@@ -782,7 +724,7 @@
     "pick": "Marcus Stokes",
     "pick_id": "5165807",
     "team": "MEM",
-    "p": 0.537143,
+    "p": 0.537156,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -800,18 +742,18 @@
     "5150998": {
      "name": "Blake Baker",
      "team": "LT",
-     "p1": 0.719514,
+     "p1": 0.719518,
      "take1": false,
-     "p2": 0.432609,
+     "p2": 0.432614,
      "take2": false,
      "has_line": true
     },
     "5165807": {
      "name": "Marcus Stokes",
      "team": "MEM",
-     "p1": 0.864177,
+     "p1": 0.86418,
      "take1": false,
-     "p2": 0.639846,
+     "p2": 0.63985,
      "take2": false,
      "has_line": true
     }
@@ -823,10 +765,10 @@
    "kick": "2027-01-02T21:30Z",
    "ml": {
     "pick": "NDSU",
-    "p": 0.77204,
+    "p": 0.772187,
     "call": "take",
     "why": [
-     "Margin rating: NDSU +6.6, OHIO -3.9",
+     "Margin rating: NDSU +6.6, OHIO -3.8",
      "Points allowed per game: NDSU 17.5, OHIO 25.8",
      "Rushing yards allowed per game: NDSU 128, OHIO 170",
      "Last 3 games, average margin: NDSU +3.3, OHIO -4.3"
@@ -840,7 +782,7 @@
     "pick": "Nathan Hayes",
     "pick_id": "5087156",
     "team": "NDSU",
-    "p": 0.686249,
+    "p": 0.686255,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -860,16 +802,16 @@
      "team": "OHIO",
      "p1": 0.552739,
      "take1": false,
-     "p2": 0.247424,
+     "p2": 0.247416,
      "take2": false,
      "has_line": true
     },
     "5087156": {
      "name": "Nathan Hayes",
      "team": "NDSU",
-     "p1": 0.762708,
+     "p1": 0.762709,
      "take1": false,
-     "p2": 0.461015,
+     "p2": 0.461007,
      "take2": false,
      "has_line": true
     }
@@ -881,7 +823,7 @@
    "kick": "2027-01-03T00:30Z",
    "ml": {
     "pick": "LSU",
-    "p": 0.824804,
+    "p": 0.824452,
     "call": "take",
     "why": [
      "Margin rating: LSU +12.9, ISU +2.6",
@@ -898,7 +840,7 @@
     "pick": "Sam Leavitt",
     "pick_id": "5078810",
     "team": "LSU",
-    "p": 0.772446,
+    "p": 0.77246,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -916,18 +858,18 @@
     "5080403": {
      "name": "Jaylen Raynor",
      "team": "ISU",
-     "p1": 0.696961,
+     "p1": 0.696958,
      "take1": false,
-     "p2": 0.38044,
+     "p2": 0.380432,
      "take2": false,
      "has_line": true
     },
     "5078810": {
      "name": "Sam Leavitt",
      "team": "LSU",
-     "p1": 0.837756,
+     "p1": 0.837754,
      "take1": false,
-     "p2": 0.584237,
+     "p2": 0.584228,
      "take2": false,
      "has_line": true
     }
