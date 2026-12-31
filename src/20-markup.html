@@ -854,7 +854,13 @@
     }
   }
   window.lockBoard = lockBoard;
-  window.boardLocked = function () { return document.documentElement.classList.contains("boardlock"); };
+  /* a man's or a club's page opened over a sheet (html.favover) is a page of
+     its own: it scrolls and its cards take the finger, until a sheet of its
+     own opens over it */
+  window.boardLocked = function () {
+    var cl = document.documentElement.classList;
+    return cl.contains("boardlock") && !(cl.contains("favover") && !document.querySelector("dialog.sheet[open]:not(.sheet--under)"));
+  };
   /* a man's season card (QB, NBA, fighter) says it is up with html.qblog-on,
      from three places, and the wallet's panel with html.cashlock; the lock
      follows the classes rather than each of them */

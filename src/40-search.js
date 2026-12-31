@@ -2271,13 +2271,15 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
           var g = G.g, gid = footGid(lgk, f.ab, g);
           return { html: '<tr><td class="ql-d">' + etMD(g.d) + '</td><td><span class="ql-wl ' + (G.w ? "w" : "l") + '">' + esc((g.r || " ").charAt(0)) + '</span> <span class="ql-sc">' + esc(String(g.r || "").slice(2)) + '</span></td>' +
             '<td class="ql-o">' + (g.h ? "vs " : "@ ") + esc(g.o) + '</td>' + QS.ml(g) +
-            '<td class="ql-q">' + QS.face(G.by, lgk) + '</td><td class="ql-n">' + (g.yd || 0) + '</td></tr>', x: finalX(lgk, gid) };
+            '<td class="ql-q">' + QS.face(G.by, lgk) + '</td><td class="ql-n">' + (g.yd || 0) + '</td>' +
+            /* his passing and rushing touchdowns, the cells his own page wears */
+            [g.p, g.ru].map(function (n) { return '<td class="ql-n"><b' + ((n || 0) > 0 ? ' class="hit"' : "") + '>' + (n || 0) + '</b></td>'; }).join("") + '</tr>', x: finalX(lgk, gid) };
         });
         return {
           ent: { n: f.n, ab: f.ab }, name: f.n, sub: LGNAME[lgk],
           sum: [[w + "-" + l, "Record"], [avg(pf), "Pts / game"], [avg(pa), "Opp / game"], [streakOf(res), "Streak"]],
           next: footNext(lgk, f.ab, played), prev: "PREVIOUS GAMES", nextWord: "GAME",
-          head: "<th>Date</th><th>Result</th><th>Opp</th><th>ML</th><th>QB</th><th>Yds</th>", rows: rows, tcls: "favt--team",
+          head: "<th>Date</th><th>Result</th><th>Opp</th><th>ML</th><th>QB</th><th>Yds</th><th>PTD</th><th>RTD</th>", rows: rows, tcls: "favt--team",
           after: function () { standing(f); }
         };
       });
