@@ -1,5 +1,5 @@
 {
-"at": "2026-12-31T02:10Z",
+"at": "2026-12-31T02:36Z",
 "games": [
 "401910225",
 "401910226",
@@ -13,30 +13,6 @@
 "401910234"
 ],
 "log": [
-[
-"2026-12-28T21:03Z",
-"4432848",
-"questionable",
-"out",
-"nba",
-"Injury/Illness - Left Ankle Synovitis"
-],
-[
-"2026-12-28T21:03Z",
-"4837356",
-null,
-"out",
-"nba",
-"G League - Two-Way"
-],
-[
-"2026-12-28T21:03Z",
-"3134907",
-"questionable",
-"out",
-"nba",
-"Injury/Illness - Right External Oblique Muscle Strain"
-],
 [
 "2026-12-28T21:03Z",
 "3934673",
@@ -3236,6 +3212,14 @@ null,
 null,
 "off the report",
 ""
+],
+[
+"2026-12-31T02:36Z",
+"4871144",
+"questionable",
+"available",
+"nba",
+"Injury/Illness - Right Hand Sprain"
 ]
 ],
 "men": {
@@ -4313,7 +4297,7 @@ null,
 "all": {
 "dk": "questionable",
 "espn": "questionable",
-"nba": "questionable",
+"nba": "available",
 "score": "questionable"
 },
 "club": "HOU",
@@ -4325,7 +4309,7 @@ null,
 "score": "Hand"
 },
 "src": "nba",
-"st": "questionable",
+"st": "available",
 "why": "Injury/Illness - Right Hand Sprain"
 },
 "4873201": {
@@ -4834,8 +4818,8 @@ null,
 17,
 33
 ],
-"Under 6.5 Points": [
-17,
+"Under 7.5 Points": [
+21,
 33
 ]
 },
@@ -4864,8 +4848,8 @@ null,
 14,
 26
 ],
-"Under 4.5 Assists": [
-23,
+"Under 3.5 Assists": [
+18,
 26
 ]
 },
@@ -4900,8 +4884,8 @@ null,
 6,
 31
 ],
-"Under 11.5 Points": [
-19,
+"Under 10.5 Points": [
+18,
 31
 ],
 "Under 8.5 Rebounds": [
@@ -4952,8 +4936,8 @@ null,
 18,
 31
 ],
-"Under 30.5 Points, Rebounds & Assists": [
-24,
+"Under 29.5 Points, Rebounds & Assists": [
+19,
 31
 ],
 "Under 4.5 Assists": [
@@ -5012,16 +4996,16 @@ null,
 23,
 29
 ],
-"Under 19.5 Points, Rebounds & Assists": [
-24,
-29
-],
 "Under 2.5 3-Pointers": [
 20,
 29
 ],
 "Under 2.5 Rebounds": [
 23,
+29
+],
+"Under 20.5 Points, Rebounds & Assists": [
+25,
 29
 ],
 "Under 3.5 Assists": [
@@ -5059,30 +5043,10 @@ null,
 29
 ]
 },
-"4897262": {
+"4897449": {
 "First Basket": [
 0,
-30
-],
-"Over 0.5 3-Pointers": [
-16,
-30
-],
-"Under 1.5 Assists": [
-20,
-30
-],
-"Under 10.5 Points, Rebounds & Assists": [
-19,
-30
-],
-"Under 2.5 Rebounds": [
-18,
-30
-],
-"Under 6.5 Points": [
-20,
-30
+16
 ]
 },
 "4997536": {
@@ -5098,7 +5062,7 @@ null,
 23,
 30
 ],
-"Under 10.5 Points": [
+"Under 11.5 Points": [
 18,
 30
 ],
@@ -5150,8 +5114,8 @@ null,
 ]
 }
 },
-"report": "2026-12-30_09_00PM",
-"sig": "56f2290a824b7e1aa6a7452e61419dadb3e620bb",
+"report": "2026-12-30_09_30PM",
+"sig": "5b31feeb240755b03aadda610ab16b7d053cefb0",
 "start": {
 "2990992": "Expected",
 "3062679": "Confirmed",
