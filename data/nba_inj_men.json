@@ -55,6 +55,18 @@
 "part": "Left Calf",
 "st": "available"
 },
+"2528210": {
+"back": null,
+"club": "MIA",
+"days": 1,
+"first": "2026-12-31",
+"grade": null,
+"grp": "illness",
+"kind": "illness",
+"last": "2026-12-31",
+"part": "Head",
+"st": "questionable"
+},
 "2528426": {
 "back": "2026-12-25",
 "club": "NY",
@@ -811,7 +823,7 @@
 "kind": "Soreness / Tightness",
 "last": "2026-12-31",
 "part": "Right Hip",
-"st": "questionable"
+"st": "out"
 },
 "4065733": {
 "back": null,
@@ -2150,7 +2162,7 @@
 "st": "available"
 },
 "4594327": {
-"back": null,
+"back": "2026-12-31",
 "club": "SAC",
 "days": 8,
 "first": "2026-12-22",
@@ -2159,7 +2171,7 @@
 "kind": "Injury Management",
 "last": "2026-12-31",
 "part": "Left Ankle",
-"st": "questionable"
+"st": "available"
 },
 "4596528": {
 "back": "2026-12-28",
@@ -2790,17 +2802,27 @@
 ]
 },
 "5105337": {
-"back": "2026-12-30",
+"back": null,
 "club": "SA",
+"days": 1,
+"first": "2026-12-31",
+"grade": null,
+"grp": "other",
+"kind": "",
+"last": "2026-12-31",
+"part": "Left Lower Leg",
+"st": "questionable",
+"was": [
+{
+"back": "2026-12-30",
 "days": 2,
 "first": "2026-12-29",
 "grade": null,
 "grp": "other",
 "kind": "",
 "last": "2026-12-30",
-"part": "Left Lower Leg",
-"st": "available",
-"was": [
+"part": "Left Lower Leg"
+},
 {
 "back": "2026-12-28",
 "days": 1,
@@ -2819,16 +2841,6 @@
 "grp": "other",
 "kind": "",
 "last": "2026-12-26",
-"part": "Left Lower Leg"
-},
-{
-"back": "2026-12-24",
-"days": 1,
-"first": "2026-12-24",
-"grade": null,
-"grp": "other",
-"kind": "",
-"last": "2026-12-24",
 "part": "Left Lower Leg"
 }
 ]
