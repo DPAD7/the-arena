@@ -4352,16 +4352,20 @@
       return true;
     }
     /* a man's face held on a ticket opens his page, as on the game cards
-       (Dec 30, 2026): the picture already carries his league and his id. A
-       club's logo and a game's two are no man's */
+       (Dec 30, 2026): the picture already carries his league and his id, and
+       a club's logo its own, which opens the club's. A game's two logos are
+       no one club's */
     (function () {
       var T = null, X = 0, Y = 0, mute = 0, FACE = /\/?(?:face|headshots)\/(nba|nfl|college-football|mma)\/(?:players\/full\/)?(\d+)\.png/;
+      var CLUB = /logos\/(nfl|nba|ncaa)\/(?:500\/)?(?:scoreboard\/)?([a-z0-9]+)\.png/i;
       var LG = { nba: "nba", nfl: "nfl", "college-football": "cfb", mma: "ufc" };
       var spec = function (t) {
         var box = t && t.closest && t.closest(".btkface, .btkf");
         if (!box || !box.closest(".btkcard") || t.closest("button")) return null;
-        var im = box.querySelector("img"), m = im && FACE.exec((im.getAttribute("src") || "") + " " + (im.getAttribute("data-src") || ""));
-        return m ? { k: "p", lg: LG[m[1]], id: m[2] } : null;
+        var im = box.querySelector(".btkduo") ? null : box.querySelector("img"), src = im && im.getAttribute("src") || "", m = FACE.exec(src);
+        if (m) return { k: "p", lg: LG[m[1]], id: m[2] };
+        m = CLUB.exec(src);
+        return m ? { k: "t", lg: m[1].toLowerCase() === "ncaa" ? "cfb" : m[1].toLowerCase(), key: m[2] } : null;
       };
       var drop = function () { clearTimeout(T); T = null; };
       document.addEventListener("pointerdown", function (e) {
@@ -4369,7 +4373,7 @@
         var s = e.isPrimary !== false && !e.button && spec(e.target);
         if (!s || !window._favOpen) return;
         X = e.clientX; Y = e.clientY;
-        T = setTimeout(function () { T = null; mute = Date.now() + 900; window._favOpen(s); }, 350);
+        T = setTimeout(function () { T = null; mute = Date.now() + 900; if (s.k === "t") window._favClub(s.lg, s.key); else window._favOpen(s); }, 350);
       });
       document.addEventListener("pointermove", function (e) { if (T && Math.hypot(e.clientX - X, e.clientY - Y) > 8) drop(); });
       ["pointerup", "pointercancel"].forEach(function (ev) { document.addEventListener(ev, drop); });

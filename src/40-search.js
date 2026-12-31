@@ -1796,6 +1796,15 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
         paint(m);
       });
     }
+    /* a club by its league and its letters or its number, as a logo names it */
+    window._favClub = function (lg, key) {
+      return teams().then(function (all) {
+        key = String(key).toUpperCase();
+        var c = all.filter(function (t) { return t.lg === lg && (t.id === key || String(t.ab).toUpperCase() === key); });
+        if (c.length === 1) openPage(c[0]);
+        return c.length === 1;
+      });
+    };
     window._favOpen = function (spec) {
       var f = { k: spec.k || "p", lg: spec.lg, id: String(spec.id), n: spec.n || "", ab: spec.ab || "" };
       openPage(f);
