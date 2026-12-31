@@ -1433,10 +1433,28 @@
     };
     /* a settled game's file keeps a scoring play's words and id only: its
        quarter is the same play's in the drives */
-    var perOf = {};
+    var perOf = {}, fg = out.fg = { box: 0, plays: 0, by: {}, over: false };
     (((d.drives || {}).previous) || []).concat((d.drives || {}).current ? [(d.drives || {}).current] : []).forEach(function (dr) {
       (dr.plays || []).forEach(function (pl) { if (pl.id) perOf[String(pl.id)] = (pl.period || {}).number || 0; });
     });
+    /* the game's made field goals, both clubs': the kickers' lines and the
+       scoring plays (fgCount in clock/watch.js, the same rule) */
+    ((d.boxscore || {}).players || []).forEach(function (t) {
+      (t.statistics || []).forEach(function (c) {
+        if (c.name !== "kicking") return;
+        var i = (c.labels || []).indexOf("FG");
+        (c.athletes || []).forEach(function (a) { fg.box += parseInt(String((a.stats || [])[i] || ""), 10) || 0; });
+      });
+    });
+    (d.scoringPlays || []).forEach(function (sp) {
+      if (!FGMADE.test(String(sp.text || ""))) return;
+      var q = (sp.period || {}).number || perOf[String(sp.id)] || 0;
+      fg.plays++; if (q) fg.by[q] = (fg.by[q] || 0) + 1;
+    });
+    var end0 = (d.scoringPlays || []).slice(-1)[0], pts0 = (+out.sc.away || 0) + (+out.sc.home || 0);
+    /* DraftKings' word that it is over can come before ESPN's last kick */
+    fg.over = st.state === "post" && !st.dk && ((d.boxscore || {}).players || []).length === 2 &&
+      (end0 ? end0.homeScore == null || +end0.awayScore + +end0.homeScore === pts0 : pts0 === 0);
     (d.scoringPlays || []).forEach(function (sp) {
       var tx = String(sp.text || ""), n = (sp.period || {}).number || perOf[String(sp.id)] || 0, ty = String((sp.type || {}).text || "");
       if (!n || /field goal|safety/i.test(ty + " " + tx) || !(/touchdown/i.test(ty) || /^.+?\s+\d+\s+Yds?\b/i.test(tx))) return;
@@ -1514,6 +1532,24 @@
     [/sacks/i, [["defensive", "SACKS"]], "SACKS"],
     [/\s*\b(anytime (touchdown|td)( scorer)?|touchdown scorer)\b/i, [["rushing", "TD"], ["receiving", "TD"]], "TD"]
   ];
+  /* ---- a leg on the game itself, no man's (Dec 30, 2026) ----
+     "Total Field Goals", Over 2.5, tied to its game by build/slip_track.py and
+     settled by gameLeg in clock/watch.js: the same names, the same rule. The
+     count shown is the newest of ESPN's two lists; it settles on what both
+     hold. {line, need, under, n, by, what, st}, null for any other leg */
+  var GAMELEG = [[/^total field goals(?: made)?$/i, "fg", "FG", "Field Goals"]];
+  var FGMADE = /\byds?\.?\s+(?:field goal\b(?!\s*(?:return|attempt|is\s+no|no\b|miss|block))|FG\s+GOOD\b(?![^(]*\breturn))/i;
+  function gameLeg(lg, r) {
+    var row = GAMELEG.filter(function (x) { return x[0].test(String(lg.market || "").trim()); })[0];
+    var k = /^(over|under)\s+(\d+(?:\.\d+)?)$/i.exec(String(lg.pick || "").trim());
+    if (!row || !k) return null;
+    var c = (r && r[row[1]]) || { box: 0, plays: 0, by: {}, over: false }, both = Math.min(c.box, c.plays);
+    var o = { line: +k[2], under: /^u/i.test(k[1]), n: Math.max(c.box, c.plays), by: c.by, what: row[2], name: row[3], st: "", sure: c.over && c.box === c.plays };
+    o.need = Math.floor(o.line) + 1;
+    if (both > o.line) o.st = o.under ? "lost" : "won";
+    else if (o.sure && both !== o.line) o.st = o.under ? "won" : "lost";
+    return o;
+  }
   /* who and what a prop leg says: "DeVonta Smith to Have 40+ Receiving
      Yards", or a market "Zack Baun Tackles + Assists" picked "Over 7.5" */
   function propParse(lg) {
@@ -1605,6 +1641,16 @@
     return o;
   }
   function propRow(x, r) {
+    var GL = gameLeg(x.lg, r);
+    if (GL) {
+      var gst = (BANK.legs[x.lg.sel] || {}).st || String(x.lg.status || "").toLowerCase();
+      gst = gst === "won" || gst === "lost" ? gst : GL.st;
+      if (gst === "lost") TRKLOST[x.lg.sel] = 1;
+      TRKST[x.lg.sel] = gst;
+      return '<div class="trkr"><div class="trkm"><div class="trkl"><b>' + (GL.under ? "UNDER " : "OVER ") + GL.line + "</b>" + GL.what + '</div><div class="trkbar trkbar--one"><i style="width:' +
+        Math.min(100, Math.round(GL.n / GL.need * 100)) + "%;background:" + (gst === "won" ? "var(--green)" : gst === "lost" ? "#e2564d" : "#fff") + '"></i></div></div><span class="trkn' +
+        (gst === "won" ? " trkn--won" : gst === "lost" ? " trkn--lost" : !r || r.state === "pre" ? " trkn--pre" : "") + '">' + GL.n + "</span></div>";
+    }
     var DS = dstLeg(x.lg, r), P = propParse(x.lg), man = propMan(r, P.who, x.lg.pid);
     var stat = PROPSTAT.filter(function (p) { return p[0].test(P.what || "") || p[0].test(P.mk || ""); })[0];
     var st = (BANK.legs[x.lg.sel] || {}).st || String(x.lg.status || "").toLowerCase();
@@ -2698,6 +2744,7 @@
             var pg0 = trkGameOf(lg);
             if (pg0) {
               gid = gid || pg0;
+              if (gameLeg(lg)) lab = lg.label + " \u00b7 "; else {
               var P0 = propParse(lg), m0 = propMan(TRKD[pg0], P0.who, lg.pid);
               if (m0 && m0.id) pic0 = m0.id; else if (lg.pid) pic0 = String(lg.pid);
               if (/half ?time ?\/ ?full ?time/i.test(String(lg.market || ""))) {
@@ -2705,7 +2752,7 @@
                 lab = hp0.join("/") + " HT/FT \u00b7 ";
                 if (hr0) { fw = hp0[1] === hr0.g[3] ? hr0.g[3] : hr0.g[4]; gid = String(hr0.g[1]); fmk = markFor("ML"); }
               } else if (lg.pid && legParts(String(lg.label || "") + " \u00b7 ") && !/ ATD$/.test(lg.label)) lab = lg.label + " \u00b7 ";
-              else lab = (famName(P0.who || "") + " " + (P0.yes !== undefined ? (P0.yes ? "YES" : "NO") : P0.over === false ? "U" + (P0.line || "") : (P0.n || "") + "+")).trim() + " \u00b7 ";
+              else lab = (famName(P0.who || "") + " " + (P0.yes !== undefined ? (P0.yes ? "YES" : "NO") : P0.over === false ? "U" + (P0.line || "") : (P0.n || "") + "+")).trim() + " \u00b7 "; }
             }
             /* a leg that names its man keeps his face, found game or not */
             if (!pic0 && lg.pid) pic0 = String(lg.pid);
@@ -3756,6 +3803,19 @@
         if (fin && (V.a.v == null || V.b.v == null)) { o.cnt = "\u2013"; o.bar = ""; }
         else if (!pre) { o.cnt = (V.a.v || 0) + "\u2013" + (V.b.v || 0); o.bar = share(V.a.v || 0, V.b.v || 0); } else o.bar = share(0, 0);
         o.mid = plain();
+      } else if (v.k === "prop" && gameLeg(lg, r)) {
+        /* the row a threes leg wears; the picture is both clubs', since the
+           leg is neither's */
+        var GL = gameLeg(lg, r);
+        o.big = GL.under ? "U" + GL.line + " " + GL.what : GL.need + "+ " + GL.what;
+        o.nm = [(GL.under ? "Under " : "Over ") + GL.line, GL.name];
+        o.img = '<span class="btkduo">' + img(pic(g[3])) + img(pic(g[4])) + "</span>";
+        o.bar = bar(pre ? 0 : GL.n, GL.need);
+        if (!pre) {
+          if (!GL.under && GL.n < GL.need) o.cnt = GL.n + " of " + GL.need;
+          o.mid = countLine(GL.by, GL.n, fper, fclk, fin, 900, 600);
+        } else o.mid = blank();
+        if (!GL.under) o.pct = tdPct(lg.odds, GL.need, pre ? 0 : GL.n, fper, fclk, pre, fin);
       } else if (v.k === "prop") {
         var P = propParse(lg), man = propMan(r, P.who, lg.pid);
         var stat = PROPSTAT.filter(function (p) { return p[0].test(P.what || "") || p[0].test(P.mk || ""); })[0];
@@ -4214,7 +4274,7 @@
         /* the settled file keeps the passers' lines and the defense's, not
            every runner and receiver: a prop on a man it does not hold asks
            ESPN's own summary for the game, once */
-        if (row && r && r.state === "post" && !r.full && v.k === "prop" && !(dstLeg(lg, r) || (vsLeg(lg, r) ? vsLeg(lg, r).a.v != null && vsLeg(lg, r).b.v != null : propMan(r, propParse(lg).who, lg.pid))) && pastAsk("w" + gid)) {
+        if (row && r && r.state === "post" && !r.full && v.k === "prop" && !(dstLeg(lg, r) || (gameLeg(lg, r) || {}).sure || (vsLeg(lg, r) ? vsLeg(lg, r).a.v != null && vsLeg(lg, r).b.v != null : propMan(r, propParse(lg).who, lg.pid))) && pastAsk("w" + gid)) {
           fetch(espnUrl("https://site.web.api.espn.com/apis/site/v2/sports/football/" + (row.lg === "college-football" ? "college-football" : "nfl") + "/summary?event=" + gid))
             .then(function (x) { return x.ok ? x.json() : null; })
             .then(function (d) {

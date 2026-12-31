@@ -871,6 +871,14 @@
   .btkface { position: relative; width: 54px; height: 54px; flex: none; }
   .btkface img { width: 54px; height: 54px; border-radius: 12px; background: #2c2c2e; object-fit: cover; border: 2px solid var(--c); box-sizing: border-box; display: block; }
   .btkface--logo img { object-fit: contain; padding: 5px; }
+  /* a leg on the game itself: both clubs' logos in the one picture's place */
+  .btkduo { position: relative; display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 12px; background: #2c2c2e; }
+  .btkface .btkduo { border: 2px solid var(--c); }
+  .btk--hit .btkduo { border-color: #17c257; }
+  .btk--pre .btkduo { border-color: #3a3a3f; }
+  .btk--lost .btkduo { border-color: #ff453a; }
+  .btkduo img, .btkface .btkduo img { position: absolute; left: 6%; top: 6%; width: 52%; height: 52%; border: 0; border-radius: 0; background: none; object-fit: contain; }
+  .btkduo img + img, .btkface .btkduo img + img { left: 42%; top: 42%; }
   .btk--hit .btkface img { border-color: #17c257; }
   .btk--pre .btkface img { border-color: #3a3a3f; }
   .btk--lost .btkface img { border-color: #ff453a; }

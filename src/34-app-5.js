@@ -1031,7 +1031,7 @@
     if (ty.state === "post" || ty.completed) return d;
     /* over by DraftKings' word: final now, not when ESPN catches up */
     if (dk.final) {
-      ty.state = "post"; ty.completed = true; ty.shortDetail = ty.detail = "Final"; st.displayClock = "0:00";
+      ty.state = "post"; ty.dk = 1; ty.completed = true; ty.shortDetail = ty.detail = "Final"; st.displayClock = "0:00";
       (comp.competitors || []).forEach(function (c) { c.score = String(dk.sc[c.homeAway === "home" ? 1 : 0]); });
       return d;
     }

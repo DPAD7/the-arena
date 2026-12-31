@@ -199,7 +199,7 @@ def settle(gid, st, now=None):
 
 def box_of(gid, lg):
     """ESPN's box score for one game, trimmed to what a card reads: each
-    passer's, runner's and catcher's line. Asked only when DraftKings shows a
+    passer's, runner's, catcher's and kicker's line. Asked only when DraftKings shows a
     play happened -- the page never asks ESPN itself while DraftKings is on
     (Jose, Oct 18, 2026: "we have 3 clocks")."""
     url = "https://site.api.espn.com/apis/site/v2/sports/football/%s/summary?event=%s" % (
@@ -212,7 +212,7 @@ def box_of(gid, lg):
     for t in (d.get("boxscore") or {}).get("players") or []:
         cats = []
         for c in t.get("statistics") or []:
-            if c.get("name") not in ("passing", "rushing", "receiving"):
+            if c.get("name") not in ("passing", "rushing", "receiving", "kicking"):
                 continue
             cats.append({"name": c["name"], "labels": c.get("labels") or [],
                          "athletes": [{"athlete": {"id": str((a.get("athlete") or {}).get("id")),

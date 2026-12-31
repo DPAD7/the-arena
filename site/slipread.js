@@ -23,7 +23,7 @@
   "use strict";
   var PRICE = /(?:^|\s)([+\-]\d{3,6})\s*$/;
   var LINE = /(?:^|\s)(\d{1,3}\+|(?:Over|Under|O|U)\s?\d{1,3}(?:\.\d)?)\s*$/i;
-  var LEAGUES = "NBA|NFL|NCAAF|NCAAB|CFB|CBB|NHL|MLB|WNBA|UFC|MMA|Boxing";
+  var LEAGUES = "NCAA Football|NBA|NFL|NCAAF|NCAAB|CFB|CBB|NHL|MLB|WNBA|UFC|MMA|Boxing";
   var GAME = new RegExp("^\\W*(" + LEAGUES + ")\\b\\s*\\S{0,2}\\s+(.+?)\\s+(?:v|vs\\.?|at|@)\\s+(.+?),?\\s+((?:Today|Tomorrow|Tonight|Mon|Tue|Wed|Thu|Fri|Sat|Sun|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|\\d{1,2}\\/\\d{1,2})\\b.*)$", "i");
   var MARKET = /money\s*line|moneyline|three|pointer|points|rebounds|assists|double|touchdown|\btds?\b|passing|rushing|receiving|yards|to win|method|round|fight|spread|total|scorer|blocks|steals|\bmade\b|\balt\b|record|winner|decision|\bko\b|tko|submission|distance|goals?|shots|hits|strikeouts|runs|sacks|tackles|interceptions|completions|receptions|pts|reb|ast|3pm/i;
   var NOISE = /^(view play-by-play|home live my bets|cash out|wager payout|my\s?bets track|q open|straights|enter a wager|remove all|to win \$|expires in|buy boost|.*boost \+)/i;
@@ -110,6 +110,22 @@
     if (!got.length && n > 1 && first.length >= 3) got = fit([first]);
     return got.length === 1 ? got[0] : "";
   }
+  /* a leg on the game, no man's: "Over 2.5 +105" over "Total Field Goals 2.5".
+     The market is the whole row, so a half's or one club's total is not it. The
+     line is on both rows and they must agree; a point the reader dropped from
+     one of them ("Over 25") is the other's */
+  var GAMELEG = [["Total Field Goals", /^(?:\W|\b[A-Za-z]{1,2}\b)*(?:Alt(?:ernat(?:iv)?e)? )?Total Field Goals(?: Made)?(?:\s+(\d{1,2}(?:\.\d)?))?\W*$/i]];
+  function gameLeg(rest, nx) {
+    for (var i = 0; i < GAMELEG.length; i++) {
+      var m = GAMELEG[i][1].exec(nx || ""), k = m && /(?:^|\s)(Over|Under|O|U)\s?(\d{1,3}(?:\.\d)?)(?![\d.%])/i.exec(rest);
+      if (!k) continue;
+      var a = k[2], b = m[1] || a, bare = function (x) { return x.replace(".", ""); };
+      if (a !== b) { if (bare(a) !== bare(b)) return null; if (a.indexOf(".") < 0) a = b; }
+      var line = (/^o/i.test(k[1]) ? "Over " : "Under ") + a;
+      return { t: "leg", who: line, market: GAMELEG[i][0], line: line };
+    }
+    return null;
+  }
   function money(s) { var v = parseFloat(String(s).replace(/[$,]/g, "")); return isFinite(v) && v > 0 ? v : null; }
 
   /* ---- one screen, as the things it shows, in order ---- */
@@ -156,7 +172,7 @@
         continue;
       }
       if ((m = GAME.exec(r))) {
-        out.push({ t: "game", league: m[1].toUpperCase(), game: name(m[2]) + " vs " + name(m[3]), when: m[4].replace(/[\s|]+$/, "") });
+        out.push({ t: "game", league: m[1].toUpperCase().replace("NCAA FOOTBALL", "NCAAF"), game: name(m[2]) + " vs " + name(m[3]), when: m[4].replace(/[\s|]+$/, "") });
         continue;
       }
       /* the score box under a placed leg: its two clubs are the leg's game */
@@ -191,6 +207,8 @@
          2+", "BUF Bills") over its market ("Josh Allen Passing Touchdowns",
          "Moneyline") */
       if (dk && !pm && i + 1 < rows.length && !/\$/.test(r) && !PRICE.test(rows[i + 1])) {
+        var dg = gameLeg(r, rows[i + 1]);
+        if (dg) { dg.odds = ""; out.push(dg); i++; continue; }
         var n2 = rows[i + 1], l2 = LINE.exec(r), w2n = name(l2 ? r.slice(0, l2.index) : r), mk = MARKET.exec(n2);
         if (mk && (l2 || w2n) && !/ (?:@|vs\.?|v|at) /i.test(r)) {
           var before = name(n2.slice(0, mk.index)), mtxt = market(n2.slice(mk.index));
@@ -205,6 +223,8 @@
       }
       if (pm) {
         /* a stray mark between the line and its price ("2+ v -400") */
+        var gl = gameLeg(r.slice(0, pm.index), rows[i + 1]);
+        if (gl) { gl.odds = pm[1]; out.push(gl); i++; continue; }
         var rest = r.slice(0, pm.index).trim(), stray = /^(.*\S)\s+[A-Za-z|\d]$/.exec(rest);
         if (stray && LINE.test(stray[1])) rest = stray[1];
         /* the edge of the painted-out button between a count and its price ("2+ | h -120") */
