@@ -88,6 +88,15 @@ export function readBout(bid, board) {
 
 const last = (n) => String(n || "").split(" ").filter(w => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).pop() || n;
 
+/* a drive ESPN files under "Downs" is a stop on 4th down only where its last
+   play was run on 4th: a half that ran out after one snap on 1st down was
+   filed the same way and went out as a turnover (Dec 30, 2026) */
+export function stoppedOnFourth(dv) {
+  if (!/downs/i.test(String((dv || {}).displayResult || ""))) return false;
+  const on = (dv.plays || []).filter(x => !/timeout|end (period|of)|penalty/i.test(((x.type || {}).text) || "")).slice(-1)[0];
+  return !!on && +((on.start || {}).down) === 4;
+}
+
 /* "1st & Goal at MIA 3" is the red zone for the club with the ball unless the
    yard line named is its own; a down that names no spot is not one */
 export function inRedZone(down, club) {
@@ -143,7 +152,7 @@ export async function readGame(gid, lg, board) {
       g.drive = String((((d.drives || {}).current) || {}).id || "");
       /* the last drive over, where it ended in a turnover */
       const dv = ((d.drives || {}).previous || []).filter(x => x.displayResult).slice(-1)[0], how = String((dv || {}).displayResult || "");
-      if (dv && /intercept|fumble|downs/i.test(how)) {
+      if (dv && (/intercept|fumble/i.test(how) || stoppedOnFourth(dv))) {
         const end = ((dv.plays || []).slice(-1)[0] || {}).end || {};
         const on = (dv.plays || []).filter(x => /intercept|fumble/i.test(((x.type || {}).text) || "")).slice(-1)[0] || (dv.plays || []).filter(x => !/timeout|end period/i.test(((x.type || {}).text) || "")).slice(-1)[0] || {};
         g.turn = { id: String(dv.id), side: String((dv.team || {}).abbreviation) === String(((((d.header || {}).competitions || [])[0] || {}).competitors || []).filter(x => x.homeAway === "home").map(x => (x.team || {}).abbreviation)[0]) ? 1 : 0,
