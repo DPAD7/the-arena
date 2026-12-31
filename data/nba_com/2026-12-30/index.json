@@ -1,0 +1,402 @@
+{
+ "day": "2026-12-30",
+ "runs": [
+  {
+   "at": "2026-12-31T04:30Z",
+   "from": "github",
+   "said": {
+    "NOP@DET": "partial (empty: tracking, defense, matchups)",
+    "WAS@TOR": "partial (empty: misc, tracking, defense, matchups)",
+    "BOS@CHI": "partial (empty: tracking, defense, matchups)",
+    "men": "index, 6 of 6 rosters",
+    "stats": "stats.nba.com did not answer"
+   },
+   "reads": [
+    {
+     "what": "NOP@DET traditional box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 667593
+    },
+    {
+     "what": "NOP@DET advanced box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 670132
+    },
+    {
+     "what": "NOP@DET misc box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 662224
+    },
+    {
+     "what": "NOP@DET scoring box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 667974
+    },
+    {
+     "what": "NOP@DET usage box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 670356
+    },
+    {
+     "what": "NOP@DET fourfactors box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 663047
+    },
+    {
+     "what": "NOP@DET tracking box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 649507
+    },
+    {
+     "what": "NOP@DET tracking box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 649507
+    },
+    {
+     "what": "NOP@DET tracking box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 649507
+    },
+    {
+     "what": "NOP@DET hustle box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 651175
+    },
+    {
+     "what": "NOP@DET defense box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 654084
+    },
+    {
+     "what": "NOP@DET defense box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 654084
+    },
+    {
+     "what": "NOP@DET defense box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 654084
+    },
+    {
+     "what": "NOP@DET matchups box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 649549
+    },
+    {
+     "what": "NOP@DET matchups box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 649549
+    },
+    {
+     "what": "NOP@DET matchups box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 649549
+    },
+    {
+     "what": "NOP@DET play-by-play",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 430475
+    },
+    {
+     "what": "NOP@DET cdn box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 41342
+    },
+    {
+     "what": "WAS@TOR traditional box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 663101
+    },
+    {
+     "what": "WAS@TOR advanced box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 665414
+    },
+    {
+     "what": "WAS@TOR misc box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 649559
+    },
+    {
+     "what": "WAS@TOR misc box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 649559
+    },
+    {
+     "what": "WAS@TOR misc box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 649559
+    },
+    {
+     "what": "WAS@TOR scoring box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 663506
+    },
+    {
+     "what": "WAS@TOR usage box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 665738
+    },
+    {
+     "what": "WAS@TOR fourfactors box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 658495
+    },
+    {
+     "what": "WAS@TOR tracking box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 645028
+    },
+    {
+     "what": "WAS@TOR tracking box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 645028
+    },
+    {
+     "what": "WAS@TOR tracking box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 645028
+    },
+    {
+     "what": "WAS@TOR hustle box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 646696
+    },
+    {
+     "what": "WAS@TOR defense box",
+     "status": 200,
+     "secs": 1.7,
+     "bytes": 649568
+    },
+    {
+     "what": "WAS@TOR defense box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 649568
+    },
+    {
+     "what": "WAS@TOR defense box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 649568
+    },
+    {
+     "what": "WAS@TOR matchups box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 645070
+    },
+    {
+     "what": "WAS@TOR matchups box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 645070
+    },
+    {
+     "what": "WAS@TOR matchups box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 645070
+    },
+    {
+     "what": "WAS@TOR play-by-play",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 421536
+    },
+    {
+     "what": "WAS@TOR cdn box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 40483
+    },
+    {
+     "what": "BOS@CHI traditional box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 675045
+    },
+    {
+     "what": "BOS@CHI advanced box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 677663
+    },
+    {
+     "what": "BOS@CHI misc box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 669538
+    },
+    {
+     "what": "BOS@CHI scoring box",
+     "status": 200,
+     "secs": 1.5,
+     "bytes": 675554
+    },
+    {
+     "what": "BOS@CHI usage box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 677963
+    },
+    {
+     "what": "BOS@CHI fourfactors box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 670394
+    },
+    {
+     "what": "BOS@CHI tracking box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 656471
+    },
+    {
+     "what": "BOS@CHI tracking box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 656471
+    },
+    {
+     "what": "BOS@CHI tracking box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 656471
+    },
+    {
+     "what": "BOS@CHI hustle box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 658139
+    },
+    {
+     "what": "BOS@CHI defense box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 661085
+    },
+    {
+     "what": "BOS@CHI defense box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 661085
+    },
+    {
+     "what": "BOS@CHI defense box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 661085
+    },
+    {
+     "what": "BOS@CHI matchups box",
+     "status": 200,
+     "secs": 0.8,
+     "bytes": 656513
+    },
+    {
+     "what": "BOS@CHI matchups box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 656513
+    },
+    {
+     "what": "BOS@CHI matchups box",
+     "status": 200,
+     "secs": 0.2,
+     "bytes": 656513
+    },
+    {
+     "what": "BOS@CHI play-by-play",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 423453
+    },
+    {
+     "what": "BOS@CHI cdn box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 39065
+    },
+    {
+     "what": "players",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 288343
+    },
+    {
+     "what": "roster 1610612738",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 565426
+    },
+    {
+     "what": "roster 1610612740",
+     "status": 200,
+     "secs": 3.8,
+     "bytes": 556667
+    },
+    {
+     "what": "roster 1610612741",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 555548
+    },
+    {
+     "what": "roster 1610612761",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 536911
+    },
+    {
+     "what": "roster 1610612764",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 556574
+    },
+    {
+     "what": "roster 1610612765",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 555391
+    },
+    {
+     "what": "stats ptstats Drives Player",
+     "status": 0,
+     "secs": 8.0,
+     "bytes": 0
+    }
+   ]
+  }
+ ]
+}
