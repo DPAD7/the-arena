@@ -534,6 +534,59 @@ export async function satOut(gid, lg, clubs) {
   }
   return out;
 }
+/* ESPN's summary with NBA.com's counts laid over it (Dec 31, 2026: ESPN had a
+   made three 29 to 46 seconds after the shot, NBA.com 5 to 15). rec is the last
+   reading of build/nba_live.py: {at, per, clk, men: {ESPN id: [points, rebounds,
+   assists, steals, blocks, threes, threes tried]}, names: the same by whole name
+   for a man with no id on record}. Each count is the higher of the two, so ESPN
+   arriving late neither says a make again nor takes it back, and a basket that
+   is changed goes back once both have it so. A reading is let go once ESPN's
+   game has passed its moment and it is two minutes old: a wrong one cannot
+   stand over ESPN's own box. With no reading this is ESPN's summary untouched */
+const HOOP_AT = { PTS: 0, REB: 1, AST: 2, STL: 3, BLK: 4 };
+export function hoopOver(d, rec, now) {
+  const comp = ((((d || {}).header || {}).competitions) || [])[0], st = (comp || {}).status || {}, state = (st.type || {}).state;
+  if (!comp || !rec || !(state === "in" || state === "post")) return d;
+  const per = +st.period || 0, clk = secsOf(st.displayClock);
+  const past = state === "post" || per > rec.per || (per === rec.per && clk <= rec.clk);
+  if (past && now - rec.at > 2 * MIN) return d;
+  const men = (((d.boxscore || {}).players) || []).flatMap(t => (t.statistics || []).flatMap(s => s.athletes || []));
+  const by = {};
+  for (const [nm, c] of Object.entries(rec.names || {})) {
+    const fit = men.filter(a => hoopFold((a.athlete || {}).displayName) === hoopFold(nm));
+    if (fit.length === 1) by[String(fit[0].athlete.id)] = c;
+  }
+  Object.assign(by, rec.men || {});
+  const lay = (a, labels) => {
+    const c = by[String((a.athlete || {}).id || "")];
+    if (!c || !c.some(x => x > 0)) return a;
+    const had = (a.stats || []).length ? a.stats : null;
+    const stats = labels.map((lab, i) => {
+      const v = had ? had[i] : lab === "MIN" ? "" : /^(FG|3PT|FT)$/.test(lab) ? "0-0" : "0";
+      if (lab === "3PT") { const k = String(v).split("-"), m = Math.max(+k[0] || 0, c[5]); return m + "-" + Math.max(+k[1] || 0, c[6], m); }
+      return lab in HOOP_AT ? String(Math.max(parseFloat(v) || 0, c[HOOP_AT[lab]])) : v;
+    });
+    return { ...a, didNotPlay: false, stats };
+  };
+  const q = +rec.per > 4 ? "OT" : ["", "1st", "2nd", "3rd", "4th"][+rec.per];
+  return { ...d, when: past || !q || !rec.clk ? undefined : Math.floor(rec.clk / 60) + ":" + String(rec.clk % 60).padStart(2, "0") + " - " + q,
+    boxscore: { ...d.boxscore, players: (((d.boxscore || {}).players) || []).map(t => ({ ...t, statistics: (t.statistics || []).map(s => ({ ...s, athletes: (s.athletes || []).map(a => lay(a, s.labels || [])) })) })) } };
+}
+/* the men NBA.com is to be read for: {game: [ESPN ids]}, "*" for a leg with no
+   id, off every ticket still open, in the games given */
+export function hoopWant(sent, live) {
+  const out = {};
+  for (const b of sent || []) {
+    if (/^cash/i.test(String(b.status || "")) || betState(b) !== "open") continue;
+    for (const l of b.legs || []) {
+      const g = String(l.g || "");
+      if (!live.has(g) || !hoopStat(l) || /^(lost|void)$/i.test(String(l.status || ""))) continue;
+      const m = out[g] = out[g] || [], k = String(l.pid || "") || "*";
+      if (!m.includes(k)) m.push(k);
+    }
+  }
+  return out;
+}
 /* {st: won|lost|void|open, why} for one leg against ESPN's summary of its game.
    void: the game is over and the man did not play (his own row says so, or
    ESPN lists him out and he has no row), or a whole-number line landed on
@@ -628,7 +681,7 @@ export function hoopState(l, d) {
   /* a whole-number line landing exactly on it is a push: the book gives it back */
   if (whole && post && have === need - 1) return { st: "void", why: "push" };
   if (under) return have >= need ? { st: "lost", why: "" } : post ? { st: "won", why: "" } : open();
-  return have >= need ? { st: "won", why: "", sure: true } : post ? { st: "lost", why: "" } : Object.assign(open(), { have, need, stat: stat[0], tally, at: hoopWhen(comp.status) });
+  return have >= need ? { st: "won", why: "", sure: true } : post ? { st: "lost", why: "" } : Object.assign(open(), { have, need, stat: stat[0], tally, at: hoopWhen(d.when ? { type: { shortDetail: d.when } } : comp.status) });
 }
 /* "with 4:12 left in the 2nd", "at halftime" */
 function hoopWhen(st) {

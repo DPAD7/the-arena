@@ -28,7 +28,7 @@
    every build writes. A daily cron re-arms it in case an alarm is ever lost.
 */
 import { sendPush } from "./push.js";
-import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, threeSteps, hoopPlays, oneEach, breakAdd, breakSay, AVG, hoopAvg, scored, looseStep, manTds, settleVoids, threesOf, shotOf, betState, offBox, satOut } from "./watch.js";
+import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, hoopOver, hoopWant, threeSteps, hoopPlays, oneEach, breakAdd, breakSay, AVG, hoopAvg, scored, looseStep, manTds, settleVoids, threesOf, shotOf, betState, offBox, satOut } from "./watch.js";
 import { LP } from "./legpct.js";
 /* the money line of a game in a sport the board does not draw, read
    straight from ESPN's summary: won or lost once it is final, open before */
@@ -69,13 +69,15 @@ async function xRead(l, now, start, posts) {
   for (const k of Object.keys(xSeen)) if (now - xSeen[k].at > 3600000) delete xSeen[k];
   return d;
 }
+/* NBA.com's last reading of each game (build/nba_live.py), as the look began */
+const HOOP = { d: {} };
 /* {st, why, state}: the leg's standing and the game's own state.
    posts: when each final was first seen, kept in the clock's own storage (its
    memory does not outlive a quiet minute). A leg is not called lost on the
    first look at a final -- the last basket can reach the box score a moment
    after the horn -- but on a second read, ninety seconds on */
 async function xState(l, now, start, posts) {
-  const d = await xRead(l, now, start, posts);
+  const d = hoopOver(await xRead(l, now, start, posts), HOOP.d[String(l.g)], now);
   const c = d && (((d.header || {}).competitions) || [])[0];
   if (!c) return { st: "open", why: "", state: "" };
   const state = (((c.status || {}).type) || {}).state || "pre";
@@ -260,13 +262,28 @@ export class Clock {
       for (const gid of Object.keys(held)) if (Date.now() - held[gid].at > 6 * 3600000) delete held[gid];
       await this.ctx.storage.put("dklive", held);
       await this.ctx.storage.put("dkbeat", Date.now());
+      /* NBA.com's counts for the men on his tickets: kept for the alerts, never
+         sent to a page */
+      if (b.hoop) {
+        const hoop = (await this.ctx.storage.get("hoop")) || {};
+        for (const [gid, x] of Object.entries(b.hoop)) if (!hoop[gid] || x.at >= hoop[gid].at) hoop[gid] = x;
+        for (const gid of Object.keys(hoop)) if (Date.now() - hoop[gid].at > 6 * 3600000) delete hoop[gid];
+        await this.ctx.storage.put("hoop", hoop);
+        if (b.fast) this.again = true;
+      }
       const games = Object.keys(b.games || {}), kicks = b.kicks || {};
       if (Object.keys(kicks).length) await this.ctx.storage.put("dkkicks", Object.assign((await this.ctx.storage.get("dkkicks")) || {}, kicks));
       if (games.length || Object.keys(kicks).length)
         for (const ws of this.ctx.getWebSockets()) { try { ws.send(JSON.stringify({ dk: b.games || {}, kicks })); } catch (e) {} }
       const nextAt = await this.ctx.storage.getAlarm();
       if (!nextAt || nextAt > Date.now() + 5000) await this.ctx.storage.setAlarm(Date.now() + 1000);
-      return Response.json({ ok: true, games: games.length });
+      /* and the answer names the men it is to read NBA.com for */
+      let want = {};
+      try {
+        const s0 = await this.ctx.storage.get("kv:dkbets:sent");
+        want = hoopWant(JSON.parse((s0 && s0.v) || "[]"), new Set(Object.keys(held).filter(g => held[g].nba && !held[g].final && Date.now() - held[g].at < 5 * MIN)));
+      } catch (e) {}
+      return Response.json({ ok: true, games: games.length, want });
     }
     if (url.pathname.endsWith("/test") && request.method === "POST") {
       const n = await this.tell([{ key: "test@" + Date.now(), type: "test", title: "Alerts are on", body: "This is what they look like.", url: "/" }], 0);
@@ -470,7 +487,10 @@ export class Clock {
     // an NBA leg still open: a look as its game tips, whoever else is awake
     if (this.hoopNext && this.hoopNext > now) next = Math.min(next, this.hoopNext);
     if (watch.nextEnd && watch.nextEnd > now) next = Math.min(next, watch.nextEnd);
-    await this.ctx.storage.setAlarm(Math.max(now + 15000, next));
+    /* a man's count came in while this look was under way: it is looked at now,
+       not in fifteen seconds */
+    const soon = this.again; this.again = false;
+    await this.ctx.storage.setAlarm(soon ? Date.now() + 1000 : Math.max(now + 15000, next));
   }
 
   /* an NFL game's passer, off ESPN's box score now: true when a side's card
@@ -717,6 +737,8 @@ export class Clock {
     // 2026: all six won and his phone still showed Smith open)
     let hoopLive = false;
     this.hoopNext = 0;
+    this.again = false;
+    try { HOOP.d = (await this.ctx.storage.get("hoop")) || {}; } catch (e) { HOOP.d = {}; }
     try {
       let moved = false;
       /* the NBA's rows and clubs, so a basketball leg is known as one */
@@ -779,7 +801,7 @@ export class Clock {
               } catch (e) {}
             }
             const xs = await xState(l, now, start, posts);
-            if (!off && xs.st === "open" && xs.state === "in") breakAdd(H, bet, l, (xSeen[String(l.g)] || {}).d, null, null);
+            if (!off && xs.st === "open" && xs.state === "in") breakAdd(H, bet, l, hoopOver((xSeen[String(l.g)] || {}).d, HOOP.d[String(l.g)], now), null, null);
             if (!off && xs.st === "open" && xs.state === "in") for (const m of hoopPlays(bet, l, xs, (xSeen[String(l.g)] || {}).d, now)) out.push(m);
             if (xs.st !== "open") { l.status = xs.st; moved = true; }
             else if (xs.held) { l.held = xs.held; moved = true; }

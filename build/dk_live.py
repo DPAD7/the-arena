@@ -34,6 +34,7 @@ from slip_track import Board
 import slip_track
 import whoname
 import dk_kicks
+import nba_live
 
 SITE = "https://the-arenasports.pages.dev/push"
 LEAGUES = {"nfl": 88808, "ncaaf": 87637, "nba": 42648}
@@ -48,6 +49,15 @@ def nba_games():
     except (OSError, ValueError):
         return {}
     return {str(g.get("dk")): (str(gid), g.get("when") or "") for gid, g in games.items() if g.get("dk")}
+
+
+def nba_clubs():
+    """{ESPN id: (away, home, tip)} for each NBA game on the cards."""
+    try:
+        games = json.load(open(os.path.join(D, "site", "nba_cards.json"))).get("games") or {}
+    except (OSError, ValueError):
+        return {}
+    return {str(gid): ((g.get("away") or {}).get("ab"), (g.get("home") or {}).get("ab"), g.get("when") or "") for gid, g in games.items()}
 
 
 def nba_state(games, e):
@@ -407,6 +417,10 @@ def main():
     kicks, kicked_at, said_at = {}, 0, {}
     posted_at, boxes, raws, again = 0, {}, {}, {}
     nba = nba_games()
+    # his men's counts off NBA.com, when DraftKings' score moves (nba_live.py)
+    hoops = nba_live.Live(nba_clubs())
+    if not ONCE:
+        hoops.start()
     while time.time() - t0 < LIMIT:
         moved, on, seen = {}, False, set()
         for lg, lid in LEAGUES.items():
@@ -418,6 +432,7 @@ def main():
                     if gid:
                         on = True
                         seen.add(gid)
+                        hoops.score(gid, st["sc"])
                         if sent.get(gid) != st or time.time() - said_at.get(gid, 0) > 30:
                             moved[gid] = st
                     continue
@@ -488,15 +503,24 @@ def main():
         # each post is a request against the free 100,000 a day (Oct 18, 2026)
         # what waits is read again on the next look, never kept: a held reading
         # DraftKings had already put right went out after it (Dec 27, 2026)
-        if moved and not new_kicks and time.time() - posted_at < 10:
+        # a man on a ticket whose count moved goes at once; the rest of NBA.com's
+        # counts ride on the next post
+        hoop, fast = hoops.pending()
+        if moved and not new_kicks and not fast and time.time() - posted_at < 10:
             moved = {}
-        if moved or new_kicks:
+        if moved or new_kicks or fast:
             posted_at = time.time()
             try:
-                rq.post(SITE, json={"dklive": {"at": int(time.time() * 1000), "games": moved, "kicks": new_kicks}},
-                        headers={"x-ask-secret": secret}, impersonate="chrome", timeout=10)
+                body = {"at": int(time.time() * 1000), "games": moved, "kicks": new_kicks}
+                if hoop:
+                    body.update(hoop=hoop, fast=fast)
+                r = rq.post(SITE, json={"dklive": body},
+                            headers={"x-ask-secret": secret}, impersonate="chrome", timeout=10)
                 sent.update(moved)
                 said_at.update({g: time.time() for g in moved})
+                if r.status_code == 200:
+                    hoops.said(hoop)
+                    hoops.wants(r.json().get("want"))
             except Exception as ex:
                 print("post failed:", ex)
         if on or due_soon(board) or nba_due(nba):
@@ -506,7 +530,8 @@ def main():
             if time.time() - quiet_since > QUIET:
                 print("nothing on: done")
                 return
-        time.sleep(EVERY)
+        hoops.wake.wait(EVERY)
+        hoops.wake.clear()
 
 
 if __name__ == "__main__":
