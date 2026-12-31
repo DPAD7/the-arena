@@ -1674,45 +1674,8 @@
     /* a number off the box score, where no price was kept */
     var num = function (v, win) { return '<span class="nbres' + (win ? " nbres--hit" : "") + '">' + (v == null ? "—" : v) + "</span>"; };
     var gL = function (k) { return nbGot(card, L, k); }, gR = function (k) { return nbGot(card, R, k); };
-    var panes = [], m = "";
-    /* H2H: every head to head DraftKings posts for the pair. A pair with a side the board does not draw
-       (priceHidden) is left out whole: one man of a head to head is not a row */
-    var h2hHid = function (a, b) { return priceHidden("nba", "h2h", null, [a.odds, a.sel]) || priceHidden("nba", "h2h", null, [b.odds, b.sel]); };
-    var by = {};
-    (G.h2h || []).forEach(function (h) { (by[h.m] = by[h.m] || []).push(h); });
-    var H2HK = { "POINTS": "pts", "REBOUNDS": "reb", "ASSISTS": "ast", "THREE POINTERS": "tpm", "THREES": "tpm" };
-    Object.keys(by).forEach(function (id) {
-      var g = by[id], a = L && g.filter(function (h) { return h.pid === L.id; })[0], b = R && g.filter(function (h) { return h.pid === R.id; })[0];
-      /* no spreads, ever: H2H only (Jose, Dec 16, 2026) */
-      if (!a || !b || /Spread/i.test(a.type) || h2hHid(a, b)) return;
-      var what = a.type.replace(/^Most /, "").replace(/ H2H.*$/, "").toUpperCase(), k = H2HK[what];
-      var x = k ? gL(k) : null, y = k ? gR(k) : null;
-      m += row(btn([a.odds, a.sel], nbLast(L) + " " + what + " H2H", null, x != null && y != null ? x > y : null), lab(what, NBVS),
-               btn([b.odds, b.sel], nbLast(R) + " " + what + " H2H", null, x != null && y != null ? y > x : null));
-    });
-    /* and every other pair the book posts in this game, under its own two names, so the tab is there
-       whichever two men the card shows (Dec 22, 2026: the tab was drawn only when the two faces up had
-       a head to head with each other, and a game with H2H prices showed no H2H tab) */
-    var all = {}, oth = {}, ord = [];
-    ((G.players || {}).away || []).concat(L || []).forEach(function (p) { all[p.id] = [p, 0]; });
-    ((G.players || {}).home || []).concat(R || []).forEach(function (p) { all[p.id] = [p, 1]; });
-    Object.keys(by).forEach(function (id) {
-      var g = by[id].filter(function (h) { return all[h.pid]; });
-      var a = g.filter(function (h) { return all[h.pid][1] === 0; })[0], b = g.filter(function (h) { return all[h.pid][1] === 1; })[0];
-      if (!a || !b) { a = g[0]; b = g[1]; }
-      if (!a || !b || /Spread/i.test(a.type) || (L && R && a.pid === L.id && b.pid === R.id) || h2hHid(a, b)) return;
-      var A = all[a.pid][0], B = all[b.pid][0], pk = a.pid + "|" + b.pid;
-      if (!oth[pk]) { oth[pk] = { A: A, B: B, m: "" }; ord.push(pk); }
-      var what = a.type.replace(/^Most /, "").replace(/ H2H.*$/, "").toUpperCase(), k = H2HK[what];
-      var x = k ? nbGot(card, A, k) : null, y = k ? nbGot(card, B, k) : null;
-      oth[pk].m += row(btn([a.odds, a.sel], nbLast(A) + " " + what + " H2H", null, x != null && y != null ? x > y : null), lab(what, NBVS),
-                       btn([b.odds, b.sel], nbLast(B) + " " + what + " H2H", null, x != null && y != null ? y > x : null));
-    });
-    var om = ord.map(function (pk) {
-      var o = oth[pk];
-      return head(nbThumb(o.A, 30, "nbmface") + ln(o.A), ln(o.B) + nbThumb(o.B, 30, "nbmface")) + o.m;
-    }).join("");
-    if (m || om) panes.push(["H2H", '<div class="mkt">' + (m ? faces + m : "") + om + "</div>"]);
+    var panes = [];
+    /* no H2H tab: the NBA ticket opens on POINTS (Jose, Dec 31, 2026) */
     /* a ladder, three rungs around his own average */
     var ladder = function (k, icon) {
       var A = nbRungs(L, k), B = nbRungs(R, k), out = "";
@@ -1773,7 +1736,6 @@
         var sh = function (p, v) { return v == null || k !== "tpm" ? v : nbCount(bx[p.id], k, v); };
         return row(num(sh(L, x), x != null && y != null && x > y), lab(nm || "", mk), num(sh(R, y), x != null && y != null && y > x));
       };
-      panes.push(["H2H", '<div class="mkt">' + faces + ["pts", "reb", "ast", "tpm"].map(function (k) { return res(k, NBVS, NBSTATN[k]); }).join("") + "</div>"]);
       ["pts", "reb", "ast", "tpm"].forEach(function (k) {
         panes.push([NBTAB[k], '<div class="mkt nbms">' + faces + res(k, NBICO[k], NBSTATL[k]) + "</div>"]);
       });
