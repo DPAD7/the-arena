@@ -4060,7 +4060,7 @@
          and white with the word on it, so the two are never mistaken */
       var paid = gone || allVoid ? (bet.returned != null && isFinite(+bet.returned) ? money(+bet.returned) : "\u2014") : +bet.topay ? money(bet.topay) : "\u2014";
       var RK = { hit: 0, lost: 1, live: 2, pre: 3, void: 4 };
-      var faces = rows.slice().sort(function (a, b) { return RK[a.o.state] - RK[b.o.state] || a.i - b.i; }).map(function (x) {
+      var faces = rows.slice().sort(function (a, b) { return RK[a.o.state] - RK[b.o.state] || ((a.t || Infinity) === (b.t || Infinity) ? 0 : (a.t || Infinity) - (b.t || Infinity)) || a.i - b.i; }).map(function (x) {
         var s1 = x.o.state;
         return '<span data-mk="f|' + h(x.lg.sel || x.lg.label || "") + '" class="btkf btkf--' + s1 + (x.o.logo ? " btkf--logo" : "") + '">' +
           (x.o.img || "<em>" + h(String(x.lg.label || "").slice(0, 3)) + "</em>") + (s1 === "hit" ? CHK : s1 === "lost" ? XMK : s1 === "void" ? "<u>VOID</u>" : "") + "</span>";
