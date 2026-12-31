@@ -1156,6 +1156,8 @@
   /* each club's record entering the week, under its letters on the NFL head
      (Jose, Sep 17, 2026); from records.json, written by ledger.py on the sweep */
   function dressRecords(card) {
+    /* laid out already: its record is in the top corner, over its dots */
+    if (card.dataset.v3 === "1") return seatClubRec(card);
     var college = card.dataset.lg === "college-football";
     if (!college && card.dataset.lg !== "nfl") return;
     var rows = college ? CFB : SCHED, g = null;
@@ -1764,29 +1766,83 @@
     }
     return {};
   }
+  /* a record with the club's last five as dots under it, newest on the right:
+     the one drawing every sport uses. W is green, L red, a tie gray. Written
+     only when it says something new, so a pass over the board never blinks. */
+  function drawRec(el, rec, f) {
+    var k = rec + "|" + f.join("");
+    if (el._k === k) return;
+    el._k = k;
+    el.innerHTML = nbEsc(rec) + (f.length ? '<span class="gl5" role="img" aria-label="Last ' + f.length + ": " + f.join(" ") + '">' +
+      f.map(function (x) { return '<i class="' + (x === "W" ? "w" : x === "T" ? "t" : "l") + '"></i>'; }).join("") + "</span>" : "");
+  }
+  /* Football's record and last five, out of one count so they cannot disagree
+     (Jose, Dec 31, 2026). records.json holds who won each finished game of the
+     season by its id (0 the club written first, 1 the second, 2 a tie), and
+     the season's own rows say who played it and when. A club's games are the
+     ones before this card's, and this one the moment it is final -- the page
+     adds that itself off the same read that wrote FINAL. */
+  var GAMEWON = {}, CLUBGAMES = {};
+  function clubWon(id) {
+    var had = (RECORDS.results || {})[id];
+    return had === undefined ? GAMEWON[id] : had;
+  }
+  function gameWon(id, away, home) {
+    var a = parseInt(away, 10), h = parseInt(home, 10);
+    if (!isNaN(a) && !isNaN(h)) GAMEWON[id] = a > h ? 0 : h > a ? 1 : 2;
+  }
+  function clubForm(lg, ab, id) {
+    var by = CLUBGAMES[lg];
+    if (!by) {
+      by = CLUBGAMES[lg] = {};
+      (lg === "nfl" ? SCHED : CFB).forEach(function (g) {
+        [g[3], g[4]].forEach(function (c, i) { if (c !== "TBD") (by[c] = by[c] || []).push([Date.parse(g[2]), String(g[1]), i]); });
+      });
+      Object.keys(by).forEach(function (c) { by[c].sort(function (a, b) { return a[0] - b[0]; }); });
+    }
+    if (!by[ab]) return null;
+    var all = by[ab], n = { W: 0, L: 0, T: 0 }, f = [];
+    for (var i = 0; i < all.length; i++) {
+      var won = clubWon(all[i][1]), me = all[i][1] === id;
+      if (won !== undefined) {
+        var r = won === 2 ? "T" : won === all[i][2] ? "W" : "L";
+        n[r]++; f.push(r);
+      /* played a day ago and still no result here: one of the five would be
+         a guess, so there is none until it lands */
+      } else if (!me && all[i][0] < Date.now() - 864e5) f.push("?");
+      if (me) break;
+    }
+    f = f.slice(-5);
+    /* a small-college visitor is on the board for a game or two of its season,
+       so its last five is not known here */
+    if (all.length < 9 || f.indexOf("?") >= 0) f = [];
+    return { rec: n.W + "-" + n.L + (n.T ? "-" + n.T : ""), f: f };
+  }
   function seatClubRec(card) {
     if (!card || card.dataset.v3 !== "1" || card.dataset.bout) return;
-    if (card.dataset.lg !== "nfl" && card.dataset.lg !== "college-football") return;
+    var lg = card.dataset.lg;
+    if (lg !== "nfl" && lg !== "college-football") return;
     var head = card.querySelector(":scope > .ghead");
     if (!head) return;
-    var rec = recFor(card);
+    /* the file is on its way: nothing is written that it would then change */
+    if (!RECORDS.results && !RECORDS.none) return;
+    var rec = RECORDS.results ? null : recFor(card);
     ["l", "r"].forEach(function (w) {
       var side = head.querySelector(".gside--" + w);
       if (!side) return;
       var ab = ((side.querySelector("img.glogo") || {}).alt || "").trim();
-      var wl = rec[ab];
+      var F = !rec && ab ? clubForm(lg, ab, card.dataset.espn) : null, wl = rec && rec[ab];
       /* the ledger hands back a pair, records.json a written record */
-      var said = !wl ? "" : (typeof wl === "string" ? wl : wl[0] + "-" + wl[1]);
+      var said = F ? F.rec : !wl ? "" : (typeof wl === "string" ? wl : wl[0] + "-" + wl[1]);
       var el = head.querySelector(":scope > .grec--" + w) || side.querySelector(".grec");
       if (!el) {
         if (!said) return;
         el = document.createElement("small");
         el.className = "grec";
       }
-      /* written every pass, not only the first: a card seated before the
-         ledger landed held an empty corner, and one seated at halftime holds
-         last week's count until this one is read again */
-      if (said) el.textContent = said;
+      /* read every pass, not only the first: a card seated before the file
+         landed held an empty corner */
+      if (said) drawRec(el, said, F ? F.f : []);
       el.classList.add("grec--top", "grec--" + w);
       if (el.parentNode !== head) head.appendChild(el);
     });

@@ -325,10 +325,17 @@
     FIGHTREC = j;
     document.querySelectorAll(".gcard[data-bout]").forEach(fightRec);
   }).catch(function () {});
-  fetch("records.json").then(function (r) { return r.json(); }).then(function (j) {
-    RECORDS = j;
-    document.querySelectorAll(".gcard[data-lg=nfl], .gcard[data-lg=college-football]").forEach(dressRecords);
-  }).catch(function () {});
+  function pullRecords() {
+    var put = function (j) {
+      RECORDS = j;
+      document.querySelectorAll(".gcard[data-lg=nfl], .gcard[data-lg=college-football]").forEach(dressRecords);
+    };
+    fetch("records.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.results) j.none = 1;
+      put(j);
+    }).catch(function () { if (!RECORDS.results) put({ none: 1 }); });
+  }
+  pullRecords();
   fetch("networks.json").then(function (r) { return r.json(); }).then(function (j) {
     NETWORKS = j;
     document.querySelectorAll(".gcard[data-espn] a.gwatch--yt").forEach(function (a) {
@@ -570,6 +577,8 @@
         if (!t || t === LEDGERAT) return;
         var j;
         try { j = JSON.parse(t); } catch (e) { return; }
+        /* a game was settled while the page sat open: the records with it */
+        if (LEDGERAT) pullRecords();
         LEDGERAT = t;
         LEDGER = j;
         ledgerLanded();
@@ -1531,11 +1540,7 @@
       if (!el) return;
       var rec = (over && R.rec) || T.rec || R.rec || "", ab = R.ab || T.ab, f = NBA.store && ab ? nbL5(ab, card.dataset.nba, card.dataset.kick, over) : [];
       if (!f.length && !over) f = (T.l5 || []).map(function (g) { return g.r; });
-      var k = (rec || el.textContent) + "|" + f.join("");
-      if (el._k === k) return;
-      el._k = k;
-      el.innerHTML = nbEsc(rec || el.textContent) + (f.length ? '<span class="gl5" role="img" aria-label="Last ' + f.length + ": " + f.join(" ") + '">' +
-        f.map(function (x) { return '<i class="' + (x === "W" ? "w" : "l") + '"></i>'; }).join("") + "</span>" : "");
+      drawRec(el, rec || el.textContent, f);
     });
   }
   /* a game's file came, or a newer one: its clubs' records, colors and the

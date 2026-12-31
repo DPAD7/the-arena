@@ -1210,6 +1210,7 @@
            innerHTML, so the strip can say what the mock says it says */
         if (ls !== undefined && ls !== null) card.dataset.ls = ls;
         if (rs !== undefined && rs !== null) card.dataset.rs = rs;
+        if (done && score) { gameWon(id, sides.away.score, sides.home.score); seatClubRec(card); }
         card.dataset.clk = live ? (st.shortDetail || "LIVE") : (done ? "FINAL" : "");
         /* the clock between readings: ESPN gives it a play at a time, so it
            counts down here on its own while it is running -- running meaning

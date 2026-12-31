@@ -251,34 +251,56 @@ def main():
                                                       1 if state == "post" else 0])
     # each club's record entering each week, from the finals we hold, for the
     # NFL and college cards (Jose, Sep 17, 2026)
+    # Who won each finished game, read off its score: 0 the club the row names
+    # first (the visitor), 1 the second, 2 a tie. ESPN's own winner flag is
+    # missing on some finals and false on both clubs of a tie, and it writes
+    # JXST where the board says JVST, so neither the flag nor the letters are
+    # asked (Dec 31, 2026). The page counts the records and the last five from it.
+    def result(g):
+        f = D + "/site/final/%s.json" % g[1]
+        if not os.path.exists(f):
+            return None
+        comp = ((json.load(open(f)).get("header") or {}).get("competitions") or [{}])[0]
+        st = ((comp.get("status") or {}).get("type") or {})
+        if st.get("state") != "post" or st.get("completed") is False:
+            return None
+        pts = {}
+        for x in comp.get("competitors") or []:
+            try:
+                pts[x.get("homeAway")] = int(x.get("score"))
+            except (TypeError, ValueError):
+                return None
+        if "away" not in pts or "home" not in pts:
+            return None
+        return 2 if pts["away"] == pts["home"] else int(pts["home"] > pts["away"])
+
+    results = {}
+
     def records_for(rows):
         tally = {}
         for g in rows:
-            f = D + "/site/final/%s.json" % g[1]
-            if not os.path.exists(f):
+            r = result(g)
+            if r is None:
                 continue
-            comp = ((json.load(open(f)).get("header") or {}).get("competitions") or [{}])[0]
-            st = ((comp.get("status") or {}).get("type") or {})
-            if st.get("state") != "post":
-                continue
-            for x in comp.get("competitors") or []:
-                ab = (x.get("team") or {}).get("abbreviation")
-                if ab:
-                    tally.setdefault(int(g[0]), {}).setdefault(ab, [0, 0])
-                    tally[int(g[0])][ab][0 if x.get("winner") else 1] += 1
+            results[str(g[1])] = r
+            for i, ab in enumerate((g[3], g[4])):
+                wl = tally.setdefault(int(g[0]), {}).setdefault(ab, [0, 0, 0])
+                wl[2 if r == 2 else 0 if r == i else 1] += 1
         weeks = sorted({int(g[0]) for g in rows})
         out = {}
         for wk in weeks:
-            rec = {ab: [0, 0] for g in rows for ab in (g[3], g[4])}   # 0-0 until a club has played
+            rec = {ab: [0, 0, 0] for g in rows for ab in (g[3], g[4])}   # 0-0 until a club has played
             for past in weeks:
                 if past >= wk:
                     break
                 for ab, wl in tally.get(past, {}).items():
-                    r = rec.setdefault(ab, [0, 0]); r[0] += wl[0]; r[1] += wl[1]
-            out[str(wk)] = {ab: "%d-%d" % tuple(wl) for ab, wl in rec.items()}
+                    r = rec.setdefault(ab, [0, 0, 0])
+                    for k in (0, 1, 2):
+                        r[k] += wl[k]
+            out[str(wk)] = {ab: "%d-%d" % tuple(wl[:2]) + ("-%d" % wl[2] if wl[2] else "") for ab, wl in rec.items()}
         return out
     cfb = json.loads(re.search(r"var CFB = (\[\[.*?\]\]);", s, re.S).group(1))
-    json.dump({"nfl": records_for(sched), "ncaaf": records_for(cfb)}, open(D + "/site/records.json", "w"), separators=(",", ":"))
+    json.dump({"nfl": records_for(sched), "ncaaf": records_for(cfb), "results": results}, open(D + "/site/records.json", "w"), separators=(",", ":"))
     for wk in out:
         out[wk].sort(key=lambda r: (-(r[3] + r[4]), -r[3], r[5] != "W", r[6] != "W", r[0]))
     json.dump(out, open(D + "/site/ledger.json", "w"), separators=(",", ":"))
