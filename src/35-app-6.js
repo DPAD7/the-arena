@@ -1814,6 +1814,8 @@
       if (!dlg.open || !fs.isConnected || B.length % N) return;
       var n = idx(), id = dlg._nf.men[n % N].id;
       if (n !== mid + n % N && !fs._hold) hop(mid + n % N);
+      /* and dead center, wherever the snap left it */
+      if (!fs._hold && Math.abs(fs.scrollLeft - idx() * step) > 1) { fs.classList.add("js"); fs.scrollLeft = idx() * step; void fs.offsetWidth; fs.classList.remove("js"); }
       if (id !== st.man) { st.man = id; nfMan(dlg); }
     };
     var i = Math.max(0, dlg._nf.men.map(function (y) { return y.id; }).indexOf(st.man));

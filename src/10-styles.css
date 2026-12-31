@@ -5352,10 +5352,13 @@ dialog.sheet.gamepage--men { height: 100vh; } .gamepage--men .gp { padding-left:
   scrollbar-width: none; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .gpfs::-webkit-scrollbar { display: none; }
 .gpfs button { flex: none; width: 62px; height: 108px; padding: 20px 0 0; border: 0; background: none; color: #8e8e93; opacity: .55; cursor: pointer; scroll-snap-align: center;
-  transform: translateX(-24px); transition: transform .18s, opacity .18s; -webkit-tap-highlight-color: transparent; }
-.gpfs .gpf { width: 58px; height: 58px; margin: 0 auto 6px; transform-origin: 50% 0; transition: transform .18s; }
+  transition: opacity .18s; -webkit-tap-highlight-color: transparent; }
+/* what is inside a face's box slides aside, never the box: an iPhone snaps to
+   where a slid box is drawn, and the man picked stopped 24px off the middle */
+.gpfs button > * { transform: translateX(-24px); transition: transform .18s; }
+.gpfs .gpf { width: 58px; height: 58px; margin: 0 auto 6px; transform-origin: 50% 0; }
 .gpfs b { display: block; font: 800 11px/1 "Barlow Condensed", sans-serif; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gpfs .on { opacity: 1; color: #fff; transform: none; z-index: 1; } .gpfs .on ~ button { transform: translateX(24px); }
+.gpfs .on { opacity: 1; color: #fff; z-index: 1; } .gpfs .on > * { transform: none; } .gpfs .on ~ button > * { transform: translateX(24px); }
 .gpfs .on .gpf { border-color: #fff; border-width: 2px; transform: translateY(-20px) scale(1.7); } .gpfs .on b { visibility: hidden; }
 /* put back on the middle copy: nothing moves that he can see */
 .gpfs.js { scroll-snap-type: none; } .gpfs.js, .gpfs.js * { transition: none !important; }
