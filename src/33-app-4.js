@@ -1491,6 +1491,56 @@
   }
   function nbBox(card) { return card._nbBox || {}; }
   function nbState(card) { return card._nbSt || "pre"; }
+  /* a club's last five as dots under its record, the record's own length,
+     newest on the right (Jose, Dec 31, 2026). Every finished game the season
+     file and ESPN's scoreboard hold before this one, and this one the moment
+     it is final; the record beside them then counts it too. A finished game
+     the season file has not caught up with is read once off its own day. */
+  var NBFORM = {};
+  function nbL5(ab, id, kick, over) {
+    var seen = {}, all = [], me = String(id), t = Date.parse(kick);
+    var take = function (r) {
+      var i = String(r.id), at = Date.parse(r.kick), mine = r.away.ab === ab ? r.away : r.home.ab === ab ? r.home : null;
+      if (!mine || seen[i] || (i === me ? !over : !(at < t))) return;
+      if (r.state !== "post") return;
+      if (!r.away.win && !r.home.win) {
+        var a = parseInt(r.away.score, 10), h = parseInt(r.home.score, 10);
+        if (isNaN(a) || isNaN(h) || a === h) return;
+        r = { away: { ab: r.away.ab, win: a > h }, home: { ab: r.home.ab, win: h > a } };
+        mine = r.away.ab === ab ? r.away : r.home;
+      }
+      seen[i] = 1;
+      all.push([at, mine.win ? "W" : "L"]);
+    };
+    Object.keys(NBA.rows).forEach(function (y) { (NBA.rows[y] || []).forEach(take); });
+    var days = (NBA.store && NBA.store.days) || {};
+    Object.keys(days).forEach(function (y) {
+      days[y].forEach(function (r) {
+        if (r[5][0] !== ab && r[6][0] !== ab) return;
+        take(nbaStoreRow(r));
+        var at = Date.parse(r[1]);
+        if (!seen[r[0]] && String(r[0]) !== me && at < t && at < Date.now() - 3 * 3600000 && !NBA.at[y] && !NBFORM[y]) {
+          NBFORM[y] = 1;
+          nbaLoad(y, function () { document.querySelectorAll(".gcard--nba").forEach(nbForm); });
+        }
+      });
+    });
+    return all.sort(function (a, b) { return a[0] - b[0]; }).slice(-5).map(function (x) { return x[1]; });
+  }
+  function nbForm(card) {
+    var G = nbG(card.dataset.nba) || {}, r = card._nbRow || {}, over = r.state === "post";
+    ["l", "r"].forEach(function (w) {
+      var el = card.querySelector(".grec--" + w), s = w === "l" ? "away" : "home", T = G[s] || {}, R = r[s] || {};
+      if (!el) return;
+      var rec = (over && R.rec) || T.rec || R.rec || "", ab = R.ab || T.ab, f = NBA.store && ab ? nbL5(ab, card.dataset.nba, card.dataset.kick, over) : [];
+      if (!f.length && !over) f = (T.l5 || []).map(function (g) { return g.r; });
+      var k = (rec || el.textContent) + "|" + f.join("");
+      if (el._k === k) return;
+      el._k = k;
+      el.innerHTML = nbEsc(rec || el.textContent) + (f.length ? '<span class="gl5" role="img" aria-label="Last ' + f.length + ": " + f.join(" ") + '">' +
+        f.map(function (x) { return '<i class="' + (x === "W" ? "w" : "l") + '"></i>'; }).join("") + "</span>" : "");
+    });
+  }
   /* a game's file came, or a newer one: its clubs' records, colors and the
      two moneylines; and once, the row of buttons over the middle */
   function nbSeatG(card) {
@@ -1502,8 +1552,6 @@
         if (car) car.remove();
         var T = G[w === "l" ? "away" : "home"] || {};
         if (T.color && side) side.style.setProperty("--hue", nbHue(T.color));
-        var rec = card.querySelector(".grec--" + w);
-        if (rec && T.rec) rec.textContent = T.rec;
       });
       var ml = card.querySelectorAll(".nbml .gml");
       ["away", "home"].forEach(function (s, i) {
@@ -1511,6 +1559,7 @@
         if (d && ml[i] && !ml[i].querySelector("button.price[data-oid='" + d[1] + "']")) ml[i].innerHTML = priceSlot(d[0], d[1]);
       });
     }
+    nbForm(card);
     if (card._nbTop) return;
     card._nbTop = 1;
     var top = card.querySelector(".gtop");
@@ -1538,8 +1587,6 @@
     if (!G) return;
     var A = G.away || {}, H = G.home || {}, pl = { l: swMan(card, "l"), r: swMan(card, "r") }, wn = nbWhen(card.dataset.kick);
     var logo = function (t) { var im = card.querySelector(".gside--" + (t === A ? "l" : "r") + " img.glogo"); return im ? im.getAttribute("src") : ""; };
-    var l5 = function (a) { return '<span class="nbl5">' + (a || []).map(function (g) { return '<i class="' + (g.r === "W" ? "w" : "l") + '">' + g.r + "</i>"; }).join("") + "</span>"; };
-    var opp = function (a) { return '<span class="nbl5o">' + (a || []).map(function (g) { return "<em>" + (g.ha === "away" ? "@" : "") + nbEsc(g.o) + "</em>"; }).join("") + "</span>"; };
     var row = function (lbl, a, b) { return '<div class="sr"><span class="sv">' + a + '</span><span class="sl">' + lbl + '</span><span class="sv">' + b + "</span></div>"; };
     var f1 = function (p, k) { return p && typeof p[k] === "number" ? p[k].toFixed(1) : "—"; };
     var dd = function (p) { return p && typeof p.dd === "number" && typeof p.gp === "number" && p.gp ? p.dd + " of " + p.gp : "—"; };
@@ -1549,8 +1596,6 @@
       '<div class="sh-head"><img src="' + logo(A) + '" alt=""><div><small>' + wn.wd + " " + wn.md + " · " + wn.hm + '</small></div><img src="' + logo(H) + '" alt=""></div>' +
       '<div class="sh-sec">TEAMS</div>' + row("RECORD", A.rec || "—", H.rec || "—") +
       row(nbEsc(A.ab) + " ROAD · " + nbEsc(H.ab) + " HOME", A.road || "—", H.home || "—") +
-      '<div class="sr sr--nbl5">' + l5(A.l5) + '<span class="sl">LAST 5</span>' + l5(H.l5) + "</div>" +
-      '<div class="sr sr--o">' + opp(A.l5) + '<span class="sl"></span>' + opp(H.l5) + "</div>" +
       (pl.l || pl.r ? '<div class="sh-sec">SEASON AVERAGES</div>' +
         '<div class="sr sr--p"><span class="sp">' + (pl.l ? nbThumb(pl.l, 32, "sf") + "<b>" + nbEsc(nbLast(pl.l).toUpperCase()) + "</b>" : "") + '</span><span class="sl"></span><span class="sp sp--r">' +
         (pl.r ? "<b>" + nbEsc(nbLast(pl.r).toUpperCase()) + "</b>" + nbThumb(pl.r, 32, "sf") : "") + "</span></div>" +
@@ -1928,6 +1973,8 @@
   }
   function nbLive(card, r) {
     card._nbSt = r.state;
+    card._nbRow = r;
+    nbForm(card);
     var sc = card.querySelectorAll(".nbml .nbn--sc"), per = card.querySelector(".nbml .nbper");
     if (sc.length === 2) { sc[0].textContent = r.away.score != null ? r.away.score : ""; sc[1].textContent = r.home.score != null ? r.home.score : ""; }
     if (per) per.textContent = r.state === "post" ? "FINAL" : r.state === "in" ? String(r.detail || "").replace(/ - /, " ").replace(/^Halftime$/i, "HALF").toUpperCase() : "";

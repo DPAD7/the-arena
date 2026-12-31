@@ -2576,6 +2576,14 @@
     text-shadow: 0 1px 3px rgba(0,0,0,.9); }
   .gcard.gcard--v3 > .ghead > .grec--l { right: calc(50% + 76px); }
   .gcard.gcard--v3 > .ghead > .grec--r { left: calc(50% + 76px); }
+  /* the last five under it, exactly as long as the record is */
+  .gcard.gcard--v3 > .ghead > .grec--l { text-align: right; }
+  .grec--top .gl5 { display: flex; justify-content: space-between; width: 0;
+    min-width: calc(100% - .5px); margin-top: 2px; }
+  .grec--top:has(.gl5) { line-height: 13px; }
+  .grec--top .gl5 i { flex: none; width: 4px; height: 4px; border-radius: 50%;
+    background: #ff4d4d; box-shadow: 0 0 0 .5px rgba(0,0,0,.5); }
+  .grec--top .gl5 i.w { background: #3ddc68; }
   .gcard.gcard--v3 .h2hnm .grank { font-style: normal; font-size: inherit;
     font-weight: inherit; line-height: inherit; vertical-align: baseline;
     color: #e3b341; }
@@ -5452,11 +5460,6 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .nbstats .sv { font: 800 19px/1 "Barlow Condensed","Arial Narrow",sans-serif; font-variant-numeric: tabular-nums; }
 .nbstats .sr > :first-child { text-align: left; } .nbstats .sr > :last-child { text-align: right; justify-self: end; }
 .nbstats .sl { text-align: center; font: 800 11px/1 "Barlow Condensed","Arial Narrow",sans-serif; letter-spacing: .1em; color: #8e8e93; }
-.nbstats .nbl5 { display: inline-flex; gap: 3px; } .nbstats .nbl5 i { font: 800 11px/18px "Barlow Condensed",sans-serif; font-style: normal; width: 18px; height: 18px; text-align: center; border-radius: 5px; }
-.nbstats .nbl5 i.w { background: rgba(23,194,87,.18); color: #17c257; border: 1px solid rgba(23,194,87,.5); }
-.nbstats .nbl5 i.l { background: rgba(226,86,77,.16); color: #e2564d; border: 1px solid rgba(226,86,77,.5); }
-.nbstats .sr--o { min-height: 16px; border-bottom: 1px dashed rgba(255,255,255,.08); }
-.nbstats .nbl5o { display: inline-flex; gap: 3px; } .nbstats .nbl5o em { width: 18px; font: 700 7.5px/1 "Barlow Condensed",sans-serif; font-style: normal; color: #8e8e93; text-align: center; letter-spacing: -.02em; }
 .nbstats .sr--p { border-bottom: 0; min-height: 38px; }
 .nbstats .sp { display: inline-flex; align-items: center; gap: 7px; font: 800 15px/1 "Barlow Condensed","Arial Narrow",sans-serif; letter-spacing: .03em; }
 .nbstats .sf { width: 32px; height: 32px; border-radius: 8px; overflow: hidden; background: #2c2d31; border: 1px solid rgba(255,255,255,.2); }
