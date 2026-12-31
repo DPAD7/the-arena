@@ -1771,7 +1771,8 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
       if (!page) return;
       tok++; if (P && P.live) clearInterval(P.live);
       page.hidden = true; P = null;
-      document.documentElement.classList.remove("favon");
+      document.documentElement.classList.remove("favon", "favover");
+      document.querySelectorAll("dialog.sheet--under").forEach(function (d) { d.classList.remove("sheet--under"); });
       page.innerHTML = "";
     }
     window._favClose = closePage;
@@ -1783,6 +1784,11 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
       var my = ++tok;
       P = { f: f, rows: [], open: -1, nextOpen: true, tok: my };
       page.innerHTML = skeleton(f);
+      /* opened off a sheet (a face held in My Bets, Dec 30, 2026): the page
+         stands over that sheet, and Back is the sheet as it was left */
+      if (page.hidden) document.querySelectorAll("dialog.sheet[open]").forEach(function (d) {
+        d.classList.add("sheet--under"); document.documentElement.classList.add("favover");
+      });
       page.hidden = false; page.scrollTop = 0;
       document.documentElement.classList.add("favon");
       model(f).then(function (m) {

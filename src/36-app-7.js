@@ -4351,6 +4351,33 @@
       if (!shut) fit(root);
       return true;
     }
+    /* a man's face held on a ticket opens his page, as on the game cards
+       (Dec 30, 2026): the picture already carries his league and his id. A
+       club's logo and a game's two are no man's */
+    (function () {
+      var T = null, X = 0, Y = 0, mute = 0, FACE = /\/?(?:face|headshots)\/(nba|nfl|college-football|mma)\/(?:players\/full\/)?(\d+)\.png/;
+      var LG = { nba: "nba", nfl: "nfl", "college-football": "cfb", mma: "ufc" };
+      var spec = function (t) {
+        var box = t && t.closest && t.closest(".btkface, .btkf");
+        if (!box || !box.closest(".btkcard") || t.closest("button")) return null;
+        var im = box.querySelector("img"), m = im && FACE.exec((im.getAttribute("src") || "") + " " + (im.getAttribute("data-src") || ""));
+        return m ? { k: "p", lg: LG[m[1]], id: m[2] } : null;
+      };
+      var drop = function () { clearTimeout(T); T = null; };
+      document.addEventListener("pointerdown", function (e) {
+        drop();
+        var s = e.isPrimary !== false && !e.button && spec(e.target);
+        if (!s || !window._favOpen) return;
+        X = e.clientX; Y = e.clientY;
+        T = setTimeout(function () { T = null; mute = Date.now() + 900; window._favOpen(s); }, 350);
+      });
+      document.addEventListener("pointermove", function (e) { if (T && Math.hypot(e.clientX - X, e.clientY - Y) > 8) drop(); });
+      ["pointerup", "pointercancel"].forEach(function (ev) { document.addEventListener(ev, drop); });
+      document.addEventListener("scroll", drop, true);
+      document.addEventListener("contextmenu", function (e) { if (spec(e.target)) e.preventDefault(); });
+      /* the lift that ends the hold is not a tap on anything */
+      document.addEventListener("click", function (e) { if (Date.now() < mute) { mute = 0; e.preventDefault(); e.stopPropagation(); } }, true);
+    })();
     function show() {
       if (!dlg) {
         dlg = document.createElement("dialog");
