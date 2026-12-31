@@ -2521,21 +2521,21 @@
     right: auto !important; left: calc(100% + 1px - 16px * var(--ts, 1)) !important; }
   /* the same box and tag on a price inside a sheet (Dec 26, 2026: "where is
      the ticket" -- the sheets still wore the old blue edge) */
-  dialog :is(.mktrow, .tkpr, .tkatr) { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
-  dialog :is(:is(.mktrow, .tkpr) > :last-child, .tkatr > :first-child) { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round' transform='scale(-1 1)'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
-  dialog :is(.mktrow, .tkpr, .tkatr):has(.price.placed[data-tg]) { isolation: isolate; }
-  dialog :is(.mktrow, .tkpr, .tkatr) .price.placed.placed.placed:not(.won):not(.lost):not(.paid) { border-color: #fff !important; box-shadow: 0 0 0 .5px #fff !important; }
-  dialog :is(.mktrow, .tkpr, .tkatr) .price.placed.placed.placed.cashed:not(.won):not(.lost):not(.paid) { border-color: #8e8e93 !important; box-shadow: none !important; }
-  dialog :is(.mktrow, .tkpr, .tkatr) .price.placed { position: relative; overflow: visible; }
-  dialog :is(.mktrow, .tkpr, .tkatr) .price.placed:not([data-tg])::after { display: none !important; }
-  dialog :is(.mktrow, .tkpr, .tkatr) .price.placed.placed.placed[data-tg]::before, dialog :is(.mktrow, .tkpr, .tkatr) .price.placed.placed.placed[data-tg]::after {
+  dialog :is(.mktrow, .tkpr, .tkatr, .nbpx) { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
+  dialog :is(:is(.mktrow, .tkpr) > :last-child, .tkatr > :first-child, .nbpx--l) { --tgr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke-linecap='round' transform='scale(-1 1)'%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%230c0c0c' stroke-width='7.5'/%3E%3Cpath d='M-23 0A11.5 11 0 0 1 0 0' stroke='%23fff' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
+  dialog :is(.mktrow, .tkpr, .tkatr, .nbpx):has(.price.placed[data-tg]) { isolation: isolate; }
+  dialog :is(.mktrow, .tkpr, .tkatr, .nbpx) .price.placed.placed.placed:not(.won):not(.lost):not(.paid) { border-color: #fff !important; box-shadow: 0 0 0 .5px #fff !important; }
+  dialog :is(.mktrow, .tkpr, .tkatr, .nbpx) .price.placed.placed.placed.cashed:not(.won):not(.lost):not(.paid) { border-color: #8e8e93 !important; box-shadow: none !important; }
+  dialog :is(.mktrow, .tkpr, .tkatr, .nbpx) .price.placed { position: relative; overflow: visible; }
+  dialog :is(.mktrow, .tkpr, .tkatr, .nbpx) .price.placed:not([data-tg])::after { display: none !important; }
+  dialog :is(.mktrow, .tkpr, .tkatr, .nbpx) .price.placed.placed.placed[data-tg]::before, dialog :is(.mktrow, .tkpr, .tkatr, .nbpx) .price.placed.placed.placed[data-tg]::after {
     content: "" !important; display: block !important; position: absolute; z-index: 3; pointer-events: none; width: 42.667px; height: 42.667px;
     top: calc(75% - 21.333px) !important; bottom: auto !important; right: auto !important; left: calc(100% - 15px) !important;
     margin: 0; padding: 0; border: 0 !important; border-radius: 0 !important; transform: translateZ(0); opacity: 1; filter: none; box-shadow: none;
     background: var(--tgi) center / 100% 100% no-repeat; }
-  dialog :is(.mktrow, .tkpr, .tkatr) .price.placed.placed.placed[data-tg]::after { z-index: 4; background-image: var(--tgr) !important; }
+  dialog :is(.mktrow, .tkpr, .tkatr, .nbpx) .price.placed.placed.placed[data-tg]::after { z-index: 4; background-image: var(--tgr) !important; }
   dialog :is(.mktrow, .tkpr, .tkatr) > .price.placed.placed.placed[data-tg]:last-child::before, dialog :is(.mktrow, .tkpr, .tkatr) > .price.placed.placed.placed[data-tg]:last-child::after,
-  dialog :is(:is(.mktrow, .tkpr) > :last-child, .tkatr > :first-child) .price.placed.placed.placed[data-tg]::before, dialog :is(:is(.mktrow, .tkpr) > :last-child, .tkatr > :first-child) .price.placed.placed.placed[data-tg]::after {
+  dialog :is(:is(.mktrow, .tkpr) > :last-child, .tkatr > :first-child, .nbpx--l) .price.placed.placed.placed[data-tg]::before, dialog :is(:is(.mktrow, .tkpr) > :last-child, .tkatr > :first-child, .nbpx--l) .price.placed.placed.placed[data-tg]::after {
     left: auto !important; right: calc(100% - 15px) !important; }
   /* scaled to the row it hangs in */
   .gcard .gline:first-child > .gh2h > .pnum.placed[data-tg] { --ts: 1.05; --ty: 84%; }
@@ -4880,19 +4880,13 @@
   /* the price's other words beside a TAKE or a LEAN: the condensed face, so SHORT FAVORITE fits the cell */
   .gptw--pw, .gpml i.gptw--pw, .gpp i.gptw--pw { font: 800 11px/18px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .02em; }
   .gptw--pw2, .gpml i.gptw--pw2, .gpp i.gptw--pw2 { font-size: 9.5px; letter-spacing: 0; }
-  /* the reason under a TAKE or a LEAN, at the foot of its tab */
-  .gp .gprsn { margin: 10px 0 12px; }
-  .gp .gprsn .gpchd { flex-wrap: wrap; row-gap: 4px; margin-bottom: 4px; }
-  .gp .gprsn .gpc { margin-right: 0; }
   /* the price group beside the word, each its own color, and the row's price at the far end */
   .gpg--heavy { background: #ff9f0a; color: #000; } .gpg--fav { background: #2a6fdb; color: #fff; } .gpg--splus { background: #0f8a8a; color: #fff; }
   .gpg--mplus { background: #c27a00; color: #fff; } .gpg--long { background: #8a3fd1; color: #fff; }
   .gptw.gptw--g { display: flex; padding: 0; } .gptw--g b { font: inherit; }
   .gptw--g .gpg { flex: 1 1 auto; min-width: 0; padding: 0 2px; overflow: hidden; } .gptw--g .gpw { flex: 0 0 auto; padding: 0 4px; }
-  .gp .gprsn .gprpx { margin-left: auto; font: 800 15px/1.2 "Barlow Condensed", "Arial Narrow", sans-serif; font-style: normal; color: #fff; }
-  .gp .gprsn .gpnote { color: #c7c7cc; font-size: 14px; line-height: 1.4; }
   .gptw--coin { background: #2c2c2e; color: #aeaeb2; font-size: 10px; }
-  .gptw[data-tdwhy], .gptw[data-rs] { cursor: pointer; }
+  .gptw[data-tdwhy] { cursor: pointer; }
   .gptw--pass { background: #2c2c2e; color: #8e8e93; } .gptw--long { background: #2c2c2e; color: #76CE4F; font-size: 10px; cursor: pointer; }
   .gptc.gold button.price { outline: 3px solid #e3b341; outline-offset: 2px; }
   /* no model behind the price: said, not left blank (Dec 16, 2026) */
@@ -5448,23 +5442,12 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .gcard--v3 .nbasel-row.on .nbasel-face { border-color: rgba(255,255,255,.6); }
 /* the game's stats sheet: the panel is dialog.sheet, the frosted one every sheet shares */
 .gamepage .nbstats { padding: 6px 14px 18px; }
-.gamepage .nbstats--men { padding: 10px 14px 0; }
 .nbstats { padding: 6px 16px 14px; font-family: Barlow,"Helvetica Neue",Arial,sans-serif; color: #fff; }
-.nbstats .sh-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.nbstats .sh-head img { width: 40px; height: 40px; object-fit: contain; }
-.nbstats .sh-head div { text-align: center; font-family: "Barlow Condensed","Arial Narrow",sans-serif; }
-.nbstats .sh-head b { display: block; font-size: 20px; font-weight: 800; letter-spacing: .04em; }
-.nbstats .sh-head small { font-size: 12px; font-weight: 700; color: #8e8e93; letter-spacing: .06em; }
-.nbstats .sh-sec { margin: 14px 0 4px; font: 800 11px/1 "Barlow Condensed","Arial Narrow",sans-serif; letter-spacing: .14em; color: #8e8e93; text-align: center; }
 .nbstats .sr { display: grid; grid-template-columns: 1fr 112px 1fr; align-items: center; min-height: 30px; border-bottom: 1px dashed rgba(255,255,255,.08); }
 .nbstats .sr:last-of-type { border-bottom: 0; }
 .nbstats .sv { font: 800 19px/1 "Barlow Condensed","Arial Narrow",sans-serif; font-variant-numeric: tabular-nums; }
 .nbstats .sr > :first-child { text-align: left; } .nbstats .sr > :last-child { text-align: right; justify-self: end; }
 .nbstats .sl { text-align: center; font: 800 11px/1 "Barlow Condensed","Arial Narrow",sans-serif; letter-spacing: .1em; color: #8e8e93; }
-.nbstats .sr--p { border-bottom: 0; min-height: 38px; }
-.nbstats .sp { display: inline-flex; align-items: center; gap: 7px; font: 800 15px/1 "Barlow Condensed","Arial Narrow",sans-serif; letter-spacing: .03em; }
-.nbstats .sf { width: 32px; height: 32px; border-radius: 8px; overflow: hidden; background: #2c2d31; border: 1px solid rgba(255,255,255,.2); }
-.nbstats .sh-src { margin-top: 12px; text-align: center; font-size: 10.5px; color: #6c6e75; letter-spacing: .02em; }
 .gcard--v3 .ghead.selopen-l .grec--l, .gcard--v3 .ghead.selopen-r .grec--r { visibility: hidden; }
 .gcard--nba .h2hnm { z-index: 5; pointer-events: auto; cursor: pointer; touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .gcard--v3 .nbasl img { -webkit-user-drag: none; pointer-events: none; }
@@ -5479,24 +5462,58 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .gcard--nba .gmid .gtop > * { flex: none; }
 .gcard--v3 .nbasl { overflow: hidden; }
 .gcard--nba .gstack .gline.nbarow:last-child { border-bottom: 0; }
-.price.nbl2 { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1; height: 40px; padding: 0; }
-.price.nbl2 small { font: 700 10.5px/1 "Barlow Condensed", "Arial Narrow", sans-serif; color: #a9adb5; letter-spacing: .03em; }
-.price.nbl2 b { font-weight: 800; }
+/* the NBA ticket (nbPage): the game and its two moneylines in one row, then a
+   row a man, his last five as bars and tonight in the sixth spot */
+.nbapage .sheet__head { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 20px 12px 13px; position: relative; }
+.nbapage .sheet__x { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.nbapage .sheet__x:focus-visible { width: 32px; height: 32px; left: 6px; top: 2px; clip-path: none; color: #fff; font: 700 22px/32px Barlow, sans-serif; z-index: 2; }
+.nbapage:focus { outline: none; } .nbapage .sheet__scroll { overflow-x: clip; }
+.nbapage .sheet__title { display: flex; flex-direction: column; align-items: center; gap: 5px; line-height: 1; flex: none; overflow: visible; }
+.nbapage .sheet__title small { font: 700 12px/1 "Barlow Condensed", sans-serif; letter-spacing: .08em; color: #8e8e93; }
+.nbhd { display: flex; align-items: center; gap: 9px; } .nbhd i { font-style: normal; } .nbhd img { width: 30px; height: 30px; object-fit: contain; }
+.nbhml { flex: none; width: 80px; }
+.nbapage .nbhml :is(button.price, .ghost) { display: flex; align-items: center; justify-content: center; width: 100%; height: 36px; min-width: 0; margin: 0; padding: 0; box-sizing: border-box;
+  border-radius: 11px; font: 800 20px/1 "Barlow Condensed", sans-serif; letter-spacing: 0; }
+.nbapage .nbhml .ghost { border: 1.5px dashed #48484a; color: #636366; } .nbapage .nbhml .ghost::after { content: "\2013"; }
+.nbapage button.price { background: #0c0c0e; color: #fff; border: 1.5px solid #48484a; }
+.nbapage button.price.on { background: rgba(23,194,87,.16); border-color: #17c257; color: #17c257; }
+.nbapage button.price:is(.won, .paid) { border-color: var(--green); color: var(--green); }
+.nbapage button.price[data-shut]:not(.placed, .won, .paid, .l6o--bar) { opacity: .45; cursor: default; }
+.l6sec { font: 700 11px "Barlow Condensed", sans-serif; letter-spacing: .14em; color: #8e8e93; margin: 12px 0 2px; }
+.l6 { display: grid; grid-template-columns: 118px repeat(5, 1fr) 52px; gap: 4px; align-items: end; padding: 12px 0 10px; border-bottom: 1px dashed rgba(255,255,255,.12); }
+.l6w { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding-right: 6px; }
+.l6n { display: flex; align-items: center; gap: 7px; min-width: 0; } .l6n > span:last-child { min-width: 0; }
+.l6n b { display: block; font: 800 15px/1.05 "Barlow Condensed", sans-serif; letter-spacing: .02em; white-space: nowrap; }
+.l6n small { font: 700 11px "Barlow Condensed", sans-serif; letter-spacing: .06em; color: #8e8e93; }
+.l6f { flex: none; width: 38px; height: 38px; border-radius: 9px; overflow: hidden; background: #2c2d31; border: 1px solid rgba(255,255,255,.2); }
+.l6f img { height: 40px; width: 55px; max-width: none; object-fit: cover; margin-left: -8px; display: block; }
+.l6s { display: grid; grid-template-columns: repeat(3, 1fr); }
+.l6s b { display: block; font: 800 16px/1 "Barlow Condensed", sans-serif; font-variant-numeric: tabular-nums; }
+.l6s small { font: 700 10px "Barlow Condensed", sans-serif; letter-spacing: .06em; color: #8e8e93; }
+.l6c { text-align: center; min-width: 0; } .l6c > b { display: block; margin-top: 5px; height: 12px; font: 700 12px/1 "Barlow Condensed", sans-serif; color: #8e8e93; } .l6c > b.tn { color: #fff; }
+.l6b { height: 62px; display: flex; align-items: flex-end; }
+.l6c i { width: 100%; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; box-sizing: border-box; border-radius: 6px 6px 0 0; background: #3a3a3c; color: #d1d1d6;
+  font: 800 14.5px/1 "Barlow Condensed", sans-serif; font-style: normal; }
+.l6c i.hit { background: #6cc866; color: #0a0a0a; } .l6c i.z { background: none; } .l6c i.long { font-size: 13px; }
+.nbapage .l6 .l6o { width: 100%; min-width: 0; height: 62px; margin: 0; padding: 0; box-sizing: border-box; border-radius: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; letter-spacing: 0; }
+.l6o small { font: 800 14px/1 "Barlow Condensed", sans-serif; color: #3ddc68; } .l6o b { font: 800 17px/1 "Barlow Condensed", sans-serif; }
+.l6o--no { border: 1.5px dashed #48484a; background: #0c0c0e; color: #636366; }
+/* tonight's own bar, in the price's box: the box shows where he has a leg or it paid */
+.nbapage .l6 .l6o--bar { justify-content: flex-end; }
+.nbapage .l6 .l6o--bar:not(.placed, .won, .paid) { border: 0; background: none; }
+.nbapage .l6 .l6o--bar:is(.placed, .won, .paid) { background: none; } .l6o--bar:is(.placed, .won, .paid) i { border-radius: 6px 6px 9px 9px; max-height: 100%; }
+/* the tag hangs outside the row, in the page's own margin */
+dialog .nbpx .price.placed.placed.placed[data-tg]::before, dialog .nbpx .price.placed.placed.placed[data-tg]::after { width: 36px; height: 36px; top: calc(75% - 18px) !important; left: calc(100% - 13px) !important; }
+dialog .nbpx--l .price.placed.placed.placed[data-tg]::before, dialog .nbpx--l .price.placed.placed.placed[data-tg]::after { left: auto !important; right: calc(100% - 13px) !important; }
+@media (max-width: 400px) {
+  .nbapage .sheet__head { gap: 8px; } .nbhml { width: 70px; } .nbhd { gap: 7px; } .nbhd img { width: 28px; height: 28px; }
+  .nbapage .gp { padding-left: 4px; padding-right: 4px; }
+  .l6 { grid-template-columns: 110px repeat(5, 1fr) 48px; gap: 3px; } .l6w { padding-right: 2px; } .l6n { gap: 5px; }
+  dialog .nbpx .price.placed.placed.placed[data-tg]::before, dialog .nbpx .price.placed.placed.placed[data-tg]::after { width: 32px; height: 32px; top: calc(75% - 16px) !important; }
+  .l6c i { font-size: 13px; } .l6c i.long { font-size: 11px; } .l6c > b { font-size: 11px; }
+}
 .nbamore .mktrow { grid-template-columns: 84px 1fr 84px; }
-.nbamore .mktrow--head span { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.nbamore .mktrow--head span:first-child { justify-content: flex-start; } .nbamore .mktrow--head span:last-child { justify-content: flex-end; }
-.nbamore .nbmface { border-radius: 8px; background: #26272b; border: 1px solid rgba(255,255,255,.18); }
-.nbamore .mktmk svg { width: 20px; height: 20px; color: #fff; }
-.nbamore .mktmk svg.rico { width: 28px; height: 28px; }
 .nbamore .nbms { margin-bottom: 8px; }
-/* a past game with no price kept: the number off the box score in the price's own place */
-.nbamore .nbres { display: inline-flex; align-items: center; justify-content: center; height: 40px; min-width: 0;
-  font: 800 20px/1 "Barlow Condensed", "Arial Narrow", sans-serif; color: #fff; font-variant-numeric: tabular-nums; }
-.nbamore .nbres--hit { color: #3fdc6b; }
-.nbamore .mktmk { gap: 2px; }
-.nbamore .nbms .mktrow--head { color: #fff; padding-top: 10px; }
-.nbamore .nbms .mktrow--head span:first-child, .nbamore .nbms .mktrow--head span:last-child { color: #8e8e93; }
-.nbsrc { margin: 12px 2px 0; text-align: center; font: 600 10.5px Barlow, sans-serif; color: #6c6e75; }
 
 /* the NBA card's own (Dec 16, 2026) */
 .gcard--nba .gside { overflow: hidden; }
@@ -5506,10 +5523,10 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .gcard--nba .nbml .gmk .nbper { display: none; }
 .gcard--nba .nbn { display: none; }
 /* threes made/attempted: the attempts ride smaller so the chip keeps its width */
-.gcard--v3 .pnum .nval, .nbamore .nbres { white-space: nowrap; }
-.gcard--v3 .pnum .natt, .nbamore .nbres .natt { font-size: 1em; font-weight: inherit; opacity: .7; }
+.gcard--v3 .pnum .nval { white-space: nowrap; }
+.gcard--v3 .pnum .natt { font-size: 1em; font-weight: inherit; opacity: .7; }
 /* a made/attempts too wide for the chip (10/14) shrinks whole, both numbers alike */
-.gcard--v3 .pnum .nma--long, .nbamore .nbres .nma--long { font-size: .8em; }
+.gcard--v3 .pnum .nma--long { font-size: .8em; }
 .gcard--nba.gcard--nbalive .gstack .gh2h > button.price, .gcard--nba.gcard--nbalive .gstack .gh2h > .ghost,
 .gcard--nba.gcard--nbalive .gstack .gh2h > .gml { display: none !important; }
 .gcard--nba.gcard--nbalive .nbn { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 34px;
@@ -5590,9 +5607,9 @@ dialog.nbawp { background:
 .gsheet .nbhits .pnum.won { border-color: var(--green); background: rgba(23,194,87,.10); }
 .gsheet .nbhits .pnum.lost { border-color: #e2564d; background: rgba(226,86,77,.10); }
 .nbico--dd { width: 29px !important; height: 24px !important; object-fit: contain; }
-.nbamore .mktmk .nbico--dd { width: 40px !important; height: 24px !important; }
-.nbamore .mktmk .nbico, .nbagame .nbico { width: 20px; height: 20px; }
-.nbagame .mkt .mktrow .price.nbl2 { font-size: 18px !important; }
+
+
+
 
 /* ---- Favorites (Dec 19, 2026): the strip on Leagues, the Add sheet and the
    one page every favorite opens. Rounded squares, never pills. ---- */

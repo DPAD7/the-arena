@@ -10,7 +10,9 @@
                                          [[pid, side, pos, starter, min, pts, reb,
                                            ast, tpm, fga, fta, tov, oreb, blk, tpa], ...],
                                          [[pid, side, pos, reason], ...]]}   (did not play;
-                                         reason is ESPN's, e.g. "LOWER BACK INJURY")
+                                         reason is ESPN's, e.g. "LOWER BACK INJURY"; a man
+                                         on the floor for under a minute, whose game ESPN
+                                         counts, has two more: threes made and tried)
 
    tpa (three-point attempts) and the reason are kept since Dec 17, 2026;
    --redo reads this season's games again to fill them in.
@@ -31,11 +33,14 @@
        python3 build/nba_box.py            this season's new finals
        python3 build/nba_box.py --all      every past season as well
        python3 build/nba_box.py --past     fetch the 2019-20 to 2023-24 ids, then --all
+       python3 build/nba_box.py --again    the last five days read again for the league's
+                                           corrections (by itself in the morning sweep)
        python3 build/nba_box.py --redo     re-read for tpa and reasons (this season;
                                            with --all, every season)
 """
 import json
 import os
+import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -112,6 +117,9 @@ def read(gid):
                 m = num(v.get("MIN"))
                 if a.get("didNotPlay") or not a.get("stats") or m <= 0:
                     out.append([pid, s, pos, a.get("reason") or ""])
+                    # on the floor for under a minute: ESPN counts the game where he has any number but the plus-minus
+                    if not a.get("didNotPlay") and any(re.search("[1-9]", str(x)) for k, x in v.items() if k not in ("MIN", "+/-")):
+                        out[-1] += [num(v.get("3PT")), att(v.get("3PT"))]
                     continue
                 played.append([pid, s, pos, 1 if a.get("starter") else 0, m, num(v.get("PTS")), num(v.get("REB")),
                                num(v.get("AST")), num(v.get("3PT")), att(v.get("FG")), att(v.get("FT")), num(v.get("TO")), num(v.get("OREB")), num(v.get("BLK")), att(v.get("3PT"))])
@@ -119,6 +127,25 @@ def read(gid):
         return None
     return [comp.get("date") or (j.get("header") or {}).get("date"), ab.get("away"), ab.get("home"),
             score.get("away", 0), score.get("home", 0), played, out]
+
+
+def again(days=5):
+    """The league corrects a box for days after the game (nine lines of threes or minutes moved in December), and
+       a game is read once: the morning sweep reads the last few days' games again and takes what changed"""
+    import datetime as dt
+    have = load(CUR)
+    since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)).strftime("%Y-%m-%dT%H:%MZ")
+    ids = [g for g in have if have[g][0] >= since]
+    with ThreadPoolExecutor(10) as ex:
+        got = list(ex.map(read, ids))
+    n = 0
+    for g, r in zip(ids, got):
+        if r and r != have[g]:
+            have[g] = r
+            n += 1
+    if n and "--dry" not in sys.argv:
+        json.dump(have, open(path(CUR), "w"), separators=(",", ":"), sort_keys=True)
+    print("nba box: %d recent games read again, %d corrected" % (len(ids), n))
 
 
 def fill(season, ids):
@@ -138,6 +165,33 @@ def fill(season, ids):
         os.makedirs(DIR, exist_ok=True)
         json.dump(have, open(path(season), "w"), separators=(",", ":"), sort_keys=True)
     return have, n
+
+
+def threes_log(B):
+    """{man: [[date, gid, "@OPP" or "OPP", made, tried, minutes], ...]}, oldest first: his threes game by game,
+       off the kept box scores. What the ticket's bars and averages are made of (threes_form)"""
+    log = {}
+    for gid, g in B.items():
+        for r in g[5]:
+            log.setdefault(r[0], []).append([g[0], gid, "@" + g[2] if r[1] == "away" else g[1], r[8], r[14] if len(r) > 14 else 0, r[4]])
+        for r in g[6] if len(g) > 6 else []:
+            if len(r) > 5:
+                log.setdefault(r[0], []).append([g[0], gid, "@" + g[2] if r[1] == "away" else g[1], r[4], r[5], 0])
+    for v in log.values():
+        v.sort()
+    return log
+
+
+def threes_form(log, pid, when, gid=None):
+    """A man as he stood before a game: [games, threes made, tried and minutes a game, [[opponent, made, tried], ...]],
+       the last being his five latest games, oldest first. None where he had not played. The game itself and
+       anything after it are never in it, so a past game reads as it did at the tip (Dec 31, 2026)"""
+    L = [x for x in log.get(str(pid), []) if x[0] < when and x[1] != gid]
+    if not L:
+        return None
+    n = len(L)
+    avg = lambda i, d: round(sum(x[i] for x in L) / n + 1e-9, d)
+    return [n, avg(3, 1), avg(4, 1), int(avg(5, 0)), [[x[2], x[3], x[4]] for x in L[-5:]]]
 
 
 def current_ids():
@@ -172,6 +226,10 @@ def main():
         for yr in sorted(H):
             have, n = fill(int(yr), [g[0] for g in H[yr]])
             print("nba box %s: %d games (%d read now)" % (yr, len(have), n))
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+    if "--again" in sys.argv or 8 <= dt.datetime.now(ZoneInfo("America/New_York")).hour < 11:
+        again()
     have, n = fill(CUR, current_ids())
     print("nba box %d: %d games (%d read now)" % (CUR, len(have), n))
 

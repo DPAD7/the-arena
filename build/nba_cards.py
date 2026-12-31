@@ -46,6 +46,11 @@
               ESPN has out or doubtful, by name: one is drawn only where he
               has a leg on him, marked
 
+   A man in "players" or "bench" carries "t3", what the ticket draws of him:
+   [games, threes made, tried and minutes a game, [[opponent, made, tried],
+   ...]], the five games he played before this one, oldest first, "@" on the
+   road, all off data/nba_box/ (threes()).
+
    Each face's eyes are measured once (mediapipe, where it is installed) and
    kept in data/nba_faces.json, so every picture is framed on its own eyes.
 
@@ -490,6 +495,28 @@ def checked_in(gid, G, faces, ros):
                 p.pop("b", None)
 
 
+def threes(games):
+    """Each man's threes for the ticket: his averages and his last five games
+       before this one, as "t3" (nba_box.threes_form). The box store is brought
+       up to the last final first, so no bar is a game behind (Dec 31, 2026)"""
+    import nba_box
+    try:
+        B, _ = nba_box.fill(nba_box.CUR, nba_box.current_ids())
+    except Exception as e:
+        print("nba_cards: the box store was not brought up to date (%s)" % e)
+        B = nba_box.load(nba_box.CUR)
+    log = nba_box.threes_log(B)
+    for gid, G in games.items():
+        for part in ("players", "bench"):
+            for men in (G.get(part) or {}).values():
+                for p in men:
+                    t = nba_box.threes_form(log, p["id"], G["when"], gid)
+                    if t:
+                        p["t3"] = t
+                    else:
+                        p.pop("t3", None)
+
+
 def main():
     people = json.load(open(PEOPLE)) if os.path.exists(PEOPLE) else {}
     faces = json.load(open(FACES)) if os.path.exists(FACES) else {}
@@ -718,6 +745,7 @@ def main():
             for men in (G.get(part) or {}).values():
                 for p in men:
                     p.pop("log", None)
+    threes(out)
     json.dump({"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "games": out}, open(OUT, "w"), separators=(",", ":"))
     json.dump({"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "games": {g: b for g, b in bench.items() if g in out}}, open(BENCH, "w"), separators=(",", ":"))
     if len(people) != npeople:

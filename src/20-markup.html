@@ -739,7 +739,7 @@
     if (!st) { st = document.createElement("style"); st.id = "tagcss"; document.head.appendChild(st); }
     var set = function (right) { return "{--tgi:" + tagSvg(nums, ends, right) + "}"; };
     var q = '[data-tg="' + sig + '"]';
-    st.appendChild(document.createTextNode("dialog :is(.mktrow, .tkpr, .tkatr) " + q + set(false) + "\ndialog .mktrow > :last-child" + q + ", dialog :is(:is(.mktrow, .tkpr) > :last-child, .tkatr > :first-child) " + q + set(true) + "\n.gcard " + q + set(true) + "\n.gcard .gline > .gh2h:last-child " + q + ", .gcard .ptdside--r " + q + set(false) + "\n"));
+    st.appendChild(document.createTextNode("dialog :is(.mktrow, .tkpr, .tkatr, .nbpx) " + q + set(false) + "\ndialog .mktrow > :last-child" + q + ", dialog :is(:is(.mktrow, .tkpr) > :last-child, .tkatr > :first-child, .nbpx--l) " + q + set(true) + "\n.gcard " + q + set(true) + "\n.gcard .gline > .gh2h:last-child " + q + ", .gcard .ptdside--r " + q + set(false) + "\n"));
   }
   window.slipPaint = function (el, oid) {
     var m = (window.SLIPMIX || {})[oid];

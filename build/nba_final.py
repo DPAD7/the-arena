@@ -36,7 +36,7 @@ SEASON = os.path.join(D, "site", "nba.json")
 SUM = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=%s"
 DRY = "--dry" in sys.argv
 NOW = dt.datetime.now(dt.timezone.utc)
-KEEP = ("id", "name", "last", "pos", "inj", "b", "f", "dk", "gp", "pts", "reb", "ast", "tpm", "dd")
+KEEP = ("id", "name", "last", "pos", "inj", "b", "f", "dk", "gp", "pts", "reb", "ast", "tpm", "dd", "t3")
 CLUB = ("ab", "name", "full", "color", "rec", "home", "road", "l5")
 
 
@@ -85,7 +85,7 @@ def context():
        holds: the clubs' records, home and road splits and last five off
        site/nba.json, and every man's season averages and double-doubles over
        his games before it, off the box scores kept here. A past game's stats
-       sheet reads this (Jose, Dec 16, 2026: DEN @ POR read "-", 0.0 and
+       sheet reads this, and the ticket each man's "t3" (Jose, Dec 16, 2026: DEN @ POR read "-", 0.0 and
        "undefined of undefined"). A double-double is counted on points,
        rebounds and assists, the three the box keeps. Written as "pre"."""
     try:
@@ -94,6 +94,14 @@ def context():
         return 0
     rows = sorted((r for rs in days.values() for r in rs if r[3] == "post"), key=lambda r: (r[1], r[0]))
     club, men, wrote = {}, {}, 0
+    # the ticket's threes, as they stood at the tip, and the club's nickname
+    # for its tab, which a game kept without its card does not have
+    import nba_box
+    log, nick = nba_box.threes_log(nba_box.load(nba_box.CUR)), {}
+    for r in rows:
+        for T in ((load(str(r[0])).get("card") or {}).get(s) or {} for s in ("away", "home")):
+            if T.get("name"):
+                nick[T["ab"]] = T["name"]
     wl = lambda a: "%d-%d" % (a[0], a[1])
     for r in rows:
         gid, A, H = str(r[0]), r[5], r[6]
@@ -104,6 +112,8 @@ def context():
             # the record ESPN gave the club after its game before this one: a
             # game outside the standings (the Cup final) is then not counted
             pre[side] = {"rec": c["last"] or wl(c["all"]), "home": wl(c["home"]), "road": wl(c["road"]), "l5": c["l5"][-5:]}
+            if nick.get(T[0]):
+                pre[side]["name"] = nick[T[0]]
         box = d.get("box") or {}
         pre["men"] = {}
         for pid, b in box.items():
@@ -112,6 +122,11 @@ def context():
                 n = float(m[0])
                 pre["men"][pid] = {"gp": m[0], "pts": round(m[1] / n, 1), "reb": round(m[2] / n, 1),
                                    "ast": round(m[3] / n, 1), "tpm": round(m[4] / n, 1), "dd": m[5]}
+        kept = d.get("card") or {}
+        for pid in set(box) | {p["id"] for k in ("players", "bench") for L in (kept.get(k) or {}).values() for p in L}:
+            t = nba_box.threes_form(log, pid, r[1], gid)
+            if t:
+                pre["men"].setdefault(pid, {})["t3"] = t
         if box and d.get("pre") != pre:
             d["pre"] = pre
             save(gid, d)

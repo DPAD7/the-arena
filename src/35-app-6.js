@@ -1702,8 +1702,8 @@
      under it; a tap on a side opens the read behind the moneyline. Under
      that, the sport's own markets, every price with its call: football the
      passers head to head and the touchdowns (1+ and 2+ passing, 1+
-     rushing), the NBA every market tab and every man the book prices, a
-     fight how it ends. A price that paid goes green once it is over. A price
+     rushing), a fight how it ends. The NBA's is its own drawing in the same
+     page (nbPage). A price that paid goes green once it is over. A price
      on the page is the same button the card has, so a tap puts the leg on
      the slip; what he picked is kept per game (Jose, Sep 30 and Dec 16, 2026). */
   function gamePage(card) {
@@ -1737,15 +1737,7 @@
                home: { club: g[4], qb: g[7], qid: g[8], ml: [g[T.ml[2]], g[T.ml[3]]], logo: logos[1] ? '<img src="' + logos[1].getAttribute("src") + '" alt="">' : "" } };
       ["away", "home"].forEach(function (w) { side[w].mlh = function () { return price(side[w].ml, side[w].club + " ML", st.ml === w); }; side[w].tag = w === "away" ? "AWAY" : "HOME"; });
       title = esc(g[3]) + " @ " + esc(g[4]);
-    } else if (sp === "nba") {
-      var cl = window.nbClubs(card), tl = (NBA.store && NBA.store.teams) || {};
-      ["away", "home"].forEach(function (w, i) {
-        var c = cl[i] || {}, src = tl[c.ab] || "";
-        side[w] = { club: c.ab || "", logo: src ? '<img src="' + src + '" alt="">' : "", tag: w === "away" ? "AWAY" : "HOME",
-                    mlh: function () { return window.nbMlBtn(card, i, c.ab || ""); } };
-      });
-      title = esc(side.away.club) + " @ " + esc(side.home.club);
-    } else {
+    } else if (sp === "ufc") {
       var who = flip ? [[g[5], g[6], 1], [g[3], g[4], 0]] : [[g[3], g[4], 0], [g[5], g[6], 1]];
       ["away", "home"].forEach(function (w, i) {
         var m = who[i];
@@ -1765,11 +1757,11 @@
         '<h2 class="sheet__title"></h2><span aria-hidden="true"></span></div><div class="sheet__scroll"><div class="gp"></div></div>';
       document.body.appendChild(dlg);
     }
-    dlg.querySelector(".sheet__title").innerHTML = title;
-    /* the NBA's tabs and men are drawn by the NBA sheet's own rules */
-    /* and football's, where the book's men are held for the game */
+    if (sp === "nba") { dlg.classList.add("nbapage"); st.tab = window.nbPageTab(card); }
+    else dlg.querySelector(".sheet__title").innerHTML = title;
+    /* football's tabs, where the book's men are held for the game */
     var nfg = function () { return foot && window.nfGame ? window.nfGame(id) : null; };
-    dlg.classList.toggle("nbamore", sp === "nba" || !!nfg()); dlg.classList.toggle("nbagame", sp === "nba" || !!nfg());
+    dlg.classList.toggle("nbamore", !!nfg());
     dlg._card = card;
     var root = dlg.querySelector(".gp");
     var has = function (slot) { return !!(slot && slot[0]); };
@@ -1797,7 +1789,6 @@
       var sg = (S || {})[id] || {};
       var h = "";
       /* the two sides */
-      if (sp === "nba") h += window.nbStats(card);
       h += '<div class="gpsides">';
       ["away", "home"].forEach(function (w) {
         var d = side[w], x = cellOf("ML", w), ph = d.mlh();
@@ -1830,8 +1821,6 @@
           if (foot) {
             var mlr = sg.mlread || {};
             why = mlr.why || [];
-          } else if (sp === "nba") {
-            why = (E && E.why) || [];
           } else {
             var P = BOXPICKS[id] || {};
             /* the write-up argues for its own man: shown only when the model
@@ -1852,15 +1841,9 @@
         }
       }
       var NG = nfg(), tabs = NG ? footTabs(sg, cellOf, chip, paid, E, NG) : "";
-      dlg.classList.toggle("nbamore", sp === "nba" || !!tabs); dlg.classList.toggle("nbagame", sp === "nba" || !!tabs);
+      dlg.classList.toggle("nbamore", !!tabs);
       if (foot) h += tabs || footBody(sg, cellOf, chip, paid, E);
-      else if (sp === "nba") {
-        var panes = window.nbPanes(card) || [];
-        /* the two men on the card and no list of the rest under them: a swipe
-           on the card brings any other man here (Jose, Dec 31, 2026) */
-        h += window.nbStats(card, true);
-        if (panes.length) h += '<div class="gpsep"></div><div class="tkx">' + tabSheet(panes) + "</div>";
-      } else {
+      else {
         /* how it ends, each man in his own column as the card shows him */
         h += '<div class="gpsep"></div>' +
           '<div class="mkt">' + [["KO", "ko", "mko", "BY KO/TKO"], ["SUB", "sub", "msub", "BY SUB"], ["DEC", "dec", "mdec", "BY DEC"]].map(function (r) {
@@ -1875,58 +1858,6 @@
       root.innerHTML = h;
       /* his placed prices wear their box and tag here from the first look (Dec 26, 2026) */
       if (typeof markSaved === "function") markSaved(root);
-      /* the NBA's tabs and rows: each price wears the prop read's call,
-         found by the price's own id (build/nba_props.py through ticket.py;
-         TAKE and LEAN by the model's own blind hit bands). A price the
-         ticket does not hold says NO READ */
-      var byOid = {};
-      ((E || {}).rows || []).forEach(function (r) { if (r[4]) byOid[r[4]] = { c: r[5], p: r[6], r: r[7], o: r[3] }; });
-      root.querySelectorAll(".tkx button.price").forEach(function (b) {
-        var x = byOid[b.dataset.oid] || { c: "none" };
-        var w = document.createElement("div");
-        w.className = "gptc";
-        b.parentNode.insertBefore(w, b);
-        w.appendChild(b);
-        w.insertAdjacentHTML("beforeend", callChip(x));
-      });
-      /* the reason under a TAKE or a LEAN (build/nba_loop.py through
-         ticket.py's "rsn"): a sentence or two for the man and the rungs it
-         stands under, at the head of the tab it belongs to; the men change with the card,
-         so it changes with them. A PASS says nothing. */
-      /* off the page since Dec 22, 2026 ("it's not saying much now"): the reasons are still made and
-         kept in ticket.json, and come back here only on his word */
-      var RSN_ON = false;
-      var RS = (RSN_ON && E && E.rsn) || {};
-      root.querySelectorAll(".tkx .tpane").forEach(function (pane) {
-        var seen = {}, order = [];
-        pane.querySelectorAll("button.price[data-oid]").forEach(function (b) {
-          var t = RS[b.dataset.oid], x = byOid[b.dataset.oid];
-          if (!t || !x || (x.c !== "take" && x.c !== "lean")) return;
-          var leg = String(b.dataset.leg || ""), m = /^(.*?)\s+(\d+\+)\s+(.*)$/.exec(leg);
-          /* one rung, one reason: two rungs never share a title (Dec 22, 2026: "ROBINSON 15+ 16+ PTS+AST") */
-          var k = b.dataset.oid;
-          if (seen[k]) return;
-          seen[k] = { c: x.c, pw: priceWord(x), who: m ? m[1] : leg.replace(/\s+(POINTS|REBOUNDS|ASSISTS|THREE POINTERS|THREES) H2H$/, ""), leg: leg, o: x.o, t: t, oid: k }; order.push(k);
-          /* its word is the way to its reason */
-          var chipEl = b.parentNode.querySelector(".gptw");
-          if (chipEl) chipEl.dataset.rs = k;
-        });
-        /* one a man: the rung he tapped, else his TAKE, else his first LEAN; at the head of the
-           tab, so it is read before the ladder is scrolled */
-        var mine = {}, pick = [];
-        order.forEach(function (k) {
-          var r = seen[k], cur = mine[r.who];
-          if (!cur || st.rs === k || (cur.oid !== st.rs && cur.c !== "take" && r.c === "take")) mine[r.who] = r;
-        });
-        order.forEach(function (k) { if (mine[seen[k].who] === seen[k]) pick.push(k); });
-        pick.reverse().forEach(function (k) {
-          var r = seen[k];
-          pane.insertAdjacentHTML("afterbegin", '<div class="gpbox gprsn"><div class="gpchd"><b class="gpc gpc--' + r.c + '">' + TKW[r.c] + "</b>" +
-            (r.pw ? '<b class="gpc gpg gpg--' + PWC[r.pw] + '">' + r.pw + "</b>" : "") + "<span>" + esc(r.leg.replace(/\s+/g, " ").trim().toUpperCase()) + "</span>" +
-            (r.o ? '<em class="gprpx">' + esc(shortOdds(r.o)) + "</em>" : "") + "</div>" +
-            '<div class="gpnote">' + esc(r.t) + "</div></div>");
-        });
-      });
       if (st.tab) {
         var tb = root.querySelector('.mtab[data-tab="' + st.tab + '"]');
         if (tb) {
@@ -2175,12 +2106,14 @@
       h += tdWhyR(cellOf, E) + tdWhyP(sg, cellOf);
       return h;
     };
-    var redraw = function () { draw(SUGGEST || {}); };
+    var redraw = function () { if (sp === "nba") window.nbPage(dlg, card, st); else draw(SUGGEST || {}); };
     if (!root._wired) {
       root._wired = true;
       root.addEventListener("click", function (e) {
         if (e.target.closest("button.price")) return;
         var tb = e.target.closest(".mtab[data-tab]");
+        /* the NBA's stands while the page is open and is chosen again each time */
+        if (tb && sp === "nba") { st.tab = tb.previousElementSibling ? "home" : "away"; return; }
         if (tb) { st.tab = tb.dataset.tab; keep(); return; }
         if (e.target.closest(".gpmore")) {
           var P = BOXPICKS[id];
@@ -2190,8 +2123,6 @@
         }
         var sd = e.target.closest(".gpside");
         if (sd) { st.ml = st.ml === sd.dataset.side ? null : sd.dataset.side; keep(); root._draw(); return; }
-        var rs = e.target.closest(".gptw[data-rs]");
-        if (rs) { st.rs = st.rs === rs.dataset.rs ? null : rs.dataset.rs; keep(); root._draw(); return; }
         var tdw = e.target.closest("[data-tdwhy]");
         if (tdw) { st.tdwhy = st.tdwhy === tdw.dataset.tdwhy ? null : tdw.dataset.tdwhy; keep(); root._draw(); return; }
         var f = e.target.closest("img.gpface, .tkfc[data-h2h]");
@@ -2201,7 +2132,9 @@
     root._draw = redraw;
     redraw();
     if (typeof openSheet === "function") openSheet(dlg); else dlg.show();
-    ticketLoad(function () { if (dlg.open) redraw(); });
+    /* its close button shows only to a key that reaches it */
+    if (sp === "nba") { dlg.tabIndex = -1; dlg.focus({ preventScroll: true }); }
+    if (sp !== "nba") ticketLoad(function () { if (dlg.open) redraw(); });
     if (foot) suggestLoad(function () { if (dlg.open) redraw(); });
   }
   window.gamePage = gamePage;
