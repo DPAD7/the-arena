@@ -1797,6 +1797,7 @@
       var sg = (S || {})[id] || {};
       var h = "";
       /* the two sides */
+      if (sp === "nba") h += window.nbStats(card);
       h += '<div class="gpsides">';
       ["away", "home"].forEach(function (w) {
         var d = side[w], x = cellOf("ML", w), ph = d.mlh();

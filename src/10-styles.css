@@ -4761,18 +4761,16 @@
      once it is over, when the prices that paid go green (Dec 16, 2026) */
   /* the ticket stays on while it is live too, every sport (Jose, Dec 18, 2026) */
   /* one header order on every card, pregame and live alike: the play mark,
-     LIVE in the middle, the green trend, the bars, the ticket (Jose, Dec 18,
+     LIVE in the middle, the green trend, the ticket (Jose, Dec 18,
      2026). Order, not DOM position, because four paths move these marks. */
   .gtop > .glivebar, .gtop > .gwatch, .glivebar > .gwatch { order: 1; }
   .gtop > .glive, .glivebar > .glive { order: 2; }
   .gtop > .gtrend { order: 3; }
-  .gtop > .gstatsbtn { order: 4; }
   .gtop > .gtix { order: 5; }
   /* a full live row (LIVE and the ticket both on) is five marks: drawn a
      little tighter so the ticket fits inside the middle column */
   /* live, the header is three marks: play, LIVE, the trend (Jose, Dec 18, 2026) */
-  .gtop:has(> .glive) > .gstatsbtn, .gtop:has(> .glive) > .gtix,
-  .gtop:has(.glivebar > .glive) > .gstatsbtn, .gtop:has(.glivebar > .glive) > .gtix { display: none !important; }
+  .gtop:has(> .glive) > .gtix, .gtop:has(.glivebar > .glive) > .gtix { display: none !important; }
   .gtop:has(> .glive):has(> .gtix) { gap: 2px !important; padding: 2px 3px !important; }
   .gtop:has(> .glive):has(> .gtix) > .glivebar:empty { display: none; }
   .gtop:has(> .glive):has(> .gtix) > .glive { width: 28px !important; }
@@ -5448,6 +5446,7 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .gcard--v3 .nbasel-row.on .nbasel-nm b { color: #fff; } .gcard--v3 .nbasel-row.on .nbasel-nm small { color: #b4b6bc; }
 .gcard--v3 .nbasel-row.on .nbasel-face { border-color: rgba(255,255,255,.6); }
 /* the game's stats sheet: the panel is dialog.sheet, the frosted one every sheet shares */
+.gamepage .nbstats { padding: 6px 14px 14px; margin-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,.12); }
 .nbstats { padding: 6px 16px 14px; font-family: Barlow,"Helvetica Neue",Arial,sans-serif; color: #fff; }
 .nbstats .sh-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .nbstats .sh-head img { width: 40px; height: 40px; object-fit: contain; }
@@ -5475,9 +5474,7 @@ button.price, .price, .ghost { font-family: "Barlow Condensed", "Arial Narrow", 
 .ql-card.nbalog .ql-t th:nth-child(5) { text-align: right; }
 .ql-card.nbalog .ql-t td { padding-top: 5px; padding-bottom: 5px; }
 .nbalog-src { margin-top: 6px; text-align: center; font: 600 10px Barlow, sans-serif; color: #6c6e75; }
-.gcard--nba .gmid .gtop { gap: 4px; padding: 3px 6px; }
 .gcard--nba .gmid .gtop > * { flex: none; }
-.gcard--nba .gmid .gtop .gtix { width: 24px; }
 .gcard--v3 .nbasl { overflow: hidden; }
 .gcard--nba .gstack .gline.nbarow:last-child { border-bottom: 0; }
 .price.nbl2 { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1; height: 40px; padding: 0; }

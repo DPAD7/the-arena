@@ -766,8 +766,8 @@
      a swipe on the picture steps through them, a hold on the name opens the
      whole room on an endless wheel, a hold on the face his last ten games.
      The pill: the play mark, the green trend (DraftKings' ladders for the two
-     men on the card), the bar chart (the game's numbers) and the ticket (the
-     game page). Once it tips the middle column is the score and each man's
+     men on the card) and the ticket (the game page, the game's numbers at
+     its top). Once it tips the middle column is the score and each man's
      live points, threes, rebounds and assists off ESPN; a final settles each
      price by the count it needed. */
   var NBAC = null, NBACAT = 0;
@@ -896,8 +896,6 @@
      mark; rebounds and assists live inside the ticket (Jose, Dec 16, 2026,
      5:13 PM) */
   var NBFACE = [["pts", 20, "PTS"], ["tpm", 1, "3PM"], ["tpm", 2, "3PM"]];
-  var NBSTATS = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round">' +
-    '<rect x="5" y="18" width="5.2" height="9" rx="1.2"/><rect x="13.4" y="12" width="5.2" height="15" rx="1.2"/><rect x="21.8" y="5" width="5.2" height="22" rx="1.2"/></svg>';
   function nbWhen(kick) {
     var d = new Date(kick), o = { timeZone: "America/New_York" };
     return {
@@ -928,7 +926,6 @@
       '<div class="ghead">' + nbSide("l", r.away) +
       '<div class="gmid gmid--titled"><span class="gwhen gtop"><span class="gtime" hidden>' + nbaClock(r) + "</span>" + watchMark(r.id) +
       '<button class="gtrend" type="button" aria-label="DraftKings">' + TREND_SVG + "</button>" +
-      '<button class="gtrend gstatsbtn" type="button" aria-label="Game stats">' + NBSTATS + "</button>" +
       '<button class="gtix" type="button" aria-label="The game"><img src="ico/ticket.svg" alt=""></button></span>' +
       '<div class="gtitle nbtitle">' + w.wd + " " + w.md + " " + w.hm + "</div>" +
       '<div class="gstack"><div class="gline nbml"><span class="gh2h"><span class="gml">' + ml("away") + '</span><b class="nbn nbn--sc"></b></span>' +
@@ -1563,8 +1560,7 @@
     if (card._nbTop) return;
     card._nbTop = 1;
     var top = card.querySelector(".gtop");
-    top.querySelector(".gtrend:not(.gstatsbtn)").addEventListener("click", function (e) { e.stopPropagation(); nbMore(card); });
-    top.querySelector(".gstatsbtn").addEventListener("click", function (e) { e.stopPropagation(); nbStats(card); });
+    top.querySelector(".gtrend").addEventListener("click", function (e) { e.stopPropagation(); nbMore(card); });
     top.querySelector(".gtix").addEventListener("click", function (e) { e.stopPropagation(); nbGame(card); });
   }
   /* a count as the board writes it: threes read made/attempted off ESPN's
@@ -1581,18 +1577,18 @@
     return '<span class="nma' + ((String(n) + a).length >= 4 ? " nma--long" : "") + '">' + n + '<small class="natt">/' + a + "</small></span>";
   }
   window.nbCount = nbCount;
-  /* the bar chart: the game's numbers -- the clubs, then the two men on the card */
+  /* the game's numbers -- the clubs, then the two men on the card */
+  /* the numbers lead the ticket page now, over the moneyline, and the bars
+     are off the card (Jose, Dec 31, 2026) */
   function nbStats(card) {
     var G = nbG(card.dataset.nba);
-    if (!G) return;
+    if (!G) return "";
     var A = G.away || {}, H = G.home || {}, pl = { l: swMan(card, "l"), r: swMan(card, "r") }, wn = nbWhen(card.dataset.kick);
     var logo = function (t) { var im = card.querySelector(".gside--" + (t === A ? "l" : "r") + " img.glogo"); return im ? im.getAttribute("src") : ""; };
     var row = function (lbl, a, b) { return '<div class="sr"><span class="sv">' + a + '</span><span class="sl">' + lbl + '</span><span class="sv">' + b + "</span></div>"; };
     var f1 = function (p, k) { return p && typeof p[k] === "number" ? p[k].toFixed(1) : "—"; };
     var dd = function (p) { return p && typeof p.dd === "number" && typeof p.gp === "number" && p.gp ? p.dd + " of " + p.gp : "—"; };
-    /* the same frosted sheet every other one on the board opens (nbSheet) */
-    var title = nbEsc(String(A.name || A.ab).toUpperCase()) + " @ " + nbEsc(String(H.name || H.ab).toUpperCase());
-    var body = '<div class="nbstats">' +
+    return '<div class="nbstats">' +
       '<div class="sh-head"><img src="' + logo(A) + '" alt=""><div><small>' + wn.wd + " " + wn.md + " · " + wn.hm + '</small></div><img src="' + logo(H) + '" alt=""></div>' +
       '<div class="sh-sec">TEAMS</div>' + row("RECORD", A.rec || "—", H.rec || "—") +
       row(nbEsc(A.ab) + " ROAD · " + nbEsc(H.ab) + " HOME", A.road || "—", H.home || "—") +
@@ -1603,8 +1599,8 @@
         row("3PM", f1(pl.l, "tpm"), f1(pl.r, "tpm")) +
         row("DOUBLE-DOUBLES", dd(pl.l), dd(pl.r)) : "") +
       "</div>";
-    nbSheet(card, "nbstatsheet", title, body);
   }
+  window.nbStats = nbStats;
   /* a sheet hung on the card, so a price in it is the card's own leg */
   function nbSheet(card, cls, title, body) {
     var dl = card._nbSheets && card._nbSheets[cls];
