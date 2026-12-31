@@ -120,7 +120,7 @@
 "first": "2026-12-29",
 "grade": null,
 "grp": "knee",
-"kind": "Surgery",
+"kind": "Arthroscopy",
 "last": "2026-12-31",
 "part": "Right Knee",
 "st": "out",
@@ -396,16 +396,28 @@
 ]
 },
 "3134908": {
-"back": "2026-12-26",
+"back": null,
 "club": "TOR",
+"days": 1,
+"first": "2026-12-31",
+"grade": null,
+"grp": "other",
+"kind": "Contusion",
+"last": "2026-12-31",
+"part": "Right Rib",
+"st": "questionable",
+"was": [
+{
+"back": "2026-12-26",
 "days": 4,
 "first": "2026-12-22",
 "grade": null,
 "grp": "other",
 "kind": "Strain",
 "last": "2026-12-26",
-"part": "Right Oblique",
-"st": "available"
+"part": "Right Oblique"
+}
+]
 },
 "3134916": {
 "back": "2026-12-29",
@@ -1318,7 +1330,7 @@
 "grp": "other",
 "kind": "Sprain",
 "last": "2026-12-31",
-"part": "Finger",
+"part": "Right Finger",
 "st": "questionable"
 },
 "4395725": {
@@ -1874,7 +1886,7 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
-"kind": "Not Specified",
+"kind": "Surgery",
 "last": "2026-12-31",
 "part": "Right Foot",
 "st": "out"
@@ -3277,6 +3289,18 @@
 }
 ]
 },
+"5160992": {
+"back": null,
+"club": "WSH",
+"days": 1,
+"first": "2026-12-31",
+"grade": null,
+"grp": "other",
+"kind": "Sprain",
+"last": "2026-12-31",
+"part": "Right Thumb",
+"st": "questionable"
+},
 "5164559": {
 "back": "2026-12-26",
 "club": "MIL",
@@ -3296,10 +3320,10 @@
 "first": "2026-12-26",
 "grade": null,
 "grp": "soft",
-"kind": "Soreness",
+"kind": "Strain",
 "last": "2026-12-31",
 "part": "Right Groin",
-"st": "questionable",
+"st": "out",
 "was": [
 {
 "back": "2026-12-25",
