@@ -1856,9 +1856,9 @@
       if (foot) h += tabs || footBody(sg, cellOf, chip, paid, E);
       else if (sp === "nba") {
         var panes = window.nbPanes(card) || [];
-        h += '<div class="gpsep"></div>' +
-          (panes.length ? '<div class="tkx">' + tabSheet(panes) + "</div>" : "") +
-          '<div class="tkx tkmen">' + (window.nbMenRows(card) || "") + "</div>";
+        /* the two men on the card and no list of the rest under them: a swipe
+           on the card brings any other man here (Jose, Dec 31, 2026) */
+        if (panes.length) h += '<div class="gpsep"></div><div class="tkx">' + tabSheet(panes) + "</div>";
       } else {
         /* how it ends, each man in his own column as the card shows him */
         h += '<div class="gpsep"></div>' +

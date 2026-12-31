@@ -1904,25 +1904,6 @@
   }
   /* the ticket: the shared game page (gamePage), the same one every sport opens */
   function nbGame(card) { gamePage(card); }
-  /* every man the book prices on either club, each with the card's four
-     lines: the ticket's lower half */
-  function nbMenRows(card) {
-    var G = nbG(card.dataset.nba) || {}, A = G.away || {}, H = G.home || {};
-    var men = function (s, T) {
-      return ((G.players || {})[s] || []).map(function (p) {
-        return '<div class="mktrow nbgrow"><span class="nbgman">' + nbThumb(p, 30, "nbmface") + "<b>" + nbEsc(nbLast(p).toUpperCase()) + "</b><small>" + nbEsc(T.ab) + " · " + nbEsc(p.pos) + "</small></span>" +
-          '<span class="nbgcells">' + NBROWS.map(function (R) {
-            var got = nbGot(card, p, R[0]), h = nbBtn(nbDk(p, R[0], R[1]), nbLast(p) + " " + R[1] + "+ " + R[2], R[1] + "+ " + R[2]);
-            if (nbState(card) === "post" && got != null && got >= R[1]) h = h.replace(/class="price/, 'class="price paid won');
-            return '<span class="nbgc">' + h + "</span>";
-          }).join("") + "</span></div>";
-      }).join("");
-    };
-    var a = men("away", A), h = men("home", H);
-    return (a ? '<div class="xphd">' + nbEsc(String(A.full || A.ab).toUpperCase()) + "</div>" + a : "") +
-      (h ? '<div class="xphd">' + nbEsc(String(H.full || H.ab).toUpperCase()) + "</div>" + h : "");
-  }
-  window.nbMenRows = nbMenRows;
   window.nbMlBtn = function (card, i, ab) {
     var b = card.querySelectorAll(".nbml .gml button.price")[i];
     return b ? '<button class="price" type="button" data-oid="' + (b.dataset.oid || "") + '" data-odds="' + (b.dataset.odds || "") + '" data-leg="' + nbEsc(ab) + ' ML">' + b.textContent + "</button>" : GHOST;
