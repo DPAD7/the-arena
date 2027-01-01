@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01 16:52 UTC",
+ "at": "2027-01-01 19:03 UTC",
  "week": 17,
  "note": "a read only when the H2H and the line of every receiver with 10%+ of his team's targets (last 3 games) are posted on both sides",
  "reads": [
@@ -36,18 +36,17 @@
     "Jayden Daniels"
    ],
    "pick": "Trevor Lawrence",
-   "lead": 6,
+   "lead": 4,
    "complete": false,
    "missing": [
     "JAX B.Thomas Jr. (14%)"
    ],
    "score": [
-    4,
-    -2
+    3,
+    -1
    ],
    "why": [
     "Opponent gives up more yards to the top receiver (+37 a game)",
-    "His receivers are set 48.5 yards higher in total on their lines",
     "1 of 4 combined boxes checked"
    ],
    "checks": [
@@ -94,23 +93,17 @@
     "Dak Prescott",
     "Jameis Winston"
    ],
-   "pick": "Jameis Winston",
-   "lead": 2,
+   "pick": null,
+   "lead": 0,
    "complete": false,
    "missing": [
-    "DAL B.Spann-Ford (12%)",
-    "DAL C.Lamb (23%)",
-    "DAL G.Pickens (34%)",
-    "DAL R.Flournoy (14%)"
+    "DAL C.Lamb (23%)"
    ],
    "score": [
-    -1,
-    1
+    0,
+    0
    ],
-   "why": [
-    "His receivers are set 188.5 yards higher in total on their lines",
-    "New coach for his side"
-   ],
+   "why": [],
    "checks": [
     0,
     0,
@@ -152,28 +145,19 @@
     "Cam Ward",
     "Drew Allar"
    ],
-   "pick": "Drew Allar",
-   "lead": 6,
-   "complete": false,
-   "missing": [
-    "TEN C.Ridley (11%)",
-    "TEN E.Ayomanor (15%)",
-    "TEN G.Helm (20%)",
-    "TEN X.Restrepo (22%)"
-   ],
+   "pick": null,
+   "lead": 0,
+   "complete": true,
+   "missing": [],
    "score": [
-    -2,
-    4
+    0,
+    0
    ],
-   "why": [
-    "Faces the softer pass defense (EPA per pass allowed)",
-    "His receivers are set 71.5 yards higher in total on their lines",
-    "1 of 4 combined boxes checked"
-   ],
+   "why": [],
    "checks": [
     0,
     0,
-    1,
+    0,
     0
    ],
    "game": "PIT@TEN",
@@ -196,7 +180,7 @@
    "why": [
     "Faces the softer pass defense (EPA per pass allowed)",
     "His offense is more efficient (EPA per play)",
-    "His receivers are set 79.0 yards higher in total on their lines",
+    "His receivers are set 80.0 yards higher in total on their lines",
     "2 of 4 combined boxes checked"
    ],
    "checks": [
@@ -342,19 +326,21 @@
     "Tommy DeVito",
     "Bo Nix"
    ],
-   "pick": null,
-   "lead": 0,
+   "pick": "Bo Nix",
+   "lead": 2,
    "complete": true,
    "missing": [],
    "score": [
     0,
-    0
+    2
    ],
-   "why": [],
+   "why": [
+    "1 of 4 combined boxes checked"
+   ],
    "checks": [
     0,
     0,
-    0,
+    1,
     0
    ],
    "game": "DEN@NE",
