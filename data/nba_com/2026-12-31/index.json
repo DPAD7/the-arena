@@ -1860,6 +1860,61 @@
      "bytes": 0
     }
    ]
+  },
+  {
+   "at": "2027-01-01T20:07Z",
+   "from": "github",
+   "said": {
+    "SAS@CHA": "kept",
+    "MIL@ATL": "kept",
+    "LAC@CLE": "kept",
+    "ORL@IND": "kept",
+    "DEN@MIN": "kept",
+    "BKN@SAC": "kept",
+    "LAL@NOP": "kept",
+    "MIA@OKC": "whole",
+    "NYK@PHX": "kept",
+    "men": "18 of 18 rosters",
+    "stats": "stats.nba.com did not answer"
+   },
+   "reads": [
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 7806355
+    },
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 7806355
+    },
+    {
+     "what": "MIA@OKC defense box",
+     "status": 200,
+     "secs": 0.9,
+     "bytes": 665612
+    },
+    {
+     "what": "MIA@OKC blueprint pregame",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 331530
+    },
+    {
+     "what": "MIA@OKC blueprint postgame",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 476266
+    },
+    {
+     "what": "stats ptstats Drives Player",
+     "status": 0,
+     "secs": 8.0,
+     "bytes": 0
+    }
+   ]
   }
  ]
 }
