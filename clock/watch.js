@@ -440,8 +440,8 @@ export function hoopAvg(j) {
   return { a: t ? +t[1] : null, m: isFinite(m) ? Math.round(m) : null };
 }
 /* "1 for 3 (5.2/g), 22 min (32/g), " -- what is not known is not said */
-function hoopNow(l, xs) {
-  const v = AVG[String(l.pid || "")] || {}, so = shotOf(l), mn = MINS[l.g + ":" + String(l.pid || "")];
+function hoopNow(l, xs, shot) {
+  const v = AVG[String(l.pid || "")] || {}, so = shot || shotOf(l), mn = MINS[l.g + ":" + String(l.pid || "")];
   /* 0/0, 1/3 (Dec 27, 2026: "No threes up can be 0/0") */
   const a = xs.stat !== "tpm" ? "" : (so || "0/0") + (v.a != null ? " (" + v.a + "/g)" : "");
   const b = mn == null ? "" : mn + " min" + (v.m != null ? " (" + v.m + "/g)" : "");
@@ -777,18 +777,46 @@ export function breakSay(H) {
    said here, threeSteps and the leg's own alert say it. One line a man on the
    phone (tag), each play said once (key), and none older than four minutes, so
    a clock that slept through a quarter does not read it all out */
+/* a man's line as it stood at one play, off the play list from the tip through
+   that play. An alert is sent some seconds after its play, and the box by then
+   can hold a make that came later: "checks in" was sent with the count he had
+   after it (Dec 31, 2026). null where the list does not start at the tip */
+export function lineAt(plays, pid, upto) {
+  const n = { pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, tpm: 0, tpa: 0 };
+  if (!plays || !plays.length || +((plays[0].period || {}).number) !== 1) return null;
+  for (const p of plays) {
+    const ids = (p.participants || []).map(x => String(((x || {}).athlete || {}).id || "")), text = String(p.text || ""), i = ids.indexOf(String(pid));
+    if (i >= 0) {
+      const ty = String((p.type || {}).text || "");
+      if (p.shootingPlay && !/\bblocks\b/i.test(text) && i === 0) {
+        if (+p.pointsAttempted === 3 && (p.scoringPlay || !/heave/i.test(ty))) n.tpa++;   // a missed heave is the club's, not his
+        if (p.scoringPlay) { n.pts += +p.scoreValue || 0; if (+p.scoreValue === 3) n.tpm++; }
+      } else if (p.shootingPlay && p.scoringPlay && i === 1 && /assists\)/i.test(text)) n.ast++;
+      else if (p.shootingPlay && /\bblocks\b/i.test(text)) { if (i === 1) n.blk++; else if (+p.pointsAttempted === 3) n.tpa++; }
+      else if (/rebound/i.test(ty) && i === 0) n.reb++;
+      else if (i === 1 && /steals\)/i.test(text)) n.stl++;
+    }
+    if (p.id === upto) return n;
+  }
+  return upto === undefined ? n : null;
+}
 export function hoopPlays(bet, l, xs, d, now) {
   if (!d || xs.need === undefined || !l.pid || (bet.legs || []).some(x => /^lost$/i.test(String(x.status || "")))) return [];
   const pid = String(l.pid), st = xs.stat, out = [];
   const nm = String(l.label || "").split(/\s+(?:\d+\+|(?:double|triple).?double)/i)[0] || "He";
-  const left = xs.need - xs.have, word = { tpm: "three", pts: "point", reb: "rebound", ast: "assist" }[st];
-  const need = xs.tally ? xs.tally : !word ? xs.have + " of " + xs.need : left + " to go";
-  const has = hoopNow(l, xs);
+  const word = { tpm: "three", pts: "point", reb: "rebound", ast: "assist" }[st], sums = (hoopStat(l) || [])[2];
+  const COL = { PTS: "pts", REB: "reb", AST: "ast", STL: "stl", BLK: "blk", "3PT": "tpm" };
   for (const p of (d.plays || []).slice(-60)) {
     const at = Date.parse(p.wallclock || ""), who = (p.participants || []).map(x => String(((x || {}).athlete || {}).id || ""));
     if (!at || now - at > 4 * 60000 || !who.includes(pid)) continue;
     const q = +((p.period || {}).number) || 0, clk = String((p.clock || {}).displayValue || "");
     const when = (clk ? clk + " " : "") + (q > 4 ? "OT" : ["", "1st", "2nd", "3rd", "4th"][q] || "");
+    /* his count at that play, never the box's later one */
+    const was = lineAt(d.plays, pid, p.id);
+    const have = was && sums && sums.every(c => COL[c]) ? Math.min(xs.have, sums.reduce((a, c) => a + was[COL[c]], 0)) : xs.have;
+    const tens = was && ["pts", "reb", "ast", "stl", "blk"].map((c, i) => i < 3 || was[c] >= 5 ? was[c] + "PRASB"[i] : "").filter(Boolean).join("-");
+    const need = xs.tally ? tens || xs.tally : !word ? have + " of " + xs.need : (xs.need - have) + " to go";
+    const has = hoopNow(l, xs, was && st === "tpm" ? was.tpm + "/" + was.tpa : "");
     const say = (type, title) => out.push({ tag: "man:" + l.g + ":" + pid, key: "play@" + l.g + "@" + p.id + "@" + pid, type, title,
                                             body: (has + need).replace(/^n/, "N") + " \u00b7 " + when, url: "/#slip=" + bet.id });
     if (String((p.type || {}).id) === "584" || /substitution/i.test(String((p.type || {}).text || ""))) {
