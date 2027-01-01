@@ -1,5 +1,5 @@
-"""Every leg on the board, at the two other books Jose bets: Caesars and
-   Fanatics. The slip's three buttons hand the same legs to each book's own
+"""Every leg on the board, at the three other books Jose bets: Caesars,
+   Fanatics and theScore Bet. The slip's four buttons hand the same legs to each book's own
    app, so each leg has to be that book's own selection, read per event the
    way the DraftKings reader reads DraftKings (fill_week.py).
 
@@ -8,7 +8,7 @@
    price button:
 
      {"at": "...", "czr": {"<dk id>": ["<caesars selection>", "-114"]},
-      "fan": {}, "czrev": {"<espn id>": "<caesars event>"}}
+      "fan": {}, "scr": {}, "czrev": {"<espn id>": "<caesars event>"}}
 
    CAESARS. Its web app reads api.americanwagering.com, which answers only
    a browser that has passed AWS's bot check (plain requests get a 403 from
@@ -45,6 +45,9 @@
    (bettingpros() below) fill every leg both of those miss -- from GitHub's
    runners, which Oddschecker and Caesars turn away, it is the one that
    answers.
+
+   THESCORE BET is read off its own web page (ScoreBet below), and its link
+   fills the whole slip too.
 
    Names, by the board's rules: a game is tied through the club register
    (and cfb_names.json for college), never by a guess; a passer is one of
@@ -85,7 +88,7 @@ NOW = dt.datetime.now(dt.timezone.utc)
 HORIZON = NOW + dt.timedelta(days=8)
 STATE = "md"
 API = "https://api.americanwagering.com/regions/us/locations/%s/brands/czr/sb/" % STATE
-NBA_RAW = {"czr": {}, "oc": []}
+NBA_RAW = {"czr": {}, "scr": {}, "oc": []}
 HOME = "https://sportsbook.caesars.com/us/%s/bet/americanfootball/" % STATE
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/%s Safari/537.36"
 
@@ -366,9 +369,10 @@ class BoardGame:
        keyed (board market, side, rung) and how a written man is tied to a
        side -- within this game's own two sides only."""
 
-    def __init__(self, league, when, legs, tie, clubs=None, men=None):
+    def __init__(self, league, when, legs, tie, clubs=None, men=None, gid=None, pids=None):
         self.league, self.when, self.legs, self.tie = league, when, legs, tie
         self.clubs, self.men = clubs, men      # (away, home) abbreviations; a bout's two men
+        self.gid, self.pids = gid, pids
 
 
 def board_games(pr, games, fights, cards, person, pins, people):
@@ -395,6 +399,9 @@ def board_games(pr, games, fights, cards, person, pins, people):
                 for k, c in enumerate(ladder or []):
                     if c and len(c) > 1 and c[1]:
                         legs[(kind, i, k + 1)] = c[1]
+        for i, c in enumerate((P.get("h2h") or [])[:2]):
+            if c and len(c) > 1 and c[1]:
+                legs[("h2h", i, None)] = c[1]
 
         def tie(written, league=league, names=names, pids=pids):
             w = bare(written)
@@ -404,7 +411,7 @@ def board_games(pr, games, fights, cards, person, pins, people):
                 hit = [i for i in (0, 1) if names[i] and whoname.same(w, names[i])]
             return hit[0] if len(hit) == 1 else None
         key = ("dk", g2dk[gid]) if gid in g2dk else ("game", gid)
-        out[key] = BoardGame(league, T(g[2]), legs, tie, clubs=(g[3], g[4]))
+        out[key] = BoardGame(league, T(g[2]), legs, tie, clubs=(g[3], g[4]), gid=gid, pids=pids)
     for gid, g in cards.items():
         legs = {}
         for i, side in enumerate(("away", "home")):
@@ -425,7 +432,7 @@ def board_games(pr, games, fights, cards, person, pins, people):
             p = G.man(written)
             return p["id"] if p else None
         key = ("dk", str(g["dk"])) if g.get("dk") else ("game", gid)
-        out[key] = BoardGame("nba", T(g["when"]), legs, tie, clubs=(g["away"]["ab"], g["home"]["ab"]))
+        out[key] = BoardGame("nba", T(g["when"]), legs, tie, clubs=(g["away"]["ab"], g["home"]["ab"]), gid=gid)
     for f in fights:
         bout = str(f[1])
         legs = {}
@@ -441,7 +448,7 @@ def board_games(pr, games, fights, cards, person, pins, people):
         def tie(written, men=(f[3], f[5])):
             hit = [i for i in (0, 1) if men[i] and whoname.same(bare(written), men[i])]
             return hit[0] if len(hit) == 1 else None
-        out[("bout", bout)] = BoardGame("ufc", T(f[2]), {k: v for k, v in legs.items() if v}, tie, men=(f[3], f[5]))
+        out[("bout", bout)] = BoardGame("ufc", T(f[2]), {k: v for k, v in legs.items() if v}, tie, men=(f[3], f[5]), gid=bout)
     return out
 
 
@@ -612,6 +619,325 @@ class Caesars:
 
     def close(self):
         self.b.close()
+
+
+# ------------------------------------------------------- theScore Bet ----
+# theScore Bet (live in Maryland; the book that was ESPN BET) is on no
+# Oddschecker grid, in any state (Dec 31, 2026), so it is read where it posts
+# its own prices: sportsbook.thescore.bet, open to a visitor who is not logged
+# in and to a headless Chrome under its own name. The page asks its API
+# (stored queries, by the hash in its own script) with a guest token it is
+# given on load; this opens the page, lets it get its token, and asks the same
+# queries from inside it. A game's tabs list headings ("Total Passing
+# Touchdowns"); each heading opens to its markets, each selection with its id
+# and price. data/book_markets.json ("scr") says which headings and markets are
+# the board's legs.
+#
+# A game is tied by id where BettingPros carries DraftKings' event and
+# theScore's on one offer, else by the two clubs (or the two men) at the hour.
+# A man is tied within the game's own two sides only, as everywhere here.
+#
+# "scr" holds [[selection, numerator, denominator], odds] per DK id. The whole
+# slip goes in one link, which their own web page reads (useEffect on
+# location.search in its script: one BetslipAddMarketSelection per index):
+#   https://sportsbook.thescore.bet/?market_selection_id[0]=..&odds_numerator[0]=..
+#     &odds_denominator[0]=..&market_selection_id[1]=..
+# Opened Dec 31, 2026 with an NFL moneyline, two passers' 2+ and an NBA
+# moneyline: "Betslip, 4 Selections", each at its price. Every path on that
+# host opens the app on an iPhone (their apple-app-site-association: "/*").
+SCR = "https://sportsbook.thescore.bet"
+SCR_COMP = {"nfl": "/sport/football/organization/united-states/competition/nfl",
+            "ncaaf": "/sport/football/organization/united-states/competition/ncaaf",
+            "nba": "/sport/basketball/organization/united-states/competition/nba"}
+SCR_FIGHTS = ("/sport/mma/organization/ufc/", "/sport/boxing/")
+
+
+def every(x, kind):
+    """Every object of one __typename (or a tuple of them) in an answer."""
+    kind = (kind,) if isinstance(kind, str) else kind
+    out = []
+
+    def walk(y):
+        if isinstance(y, dict):
+            if y.get("__typename") in kind:
+                out.append(y)
+            for v in y.values():
+                walk(v)
+        elif isinstance(y, list):
+            for v in y:
+                walk(v)
+    walk(x)
+    return out
+
+
+class ScoreBet:
+    """theScore Bet's own web page and the queries it asks."""
+
+    def __init__(self, p):
+        self.b = None
+        for kw in ({"channel": "chrome"}, {}):
+            try:
+                self.b = p.chromium.launch(**kw)
+                break
+            except Exception:
+                continue
+        if not self.b:
+            raise RuntimeError("no Chrome")
+        self.pg = self.b.new_page()
+        self.h, self.api = {}, None
+
+        def seen(r):
+            if "/graphql/persisted_queries/" in r.url and "x-anonymous-authorization" in r.headers and not self.h:
+                self.api = r.url.split("persisted_queries/")[0] + "persisted_queries/"
+                self.h.update({k: v for k, v in r.headers.items()
+                               if k.startswith(("x-", "apollographql-")) and not k.startswith("x-datadog")})
+                self.h.update({"accept": "application/json", "content-type": "application/json"})
+        self.pg.on("request", seen)
+        r = self.pg.goto(SCR + SCR_COMP["nfl"], wait_until="domcontentloaded", timeout=60000)
+        for _ in range(60):
+            if self.h:
+                break
+            self.pg.wait_for_timeout(500)
+        if not self.h:
+            raise RuntimeError("theScore Bet's page never asked its API (%s)" % (r.status if r else "no answer"))
+        # the hash of each stored query, off the page's own script
+        self.sha = self.pg.evaluate("""async () => { const o = {};
+            for (const u of [...document.scripts].map(s => s.src).filter(u => u.includes("/_next/static/chunks/"))) {
+              const t = await (await fetch(u)).text();
+              for (const m of t.matchAll(/"?(\\w+)"?:"([0-9a-f]{64})"/g)) o[m[1]] = m[2]; }
+            return o; }""")
+        for op in ("SportsMenu", "CompetitionPage", "CompetitionPageSectionLinesTabNode", "EventPage", "EventSection", "EventDrawerContent"):
+            if op not in self.sha:
+                raise RuntimeError("theScore Bet's page no longer asks %s" % op)
+        self.asked = self.bad = 0
+
+    def ask(self, asks):
+        """[(query, variables)] -> [data or None], six at a time."""
+        got = self.pg.evaluate("""async ([api, h, asks]) => { const out = []; let n = 0;
+            const one = async () => { while (n < asks.length) { const i = n++, [op, sha, v] = asks[i];
+              try { const r = await fetch(api + sha + "?" + new URLSearchParams({operationName: op, variables: JSON.stringify(v),
+                      extensions: JSON.stringify({persistedQuery: {version: 1, sha256Hash: sha}})}), {headers: h});
+                    out[i] = r.status === 200 ? await r.json() : null; } catch (e) { out[i] = null; } } };
+            await Promise.all([1, 2, 3, 4, 5, 6].map(one)); return out; }""",
+                               [self.api, self.h, [[op, self.sha[op], v] for op, v in asks]])
+        self.asked += len(asks)
+        out = [(g or {}).get("data") if isinstance(g, dict) else None for g in got]
+        self.bad += sum(1 for g in out if not g)
+        return out
+
+    def events(self, comps):
+        """Every event on these competitions' boards: {id: {name, start, url, comp}}."""
+        pages = self.ask([("CompetitionPage", {"canonicalUrl": c}) for c in comps])
+        asks, of = [], []
+        for c, d in zip(comps, pages):
+            for s in ((d or {}).get("page") or {}).get("pageChildren") or []:
+                if s.get("archetype") == "COMPETITION_LINES":
+                    asks.append(("CompetitionPageSectionLinesTabNode", {"sectionId": s["id"], "selectedFilterId": "", "oddsFormat": "AMERICAN",
+                                                                        "includeRichEvent": False, "isCombatSportsRedesignEnabled": True}))
+                    of.append(c)
+        out = {}
+        for c, d in zip(of, self.ask(asks)):
+            for e in every(d, ("StandardEvent",)):
+                url = (e.get("deepLink") or {}).get("webUrl")
+                if url and e.get("startTime") and e.get("name"):
+                    out[e["id"].split(":", 1)[1]] = {"name": bare(e["name"]), "start": T(e["startTime"]), "url": url, "comp": c}
+        return out
+
+    def markets(self, want):
+        """{event: (url, tabs, drawers)} -> {event: [market, ...]}: each event's
+           page, its tabs, and the headings the board has legs under."""
+        evs = list(want)
+        pages = self.ask([("EventPage", {"canonicalUrl": want[e][0], "includeRichEvent": False, "includeStandardizedBoxscore": False,
+                                         "isCfpRankingEnabled": False, "isCombatSportsRedesignEnabled": True}) for e in evs])
+        asks, of = [], []
+        for e, d in zip(evs, pages):
+            for s in ((d or {}).get("page") or {}).get("pageChildren") or []:
+                if s.get("slug") in want[e][1] and s.get("hasContent", True):
+                    asks.append(("EventSection", {"includeFeaturedCarousel": False, "includeQuickBetDetails": False,
+                                                  "sectionId": s["id"], "selectedMarketId": None}))
+                    of.append((e, s["slug"]))
+        opens, whose, seen = [], [], set()
+        for (e, slug), d in zip(of, self.ask(asks)):
+            for w in every(d, "Drawer"):
+                if w.get("labelText") in want[e][2] and w.get("groupId") and (e, w["labelText"]) not in seen:
+                    seen.add((e, w["labelText"]))
+                    opens.append(("EventDrawerContent", {"isSubscription": False, "pageType": "EVENT", "oddsFormat": "AMERICAN",
+                                                         "eventDrawerInput": {"groupId": w["groupId"], "sectionSlug": slug, "eventId": e}}))
+                    whose.append(e)
+        out = {e: [] for e in evs}
+        for e, d in zip(whose, self.ask(opens)):
+            out[e] += every(d, "Market")
+        return out
+
+    def close(self):
+        self.b.close()
+
+
+def scr_cell(x):
+    """A selection as the slip hands it, [[id, numerator, denominator], odds];
+       None when it is not for sale."""
+    o = x.get("odds") or {}
+    if x.get("status") != "OPEN" or not o.get("numeratorLong") or not o.get("denominatorLong"):
+        return None
+    am = "+100" if str(o.get("formattedOdds")).lower() == "even" else american(str(o.get("formattedOdds") or "").replace("\u2212", "-"))
+    return [[x["rawId"], str(o["numeratorLong"]), str(o["denominatorLong"])], am] if am else None
+
+
+def scorebet(p, board, abbr, cards, bp_offs):
+    """{dk id: [[selection, numerator, denominator], odds]} off theScore Bet's
+       own page, and the NBA's rows for the archive, {game: [[man, kind, rung,
+       odds], ...]}."""
+    if not board:
+        return {}, {}
+    # BettingPros' offers that carry DraftKings' event and theScore's: a tie by id
+    by_id = {}
+    for o in bp_offs or []:
+        dk, sc = None, None
+        for s in o.get("selections") or []:
+            for b in s.get("books") or []:
+                for l in b.get("lines") or []:
+                    if b.get("id") == 12:
+                        m = re.search(r"draftkings\.com/event/(\d+)", l.get("link") or "")
+                        dk = m.group(1) if m else dk
+                    elif b.get("id") == 33:
+                        m = re.search(r"/event/([0-9a-f-]{36})", l.get("link") or "")
+                        sc = m.group(1) if m else sc
+        if dk and sc:
+            by_id[("dk", dk)] = sc
+    sb = ScoreBet(p)
+    try:
+        leagues = {G.league for G in board.values()}
+        comps = [SCR_COMP[lg] for lg in ("nfl", "ncaaf", "nba") if lg in leagues]
+        if "ufc" in leagues:
+            menu = json.dumps(sb.ask([("SportsMenu", {})])[0] or {})
+            comps += sorted({u.split("/event/")[0] for u in re.findall(r'"webUrl": "([^"]+)"', menu) if u.startswith(SCR_FIGHTS)})
+        evs = sb.events(comps)
+        print("theScore Bet: %d events" % len(evs))
+
+        def club(G, key, written):
+            """0 away, 1 home on the card, None for neither."""
+            if G.men:
+                return G.tie(written)
+            if G.league == "nba":
+                g = cards[G.gid]
+                hit = [i for i, s in enumerate(("away", "home")) if whoname.same(written, g[s].get("full"))]
+            else:
+                a = abbr(G.league, written)
+                hit = [i for i in (0, 1) if a and a == G.clubs[i]]
+            return hit[0] if len(hit) == 1 else None
+
+        try:
+            spelled = json.load(open(os.path.join(D, "data", "nfl_people.json")))
+        except (OSError, ValueError):
+            spelled = {}
+
+        def man(G, written):
+            """A man to his side, or an NFL spelling on record ("<written>|<club>": id)."""
+            i = G.tie(written)
+            if i is None and G.league == "nfl":
+                hit = [j for j in (0, 1) if G.pids[j] and str(spelled.get("%s|%s" % (bare(written), G.clubs[j]))) == G.pids[j]]
+                i = hit[0] if len(hit) == 1 else None
+            return i
+
+        def lg_of(e):
+            return next((lg for lg, c in SCR_COMP.items() if c == e["comp"]), "ufc")
+        want, tied, untied = {}, {}, []
+        for key, G in board.items():
+            m = BOOK_MAP[G.league]
+            heads = {d for v in m["markets"].values() for d in (v.get("scr") or {}).get("drawer") or []}
+            hit = by_id.get(key)
+            if hit not in evs:
+                hit = None
+                near = {i: e for i, e in evs.items() if lg_of(e) == G.league
+                        and abs((e["start"] - G.when).total_seconds()) <= (36 if G.men else 6) * 3600}
+                for i, e in near.items():
+                    two = re.split(r"\s+(?:@|vs\.?)\s+", e["name"])
+                    if len(two) == 2 and {club(G, key, two[0]), club(G, key, two[1])} == {0, 1}:
+                        hit = i
+                        break
+                if not hit:
+                    untied.append("%s %s (theScore Bet at that hour: %s)" % (G.league, "@".join(G.clubs) if G.clubs else " v ".join(map(str, G.men)),
+                                                                            "; ".join(e["name"] for e in near.values()) or "none"))
+                    continue
+            want[hit] = (evs[hit]["url"], set(m["scr_tabs"]), heads)
+            tied[hit] = (key, G)
+        got = sb.markets(want)
+        scr, raw, per, odd, strange = {}, {}, {}, set(), set()
+        for ev, ms in got.items():
+            key, G = tied[ev]
+            spec = [(k, v["scr"]) for k, v in BOOK_MAP[G.league]["markets"].items() if v.get("scr")]
+            rows = raw.setdefault(G.gid, []) if G.league == "nba" else []
+            ms.sort(key=lambda m: m.get("type") == "TOTAL")      # the ladders first, then the over/unders for what they lack
+            for m in ms:
+                if m.get("status") != "OPEN":
+                    continue
+                name = bare(m.get("name"))
+                for k, sp in spec:
+                    who = None
+                    if sp["market"].startswith("<man>"):
+                        tail = sp["market"][5:]
+                        if not name.endswith(tail):
+                            continue
+                        who = bare(name[:-len(tail)])
+                    elif name != sp["market"]:
+                        continue
+                    sels = [(x, scr_cell(x)) for x in m.get("selections") or []]
+                    cells = []
+                    if sp["pick"] in ("side", "men"):
+                        # a third way (a draw) is another bet than the board's two
+                        if len(sels) != 2:
+                            continue
+                        f = (lambda w: club(G, key, w)) if sp["pick"] == "side" else (lambda w: man(G, w))
+                        at = [f((x.get("participant") or {}).get("fullName") if sp["pick"] == "side" and x.get("participant")
+                                else bare((x.get("name") or {}).get("fullName"))) for x, _ in sels]
+                        if set(at) != {0, 1}:
+                            odd.add("%s %s" % (name, [(x.get("name") or {}).get("fullName") for x, _ in sels]))
+                            continue
+                        cells = [(i, None, c) for i, (_, c) in zip(at, sels)]
+                        if k == "ml":
+                            rows += [["", "ml", ("away", "home")[i], c[1]] for i, _, c in cells if c]
+                    else:
+                        i = man(G, who)
+                        if i is None and k == "ptd":
+                            strange.add("%s %s: %s" % (G.league, "@".join(G.clubs), who))
+                        for x, c in sels:
+                            sn = bare((x.get("name") or {}).get("cleanName"))
+                            r = None
+                            if sp["pick"] == "yes":
+                                if sn != "Yes":
+                                    continue
+                            elif m.get("type") == "TOTAL":
+                                ln = (x.get("points") or {}).get("decimalPoints")
+                                if x.get("type") != "OVER" or ln is None or float(ln) * 2 % 2 != 1:
+                                    continue        # a whole line can push: not the rung's bet
+                                r = int(float(ln) + 0.5)
+                            else:
+                                q = re.match(r"^(\d+)\+$", sn)
+                                if not q:
+                                    continue
+                                r = int(q.group(1))
+                            if c:
+                                if [1 for w in rows if w[:3] == [i or "?" + who, k, str(r or "")]]:
+                                    continue
+                                rows.append([i or "?" + who, k, str(r or ""), c[1]])
+                                if i is not None:
+                                    cells.append((i, r, c))
+                    for i, r, c in cells:
+                        oid = G.legs.get((k, i, r))
+                        if oid and c and oid not in scr:
+                            scr[oid] = c
+                            per[G.league] = per.get(G.league, 0) + 1
+        for u in untied:
+            print("BOOKS untied: " + u)
+        for u in sorted(odd):
+            print("BOOKS theScore Bet, sides not the card's two: " + u)
+        for u in sorted(strange):
+            print("BOOKS theScore Bet, passer not one of the card's two: " + u)
+        print("theScore Bet: %d legs mapped across %d games and bouts (%s), %d asks, %d refused"
+              % (len(scr), len(tied), ", ".join("%s %d" % x for x in sorted(per.items())) or "none", sb.asked, sb.bad))
+        return scr, raw
+    finally:
+        sb.close()
 
 
 def markets(x):
@@ -831,6 +1157,17 @@ def nba_caesars(cz, cards, people, oc_rows, czr, czrev, held, untied):
     return raw
 
 
+def scorebet_read(board, abbr, cards, bp_offs):
+    """scorebet() in a browser of its own; empty, and said, if it fails."""
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            return scorebet(p, board, abbr, cards, bp_offs)
+    except Exception as e:
+        print("BOOKS: theScore Bet reader failed: %r" % e)
+        return {}, {}
+
+
 # One book's refresh from the Leagues page (site/functions/bookask.js ->
 # .github/workflows/books.yml): only that book, only the slip's legs it is
 # missing, through the same reader and market map, laid over the books.json
@@ -839,22 +1176,28 @@ ASK_BOOK = sys.argv[sys.argv.index("--book") + 1] if "--book" in sys.argv else N
 ASK_LEGS = [x for x in (sys.argv[sys.argv.index("--legs") + 1] if "--legs" in sys.argv else "").split(",") if x]
 
 
-def ask_one(pr, games, fights, cards, person, pins, people):
-    if ASK_BOOK not in ("fan", "czr"):
-        print("books --book: fan or czr, not %r" % ASK_BOOK)
+def ask_one(pr, games, fights, cards, person, pins, people, abbr):
+    if ASK_BOOK not in ("fan", "czr", "scr"):
+        print("books --book: fan, czr or scr, not %r" % ASK_BOOK)
         return
     try:
         out = json.load(open(OUT))
     except (OSError, ValueError):
-        out = {"czr": {}, "czrev": {}, "fan": {}, "state": STATE}
+        out = {"czr": {}, "czrev": {}, "fan": {}, "scr": {}, "state": STATE}
     want = [x for x in ASK_LEGS if x not in (out.get(ASK_BOOK) or {})]
     if not want:
         print("books --book %s: every leg asked for is already held" % ASK_BOOK)
         return
-    bp_fan, bp_czr = bettingpros(set(want), board_games(pr, games, fights, cards, person, pins, people))
-    got = {"fan": bp_fan, "czr": bp_czr}[ASK_BOOK]
+    board = board_games(pr, games, fights, cards, person, pins, people)
+    if ASK_BOOK == "scr":
+        # only the games those legs are in
+        board = {k: G for k, G in board.items() if set(G.legs.values()) & set(want)}
+        got = scorebet_read(board, abbr, cards, None)[0]
+    else:
+        bp_fan, bp_czr = bettingpros(set(want), board)
+        got = {"fan": bp_fan, "czr": bp_czr}[ASK_BOOK]
     found = {x: got[x] for x in want if x in got}
-    if len(found) < len(want):
+    if len(found) < len(want) and ASK_BOOK != "scr":
         # Oddschecker answers some runners and not others: asked, never relied on
         try:
             oc_fan, oc_czr, _ = oddschecker(set(want))
@@ -912,13 +1255,18 @@ def main():
         people = json.load(open(NBA_PEOPLE))
     except (OSError, ValueError):
         people = {}
+
+    def abbr(league, name):
+        if league == "ncaaf":
+            return cfb.get(name) or club.get(name)
+        return club.get(name) or cfb.get(name)
     if ASK_BOOK:
-        return ask_one(pr, games, fights, cards, person, pins, people)
+        return ask_one(pr, games, fights, cards, person, pins, people, abbr)
     slug = lambda n: re.sub(r"[^a-z0-9]+", "-", whoname.key(n)).strip("-")
     fan, oc_czr, oc_nba = oddschecker(board_ids(pr) | nba_ids(cards),
                                       [OC_NBA + "%s-at-%s" % (slug(g["away"]["full"]), slug(g["home"]["full"])) for g in cards.values()])
     global NBA_RAW
-    NBA_RAW = {"czr": {}, "oc": oc_nba}
+    NBA_RAW = {"czr": {}, "scr": {}, "oc": oc_nba}
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
@@ -932,11 +1280,6 @@ def main():
                 print("Caesars: %d NFL, %d college events" % (len(evs["nfl"]), len(evs["ncaaf"])))
                 if games and not (evs["nfl"] or evs["ncaaf"]):
                     print("BOOKS: Caesars returned no football events -- nothing mapped, loudly")
-
-                def abbr(league, name):
-                    if league == "ncaaf":
-                        return cfb.get(name) or club.get(name)
-                    return club.get(name) or cfb.get(name)
 
                 for league, g in games:
                     gid, kick, away, home = str(g[1]), T(g[2]), g[3], g[4]
@@ -1064,9 +1407,10 @@ def main():
         print("BOOKS: Caesars reader failed: %r" % e)
     for k, v in oc_czr.items():
         czr.setdefault(k, v)
+    board, bp_got = board_games(pr, games, fights, cards, person, pins, people), None
     try:
-        bp_fan, bp_czr = bettingpros(board_ids(pr) | nba_ids(cards),
-                                     board_games(pr, games, fights, cards, person, pins, people))
+        bp_got = bp_fetch()
+        bp_fan, bp_czr = bettingpros(board_ids(pr) | nba_ids(cards), board, bp_got)
     except Exception as e:
         print("BOOKS: BettingPros reader failed: %r" % e)
         bp_fan, bp_czr = {}, {}
@@ -1074,6 +1418,7 @@ def main():
         czr.setdefault(k, v)
     for k, v in bp_fan.items():
         fan.setdefault(k, v)
+    scr, NBA_RAW["scr"] = scorebet_read(board, abbr, cards, (bp_got or (None, None))[1])
 
     for v in held.values():
         print("  " + v)
@@ -1083,7 +1428,7 @@ def main():
         print("BOOKS passer not one of the card's two: " + u)
     print("Caesars: %d legs mapped across %d games and bouts" % (len(czr), len(czrev)))
     print("Fanatics: %d legs mapped" % len(fan))
-    # every NBA player price at the three books, kept before tip for the
+    # every NBA player price at the four books, kept before tip for the
     # backtests (build/nba_prices.py: data/nba_prices/<game>.json)
     if cards and not DRY:
         try:
@@ -1091,10 +1436,10 @@ def main():
             nba_prices.keep(cards, NBA_RAW, people, NbaGame, NOW)
         except Exception as e:
             print("BOOKS: NBA prices not kept: %r" % e)
-    if (games or fights or cards) and not czr and not fan:
-        print("BOOKS: nothing mapped at either book -- the old file is kept")
+    if (games or fights or cards) and not czr and not fan and not scr:
+        print("BOOKS: nothing mapped at any book -- the old file is kept")
         return
-    out = {"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "state": STATE, "czr": czr, "czrev": czrev, "fan": fan}
+    out = {"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "state": STATE, "czr": czr, "czrev": czrev, "fan": fan, "scr": scr}
     if DRY:
         print(json.dumps(out)[:600])
         return

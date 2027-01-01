@@ -3612,10 +3612,10 @@
       draw();
     });
     /* Sportsbooks, under the leagues in a card of its own, folded until he
-       opens it: DraftKings, Fanatics and Caesars, each with its refresh and
+       opens it: DraftKings, Fanatics, Caesars and theScore Bet, each with its refresh and
        its switch (36-app-7.js keeps both: window._bkOn/_bkSet/_bkRefresh) */
     var bkList = page.querySelector("#lgbooks"), BKOPEN = false;
-    var BKS = [["dk", "DraftKings", "draftkings.svg"], ["fan", "Fanatics", "fanatics.svg"], ["czr", "Caesars", "caesars.webp"]];
+    var BKS = [["dk", "DraftKings", "draftkings.svg"], ["fan", "Fanatics", "fanatics.svg"], ["czr", "Caesars", "caesars.webp"], ["scr", "theScore Bet", "thescore.png"]];
     var RFI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
     function bkDraw() {
       var on = window._bkOn || function () { return true; }, busy = window._bkBusy || function () { return false; };

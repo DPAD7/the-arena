@@ -90,7 +90,7 @@ export async function onRequest({ request, env }) {
       /* the balance behind the dollar button */
       bank: obj("bank") || held0.bank || null,
       /* the books switched on in the slip's row, from the Leagues page's
-         Sportsbooks ({fan, czr, dk: 1|0, at}, Dec 19, 2026) */
+         Sportsbooks ({fan, czr, dk, scr: 1|0, at}, Dec 19, 2026) */
       books: obj("books") || held0.books || null,
       /* his favorites, the Leagues strip: {list: [[kind, id, lg, name, sub], ...], at}
          (Dec 19, 2026) */

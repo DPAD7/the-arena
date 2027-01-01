@@ -3,7 +3,7 @@
    The ticket could not model an NBA prop because no player price was ever
    kept for a game that has been played (Jose, Dec 16, 2026). This keeps
    them: one file a game, data/nba_prices/<ESPN game id>.json, with every
-   price the three books post on it --
+   price the four books post on it --
 
      dk   DraftKings, as the NBA cards hold it (site/nba_cards.json) and, for
           the priced men the card does not draw, data/nba_bench.json: each
@@ -17,6 +17,8 @@
      fan  Fanatics, through Oddschecker's grids: the milestones (points,
           assists, threes, steals, blocks), the double- and triple-double and
           the over/unders
+     scr  theScore Bet, off its own page (books.py): the ladders and the
+          double-double it posts, in a file from Dec 31, 2026 on
      ml   each book's moneyline, away and home
 
    A man is keyed by his ESPN id where he is tied (within his own club, by
@@ -56,9 +58,9 @@ def put(book, who, kind, rung, odds):
     book.setdefault(who, {}).setdefault(kind, {})[rung or "y"] = odds
 
 
-def snap(gid, g, czr_rows, oc_rows, game, at):
-    """One game's prices at all three books, now."""
-    dk, czr, fan = {}, {}, {}
+def snap(gid, g, czr_rows, oc_rows, game, at, scr_rows=None):
+    """One game's prices at all four books, now."""
+    dk, czr, fan, scr = {}, {}, {}, {}
     ml = {"dk": {s: (g.get("ml") or {}).get(s, [""])[0] for s in ("away", "home") if (g.get("ml") or {}).get(s)}}
     names = {}
     import nba_men
@@ -80,6 +82,11 @@ def snap(gid, g, czr_rows, oc_rows, game, at):
             ml.setdefault("czr", {})[rung] = odds
         else:
             put(czr, who or "game", kind, rung, odds)
+    for who, kind, rung, odds in scr_rows or []:
+        if kind == "ml":
+            ml.setdefault("scr", {})[rung] = odds
+        else:
+            put(scr, who, kind, rung, odds)
     for r in oc_rows:
         if not r["fan"]:
             continue
@@ -101,12 +108,12 @@ def snap(gid, g, czr_rows, oc_rows, game, at):
             for s in ("away", "home"):
                 if ((g.get("ml") or {}).get(s) or [None, None])[1] == r["dk"]:
                     ml.setdefault("fan", {})[s] = r["fan"]
-    return {"at": at, "ml": ml, "dk": dk, "h2h": h2h, "combo": combo, "czr": czr, "fan": fan, "names": names}
+    return {"at": at, "ml": ml, "dk": dk, "h2h": h2h, "combo": combo, "czr": czr, "fan": fan, "scr": scr, "names": names}
 
 
 def keep(cards, raw, people, game_cls, now=None):
     """cards: site/nba_cards.json's games; raw: books.NBA_RAW
-       ({"czr": {gid: rows}, "oc": rows}); game_cls ties a written man."""
+       ({"czr": {gid: rows}, "scr": {gid: rows}, "oc": rows}); game_cls ties a written man."""
     now = now or dt.datetime.now(dt.timezone.utc)
     at = now.strftime("%Y-%m-%dT%H:%MZ")
     dk2g = {str(g.get("dk")): gid for gid, g in cards.items() if g.get("dk")}
@@ -124,8 +131,9 @@ def keep(cards, raw, people, game_cls, now=None):
             continue
         if now >= tip:
             continue
-        s = snap(gid, g, (raw.get("czr") or {}).get(gid), oc.get(gid, []), game_cls(gid, g, people), at)
-        if not (s["dk"] or s["czr"] or s["fan"]):
+        s = snap(gid, g, (raw.get("czr") or {}).get(gid), oc.get(gid, []), game_cls(gid, g, people), at,
+                 (raw.get("scr") or {}).get(gid))
+        if not (s["dk"] or s["czr"] or s["fan"] or s["scr"]):
             continue        # nobody prices it yet: nothing to keep
         f = os.path.join(DIR, "%s.json" % gid)
         try:
@@ -137,7 +145,7 @@ def keep(cards, raw, people, game_cls, now=None):
             # game's open was written (the bench comes hours after the starters) has his first price
             # kept as his open, with the time it was read ("late"); nobody already there is touched
             new = []
-            for bk in ("dk", "czr", "fan"):
+            for bk in ("dk", "czr", "fan", "scr"):
                 was = have.get("open", {}).setdefault(bk, {})
                 for who, v in s[bk].items():
                     if who not in was and who != "game":

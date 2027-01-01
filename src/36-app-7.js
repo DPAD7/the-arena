@@ -745,7 +745,7 @@
   }
   /* the slip's foot, the way DraftKings' reads: the price, the stake chips
      and the amount (the keypad only when the amount is tapped), a boost only
-     when one fits, then the three books' buttons, each opening its app with
+     when one fits, then the four books' buttons, each opening its app with
      these legs and its own payout (Dec 16, 2026; it was one Place Bet for
      DraftKings), and under them Track bet, which keeps the bet on the wallet
      (Jose, Oct 3, 2026) */
@@ -781,12 +781,12 @@
     }
     booksDraw(pay);
   }
-  /* Three books, one slip: Fanatics, Caesars, DraftKings, each a button that
+  /* Four books, one slip: Fanatics, Caesars, DraftKings, theScore Bet, each a button that
      opens that book's app with these legs on its slip and says what the slip
      pays at that book's own prices (Jose, Dec 16, 2026: "mapping needs to
      work to those three, not only DraftKings"). A leg is held by its
      DraftKings id; site/books.json, written by build/books.py each sweep,
-     says what that leg is at the other two. A book missing a leg cannot take
+     says what that leg is at the others. A book missing a leg cannot take
      the slip, so its button goes dark and names the leg.
        DraftKings  sportsbook.draftkings.com/?outcomes=a+b
        Caesars     sportsbook.caesars.com/us/<state>/bet/betslip?selectionIds=a,b&stake=n
@@ -795,13 +795,17 @@
        Fanatics    fanatics.onelink.me/5kut/13o0f2is?deep_link_value={"bets":[{eventId,
                    marketId,selectionId},...]} -- its ids read off Oddschecker US
                    by build/books.py. Only "bets": promocode/destination
-                   "/acquisition" empty the slip (his iPhone, Dec 19, 2026) */
-  var BOOKS = { czr: {}, fan: {}, state: "md" };
+                   "/acquisition" empty the slip (his iPhone, Dec 19, 2026)
+       theScore    sportsbook.thescore.bet/?market_selection_id[0]=..&odds_numerator[0]=..
+                   &odds_denominator[0]=.., one index a leg; its own web page fills
+                   a four-leg slip from it, and every path there opens the app
+                   (build/books.py, Dec 31, 2026) */
+  var BOOKS = { czr: {}, fan: {}, scr: {}, state: "md" };
   function booksLoad(now) {
     try {
       fetch("/books.json?t=" + (now ? Date.now() : Math.floor(Date.now() / 60000)), { cache: "no-store" })
         .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) { if (d && d.czr) { BOOKS = d; payDraw(); if (window._pbRedraw) window._pbRedraw(); } })
+        .then(function (d) { if (d && d.czr) { d.scr = d.scr || {}; BOOKS = d; payDraw(); if (window._pbRedraw) window._pbRedraw(); } })
         .catch(function () {});
     } catch (e) {}
   }
@@ -810,10 +814,10 @@
   /* The Leagues page's Sportsbooks (Jose, Dec 19, 2026): each book has an
      on/off switch and a refresh. A book switched off leaves the slip's row
      and the others fill it. The switches are kept in his marks on the site
-     (state.js "books"), so the phone, the iPad and the desktop agree; all
-     three on until he says otherwise. */
+     (state.js "books"), so the phone, the iPad and the desktop agree; every
+     one on until he says otherwise (a book added later starts on). */
   var BKKEY = "arena.books";
-  var BKON = { fan: 1, czr: 1, dk: 1, at: 0 };
+  var BKON = { fan: 1, czr: 1, dk: 1, scr: 1, at: 0 };
   try { var bk0 = JSON.parse(localStorage.getItem(BKKEY) || "null"); if (bk0 && typeof bk0 === "object") BKON = Object.assign(BKON, bk0); } catch (e) {}
   var bkHear = [];
   function bkTell() {
@@ -825,7 +829,7 @@
     fetch(ARENAQ(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       var b = j && j.books;
       if (b && typeof b === "object" && (b.at || 0) > (BKON.at || 0)) {
-        BKON = Object.assign({ fan: 1, czr: 1, dk: 1 }, b);
+        BKON = Object.assign({ fan: 1, czr: 1, dk: 1, scr: 1 }, b);
         try { localStorage.setItem(BKKEY, JSON.stringify(BKON)); } catch (e) {}
         bkTell();
       }
@@ -891,11 +895,13 @@
   /* each book's own mark, from its own site (Dec 16, 2026): Fanatics' stacked
      Sportsbook logo (ctfassets, the white one inked black to match its app
      icon), Caesars' onDark wordmark (its web book's brand icons, 288x96, 3x),
-     DraftKings' crown (its web book's header) */
+     DraftKings' crown (its web book's header), theScore Bet's combination mark
+     (its web page's header on a phone, 322x112) */
   var BKMARK = {
     fan: '<img class="bkm bkm--fan" src="/ico/books/fanatics.svg" alt="Fanatics">',
     czr: '<img class="bkm bkm--czr" src="/ico/books/caesars.webp" alt="Caesars">',
-    dk: '<img class="bkm bkm--dk" src="/ico/books/draftkings.svg" alt="DraftKings">'
+    dk: '<img class="bkm bkm--dk" src="/ico/books/draftkings.svg" alt="DraftKings">',
+    scr: '<img class="bkm bkm--scr" src="/ico/books/thescore.png" alt="theScore Bet">'
   };
   function bkDec(o) { var n = parseInt(String(o || "").replace("−", "-").replace("+", ""), 10); if (!n) return 0; return n > 0 ? 1 + n / 100 : 1 + 100 / -n; }
   /* "PURDY 2+ PTD · 8:15 PM" -> "PURDY 2+ PTD": the leg, without its clock */
@@ -947,6 +953,18 @@
     if (on("czr")) h += btn("czr", czrUrl, cm.length ? "No " + bkLeg(cm[0]) + (cm.length > 1 ? " +" + (cm.length - 1) : "") : cm2(pay("czr")), !!cm.length);
     var dkUrl = "https://sportsbook.draftkings.com/?outcomes=" + legs.map(function (b) { return String(b.id).replace(/#/g, "%23"); }).join("+");
     if (on("dk")) h += btn("dk", dkUrl, cm2(dkPay != null ? dkPay : pay(null)), false, small ? "" : "sliplink");
+    /* theScore Bet: its own selections, off its own page, an index a leg. A
+       board with none of its prices yet just opens the app, as Fanatics does. */
+    var sm = miss("scr");
+    var scrUrl = "https://sportsbook.thescore.bet/" + (sm.length ? "" : "?" + legs.map(function (b, i) {
+      var x = BOOKS.scr[b.id][0];
+      return [["market_selection_id", x[0]], ["odds_numerator", x[1]], ["odds_denominator", x[2]]].map(function (f) {
+        return encodeURIComponent(f[0] + "[" + i + "]") + "=" + encodeURIComponent(f[1]);
+      }).join("&");
+    }).join("&"));
+    if (!on("scr")) {}
+    else if (!Object.keys(BOOKS.scr || {}).length) h += btn("scr", scrUrl, "Open theScore", false);
+    else h += btn("scr", scrUrl, sm.length ? "No " + bkLeg(sm[0]) + (sm.length > 1 ? " +" + (sm.length - 1) : "") : cm2(pay("scr")), !!sm.length);
     return h;
   };
   function booksDraw(pay) {

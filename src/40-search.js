@@ -1142,6 +1142,8 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
 #pbsheet .pb-pks { max-height: 150px; overflow-y: auto; }
 #pbsheet .pb-col { min-height: 0; }
 #pbsheet .pb-bk { gap: 4px; margin-top: 7px; }
+/* four books in a tray half the screen wide: two by two */
+#pbsheet .pb-bk:has(> .bk:nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #pbsheet .pb-top { margin-bottom: 8px; }
 #pbsheet .pb-top b { font-size: 15px; }
 #pbsheet[hidden] { display: none; }
@@ -1381,7 +1383,7 @@ html.pickmode #board .gcard button.price.pbswap { animation: pbswap .9s ease-out
           '<input class="pb-amt" data-p="' + p + '" inputmode="decimal" value="$' + (S.amt[p - 1] || 0) + '"></div>' +
           '<div class="pb-pks">' + (pks || '<span class="pb-none">' + (S.act === p ? "Picks land here" : "Tap to fill this one") + '</span>') + '</div>' +
           '<div class="pb-tot"><b>' + (t ? t.o : "—") + '</b>' + (t ? '<i>' + money(t.pay) + '</i>' : '') + '</div>' +
-          /* the three books, the same buttons the slip has (Dec 16, 2026) */
+          /* the books, the same buttons the slip has (Dec 16, 2026) */
           (n && window.booksRow ? '<div class="bkrow pb-bk">' + window.booksRow([bl], S.amt[p - 1] || 0, null, true) + '</div>' : '') + '</div>';
       }).join("") + '</div>';
       if (h === LASTH) return;

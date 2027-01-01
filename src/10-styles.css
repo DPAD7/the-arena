@@ -705,6 +705,7 @@
   .lgbooks .lglogo--dk { background: #61b50f; }
   .lgbooks .lglogo--fan { background: #fff; }
   .lgbooks .lglogo--czr { background: radial-gradient(120% 140% at 50% 20%, #12453c, #072620); }
+  .lgbooks .lglogo--scr { background: linear-gradient(180deg, #0042fd, #002ca8 53%, #00050c); }
   .lgrf { width: 40px; height: 32px; border-radius: 9px; border: 1px solid rgba(255,255,255,.16); background: #2c2c2e; color: #fff;
     display: grid; place-items: center; padding: 0; margin-right: 10px; flex: none; cursor: pointer; }
   .lgrf svg { width: 18px; height: 18px; }
@@ -4818,7 +4819,7 @@
   .nspad button:nth-child(3n) { border-right: 0; }
   .nspad button:nth-last-child(-n+3) { border-bottom: 0; }
   .nspad button:active { background: rgba(255,255,255,.08); }
-  /* the three books, one row of rounded squares in each book's own colour:
+  /* the four books, one row of rounded squares in each book's own colour:
      its wordmark, and under it what the slip pays there (Dec 16, 2026) */
   /* the books he has switched on, side by side, filling the row */
   .bkrow { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
@@ -4833,10 +4834,16 @@
   .bk--fan { background: #fff; color: #000; }
   .bk--czr { background: radial-gradient(120% 140% at 50% 20%, #12453c, #072620); color: #d9b871; }
   .bk--dk { background: #61b50f; color: #fff; }
+  .bk--scr { background: linear-gradient(180deg, #0042fd, #002ca8 53%, #00050c); color: #fff; }
   .bk--off { background: #2c2c2e; color: #8e8e93; pointer-events: none; }
   .bk--off .bkm { filter: grayscale(1); opacity: .45; }
   .bk--off.bk--fan .bkm { filter: invert(1) grayscale(1); }
   .bk--off i { font: 600 11px/1 Barlow, sans-serif; }
+  /* four across: the missing leg takes two short lines rather than being cut */
+  .bkrow:has(> .bk:nth-child(4)) > .bk--off:not(.bk--sm) { gap: 2px; }
+  .bkrow:has(> .bk:nth-child(4)) > .bk--off:not(.bk--sm) .bkm { height: 22px; }
+  .bkrow:has(> .bk:nth-child(4)) > .bk--off:not(.bk--sm) i { white-space: normal; text-align: center; text-overflow: clip;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .bk--sm { height: 40px; gap: 2px; border-radius: 9px; padding: 0 2px; }
   .bk--sm .bkm { height: 16px; }
   .bk--sm .bkm--fan { height: 19px; }

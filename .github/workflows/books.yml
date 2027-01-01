@@ -3,7 +3,8 @@
 # site/functions/bookask.js starts this when a book's refresh is tapped, with
 # that book and the slip's legs it is missing. build/books.py --book reads
 # only that book (BettingPros' links through data/book_markets.json, then
-# Oddschecker where it answers), lays what it found over site/books.json,
+# Oddschecker where it answers; theScore Bet off its own page, in the runner's
+# Chrome), lays what it found over site/books.json,
 # and the run keeps it on main and deploys it, so the slip's button fills in
 # (Jose, Dec 19, 2026). Its own queue: one refresh at a time, never two
 # writers of books.json side by side.
@@ -14,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       book:
-        description: "fan or czr"
+        description: "fan, czr or scr"
         required: true
       legs:
         description: "DraftKings ids of the slip's legs the book is missing, comma separated"
@@ -50,7 +51,7 @@ jobs:
           node-version: "22"
 
       - name: What the script needs
-        run: pip install --quiet curl_cffi
+        run: pip install --quiet curl_cffi playwright
 
       - name: Read the book, keep it, deploy
         env:

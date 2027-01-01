@@ -603,7 +603,7 @@ def price_drawn(jobs):
     # free feed -- only into empty slots.
     # books.py rides behind the DraftKings pricers and fill_fights.py: it
     # reads each leg the board now holds at Caesars, per event, and writes
-    # site/books.json -- the slip's Caesars and Fanatics buttons hand the
+    # site/books.json -- the slip's Caesars, Fanatics and theScore Bet buttons hand the
     # same legs to those apps by the books' own ids (Jose, Dec 16, 2026:
     # "mapping needs to work to those three, not only DraftKings").
     # nba_cards.py rides with the DraftKings pricers: the NBA page's player

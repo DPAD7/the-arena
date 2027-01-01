@@ -1,7 +1,7 @@
 import { store } from "./_store.js";
 /* One book's refresh, from the Leagues page's Sportsbooks (Dec 19, 2026).
 
-   POST /bookask        {"book": "fan" | "czr", "legs": [DraftKings id, ...]}
+   POST /bookask        {"book": "fan" | "czr" | "scr", "legs": [DraftKings id, ...]}
                      -> {"key": K, "state": "running"}
    GET  /bookask?key=K  -> {"key": K, "state": "running" | "done" | "failed"}
 
@@ -86,7 +86,7 @@ async function tap(request, env) {
   let body = null;
   try { body = await request.json(); } catch (e) { return ok({ error: "bad" }, 400); }
   const book = String((body && body.book) || "");
-  if (book !== "fan" && book !== "czr") return ok({ error: "no such book" }, 400);
+  if (["fan", "czr", "scr"].indexOf(book) < 0) return ok({ error: "no such book" }, 400);
   const legs = legsOf(body && body.legs);
   if (!legs.length) return ok({ error: "no legs" }, 400);
   if (legs.length > MOST_LEGS) return ok({ error: "too many legs" }, 400);
