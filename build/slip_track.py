@@ -367,6 +367,19 @@ def nba_tie(board, bet, leg, out):
         out.update(_kick=iso, g=gid, evn=a + " @ " + h, market="Half Time / Full Time", pick=nick(hb) + "/" + nick(ab),
                    label="%s/%s HT/FT" % (hb, ab), sel="nba:%s:htft:%s-%s" % (gid, hb, ab), _show=(nba.teams[ab]["full"], "HT/FT", LOGO["nba"] % ab.lower()))
         return out
+    if re.search(r"\b(?:to )?win both halves\b", mk, re.I):
+        one = nba.club(who, hint == "nba")
+        if len(one) != 1:
+            return None
+        ab = next(iter(one))
+        other = set().union(*[c for c in side_clubs if c and ab not in c]) if side_clubs else set()
+        gs = nba.games(bet, one, other, done) or nba.games(bet, one, None, done)
+        if not gs:
+            return None
+        gid, a, h, iso = gs[0]
+        out.update(_kick=iso, g=gid, evn=a + " @ " + h, market="Win Both Halves", pick=ab, label=ab + " BOTH HALVES",
+                   sel="nba:%s:halves:%s" % (gid, ab), _show=(nba.teams[ab]["full"], "Both Halves", LOGO["nba"] % ab.lower()))
+        return out
     st = nba_stat(mk)
     if not st:
         return None
@@ -514,7 +527,8 @@ def nfl_tie(g, who, mk, line, bet, clubs=lambda t: set()):
 # a leg on the game itself, no man's: the market as the board writes it, and
 # what the leg is called. The clock (gameLeg in clock/watch.js) and the page
 # count it by the same written name
-GAME_LEGS = ((r"(?:alt(?:ernat(?:iv)?e)?\s+)?total field goals(?: made)?", "Total Field Goals", "FG"),)
+GAME_LEGS = ((r"(?:alt(?:ernat(?:iv)?e)?\s+)?total field goals(?: made)?", "Total Field Goals", "FG"),
+             (r"(?:alt(?:ernat(?:iv)?e)?\s+)?total (?:touchdowns|tds)(?: scored)?", "Total Touchdowns", "TD"))
 
 
 def game_leg(board, bet, leg):
@@ -579,6 +593,44 @@ def margin_leg(board, bet, leg):
             "_kick": g[2], "g": str(g[1]), "evn": g[3] + " @ " + g[4]}
 
 
+def club_leg(board, bet, leg):
+    """One club's leg that is neither its moneyline nor its margin: to win both
+       halves ("Win Both Halves", pick "UGA") and its catches ("Team
+       Receptions", pick "UGA 20+"), the way halvesLeg and gameLeg in
+       clock/watch.js and the page read them. None for any other leg, and for
+       a man's: the slip must write the club itself."""
+    mk, who = str(leg.get("market") or "").strip(), str(leg.get("who") or "").strip()
+    halves = re.search(r"\b(?:to )?win both halves\b", mk, re.I)
+    rec = re.search(r"\breceptions$", mk, re.I) and not re.search(r"longest|half|quarter", mk, re.I)
+    sides = [board.clubs(x) for x in re.split(r"\s+(?:vs\.?|v|@|at)\s+", str(leg.get("game") or ""), flags=re.I) if x.strip()]
+    if not (halves or rec) or leg.get("team") or len(sides) != 2:
+        return None
+    full = {fold(v.get("name")) for v in json.load(open(D + "/data/clubs.json")).values()}
+    if not (who.upper() in board.abbrs or fold(who) in board.cfb_names or fold(who) in NFL or fold(who) in full):
+        return None
+    line = re.fullmatch(r"(\d+)\s*\+|(over|under|o|u)\s*(\d+(?:\.\d+)?)", str(leg.get("line") or "").strip(), re.I)
+    if rec and not line:
+        return None
+    hint, mine = {"cfb": "ncaaf"}.get(fold(leg.get("league")), fold(leg.get("league"))), board.clubs(who)
+    cands = [(dt.datetime.fromisoformat(g[2].replace("Z", "+00:00")), (g, lg)) for g, lg in board.rows
+             if not (hint in ("nfl", "ncaaf") and hint != lg) and len(mine & {g[3], g[4]}) == 1
+             and ((g[3] in sides[0] and g[4] in sides[1]) or (g[4] in sides[0] and g[3] in sides[1]))]
+    best = order(cands, bet, leg.get("status") in ("won", "lost") or bool(leg.get("over")))
+    if not best:
+        return None
+    g = best[0][0]
+    ab = (mine & {g[3], g[4]}).pop()
+    n = "" if halves else line.group(1) + "+" if line.group(1) else ("Over " if line.group(2)[0] in "oO" else "Under ") + line.group(3)
+    market = "Win Both Halves" if halves else "Team Receptions"
+    typ, grp = str(bet.get("type") or "").upper(), str(leg.get("group") or "").strip()
+    return {"market": market, "odds": minus(leg.get("odds")), "status": leg.get("status") or "open",
+            "sgp": grp if typ.startswith("SGP+") or typ.startswith("SGPX") else "1" if typ.startswith("SGP") else "",
+            "pick": (ab + " " + n).strip(), "label": ab + " BOTH HALVES" if halves else ab + " " + n.upper() + " REC",
+            "_show": (who, "Both Halves" if halves else n + " receptions", ""),
+            "sel": "dk-" + hashlib.md5((bet["id"] + str(g[1]) + market + ab + n).encode()).hexdigest()[:12],
+            "_kick": g[2], "g": str(g[1]), "evn": g[3] + " @ " + g[4]}
+
+
 def surname(name):
     """What the card writes under his face: the name less its first word and a suffix."""
     w = re.sub(r"\s+(jr|sr|ii|iii|iv|v)\.?$", "", name.strip(), flags=re.I).split()
@@ -593,7 +645,7 @@ def tie(board, bet, leg):
     out = {"market": "", "odds": minus(leg.get("odds")), "status": leg.get("status") or "open",
            "sgp": grp if typ.startswith("SGP+") or typ.startswith("SGPX") else "1" if typ.startswith("SGP") else ""}
     hint = fold(leg.get("league"))
-    gl = game_leg(board, bet, leg) or margin_leg(board, bet, leg)
+    gl = game_leg(board, bet, leg) or margin_leg(board, bet, leg) or club_leg(board, bet, leg)
     if gl:
         return gl
     n0 = nba_tie(board, bet, leg, dict(out))

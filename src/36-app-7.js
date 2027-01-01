@@ -1531,7 +1531,7 @@
     out.period = (comp.status || {}).period; out.clock = (comp.status || {}).displayClock;
     (comp.competitors || []).forEach(function (c) { out.sc[c.homeAway] = c.score; });
     /* each quarter's points, for a leg settled at the half (HT/FT) */
-    out.ls = {};
+    out.ls = {}; out.dk = !!st.dk;
     (comp.competitors || []).forEach(function (c) {
       out.ls[c.homeAway] = (c.linescores || []).map(function (q) { return parseFloat(q.displayValue != null ? q.displayValue : q.value) || 0; });
     });
@@ -1591,10 +1591,32 @@
       var q = (sp.period || {}).number || perOf[String(sp.id)] || 0;
       fg.plays++; if (q) fg.by[q] = (fg.by[q] || 0) + 1;
     });
+    /* every touchdown of the game and each club's catches (tdCount, recCount
+       in clock/watch.js, the same rules) */
+    var td = out.td = { box: 0, plays: 0, by: {}, over: false }, rest = 0;
+    out.rec = [0, 1].map(function () { return { box: 0, plays: 0, by: null, over: false }; });
+    (d.scoringPlays || []).forEach(function (sp) {
+      var k = String((sp.scoringType || {}).name || ""), tx = String(sp.text || ""), isFg = FGMADE.test(tx), bare = tx.replace(/\([^)]*\)/g, " ");
+      if (!(k ? k === "touchdown" : !!bare.trim() && !isFg && !/\bsafety\b|\bdefensive (?:pat|2|two|extra)|conversion/i.test(bare))) { if (!isFg) rest++; return; }
+      var q = (sp.period || {}).number || perOf[String(sp.id)] || 0;
+      td.plays++; if (q) td.by[q] = (td.by[q] || 0) + 1;
+    });
+    ((d.boxscore || {}).players || []).forEach(function (t) {
+      var tm = t.team || {}, x = (comp.competitors || []).filter(function (y) { return String((y.team || {}).id || y.id) === String(tm.id) || (y.team || {}).abbreviation === tm.abbreviation; })[0];
+      if (!x) return;
+      var o = out.rec[x.homeAway === "home" ? 1 : 0]; o.tid = String((x.team || {}).id || x.id || "");
+      (t.statistics || []).forEach(function (c) {
+        var k = c.name === "receiving" ? ["box", "REC"] : c.name === "passing" ? ["plays", "C/ATT"] : null;
+        if (k) (c.athletes || []).forEach(function (a) { o[k[0]] += parseInt(String((a.stats || [])[(c.labels || []).indexOf(k[1])] || ""), 10) || 0; });
+      });
+    });
     var end0 = (d.scoringPlays || []).slice(-1)[0], pts0 = (+out.sc.away || 0) + (+out.sc.home || 0);
     /* DraftKings' word that it is over can come before ESPN's last kick */
     fg.over = st.state === "post" && !st.dk && ((d.boxscore || {}).players || []).length === 2 &&
       (end0 ? end0.homeScore == null || +end0.awayScore + +end0.homeScore === pts0 : pts0 === 0);
+    td.box = Math.max(0, Math.min(td.plays, Math.floor((pts0 - 3 * fg.plays) / 6)));
+    td.over = fg.over && pts0 <= 8 * td.plays + 3 * fg.plays + 2 * rest;
+    out.rec.forEach(function (o) { o.over = fg.over; });
     (d.scoringPlays || []).forEach(function (sp) {
       var tx = String(sp.text || ""), n = (sp.period || {}).number || perOf[String(sp.id)] || 0, ty = String((sp.type || {}).text || "");
       if (!n || /field goal|safety/i.test(ty + " " + tx) || !(/touchdown/i.test(ty) || /^.+?\s+\d+\s+Yds?\b/i.test(tx))) return;
@@ -1694,14 +1716,16 @@
      settled by gameLeg in clock/watch.js: the same names, the same rule. The
      count shown is the newest of ESPN's two lists; it settles on what both
      hold. {line, need, under, n, by, what, st}, null for any other leg */
-  var GAMELEG = [[/^total field goals(?: made)?$/i, "fg", "FG", "Field Goals"]];
+  var GAMELEG = [[/^total field goals(?: made)?$/i, "fg", "FG", "Field Goals"], [/^total touchdowns$/i, "td", "TD", "Touchdowns"], [/^team receptions$/i, "rec", "REC", "Receptions", 1]];
   var FGMADE = /\byds?\.?\s+(?:field goal\b(?!\s*(?:return|attempt|is\s+no|no\b|miss|block))|FG\s+GOOD\b(?![^(]*\breturn))/i;
   function gameLeg(lg, r) {
     var row = GAMELEG.filter(function (x) { return x[0].test(String(lg.market || "").trim()); })[0];
-    var k = /^(over|under)\s+(\d+(?:\.\d+)?)$/i.exec(String(lg.pick || "").trim());
-    if (!row || !k) return null;
-    var c = (r && r[row[1]]) || { box: 0, plays: 0, by: {}, over: false }, both = Math.min(c.box, c.plays);
-    var o = { line: +k[2], under: /^u/i.test(k[1]), n: Math.max(c.box, c.plays), by: c.by, what: row[2], name: row[3], st: "", sure: c.over && c.box === c.plays };
+    /* "Over 5.5" on the game's count, "UGA 20+" on one club's */
+    var k = /^(?:(\S+)\s+)?(?:(over|under)\s+(\d+(?:\.\d+)?)|(\d+)\+)$/i.exec(String(lg.pick || "").trim());
+    if (!row || !k || !!row[4] !== !!k[1]) return null;
+    var s = k[1] ? String(lg.evn || "").split("@").map(function (t) { return t.trim().toUpperCase(); }).indexOf(k[1].toUpperCase()) : -1;
+    var c = (r && (row[4] ? (r[row[1]] || [])[s] : r[row[1]])) || { box: 0, plays: 0, by: {}, over: false }, both = Math.min(c.box, c.plays);
+    var o = { s: s, ab: k[1] ? k[1].toUpperCase() : "", tid: c.tid, plus: !!k[4], line: k[4] ? +k[4] - 0.5 : +k[3], under: /^u/i.test(k[2] || ""), n: row[1] === "fg" || c.over ? Math.max(c.box, c.plays) : both, by: c.by, what: row[2], name: row[3], st: "", sure: c.over && c.box === c.plays };
     o.need = Math.floor(o.line) + 1;
     if (both > o.line) o.st = o.under ? "lost" : "won";
     else if (o.sure && both !== o.line) o.st = o.under ? "won" : "lost";
@@ -1722,6 +1746,43 @@
     o.say = o.by > 0 ? "+" + o.by : o.by < 0 ? "\u2212" + -o.by : "0";
     if (r.state === "post" && (a || b)) o.st = o.by >= Math.max(1, o.lo) && o.by <= o.hi ? "won" : "lost";
     return o;
+  }
+  /* a club to win both halves (Jan 1, 2027): market "Win Both Halves", pick
+     "UGA". Lost once the first half ends without a lead, won only at the
+     final, a tied half not won, overtime in the second; the same rule as
+     halvesLeg in clock/watch.js. ls: [[away, home], ...]. {ab, s, one, two:
+     his points and theirs in each half, two null before it starts, st} */
+  function halvesLeg(lg, ls, half, fin, sc) {
+    if (!/^win both halves$/i.test(String(lg.market || "").trim())) return null;
+    var ab = String(lg.pick || "").trim().toUpperCase(), s = String(lg.evn || "").split("@").map(function (t) { return t.trim().toUpperCase(); }).indexOf(ab);
+    var o = { ab: ab, s: s, one: [0, 0], two: null, st: "" }, all = [0, 0], i0 = s < 0 ? 0 : s;
+    (ls || []).forEach(function (x, i) {
+      if (i > 1 && !o.two) o.two = [0, 0];
+      var to = i < 2 ? o.one : o.two, a = [+x[i0] || 0, +x[1 - i0] || 0];
+      to[0] += a[0]; to[1] += a[1]; all[0] += a[0]; all[1] += a[1];
+    });
+    if (s < 0 || !sc || (ls || []).length < 2 || all[0] !== (+sc[s] || 0) || all[1] !== (+sc[1 - s] || 0)) return o;
+    if (half && o.one[0] <= o.one[1]) o.st = "lost";
+    else if (fin) o.st = o.two && o.two[0] > o.two[1] ? "won" : "lost";
+    return o;
+  }
+  /* the same, off a football game's read */
+  function fbHalves(lg, r) {
+    var a = ((r || {}).ls || {}).away || [], b = ((r || {}).ls || {}).home || [];
+    var ls = a.map(function (x, i) { return [x, b[i] || 0]; }), on = r && r.state !== "pre";
+    return halvesLeg(lg, ls, on && (r.state === "post" || +r.period > 2 || /half/i.test(r.detail || "")), on && r.state === "post" && !r.dk, on ? [r.sc.away, r.sc.home] : null);
+  }
+  /* a club's catches by quarter: every receiver's own, where each adds up */
+  function clubCatches(r, tid) {
+    var by = {}, ok = !!r;
+    Object.keys((r || {}).byId || {}).forEach(function (id) {
+      var m = r.byId[id], n = ok && m.tm === tid && m.st.receiving ? parseInt(m.st.receiving.REC, 10) || 0 : 0;
+      if (!n) return;
+      var q = byQuarter(r, id, "REC", n);
+      if (!q) { ok = false; return; }
+      Object.keys(q).forEach(function (k) { by[k] = (by[k] || 0) + q[k]; });
+    });
+    return ok ? by : null;
   }
   /* who and what a prop leg says: "DeVonta Smith to Have 40+ Receiving
      Yards", or a market "Zack Baun Tackles + Assists" picked "Over 7.5" */
@@ -1848,13 +1909,22 @@
       return '<div class="trkr"><div class="trkm"><div class="trkl"><b>' + esc(MG.ab) + "</b>WIN BY " + MG.want + '</div></div><span class="trkn' +
         (mgs === "won" ? " trkn--won" : mgs === "lost" ? " trkn--lost" : MG.by == null ? " trkn--pre" : "") + '">' + (MG.say || "0") + "</span></div>";
     }
+    var HV = fbHalves(x.lg, r);
+    if (HV) {
+      var hvs = (BANK.legs[x.lg.sel] || {}).st || String(x.lg.status || "").toLowerCase();
+      hvs = hvs === "won" || hvs === "lost" ? hvs : HV.st;
+      if (hvs === "lost") TRKLOST[x.lg.sel] = 1;
+      TRKST[x.lg.sel] = hvs;
+      return '<div class="trkr"><div class="trkm"><div class="trkl"><b>' + esc(HV.ab) + '</b>BOTH HALVES</div></div><span class="trkn' +
+        (hvs === "won" ? " trkn--won" : hvs === "lost" ? " trkn--lost" : !r || r.state === "pre" ? " trkn--pre" : "") + '">' + (HV.two || HV.one).join("-") + "</span></div>";
+    }
     var GL = gameLeg(x.lg, r);
     if (GL) {
       var gst = (BANK.legs[x.lg.sel] || {}).st || String(x.lg.status || "").toLowerCase();
       gst = gst === "won" || gst === "lost" ? gst : GL.st;
       if (gst === "lost") TRKLOST[x.lg.sel] = 1;
       TRKST[x.lg.sel] = gst;
-      return '<div class="trkr"><div class="trkm"><div class="trkl"><b>' + (GL.under ? "UNDER " : "OVER ") + GL.line + "</b>" + GL.what + '</div><div class="trkbar trkbar--one"><i style="width:' +
+      return '<div class="trkr"><div class="trkm"><div class="trkl"><b>' + (GL.ab ? esc(GL.ab) + " " : "") + (GL.plus ? GL.need + "+ " : (GL.under ? "UNDER " : "OVER ") + GL.line) + "</b>" + GL.what + '</div><div class="trkbar trkbar--one"><i style="width:' +
         Math.min(100, Math.round(GL.n / GL.need * 100)) + "%;background:" + (gst === "won" ? "var(--green)" : gst === "lost" ? "#e2564d" : "#fff") + '"></i></div></div><span class="trkn' +
         (gst === "won" ? " trkn--won" : gst === "lost" ? " trkn--lost" : !r || r.state === "pre" ? " trkn--pre" : "") + '">' + GL.n + "</span></div>";
     }
@@ -2954,7 +3024,7 @@
             var pg0 = trkGameOf(lg);
             if (pg0) {
               gid = gid || pg0;
-              var MG0 = marginLeg(lg), mr0 = MG0 && trkRow(pg0);
+              var MG0 = marginLeg(lg) || fbHalves(lg) || (gameLeg(lg) || {}).ab && gameLeg(lg), mr0 = MG0 && trkRow(pg0);
               if (MG0) { lab = lg.label + " \u00b7 "; if (mr0 && MG0.s >= 0) fw = mr0.g[3 + MG0.s]; }
               else if (gameLeg(lg)) lab = lg.label + " \u00b7 "; else {
               var P0 = propParse(lg), m0 = propMan(TRKD[pg0], P0.who, lg.pid);
@@ -3484,6 +3554,7 @@
         return s < 0 ? null : { g: gid, k: "ml", s: s };
       }
       if ((m = /^([A-Z]{2,4}|TIE)\/([A-Z]{2,4}|TIE) HT\/FT$/.exec(lab))) return { g: gid, k: "htft", hb: m[1], ab: m[2] };
+      if ((m = /^([A-Z]{2,4}) BOTH HALVES$/.exec(lab))) return { g: gid, k: "halves", ab: m[1] };
       var k = "", n = 0, who = "";
       if ((m = /^(.+?) (\d+)\+ (3PM|PTS|REB|AST|PRA|PR|PA)$/i.exec(lab))) { who = m[1]; n = +m[2]; k = STATK[m[3].toUpperCase()]; }
       else if ((m = /^(.+?) (DOUBLE|TRIPLE)-DOUBLE$/i.exec(lab))) { who = m[1]; k = /^t/i.test(m[2]) ? "td" : "dd"; n = k === "td" ? 3 : 2; }
@@ -3516,6 +3587,7 @@
       if (!t.state && t.fail >= 2) return null;
       if ((m = /^([A-Z]{2,4}) (?:\u2016 )?ML$/.exec(lab))) return t.state && t.ab.indexOf(m[1]) < 0 ? null : { g: gid, k: "ml", ab: m[1], past: 1 };
       if ((m = /^([A-Z]{2,4}|TIE)\/([A-Z]{2,4}|TIE) HT\/FT$/.exec(lab))) return t.state && m[2] !== "TIE" && t.ab.indexOf(m[2]) < 0 ? null : { g: gid, k: "htft", hb: m[1], ab: m[2], past: 1 };
+      if ((m = /^([A-Z]{2,4}) BOTH HALVES$/.exec(lab))) return t.state && t.ab.indexOf(m[1]) < 0 ? null : { g: gid, k: "halves", ab: m[1], past: 1 };
       if ((m = /^(.+?) (\d+)\+ (3PM|PTS|REB|AST|PRA|PR|PA)$/i.exec(lab))) { who = m[1]; n = +m[2]; k = STATK[m[3].toUpperCase()]; }
       else if ((m = /^(.+?) (DOUBLE|TRIPLE)-DOUBLE$/i.exec(lab))) { who = m[1]; k = /^t/i.test(m[2]) ? "td" : "dd"; n = k === "td" ? 3 : 2; }
       if (!k) return null;
@@ -3713,6 +3785,17 @@
         return say(ot);
       });
     }
+    /* a club to win both halves: each half's score on its own, the one being
+       played on the bar and at its end */
+    function halvesRow(o, H, pre, per, clock, fin, len, otLen) {
+      o.big = "BOTH HALVES"; o.logo = true;
+      if (!H || pre) { o.bar = share(0, 0); o.mid = qline(0, "", false, len, otLen, null, { pre: true, n: 2, lab: "H" }); return; }
+      per = per || 1;
+      var h = fin || per > 2 ? 2 : 1, now = h === 2 ? H.two || [0, 0] : H.one, gone = per > 4 ? 2 * len : ((per - 1) % 2) * len + Math.max(0, len - secsOf(clock));
+      o.bar = share(now[0], now[1]); o.cnt = now[0] + "-" + now[1];
+      o.mid = qline(h, clock, fin, len, otLen, function (n) { return (n === 1 ? H.one : H.two || [0, 0]).join("-"); },
+        { n: 2, lab: "H", fill: Math.max(0, Math.min(100, Math.round(50 * gone / len))) });
+    }
     /* each quarter's score, his club first; ls: [[away, home], ...] */
     function scoreLine(ls, me, per, clock, fin, len, otLen) {
       if (!ls || !ls.length) return "";
@@ -3839,6 +3922,14 @@
         } else { o.bar = share(0, 0); o.mid = qline(0, "", false, 720, 300, null, { pre: true }); }
         return o;
       }
+      if (v.k === "halves") {
+        var bs = T.ab.indexOf(v.ab), b0 = bs < 0 ? 0 : bs;
+        o.nm = bs < 0 ? ["", v.ab] : club(T.name[bs] || v.ab); o.logo = bs >= 0; if (bs >= 0) o.img = img(T.logo[bs]);
+        var BH = halvesLeg(lg, T.ls, !pre && (fin || T.per > 2 || /half/i.test(T.detail || "")), fin, pre ? null : T.sc);
+        halvesRow(o, halvesLeg(lg, pre ? [] : lsFix(T.ls, T.sc, T.per, fin)), pre, T.per, T.clock, fin, 720, 300);
+        if (BH && BH.st) o.state = BH.st === "won" ? "hit" : "lost";
+        return o;
+      }
       if (v.k === "htft") {
         /* half time / full time: the row a moneyline wears. Lost once the half
            ends without them ahead, won only at the final, overtime counted
@@ -3960,7 +4051,7 @@
     function tdPct(od, n, have, per, clk, pre, fin) {
       var p = priceP(od, 1.06), need = n - have;
       if (p == null || need <= 0 || fin) return null;
-      var lo = 0, hi = 12;
+      var lo = 0, hi = Math.max(12, 2 * n);
       for (var i = 0; i < 40; i++) { var m = (lo + hi) / 2; if (atLeast(m, n) < p) lo = m; else hi = m; }
       var f = pre || !per ? 1 : per > 4 ? secsOf(clk) / 3600 : ((4 - per) * 900 + Math.min(900, secsOf(clk))) / 3600;
       return Math.max(1, Math.min(99, Math.round(100 * atLeast(lo * f, need))));
@@ -4052,17 +4143,21 @@
           var mfl = r.ls && r.ls.away ? r.ls.away.map(function (x, i) { return [x, (r.ls.home || [])[i] || 0]; }) : [];
           o.mid = mfl.length ? scoreLine(lsFix(mfl, sc, fper, fin), ms, fper, fclk, fin, 900, 600) : plain();
         } else { o.bar = share(0, 0); o.mid = blank(); }
+      } else if (v.k === "prop" && fbHalves(lg, r)) {
+        var HL = halvesLeg(lg, pre || !r.ls || !r.ls.away ? [] : lsFix(r.ls.away.map(function (x, i) { return [x, (r.ls.home || [])[i] || 0]; }), sc, fper, fin)), hc = g[3 + (HL.s < 0 ? 0 : HL.s)];
+        o.nm = fbClub(hc, row.lg); o.img = img(pic(hc));
+        halvesRow(o, HL, pre, fper, fclk, fin, 900, 600);
       } else if (v.k === "prop" && gameLeg(lg, r)) {
-        /* the row a threes leg wears; the picture is both clubs', since the
-           leg is neither's */
+        /* the row a threes leg wears; the picture is both clubs', or the one
+           club's whose count it is */
         var GL = gameLeg(lg, r);
         o.big = GL.under ? "U" + GL.line + " " + GL.what : GL.need + "+ " + GL.what;
-        o.nm = [(GL.under ? "Under " : "Over ") + GL.line, GL.name];
-        o.img = '<span class="btkduo">' + img(pic(g[3])) + img(pic(g[4])) + "</span>";
+        o.nm = GL.ab ? fbClub(GL.ab, row.lg) : [(GL.under ? "Under " : "Over ") + GL.line, GL.name];
+        if (GL.ab) { o.img = img(pic(GL.ab)); o.logo = true; if (!pre) GL.by = clubCatches(r, GL.tid); } else o.img = '<span class="btkduo">' + img(pic(g[3])) + img(pic(g[4])) + "</span>";
         o.bar = bar(pre ? 0 : GL.n, GL.need);
         if (!pre) {
           if (!GL.under && GL.n < GL.need) o.cnt = GL.n + " of " + GL.need;
-          o.mid = countLine(GL.by, GL.n, fper, fclk, fin, 900, 600);
+          o.mid = GL.by ? countLine(GL.by, GL.n, fper, fclk, fin, 900, 600) : plain();
         } else o.mid = blank();
         if (!GL.under) o.pct = tdPct(lg.odds, GL.need, pre ? 0 : GL.n, fper, fclk, pre, fin);
       } else if (v.k === "prop") {
@@ -4510,7 +4605,7 @@
          every runner and receiver, nor a play's last words: a leg on a man it
          does not hold, or with no count by quarter (noq), asks
          ESPN's own summary for the game, once */
-      if (row && r && r.state === "post" && !r.full && ((v.k === "prop" && !(dstLeg(lg, r) || marginLeg(lg) || (gameLeg(lg, r) || {}).sure || (vsLeg(lg, r) ? vsLeg(lg, r).a.v != null && vsLeg(lg, r).b.v != null : propMan(r, propParse(lg).who, lg.pid)))) || anyRow(lg, map, byEv).noq) && pastAsk("w" + gid)) {
+      if (row && r && r.state === "post" && !r.full && ((v.k === "prop" && !(dstLeg(lg, r) || marginLeg(lg) || fbHalves(lg) || (gameLeg(lg, r) || {}).sure || (vsLeg(lg, r) ? vsLeg(lg, r).a.v != null && vsLeg(lg, r).b.v != null : propMan(r, propParse(lg).who, lg.pid)))) || anyRow(lg, map, byEv).noq) && pastAsk("w" + gid)) {
         fetch(espnUrl("https://site.web.api.espn.com/apis/site/v2/sports/football/" + (row.lg === "college-football" ? "college-football" : "nfl") + "/summary?event=" + gid))
           .then(function (x) { return x.ok ? x.json() : null; })
           .then(function (d) {

@@ -167,6 +167,9 @@ export async function readGame(gid, lg, board) {
       g.plays = (d.scoringPlays || []).map(x => String(x.text || ""));
       g.playTm = (d.scoringPlays || []).map(x => String((x.team || {}).abbreviation || ""));
       g.fg = fgCount(d);
+      g.td = tdCount(d);
+      g.rec = recCount(d);
+      g.hv = halvesOf(d);
       for (const t of ((d.boxscore || {}).players) || []) for (const st of t.statistics || []) {
         const lb = st.labels || [];
         for (const a of st.athletes || []) {
@@ -293,7 +296,7 @@ function looseMan(g, name, id) {
    half's is never taken for the game's. A new count of the game is a row in
    GAMELEG and a reading of it on g; build/slip_track.py writes the leg and
    src/36-app-7.js (gameLeg) draws it by the same names. */
-const GAMELEG = [[/^total field goals(?: made)?$/i, "fg"]];
+const GAMELEG = [[/^total field goals(?: made)?$/i, "fg"], [/^total touchdowns$/i, "td"], [/^team receptions$/i, "rec", true]];
 /* a made field goal in ESPN's two ways of writing one ("38 Yd Field Goal",
    "C. Davis 38 yd FG GOOD"). ESPN also writes a miss run back for a touchdown
    as "FG GOOD, ... returns for a TD": that one is not a make */
@@ -313,13 +316,84 @@ export function fgCount(d) {
   o.over = (((c.status || {}).type) || {}).state === "post" && pl.length === 2 && said === pts;
   return o;
 }
-/* {have, need, line, under, sure, over} for a leg on the game, else null. have
-   counts only what both of ESPN's lists hold; sure is that they agree */
+/* every touchdown of the game, both clubs', however it was scored (Jan 1,
+   2027). plays is the scoring plays that are one: ESPN's own word for it, and
+   in a settled file, which keeps only the words, any that is no field goal,
+   no safety and no conversion run back. box is how many of them the points on
+   the board can pay for, six each, so a play listed before or after its
+   points is not counted on its own word */
+export const isTd = p => {
+  const k = String(((p || {}).scoringType || {}).name || ""), x = String((p || {}).text || "").replace(/\([^)]*\)/g, " ");
+  return k ? k === "touchdown" : !!x.trim() && !FGMADE.test(String((p || {}).text || "")) && !/\bsafety\b|\bdefensive (?:pat|2|two|extra)|conversion/i.test(x);
+};
+export function tdCount(d) {
+  const sp = (d || {}).scoringPlays || [], fg = fgCount(d), c = ((((d || {}).header || {}).competitions) || [])[0] || {};
+  const pts = (c.competitors || []).reduce((n, x) => n + (+x.score || 0), 0), td = sp.filter(isTd), rest = sp.length - td.length - fg.plays;
+  const o = { plays: td.length, box: Math.max(0, Math.min(td.length, Math.floor((pts - 3 * fg.plays) / 6))), last: "", over: fg.over };
+  if (td.length) o.last = String((td[td.length - 1].team || {}).abbreviation || "");
+  /* points with no scoring play to show for them: the list has a hole in it */
+  if (pts > 8 * td.length + 3 * fg.plays + 2 * rest) o.over = false;
+  return o;
+}
+/* each club's catches, [away, home]: its receivers' lines added up (box) and
+   its passers' completions (plays), which are the same number */
+export function recCount(d) {
+  const c = ((((d || {}).header || {}).competitions) || [])[0] || {}, over = fgCount(d).over, out = [0, 1].map(() => ({ box: 0, plays: 0, last: "", over }));
+  for (const t of ((d || {}).boxscore || {}).players || []) {
+    const x = (c.competitors || []).find(y => String((y.team || {}).id || y.id) === String((t.team || {}).id) || (y.team || {}).abbreviation === (t.team || {}).abbreviation);
+    if (!x) continue;
+    const o = out[x.homeAway === "home" ? 1 : 0];
+    for (const st of t.statistics || []) {
+      const k = st.name === "receiving" ? ["box", "REC"] : st.name === "passing" ? ["plays", "C/ATT"] : null;
+      if (k) for (const a of st.athletes || []) o[k[0]] += parseInt(String((a.stats || [])[(st.labels || []).indexOf(k[1])] || ""), 10) || 0;
+    }
+  }
+  return out;
+}
+/* each half's points, [away, home], off the quarters: one and two; half: the
+   first is over; over: the game is; sound: the quarters add up to the score.
+   Overtime is in the second half: Fanatics' house rules take overtime into
+   every football bet "unless otherwise stated" and into second-half markets
+   by name (Jan 1, 2027). The NBA's summary reads the same way */
+export function halvesOf(d) {
+  const c = ((((d || {}).header || {}).competitions) || [])[0] || {}, st = c.status || {}, ty = st.type || {};
+  const cs = ["away", "home"].map(s => (c.competitors || []).find(x => x.homeAway === s) || {});
+  const q = cs.map(x => (x.linescores || []).map(y => parseFloat(y.displayValue != null ? y.displayValue : y.value) || 0)), sum = a => a.reduce((x, y) => x + y, 0);
+  return { one: q.map(a => sum(a.slice(0, 2))), two: q.map(a => sum(a.slice(2))), half: ty.state === "post" || +st.period > 2 || /halftime/i.test(String(ty.name || "") + String(ty.shortDetail || "")),
+           over: ty.state === "post" && /^final/i.test(String(ty.shortDetail || ty.detail || "")), ab: cs.map(x => String((x.team || {}).abbreviation || "").toUpperCase()),
+           sound: q[0].length > 1 && q[1].length > 1 && cs.every((x, i) => sum(q[i]) === +x.score) };
+}
+/* ---- a club to win both halves (Jan 1, 2027) ----
+   market "Win Both Halves", pick "UGA": ahead in the first half on its own and
+   in the second on its own; a half tied is a half not won. Lost the moment the
+   first half ends without a lead, won only at the final. {ab, side, hv, st},
+   null for any other leg. The page's halvesLeg (src/36-app-7.js) is the same */
+export function halvesLeg(l, hv) {
+  const ab = /^win both halves$/i.test(String((l || {}).market || "").trim()) && String(l.pick || "").trim().toUpperCase();
+  if (!ab) return null;
+  const o = { ab, side: String(l.evn || "").split("@").map(t => t.trim().toUpperCase()).indexOf(ab), hv: hv || null, st: "open" };
+  if (!hv || o.side < 0 || !hv.sound) return o;
+  const up = h => h[o.side] > h[1 - o.side];
+  if (hv.half && !up(hv.one)) o.st = "lost";
+  else if (hv.over) o.st = up(hv.two) ? "won" : "lost";
+  return o;
+}
+/* how it stands at a break, for the break's alert */
+const halvesSay = (nm, h) => {
+  const by = a => a[h.side] - a[1 - h.side], say = n => n > 0 ? "up " + n : n < 0 ? "down " + -n : "tied";
+  return !h.hv.half ? nm + " " + say(by(h.hv.one)) + ", need both halves" : nm + " won the 1st half by " + by(h.hv.one) + (h.hv.two[0] + h.hv.two[1] ? ", " + say(by(h.hv.two)) + " in the 2nd" : ", need the 2nd");
+};
+/* {have, need, line, under, sure, over} for a leg on the game or on one club's
+   count of it (pick "UGA 20+"), else null. have counts only what both of
+   ESPN's lists hold; sure is that they agree. A club's catches at the final
+   are its receivers' own lines */
 export function gameLeg(l, g) {
-  const row = GAMELEG.find(x => x[0].test(String((l || {}).market || "").trim())), k = /^(over|under)\s+(\d+(?:\.\d+)?)$/i.exec(String((l || {}).pick || "").trim());
-  const c = row && k && g && g[row[1]];
-  if (!row || !k) return null;
-  const line = +k[2], o = { kind: row[1], line, under: /^u/i.test(k[1]), need: Math.floor(line) + 1, have: 0, sure: false, over: false, last: "" };
+  const row = GAMELEG.find(x => x[0].test(String((l || {}).market || "").trim())), k = /^(?:(\S+)\s+)?(?:(over|under)\s+(\d+(?:\.\d+)?)|(\d+)\+)$/i.exec(String((l || {}).pick || "").trim());
+  if (!row || !k || !!row[2] !== !!k[1]) return null;
+  const side = k[1] ? String(l.evn || "").split("@").map(t => t.trim().toUpperCase()).indexOf(k[1].toUpperCase()) : -1;
+  let c = g && g[row[1]];
+  if (c && row[2]) { c = c[side]; if (c && c.over && c.box) c = { ...c, plays: c.box }; }
+  const line = k[4] ? +k[4] - 0.5 : +k[3], o = { kind: row[1], line, under: /^u/i.test(k[2] || ""), need: Math.floor(line) + 1, have: 0, sure: false, over: false, last: "" };
   return c ? Object.assign(o, { have: Math.min(c.box, c.plays), sure: c.box === c.plays, over: c.over, last: c.last }) : o;
 }
 /* past the line it is decided at once; short of it only when the game is
@@ -352,7 +426,7 @@ export function marginLeg(l, g) {
    scoring play's words */
 function looseHave(l, g) {
   const gl = gameLeg(l, g);
-  if (gl) return { have: gl.have, need: gl.under ? 0 : gl.need, who: "", any: false, rec: false };
+  if (gl) return { have: gl.have, need: gl.under ? 0 : gl.need, who: "", any: false, rec: gl.kind === "rec" };
   const mk = String(l.market || ""), stat = LOOSE.find(x => x[0].test(mk));
   if (!stat || !g || !g.box) return null;
   const who = mk.replace(stat[0], "").replace(/\b(made|o\/u|over\/under|milestones?|alt(ernate)?)\b/ig, "").trim(), any = /anytime|scorer/i.test(String(stat[0]));
@@ -366,7 +440,7 @@ export function looseStep(l, g) {
   const f = gameLeg(l, g);
   /* each field goal, said as each three is, with the club that made it */
   if (f) return !f.under && f.have && f.sure && f.have < f.need
-    ? { stat: "fg", have: f.have, need: f.need, by: (g.names || [])[(g.abbr || []).indexOf(f.last)] || f.last, at: hoopWhen({ type: { shortDetail: g.clock } }) } : null;
+    ? { stat: f.kind, have: f.have, need: f.need, by: (g.names || [])[(g.abbr || []).indexOf(f.last)] || f.last, at: hoopWhen({ type: { shortDetail: g.clock } }) } : null;
   const x = looseHave(l, g);
   return x && x.rec && x.need && x.have < x.need ? { stat: "rec", have: x.have, need: x.need, at: hoopWhen({ type: { shortDetail: g.clock } }) } : null;
 }
@@ -404,7 +478,7 @@ export function looseState(l, g) {
     const a = looseSum(me, sv[1]), b = looseSum(him, sv[1]);
     return a > b ? "won" : b > a ? "lost" : "void";
   }
-  const mg = marginLeg(l, g);
+  const mg = marginLeg(l, g) || halvesLeg(l, g.hv);
   if (mg) return mg.st;
   const gl = gameLeg(l, g);
   if (gl) return gameLegState(gl);
@@ -624,6 +698,8 @@ export function hoopState(l, d) {
   const state = (((comp.status || {}).type) || {}).state || "pre";
   if (state === "pre") return open();
   const post = state === "post";
+  const bh = halvesLeg(l, halvesOf(d));
+  if (bh) return bh.side < 0 || (bh.st === "open" && bh.hv.over) ? open("nohalf") : bh.st === "open" ? open() : { st: bh.st, why: "" };
   const hf = hoopHtft(l);
   if (hf) {
     /* lost the moment the half ends without them ahead, won only at the final;
@@ -783,6 +859,9 @@ export function breakAdd(H, bet, l, d, g, v) {
     } else if (hoopHtft(l) && xs.st === "open") {
       const k = hoopHtft(l)[1], m = (c.competitors || []).find(x => String((x.team || {}).abbreviation || "").toUpperCase() === k), i = m && m.homeAway === "home" ? 3 : 1;
       if (m) { const by = t[i] - t[4 - i]; line = n(m) + (by ? (by > 0 ? " up " : " down ") + Math.abs(by) : " tied") + (at === "half" || at === 3 ? ", need the win" : ", need the half and the win"); }
+    } else if (halvesLeg(l, halvesOf(d))) {
+      const h = halvesLeg(l, halvesOf(d));
+      if (h.side >= 0 && h.hv.sound && h.st === "open") line = halvesSay(t[h.side * 2], h);
     } else if (hoopMl(l)) {
       /* the leg's side, asked of the settler itself with a made-up final */
       const d2 = { header: { competitions: [{ status: { type: { state: "post" } }, competitors: (c.competitors || []).map(x => ({ ...x, winner: undefined, score: x.homeAway === "away" ? 1 : 0 })) }] } };
@@ -803,9 +882,12 @@ export function breakAdd(H, bet, l, d, g, v) {
     } else if (!v && marginLeg(l, g)) {
       const m = marginLeg(l, g), c = g.names[m.side];
       if (c && m.by != null) line = c + (m.by ? (m.by > 0 ? " up " : " down ") + Math.abs(m.by) : " tied") + ", need to win by " + m.lo + (m.hi === Infinity ? "+" : "-" + m.hi);
+    } else if (!v && halvesLeg(l, g.hv)) {
+      const h = halvesLeg(l, g.hv);
+      if (h.hv && h.side >= 0 && h.hv.sound && h.st === "open") line = halvesSay(g.names[h.side], h);
     } else if (!v) {
       const x = looseHave(l, g);
-      if (x && x.need && x.have < x.need) line = (x.any && !x.have ? nm + " no TD yet" : nm + " " + x.have + " of " + x.need) + (x.any || /touchdowns?/i.test(String(l.market)) ? say(tdPct(l.odds, x.need, x.have, p, clk, false, false)) : "");
+      if (x && x.need && x.have < x.need) line = (x.any && !x.have ? nm + " no TD yet" : nm + " " + x.have + " of " + x.need + (x.rec && !x.who ? " catches" : "")) + (x.any || /touchdowns?/i.test(String(l.market)) ? say(tdPct(l.odds, x.need, x.have, p, clk, false, false)) : "");
     }
   }
   if (!t) return;
@@ -886,15 +968,15 @@ export function hoopPlays(bet, l, xs, d, now) {
    only, that he is one catch away; yards have no steps */
 export function threeSteps(bet, steps) {
   if ((bet.legs || []).some(l => /^lost$/i.test(String(l.status || "")))) return [];
-  return steps.filter(x => x.xs.have > 0 && (x.xs.stat === "tpm" || x.xs.stat === "fg" ? x.xs.have < x.xs.need : x.xs.stat === "rec" && x.xs.need - x.xs.have === 1)).map(({ l, xs }) => {
+  return steps.filter(x => x.xs.have > 0 && (x.xs.stat === "tpm" || x.xs.stat === "fg" || x.xs.stat === "td" ? x.xs.have < x.xs.need : x.xs.stat === "rec" && x.xs.need - x.xs.have === 1)).map(({ l, xs }) => {
     if (xs.stat === "rec") {
       const nm = String(l.label || l.market || "").split(/\s+\d+\+/)[0];
       return { tag: "man:" + l.g + ":" + String(l.pid || nm), key: "step@" + l.g + "@" + String(l.pid || nm) + "@rec" + xs.have + "/" + xs.need, type: "step",
                title: nm + " is one catch away", body: xs.have + " of " + xs.need + (xs.at || "") + ".", url: "/#slip=" + bet.id };
     }
-    if (xs.stat === "fg")
-      return { tag: "man:" + l.g + ":fg", key: "step@" + l.g + "@fg@" + xs.have + "/" + xs.need, type: "step",
-               title: (xs.by ? xs.by + " field goal" : "Field goal") + ", " + (xs.need - xs.have) + " to go", body: xs.have + " of " + xs.need + (xs.at || "") + ".", url: "/#slip=" + bet.id };
+    if (xs.stat === "fg" || xs.stat === "td")
+      return { tag: "man:" + l.g + ":" + xs.stat, key: "step@" + l.g + "@" + xs.stat + "@" + xs.have + "/" + xs.need, type: "step",
+               title: (xs.stat === "td" ? (xs.by ? xs.by + " touchdown" : "Touchdown") : xs.by ? xs.by + " field goal" : "Field goal") + ", " + (xs.need - xs.have) + " to go", body: xs.have + " of " + xs.need + (xs.at || "") + ".", url: "/#slip=" + bet.id };
     const left = xs.need - xs.have, who = threesOf(l).who, man = String(l.pid || who);
     return { tag: "man:" + l.g + ":" + man, key: "step@" + l.g + "@" + man + "@" + xs.have + "/" + xs.need, type: "step",
              title: who + (left === 1 ? " is one three away" : " is " + left + " threes away"),
