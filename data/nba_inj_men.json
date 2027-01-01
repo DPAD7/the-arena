@@ -162,16 +162,28 @@
 ]
 },
 "2990992": {
-"back": "2026-12-23",
+"back": null,
 "club": "HOU",
+"days": 1,
+"first": "2027-01-01",
+"grade": null,
+"grp": "illness",
+"kind": "",
+"last": "2027-01-01",
+"part": "Illness",
+"st": "questionable",
+"was": [
+{
+"back": "2026-12-23",
 "days": 2,
 "first": "2026-12-22",
 "grade": null,
 "grp": "back",
 "kind": "Tightness",
 "last": "2026-12-23",
-"part": "Low Back",
-"st": "available"
+"part": "Low Back"
+}
+]
 },
 "2991043": {
 "back": "2026-12-27",
@@ -902,7 +914,7 @@
 "first": "2026-12-28",
 "grade": null,
 "grp": "knee",
-"kind": "Not Specified",
+"kind": "Injury Management",
 "last": "2027-01-01",
 "part": "Left Knee",
 "st": "out",
@@ -1326,9 +1338,9 @@
 "first": "2026-12-28",
 "grade": null,
 "grp": "other",
-"kind": "Ruptured",
+"kind": "pectoral tendon",
 "last": "2027-01-01",
-"part": "Left Pectoral",
+"part": "Left ruptured",
 "st": "out",
 "was": [
 {
@@ -1413,7 +1425,7 @@
 "kind": "Strain",
 "last": "2027-01-01",
 "part": "Right Hamstring",
-"st": "questionable",
+"st": "out",
 "was": [
 {
 "back": "2026-12-26",
@@ -1470,9 +1482,9 @@
 "first": "2026-12-28",
 "grade": null,
 "grp": "other",
-"kind": "Surgery",
+"kind": "Cuff Surgery",
 "last": "2027-01-01",
-"part": "Left Shoulder",
+"part": "Left Rotator",
 "st": "out",
 "was": [
 {
@@ -1488,17 +1500,27 @@
 ]
 },
 "4396907": {
-"back": "2026-12-31",
+"back": null,
 "club": "LAC",
+"days": 1,
+"first": "2027-01-01",
+"grade": null,
+"grp": "ankle",
+"kind": "Injury Management",
+"last": "2027-01-01",
+"part": "Left Ankle",
+"st": "out",
+"was": [
+{
+"back": "2026-12-31",
 "days": 7,
 "first": "2026-12-25",
 "grade": null,
 "grp": "ankle",
 "kind": "Sprain",
 "last": "2026-12-31",
-"part": "Left Ankle",
-"st": "available",
-"was": [
+"part": "Left Ankle"
+},
 {
 "back": "2026-12-22",
 "days": 1,
@@ -1872,9 +1894,9 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "ankle",
-"kind": "Sprain",
+"kind": "Ankle Sprain",
 "last": "2027-01-01",
-"part": "Right Ankle",
+"part": "Right High",
 "st": "out"
 },
 "4432586": {
@@ -2243,6 +2265,18 @@
 "kind": "Sprain",
 "last": "2027-01-01",
 "part": "Left Thumb",
+"st": "out"
+},
+"4592479": {
+"back": null,
+"club": "SA",
+"days": 1,
+"first": "2027-01-01",
+"grade": null,
+"grp": "rest",
+"kind": "",
+"last": "2027-01-01",
+"part": "Rest",
 "st": "out"
 },
 "4592492": {
@@ -2666,16 +2700,28 @@
 ]
 },
 "4845367": {
-"back": "2026-12-27",
+"back": null,
 "club": "SA",
+"days": 1,
+"first": "2027-01-01",
+"grade": null,
+"grp": "rest",
+"kind": "",
+"last": "2027-01-01",
+"part": "Rest",
+"st": "out",
+"was": [
+{
+"back": "2026-12-27",
 "days": 1,
 "first": "2026-12-27",
 "grade": null,
 "grp": "other",
 "kind": "Contusion",
 "last": "2026-12-27",
-"part": "Right Biceps",
-"st": "available"
+"part": "Right Biceps"
+}
+]
 },
 "4871141": {
 "back": null,
@@ -2986,15 +3032,25 @@
 "5075626": {
 "back": null,
 "club": "LAC",
+"days": 1,
+"first": "2027-01-01",
+"grade": null,
+"grp": "illness",
+"kind": "",
+"last": "2027-01-01",
+"part": "Illness",
+"st": "out",
+"was": [
+{
+"back": null,
 "days": 3,
 "first": "2026-12-30",
 "grade": null,
 "grp": "ankle",
 "kind": "Injury Management",
 "last": "2027-01-01",
-"part": "Foot",
-"st": "questionable",
-"was": [
+"part": "Foot"
+},
 {
 "back": "2026-12-29",
 "days": 3,
@@ -3090,7 +3146,7 @@
 ]
 },
 "5105337": {
-"back": null,
+"back": "2027-01-01",
 "club": "SA",
 "days": 2,
 "first": "2026-12-31",
@@ -3099,7 +3155,7 @@
 "kind": "",
 "last": "2027-01-01",
 "part": "Left Lower Leg",
-"st": "questionable",
+"st": "available",
 "was": [
 {
 "back": "2026-12-30",
@@ -3340,9 +3396,9 @@
 "first": "2026-12-28",
 "grade": null,
 "grp": "ankle",
-"kind": "Surgery",
+"kind": "injury recovery",
 "last": "2027-01-01",
-"part": "Left Ankle",
+"part": "Left ankle",
 "st": "out",
 "was": [
 {
@@ -3550,9 +3606,9 @@
 "first": "2026-12-28",
 "grade": null,
 "grp": "soft",
-"kind": "Strain",
+"kind": "torn hamstring",
 "last": "2027-01-01",
-"part": "Right Hamstring",
+"part": "Right partially",
 "st": "out",
 "was": [
 {
@@ -3784,13 +3840,13 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Inflammation",
+"kind": "Injury Management",
 "last": "2027-01-01",
 "part": "Right Knee",
 "st": "out"
 },
 "6583": {
-"back": null,
+"back": "2027-01-01",
 "club": "GS",
 "days": 3,
 "first": "2026-12-29",
@@ -3799,7 +3855,7 @@
 "kind": "Injury Related",
 "last": "2027-01-01",
 "part": "Not",
-"st": "questionable",
+"st": "available",
 "was": [
 {
 "back": "2026-12-27",
