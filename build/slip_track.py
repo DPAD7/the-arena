@@ -352,6 +352,21 @@ def nba_tie(board, bet, leg, out):
             out.update(sel="nba:%s:%s" % (gid, ab), label=ab + " ‖ ML", lgx="nba", away=a, home=h, side=s, kick=iso,
                        img=LOGO["nba"] % ab.lower())
         return out
+    if re.fullmatch(r"\s*half\s*-?time\s*/\s*full\s*-?time\s*", mk, re.I):
+        # "San Antonio Spurs / San Antonio Spurs": who leads at the half, who wins
+        two = [nba.club(x, hint == "nba") for x in who.split("/")]
+        if len(two) != 2 or any(len(x) != 1 for x in two):
+            return None
+        hb, ab = (next(iter(x)) for x in two)
+        other = set().union(*[c for c in side_clubs if c and ab not in c]) if side_clubs else set()
+        gs = nba.games(bet, two[1], other, done) or nba.games(bet, two[1], None, done)
+        if not gs or hb not in gs[0][1:3]:
+            return None
+        gid, a, h, iso = gs[0]
+        nick = lambda x: x + " " + nba.teams[x]["full"].split()[-1]
+        out.update(_kick=iso, g=gid, evn=a + " @ " + h, market="Half Time / Full Time", pick=nick(hb) + "/" + nick(ab),
+                   label="%s/%s HT/FT" % (hb, ab), sel="nba:%s:htft:%s-%s" % (gid, hb, ab), _show=(nba.teams[ab]["full"], "HT/FT", LOGO["nba"] % ab.lower()))
+        return out
     st = nba_stat(mk)
     if not st:
         return None
@@ -535,6 +550,35 @@ def game_leg(board, bet, leg):
     return out
 
 
+def margin_leg(board, bet, leg):
+    """A club to win by so many ("Notre Dame Fighting Irish by less than 13",
+       Winning Margin): written "ND by 1-12" or "UGA by 13+", the way marginLeg
+       in clock/watch.js and the page read it. None for any other leg."""
+    if not re.fullmatch(r"(?:game\s+)?winning margin", str(leg.get("market") or "").strip(), re.I):
+        return None
+    said = " ".join(str(leg.get(k) or "") for k in ("who", "line")).strip()
+    m = re.match(r"(.+?)\s+(?:to win\s+)?by\s+(?:(less than)\s+(\d+)|(\d+)\s*(?:or more|\+)|(\d+)\s*(?:-|\u2013|to)\s*(\d+))", said, re.I)
+    sides = [board.clubs(x) for x in re.split(r"\s+(?:vs\.?|v|@|at)\s+", str(leg.get("game") or ""), flags=re.I) if x.strip()]
+    if not m or len(sides) != 2:
+        return None
+    want = "1-%d" % (int(m.group(3)) - 1) if m.group(2) else m.group(4) + "+" if m.group(4) else "%s-%s" % (m.group(5), m.group(6))
+    hint, mine = {"cfb": "ncaaf"}.get(fold(leg.get("league")), fold(leg.get("league"))), board.clubs(m.group(1))
+    cands = [(dt.datetime.fromisoformat(g[2].replace("Z", "+00:00")), (g, lg)) for g, lg in board.rows
+             if not (hint in ("nfl", "ncaaf") and hint != lg) and len(mine & {g[3], g[4]}) == 1
+             and ((g[3] in sides[0] and g[4] in sides[1]) or (g[4] in sides[0] and g[3] in sides[1]))]
+    best = order(cands, bet, leg.get("status") in ("won", "lost") or bool(leg.get("over")))
+    if not best:
+        return None
+    g = best[0][0]
+    ab = (mine & {g[3], g[4]}).pop()
+    typ, grp = str(bet.get("type") or "").upper(), str(leg.get("group") or "").strip()
+    return {"market": "Winning Margin", "odds": minus(leg.get("odds")), "status": leg.get("status") or "open",
+            "sgp": grp if typ.startswith("SGP+") or typ.startswith("SGPX") else "1" if typ.startswith("SGP") else "",
+            "pick": ab + " by " + want, "label": ab + " BY " + want, "_show": (ab + " by " + want, "Winning Margin", ""),
+            "sel": "dk-" + hashlib.md5((bet["id"] + str(g[1]) + "margin" + ab + want).encode()).hexdigest()[:12],
+            "_kick": g[2], "g": str(g[1]), "evn": g[3] + " @ " + g[4]}
+
+
 def surname(name):
     """What the card writes under his face: the name less its first word and a suffix."""
     w = re.sub(r"\s+(jr|sr|ii|iii|iv|v)\.?$", "", name.strip(), flags=re.I).split()
@@ -549,7 +593,7 @@ def tie(board, bet, leg):
     out = {"market": "", "odds": minus(leg.get("odds")), "status": leg.get("status") or "open",
            "sgp": grp if typ.startswith("SGP+") or typ.startswith("SGPX") else "1" if typ.startswith("SGP") else ""}
     hint = fold(leg.get("league"))
-    gl = game_leg(board, bet, leg)
+    gl = game_leg(board, bet, leg) or margin_leg(board, bet, leg)
     if gl:
         return gl
     n0 = nba_tie(board, bet, leg, dict(out))

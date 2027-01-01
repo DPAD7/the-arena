@@ -329,6 +329,23 @@ export function gameLegState(x) {
   if (!x.over || !x.sure) return "open";
   return x.have === x.line ? "void" : x.under ? "won" : "lost";
 }
+/* ---- the winning margin (Jan 1, 2027) ----
+   market "Winning Margin", pick "ND by 1-12" or "UGA by 13+": that club wins
+   the game by that many, overtime counted. Only the final settles it, and a
+   tie or the other club winning loses. {side, lo, hi, by: his club's lead
+   now, st}, null for any other leg. The page's marginLeg (src/36-app-7.js)
+   is the same rule */
+export function marginLeg(l, g) {
+  const k = /^winning margin$/i.test(String((l || {}).market || "").trim()) && /^(\S+) by (\d+)(?:-(\d+)|\+)$/i.exec(String(l.pick || "").trim());
+  if (!k) return null;
+  const two = String(l.evn || "").split("@").map(t => t.trim().toUpperCase()), ab = k[1].toUpperCase();
+  const o = { ab, side: two.length === 2 ? two.indexOf(ab) : -1, lo: +k[2], hi: k[3] ? +k[3] : Infinity, by: null, st: "open" };
+  if (!g || g.state === "pre" || o.side < 0 || !g.sc) return o;
+  o.by = g.sc[o.side] - g.sc[1 - o.side];
+  /* a game called off is "post" too: only the word Final decides */
+  if (g.state === "post" && /^final/i.test(String(g.clock || ""))) o.st = o.by >= Math.max(1, o.lo) && o.by <= o.hi ? "won" : "lost";
+  return o;
+}
 /* the count a leg asks for and how many he has: {have, need, stat, who}, or
    null when the market or the man is not found. An anytime touchdown is any
    he scored; a man with no line of his own can still have one, off the
@@ -387,6 +404,8 @@ export function looseState(l, g) {
     const a = looseSum(me, sv[1]), b = looseSum(him, sv[1]);
     return a > b ? "won" : b > a ? "lost" : "void";
   }
+  const mg = marginLeg(l, g);
+  if (mg) return mg.st;
   const gl = gameLeg(l, g);
   if (gl) return gameLegState(gl);
   const stat = LOOSE.find(x => x[0].test(mk));
@@ -456,7 +475,14 @@ export function hoopStat(l) {
   }
   return null;
 }
-const hoopMl = l => /money\s*line/i.test(String(l.market || "")) || /(^|[\s\u2016])ML\b/.test(String(l.label || "") + " " + String(l.pick || ""));
+/* "SA Spurs/SA Spurs" on Half Time / Full Time: who leads at the half and who
+   wins, by their letters; null for any other leg (Jan 1, 2027) */
+export function hoopHtft(l) {
+  if (!/half ?time ?\/ ?full ?time/i.test(String((l || {}).market || ""))) return null;
+  const two = String(l.pick || "").split(" \u00b7 ")[0].split("/").map(t => t.trim().split(" ")[0].toUpperCase().replace(/^DRAW$/, "TIE"));
+  return two.length === 2 && two[0] && two[1] ? two : null;
+}
+const hoopMl = l => !hoopHtft(l) && /money\s*line/i.test(String(l.market || "")) || /(^|[\s\u2016])ML\b/.test(String(l.label || "") + " " + String(l.pick || ""));
 /* is this leg the NBA's? rows are the clock's football games and bouts, tips
    the schedule's NBA rows, clubs the NBA's abbreviations. A game leaves the
    schedule once it is played, so a late game's leg is known by what is
@@ -598,6 +624,24 @@ export function hoopState(l, d) {
   const state = (((comp.status || {}).type) || {}).state || "pre";
   if (state === "pre") return open();
   const post = state === "post";
+  const hf = hoopHtft(l);
+  if (hf) {
+    /* lost the moment the half ends without them ahead, won only at the final;
+       overtime counts toward the full time */
+    const cs = comp.competitors || [], ab = c => String(((c || {}).team || {}).abbreviation || "").toUpperCase();
+    const a = cs.find(c => c.homeAway === "away"), h = cs.find(c => c.homeAway === "home"), two = [ab(a), ab(h)];
+    if (!a || !h || hf.some(x => x !== "TIE" && !two.includes(x))) return open("noside");
+    const lead = (x, y) => x > y ? two[0] : y > x ? two[1] : "TIE", st = comp.status || {};
+    const q = c => (c.linescores || []).slice(0, 2).map(x => parseFloat(x.displayValue != null ? x.displayValue : x.value));
+    const qa = q(a), qh = q(h), half = (post || +st.period > 2 || /halftime/i.test(String((st.type || {}).name || ""))) &&
+      qa.length === 2 && qh.length === 2 && qa.concat(qh).every(isFinite) ? lead(qa[0] + qa[1], qh[0] + qh[1]) : "";
+    if (half && half !== hf[0]) return { st: "lost", why: "" };
+    if (!post) return open();
+    const x = +a.score, y = +h.score;
+    if (!isFinite(x) || !isFinite(y) || x === y) return open("noscore");
+    if (lead(x, y) !== hf[1]) return { st: "lost", why: "" };
+    return half ? { st: "won", why: "" } : open("nohalf");
+  }
   const stat = hoopStat(l);
   if (!stat) {
     if (!hoopMl(l)) return open("nomarket");
@@ -736,6 +780,9 @@ export function breakAdd(H, bet, l, d, g, v) {
       const left = xs.need - xs.have, now = hoopNow(l, xs);
       line = xs.tally ? nm + " " + now + xs.tally + say(propPct(T, { g: gid, k: xs.stat, n: xs.need, p: { id: String(l.pid || "") } }, xs.have)) : nm + " " + (xs.stat === "tpm" ? "" : xs.have + " " + ({ pts: "points", reb: "rebounds", ast: "assists" }[xs.stat] || "") + ", ").replace(" ,", ",") + now + left + " to go" +
         say(propPct(T, { g: gid, k: xs.stat, n: xs.need, p: { id: String(l.pid || "") } }, xs.have));
+    } else if (hoopHtft(l) && xs.st === "open") {
+      const k = hoopHtft(l)[1], m = (c.competitors || []).find(x => String((x.team || {}).abbreviation || "").toUpperCase() === k), i = m && m.homeAway === "home" ? 3 : 1;
+      if (m) { const by = t[i] - t[4 - i]; line = n(m) + (by ? (by > 0 ? " up " : " down ") + Math.abs(by) : " tied") + (at === "half" || at === 3 ? ", need the win" : ", need the half and the win"); }
     } else if (hoopMl(l)) {
       /* the leg's side, asked of the settler itself with a made-up final */
       const d2 = { header: { competitions: [{ status: { type: { state: "post" } }, competitors: (c.competitors || []).map(x => ({ ...x, winner: undefined, score: x.homeAway === "away" ? 1 : 0 })) }] } };
@@ -753,6 +800,9 @@ export function breakAdd(H, bet, l, d, g, v) {
       if (have < n) line = last(v.qbName) + " " + have + " of " + n + (v.kind === "ptd" ? " passing TDs" : " rushing TDs") + say(tdPct(l.odds, n, have, p, clk, false, false));
     } else if (v && v.kind === "ml") {
       if (g.wpHome != null) line = g.names[v.side ? 1 : 0] + " to win" + say(hund(v.side ? g.wpHome : 1 - g.wpHome));
+    } else if (!v && marginLeg(l, g)) {
+      const m = marginLeg(l, g), c = g.names[m.side];
+      if (c && m.by != null) line = c + (m.by ? (m.by > 0 ? " up " : " down ") + Math.abs(m.by) : " tied") + ", need to win by " + m.lo + (m.hi === Infinity ? "+" : "-" + m.hi);
     } else if (!v) {
       const x = looseHave(l, g);
       if (x && x.need && x.have < x.need) line = (x.any && !x.have ? nm + " no TD yet" : nm + " " + x.have + " of " + x.need) + (x.any || /touchdowns?/i.test(String(l.market)) ? say(tdPct(l.odds, x.need, x.have, p, clk, false, false)) : "");

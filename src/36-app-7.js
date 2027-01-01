@@ -1707,6 +1707,22 @@
     else if (o.sure && both !== o.line) o.st = o.under ? "won" : "lost";
     return o;
   }
+  /* the winning margin (Jan 1, 2027): "ND by 1-12", "UGA by 13+". His club's
+     lead is the count, the final settles it, overtime counted; the same rule
+     as marginLeg in clock/watch.js. {ab, s, lo, hi, by, say, st}, else null */
+  function marginLeg(lg, r) {
+    var k = /^winning margin$/i.test(String(lg.market || "").trim()) && /^(\S+) by (\d+)(?:-(\d+)|\+)$/i.exec(String(lg.pick || "").trim());
+    if (!k) return null;
+    var two = String(lg.evn || "").split("@").map(function (t) { return t.trim().toUpperCase(); }), ab = k[1].toUpperCase();
+    var o = { ab: ab, s: two.length === 2 ? two.indexOf(ab) : -1, lo: +k[2], hi: k[3] ? +k[3] : Infinity, by: null, say: "", st: "" };
+    o.want = k[3] ? k[2] + "\u2013" + k[3] : k[2] + "+";
+    if (!r || r.state === "pre" || o.s < 0) return o;
+    var a = +r.sc.away || 0, b = +r.sc.home || 0;
+    o.by = o.s ? b - a : a - b;
+    o.say = o.by > 0 ? "+" + o.by : o.by < 0 ? "\u2212" + -o.by : "0";
+    if (r.state === "post" && (a || b)) o.st = o.by >= Math.max(1, o.lo) && o.by <= o.hi ? "won" : "lost";
+    return o;
+  }
   /* who and what a prop leg says: "DeVonta Smith to Have 40+ Receiving
      Yards", or a market "Zack Baun Tackles + Assists" picked "Over 7.5" */
   function propParse(lg) {
@@ -1823,6 +1839,15 @@
     return o;
   }
   function propRow(x, r) {
+    var MG = marginLeg(x.lg, r);
+    if (MG) {
+      var mgs = (BANK.legs[x.lg.sel] || {}).st || String(x.lg.status || "").toLowerCase();
+      mgs = mgs === "won" || mgs === "lost" ? mgs : MG.st;
+      if (mgs === "lost") TRKLOST[x.lg.sel] = 1;
+      TRKST[x.lg.sel] = mgs;
+      return '<div class="trkr"><div class="trkm"><div class="trkl"><b>' + esc(MG.ab) + "</b>WIN BY " + MG.want + '</div></div><span class="trkn' +
+        (mgs === "won" ? " trkn--won" : mgs === "lost" ? " trkn--lost" : MG.by == null ? " trkn--pre" : "") + '">' + (MG.say || "0") + "</span></div>";
+    }
     var GL = gameLeg(x.lg, r);
     if (GL) {
       var gst = (BANK.legs[x.lg.sel] || {}).st || String(x.lg.status || "").toLowerCase();
@@ -2929,7 +2954,9 @@
             var pg0 = trkGameOf(lg);
             if (pg0) {
               gid = gid || pg0;
-              if (gameLeg(lg)) lab = lg.label + " \u00b7 "; else {
+              var MG0 = marginLeg(lg), mr0 = MG0 && trkRow(pg0);
+              if (MG0) { lab = lg.label + " \u00b7 "; if (mr0 && MG0.s >= 0) fw = mr0.g[3 + MG0.s]; }
+              else if (gameLeg(lg)) lab = lg.label + " \u00b7 "; else {
               var P0 = propParse(lg), m0 = propMan(TRKD[pg0], P0.who, lg.pid);
               if (m0 && m0.id) pic0 = m0.id; else if (lg.pid) pic0 = String(lg.pid);
               if (/half ?time ?\/ ?full ?time/i.test(String(lg.market || ""))) {
@@ -3456,6 +3483,7 @@
         var s = m[1] === G.away.ab ? 0 : m[1] === G.home.ab ? 1 : -1;
         return s < 0 ? null : { g: gid, k: "ml", s: s };
       }
+      if ((m = /^([A-Z]{2,4}|TIE)\/([A-Z]{2,4}|TIE) HT\/FT$/.exec(lab))) return { g: gid, k: "htft", hb: m[1], ab: m[2] };
       var k = "", n = 0, who = "";
       if ((m = /^(.+?) (\d+)\+ (3PM|PTS|REB|AST|PRA|PR|PA)$/i.exec(lab))) { who = m[1]; n = +m[2]; k = STATK[m[3].toUpperCase()]; }
       else if ((m = /^(.+?) (DOUBLE|TRIPLE)-DOUBLE$/i.exec(lab))) { who = m[1]; k = /^t/i.test(m[2]) ? "td" : "dd"; n = k === "td" ? 3 : 2; }
@@ -3487,6 +3515,7 @@
       var t = TB[gid] || {}, lab = String(lg.label || ""), m, k = "", n = 0, who = "";
       if (!t.state && t.fail >= 2) return null;
       if ((m = /^([A-Z]{2,4}) (?:\u2016 )?ML$/.exec(lab))) return t.state && t.ab.indexOf(m[1]) < 0 ? null : { g: gid, k: "ml", ab: m[1], past: 1 };
+      if ((m = /^([A-Z]{2,4}|TIE)\/([A-Z]{2,4}|TIE) HT\/FT$/.exec(lab))) return t.state && m[2] !== "TIE" && t.ab.indexOf(m[2]) < 0 ? null : { g: gid, k: "htft", hb: m[1], ab: m[2], past: 1 };
       if ((m = /^(.+?) (\d+)\+ (3PM|PTS|REB|AST|PRA|PR|PA)$/i.exec(lab))) { who = m[1]; n = +m[2]; k = STATK[m[3].toUpperCase()]; }
       else if ((m = /^(.+?) (DOUBLE|TRIPLE)-DOUBLE$/i.exec(lab))) { who = m[1]; k = /^t/i.test(m[2]) ? "td" : "dd"; n = k === "td" ? 3 : 2; }
       if (!k) return null;
@@ -3810,6 +3839,23 @@
         } else { o.bar = share(0, 0); o.mid = qline(0, "", false, 720, 300, null, { pre: true }); }
         return o;
       }
+      if (v.k === "htft") {
+        /* half time / full time: the row a moneyline wears. Lost once the half
+           ends without them ahead, won only at the final, overtime counted
+           (hoopState in clock/watch.js, the same rule) */
+        var fs = T.ab.indexOf(v.ab), hs = T.ab.indexOf(v.hb), f0 = fs < 0 ? 0 : fs;
+        var ahead = function (a, b) { return a > b ? 0 : b > a ? 1 : -1; };
+        o.big = "HT/FT"; o.nm = fs < 0 ? ["", v.ab] : club(T.name[fs] || v.ab); o.logo = fs >= 0; if (fs >= 0) o.img = img(T.logo[fs]);
+        if (pre) { o.bar = share(0, 0); o.mid = qline(0, "", false, 720, 300, null, { pre: true }); return o; }
+        o.bar = share(T.sc[f0], T.sc[1 - f0]); o.cnt = (+T.sc[f0] || 0) + "-" + (+T.sc[1 - f0] || 0);
+        o.mid = T.ls && T.ls.length ? scoreLine(lsFix(T.ls, T.sc, T.per, fin), f0, T.per, T.clock, fin, 720, 300) : qline(T.per || 0, T.clock, fin, 720, 300, null);
+        var hq = T.ls && T.ls.length > 1 && (fin || T.per > 2 || /half/i.test(T.detail || ""));
+        var at2 = hq ? ahead((+T.ls[0][0] || 0) + (+T.ls[1][0] || 0), (+T.ls[0][1] || 0) + (+T.ls[1][1] || 0)) : null;
+        if (hq && at2 !== hs) o.state = "lost";
+        else if (fin && ahead(+T.sc[0] || 0, +T.sc[1] || 0) !== fs) o.state = "lost";
+        else if (fin && hq) o.state = "hit";
+        return o;
+      }
       var p = v.p, b = T.box[String(p.id)] || {};
       o.img = p.id ? img(NBHS + p.id + ".png") : ""; o.nm = whoNm(p.name || p.last || "", p.last);
       if (v.past && !T.ab[0]) o.wait = true;
@@ -3996,6 +4042,16 @@
         if (fin && (V.a.v == null || V.b.v == null)) { o.cnt = "\u2013"; o.bar = ""; }
         else if (!pre) { o.cnt = (V.a.v || 0) + "\u2013" + (V.b.v || 0); o.bar = share(V.a.v || 0, V.b.v || 0); } else o.bar = share(0, 0);
         o.mid = plain();
+      } else if (v.k === "prop" && marginLeg(lg, r)) {
+        /* the row a moneyline wears: his club's logo, the score and the
+           quarters, his lead on the bar */
+        var ML = marginLeg(lg, r), ms = ML.s < 0 ? 0 : ML.s;
+        o.big = "BY " + ML.want; o.nm = fbClub(g[3 + ms], row.lg); o.img = img(pic(g[3 + ms])); o.logo = true;
+        if (!pre) {
+          o.bar = share(sc[ms], sc[1 - ms]); o.cnt = (+sc[ms] || 0) + "-" + (+sc[1 - ms] || 0);
+          var mfl = r.ls && r.ls.away ? r.ls.away.map(function (x, i) { return [x, (r.ls.home || [])[i] || 0]; }) : [];
+          o.mid = mfl.length ? scoreLine(lsFix(mfl, sc, fper, fin), ms, fper, fclk, fin, 900, 600) : plain();
+        } else { o.bar = share(0, 0); o.mid = blank(); }
       } else if (v.k === "prop" && gameLeg(lg, r)) {
         /* the row a threes leg wears; the picture is both clubs', since the
            leg is neither's */
@@ -4454,7 +4510,7 @@
          every runner and receiver, nor a play's last words: a leg on a man it
          does not hold, or with no count by quarter (noq), asks
          ESPN's own summary for the game, once */
-      if (row && r && r.state === "post" && !r.full && ((v.k === "prop" && !(dstLeg(lg, r) || (gameLeg(lg, r) || {}).sure || (vsLeg(lg, r) ? vsLeg(lg, r).a.v != null && vsLeg(lg, r).b.v != null : propMan(r, propParse(lg).who, lg.pid)))) || anyRow(lg, map, byEv).noq) && pastAsk("w" + gid)) {
+      if (row && r && r.state === "post" && !r.full && ((v.k === "prop" && !(dstLeg(lg, r) || marginLeg(lg) || (gameLeg(lg, r) || {}).sure || (vsLeg(lg, r) ? vsLeg(lg, r).a.v != null && vsLeg(lg, r).b.v != null : propMan(r, propParse(lg).who, lg.pid)))) || anyRow(lg, map, byEv).noq) && pastAsk("w" + gid)) {
         fetch(espnUrl("https://site.web.api.espn.com/apis/site/v2/sports/football/" + (row.lg === "college-football" ? "college-football" : "nfl") + "/summary?event=" + gid))
           .then(function (x) { return x.ok ? x.json() : null; })
           .then(function (d) {
