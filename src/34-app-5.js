@@ -1043,7 +1043,8 @@
     }
     ty.shortDetail = ty.detail = dk.clock || ty.shortDetail;
     (comp.competitors || []).forEach(function (c) { c.score = String(dk.sc[c.homeAway === "home" ? 1 : 0]); });
-    if (dk.box) { d.boxscore = d.boxscore || {}; d.boxscore.players = dk.box; }
+    /* box0 is ESPN's own box of the same reading as its plays (byQuarter) */
+    if (dk.box) { d.boxscore = d.boxscore || {}; d.box0 = d.box0 || d.boxscore.players || []; d.boxscore.players = dk.box; }
     if (dk.wp && dk.wp.length > ((d.winprobability || []).length)) d.winprobability = dk.wp;
     if (dk.down) {
       d.situation = d.situation || {};

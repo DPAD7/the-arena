@@ -880,6 +880,14 @@ export function manTds(g) {
     if (m.id) { const n = looseSum(m, [["rushing", "TD"], ["receiving", "TD"]]) + otherTd(m, nm, g.plays); if (n) out[m.id] = n; }
   return out;
 }
+/* what the last leg still needs, in place of its name and line: "Chase 57
+   yards to go" (Jose, Dec 31, 2026) */
+export function countLeft(l, g) {
+  const x = g && g.box && !/under/i.test(String(l.pick || "")) ? looseHave(l, g) : null;
+  if (!x || !x.who || !(x.need > 1) || x.have >= x.need) return "";
+  const n = x.need - x.have, unit = /yards|yds/i.test(String(l.market || "")) ? "yard" : x.rec ? "catch" : "";
+  return last(x.who) + " " + n + (unit ? " " + unit + (n === 1 ? "" : unit === "catch" ? "es" : "s") : "") + " to go";
+}
 /* what changed since the last look, as messages, each with the key that
    keeps it from being said twice */
 export function news(slips, idx, games, prev, rows) {
@@ -936,7 +944,7 @@ export function news(slips, idx, games, prev, rows) {
     if (open.length === 1 && legs.length > 1) {
       const x = open[0], g = x.g;
       out.push({ tag: "slip:" + bet.id, key: "one@" + bet.id + "@" + x.lg.sel, type: "slip", title: +bet.topay ? "One leg from " + pays : "One leg left",
-                 body: "On your " + odds + " slip: " + lab(x.lg, x.v) + (g && g.clock ? " · " + g.clock : "") + ".", url: "/#slip=" + bet.id });
+                 body: (countLeft(x.lg, g) || lab(x.lg, x.v)) + (g && g.clock ? " \u00b7 " + g.clock : "") + " \u00b7 " + odds + " slip", url: "/#slip=" + bet.id });
     }
   }
   // per game, per passer and per club on his legs

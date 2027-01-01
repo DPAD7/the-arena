@@ -1382,6 +1382,128 @@
     return tail((lo + hi) / 2 / DRIVES * mine, L.n - L.have);
   }
   var TRKD = {}, OPENSLIP = {};
+  /* ---- a man's yards and catches by quarter (Dec 31, 2026) ----
+     ESPN's summary keeps them for the whole game only, so they are read off
+     the words of each play, "J.Burrow pass short right to J.Chase for 13
+     yards", college's "#8 D.Raiola pass complete short right to #1 D.Moore
+     caught at ORE29, for 5 yards". The initial and surname are tied to the one
+     man of the club with the ball who is written that way in this game's own
+     box score; two who fit are no one. A play wiped out, and the first word
+     of one that was reversed, are not counted, and a run brought back by a
+     flag ends where the flag was enforced. What it counts is shown only
+     where it adds up to his line in the box (byQuarter).
+     {id: {pass|rush|rec|catch|ptd|rtd|td: {quarter: n}}} */
+  function playQuarters(d, box) {
+    var out = {}, seen = {}, men = [];
+    var plain = function (x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u2019/g, "'"); };
+    (box || []).forEach(function (t) {
+      var tid = String((t.team || {}).id || "");
+      (t.statistics || []).forEach(function (c) {
+        var k = { passing: "pass", rushing: "rush", receiving: "rec" }[c.name];
+        if (k) (c.athletes || []).forEach(function (a) {
+          var id = String((a.athlete || {}).id || ""), nm = plain((a.athlete || {}).displayName);
+          if (!id || !nm) return;
+          var m = men.filter(function (x) { return x.id === id; })[0];
+          if (!m) {
+            var w = nm.replace(/,?\s+(jr|sr|ii|iii|iv|v)\.?$/i, "").split(" "), loose = function (n) { return n.replace(/[^a-z]/ig, "").split("").join("[^a-z]*"); }, last = loose(w.slice(1).join(""));
+            m = { id: id, tid: tid, full: nm.toLowerCase(), first: w[0].toLowerCase().replace(/[^a-z]/g, ""), no: String((a.athlete || {}).jersey || ""), does: {},
+                  re: last ? new RegExp("^(?:[A-Z]\\.\\s?)?(?:" + last + "|" + loose(w[w.length - 1]) + ")(?![a-z\\-])", "i") : null };
+            men.push(m);
+          }
+          m.does[k] = 1;
+        });
+      });
+    });
+    /* who the words open with, of the men with a line of that kind */
+    var who = function (words, kind, tid) {
+      var m = /^(?:#(\d+)\s+)?([A-Za-z'\-]+)\.\s*(.*)$/.exec(words);
+      if (!m) return "";
+      var ini = m[2].toLowerCase().replace(/[^a-z]/g, "");
+      var can = men.filter(function (x) { return x.does[kind] && (!tid || !x.tid || x.tid === tid); });
+      var all = can.filter(function (x) { return x.re && x.re.test(m[3]); });
+      var hit = all.filter(function (x) { return x.first.slice(0, ini.length) === ini; });
+      if (hit.length > 1 && m[1]) hit = hit.filter(function (x) { return x.no === m[1]; });
+      /* Bam Knight is written Z.Knight: the club's one man of that surname,
+         else college's one man in that number */
+      if (!hit.length) hit = all.length || !m[1] ? all : can.filter(function (x) { return x.no === m[1]; });
+      return hit.length === 1 ? hit[0].id : "";
+    };
+    var whole = function (nm, kind, tid) {
+      var k = nm.trim().toLowerCase(), hit = men.filter(function (x) { return x.does[kind] && (!tid || !x.tid || x.tid === tid) && x.full === k; });
+      return hit.length === 1 ? hit[0].id : hit.length ? "" : who(nm.trim(), kind, tid);
+    };
+    var yards = function (x) {
+      var m = /\bfor (?:(no gain)|((?:a )?loss of )?(-?\d+) (?:yards?|yds?)( loss)?)/i.exec(x);
+      return !m ? null : m[1] ? 0 : m[2] || m[4] ? -m[3] : +m[3];
+    };
+    /* what a run or a catch is worth once a flag or a loose ball has its say:
+       college writes it, "17 yards gain (2)"; else it ends where the flag was
+       enforced, or where a ball lost to the other side was touched, when that
+       is short of the spot he reached; his own side's recovery is ESPN's own
+       count for the play */
+    var worth = function (x, pl) {
+      var y = yards(x), own = /\bfor \d+ yards? (?:gain|loss) \((-?\d+)\)/.exec(x);
+      if (y == null || own) return own ? +own[1] : y;
+      var loose = /FUMBLES/.test(x);
+      if (loose && /\brecover(?:s|ed by)\b/.test(x)) return typeof pl.statYardage === "number" ? pl.statYardage : y;
+      var end = /\b(?:to|at)(?: the)? (?:([A-Z]{2,5}) ?)?(\d+) for /.exec(x) || /\byards?(?: gain| loss)? to the ([A-Z]{2,5}?) ?(\d+)\b/.exec(x);
+      var spot = loose ? /\b(?:touched|RECOVERED by \S+) at (?:([A-Z]{2,5}) )?(-?\d+)/.exec(x)
+        : /PENALTY on .*?enforced at (?:([A-Z]{2,5}) )?(\d+)/.exec(x) || /PENALTY .*? yards? from ([A-Z]{2,5}?) ?(\d+) to/.exec(x);
+      if (!end && spot && /TOUCHDOWN NULLIFIED/i.test(x)) return y - spot[2];
+      if (!end || !spot) return y;
+      var far = end[1] === spot[1] || !end[1] || !spot[1] ? Math.abs(end[2] - spot[2]) : 100 - end[2] - spot[2];
+      /* which way he was going, from the yards to the end zone at the snap */
+      var go = (pl.start || {}).yardsToEndzone, ab = end[1] || spot[1];
+      if (loose && typeof go !== "number") return y;
+      if (typeof go === "number" && ab) {
+        var away = function (m) { return !m[1] ? 50 : m[1] === ab ? +m[2] : 100 - m[2]; };
+        var e = go - y, theirs = end[1] ? Math.abs(away(end) - e) <= 1 : Math.abs(away(spot) - e) <= Math.abs(100 - away(spot) - e);
+        far = (theirs ? away(spot) - away(end) : away(end) - away(spot));
+      }
+      return y - Math.max(0, far);
+    };
+    var RUN = /^(?:#\d+\s+)?[A-Za-z'\-]+\.\s*(?:(?!\bpass\b)[^(,]|, (?:Jr|Sr|I))*?\s(?:left|right|up the middle|scrambles|kneels|rush|sacked|to (?:[A-Z]{2,4} )?-?\d+ for)\b/;
+    (((d.drives || {}).previous) || []).concat((d.drives || {}).current ? [(d.drives || {}).current] : []).forEach(function (dr) {
+      var tid = String((dr.team || {}).id || "");
+      (dr.plays || []).forEach(function (pl) {
+        var q = (pl.period || {}).number, x = plain(pl.text), m, y;
+        if (!pl.id || seen[pl.id] || !q || !x) return;
+        seen[pl.id] = 1;
+        x = x.split(/\bREVERSED\.\s*/).pop().split(/\s*The previous play is under/)[0]
+          .split(/\s*TWO-POINT CONVERSION|\s#\d+ [^#]*? (?:kick|pass|rush) attempt/)[0];
+        if (/\bno play\b/i.test(x)) return;
+        var add = function (id, k, n) { if (!id) return; var s = out[id] = out[id] || {}; s = s[k] = s[k] || {}; s[q] = (s[q] || 0) + n; };
+        var td = /\bTOUCHDOWN\b(?! nullified)|\bfor a TD\b|^.+? -?\d+ Yds? (?:pass from|run|rush)\b/i.test(x) ? 1 : 0;
+        var caught = function (a, b, n) { add(a, "pass", n); add(b, "rec", n); add(b, "catch", 1); if (td) { add(a, "ptd", 1); add(b, "td", 1); } };
+        var ran = function (a, n) { add(a, "rush", n); if (td) add(a, "rtd", 1); };
+        /* a score already rewritten: "Harry Lodge 17 Yd pass from Madden Iamaleava" */
+        if ((m = /^(.+?) (-?\d+) Yds? (?:(pass) from (.+?)|run|rush)\s*(?:\(|$)/i.exec(x))) {
+          if (m[3]) caught(whole(m[4], "pass", tid), whole(m[1], "rec", tid), +m[2]);
+          else ran(whole(m[1], "rush", tid), +m[2]);
+          return;
+        }
+        /* and college's plain words: "EJ Crowell run for 9 yds to the ECU 3" */
+        if ((m = /^([^#(]+?) pass (?:complete )?to (.+?) for /.exec(x)) && yards(x) != null) { caught(whole(m[1], "pass", tid), whole(m[2], "rec", tid), yards(x)); return; }
+        if ((m = /^([^#(]+?) (?:run|sacked by .+?) for /.exec(x)) && yards(x) != null) { ran(whole(m[1], "rush", tid), yards(x)); return; }
+        /* the formation, the clock and who reported in come first */
+        x = x.replace(/^(?:\s*\([^)]*\)\s*|\s*(?:No Huddle-Shotgun|No Huddle|Shotgun)\s+|[^.]*\.?[^.]* reported in as eligible\.\s*|\s*Direct snap to [^ ]+?\.\s+)+/i, "").trim();
+        /* thrown away on purpose is a sack in college */
+        if (/^#\d+ .*pass incomplete.*Intentional Grounding(?! declined)/.test(x) && typeof pl.statYardage === "number") { add(who(x, "rush", tid), "rush", pl.statYardage); return; }
+        y = worth(x, pl);
+        if (y == null) return;
+        if ((m = /\spass (?!incomplete|intercepted)(?:complete )?(?:(?:short|deep) )?(?:(?:left|right|middle) )?to /.exec(x)) && !/INTERCEPTED/.test(x)) {
+          caught(who(x, "pass", tid), who(x.slice(m.index + m[0].length), "rec", tid), y);
+        } else if (RUN.test(x) && !/\b(?:punts?|kicks|kickoff)\b/.test(x.split(/\bfor\b/)[0])) {
+          /* a sack is a run backward in college and no run at all in the NFL,
+             nor is a snap he dropped and then threw or was sacked on */
+          if (/\bFUMBLES, and recovers at .*(?:\bpass\b|\bsacked\b)/.test(x)) return;
+          if (/\bsacked\b/.test(x.split(/\bfor\b/)[0]) && !/^(?:#|[^ ]+ sacked for loss)/.test(x)) return;
+          ran(who(x, "rush", tid), y);
+        }
+      });
+    });
+    return out;
+  }
   /* what ESPN's summary says of one game: score, state, win chance, and each
      passer's yards, passing and rushing touchdowns, by his own ESPN id */
   function trkRead(d) {
@@ -1435,7 +1557,7 @@
        quarter is the same play's in the drives */
     var perOf = {}, fg = out.fg = { box: 0, plays: 0, by: {}, over: false };
     (((d.drives || {}).previous) || []).concat((d.drives || {}).current ? [(d.drives || {}).current] : []).forEach(function (dr) {
-      (dr.plays || []).forEach(function (pl) { if (pl.id) perOf[String(pl.id)] = (pl.period || {}).number || 0; });
+      (dr.plays || []).forEach(function (pl) { if (pl.id) perOf[String(pl.id)] = (pl.period || {}).number || 0; if (pl.statYardage != null) out.whole = 1; });
     });
     /* the game's made field goals, both clubs': the kickers' lines and the
        scoring plays (fgCount in clock/watch.js, the same rule) */
@@ -1482,6 +1604,23 @@
         }
       });
     });
+    /* what byQuarter reads, worked out the first time a leg asks */
+    var box0 = d.box0 || (d.boxscore || {}).players || [], got0 = null;
+    Object.keys(perOf).forEach(function (k) { if (out.state === "post" && !(out.period >= perOf[k])) out.period = perOf[k]; });
+    out.quarters = function () {
+      if (got0) return got0;
+      got0 = { by: playQuarters(d, box0), men: {}, last: 0 };
+      Object.keys(perOf).forEach(function (k) { got0.last = Math.max(got0.last, perOf[k]); });
+      box0.forEach(function (t) {
+        (t.statistics || []).forEach(function (grp) {
+          (grp.athletes || []).forEach(function (a) {
+            var id = String((a.athlete || {}).id || ""), m = got0.men[id] = got0.men[id] || { nm: (a.athlete || {}).displayName || "", st: {}, plays: d.scoringPlays }, line = m.st[grp.name] = {};
+            (grp.labels || []).forEach(function (l, i) { line[l] = (a.stats || [])[i]; });
+          });
+        });
+      });
+      return got0;
+    };
     var cur0 = (d.drives || {}).current, cp = cur0 && (cur0.plays || []).length ? cur0.plays[cur0.plays.length - 1] : null;
     if (cur0 && out.state === "in") {
       out.poss = String(((cp && cp.end && cp.end.team) || {}).id || (cur0.team || {}).id || "");
@@ -1601,6 +1740,31 @@
     });
     /* an anytime touchdown is any he scored (otherTd) */
     return stat[2] === "TD" ? n + otherTd(man.st, man.nm, man.plays) : n;
+  }
+  /* a man's count by quarter, {quarter: n}, for the stats the plays give one
+     for; have is the count his leg shows. Null where the plays do not add up
+     to his line in the box they came with: nothing is shown before a wrong
+     number. The live line can be a play ahead of them (dkPatch), and what it
+     is ahead by is the quarter's being played, where the last play read is of
+     that same quarter */
+  var BYQ = { "REC YDS": ["rec"], "RUSH YDS": ["rush"], "PASS YDS": ["pass"], "RUSH+REC YDS": ["rush", "rec"], "REC": ["catch"], "PTD": ["ptd"], "RTD": ["rtd"], "TD": ["rtd", "td"] };
+  function byQuarter(r, id, name, have) {
+    var ks = BYQ[name], stat = PROPSTAT.filter(function (p) { return p[2] === name; })[0];
+    if (!ks || !stat || !r || !r.quarters || !Object.keys(r.byId).length) return null;
+    var Q = r.quarters(), key = String(id || ""), m = Q.men[key], had = m ? statSum(m, stat) : 0;
+    /* a touchdown is in the scoring plays and in the play itself: either
+       list that adds up will do */
+    var sums = (/TD$/.test(name) ? [r.tdq, Q.by] : [Q.by]).map(function (src) {
+      var o = { by: {}, n: 0 }, mine = src[key] || {};
+      ks.forEach(function (k) { Object.keys(mine[k] || {}).forEach(function (q) { o.by[q] = (o.by[q] || 0) + mine[k][q]; o.n += mine[k][q]; }); });
+      return o;
+    });
+    var fit = function (n) { return sums.filter(function (o) { return o.n === n; })[0]; };
+    if (fit(have)) return fit(have).by;
+    var was = fit(had), more = have - had;
+    if (r.state !== "in" || !was || !r.period || Q.last !== r.period || (more < 0 && !/YDS$/.test(name))) return null;
+    was.by[r.period] = (was.by[r.period] || 0) + more;
+    return was.by;
   }
   /* the man in the game's own box score: the whole written name, else one
      man only whose surname and first initial fit -- two who fit is no one */
@@ -1924,6 +2088,8 @@
       /* a game not yet near kickoff is read once, for ESPN's pregame
          projection, and again at twenty minutes out */
       if (!row || (Date.parse(row.g[2]) > Date.now() + 20 * 60000 && TRKD[gid])) return;
+      /* over, and read whole already (fullRead) */
+      if ((TRKD[gid] || {}).full) return;
       gameFeed(gid, row.lg).then(function (d) {
         /* DraftKings' live score over ESPN's copy, as the cards do: while its
            reader is on a game ESPN is not asked again, and the slip sat on the
@@ -1932,6 +2098,7 @@
         TRKD[gid] = trkRead(typeof dkPatch === "function" ? dkPatch(gid, d) : d);
         /* when it was read: a live chance off an old read is not drawn */
         TRKD[gid].at = Date.now();
+        if (TRKD[gid].state === "post" && window._btkFull) window._btkFull(gid);
         if (typeof bankDraw === "function") bankDraw(); else trkPaint();
       }).catch(function () {});
     });
@@ -3764,6 +3931,14 @@
       var fper = r ? +r.period || 0 : 0, fclk = r && /half/i.test(r.detail || "") ? "0:00" : r ? r.clock : "";
       var blank = function () { return qline(0, "", false, 900, 600, null, { pre: true }); };
       var plain = function () { return pre ? blank() : qline(fper, fclk, fin, 900, 600, null); };
+      /* a man's count over each quarter, where the plays add up to it. The
+         settled file keeps a play's first words only, and not every man's
+         line (line: it holds his): noq asks for the whole game (fullRead) */
+      var manLine = function (id, name, have, line) {
+        var short = fin && !r.full && !r.whole, by = short && !line ? null : byQuarter(r, id, name, have);
+        if (!by && short && BYQ[name]) o.noq = true;
+        return by ? countLine(by, have, fper, fclk, fin, 900, 600) : plain();
+      };
       o.state = pre ? "pre" : "live";
       o.game = line([g[3], g[4]], sc, pre, pre ? whenOf(g[2]) : fin ? "Final" : /half/i.test(r.detail || "") ? "Half" : String(r.detail || "").replace(" - ", " "));
       if (v.k === "ml") {
@@ -3791,7 +3966,7 @@
         o.img = v.who ? (qb[1] ? img("face/" + row.lg + "/" + qb[1] + ".png", "https://a.espncdn.com/i/headshots/" + row.lg + "/players/full/" + qb[1] + ".png") : "") : img(pic(qb[0]));
         if (!pre) {
           o.cnt = String(have); o.bar = bar(have, n);
-          o.mid = countLine(((r.tdq || {})[String(qb[1])] || {})[v.k === "ptd" ? "ptd" : "rtd"], +have || 0, fper, fclk, fin, 900, 600);
+          o.mid = manLine(qb[1], v.k === "ptd" ? "PTD" : "RTD", +have || 0, !!(r.qb || {})[String(qb[1])]);
         } else { o.bar = bar(0, n); o.mid = blank(); }
         o.pct = tdPct(lg.odds, n, pre ? 0 : +have || 0, fper, fclk, pre, fin);
       } else if (v.k === "prop" && vsLeg(lg, r)) {
@@ -3830,11 +4005,8 @@
           if (fin && !man && !DS && !got) { o.cnt = "\u2013"; o.bar = ""; }
           else if (!pre) { o.cnt = String(Math.round(got * 10) / 10); o.bar = bar(got, P.n); } else o.bar = bar(0, P.n);
           if (/^(P|R)?TDS?$|PASS TD|RUSH TD|REC TD/i.test(stat[2]) && P.over !== false) o.pct = tdPct(lg.odds, P.n, pre ? 0 : got, fper, fclk, pre, fin);
-          /* a touchdown counted by quarter where the scoring plays name the
-             man; any other count has no quarters in the feed, so the line
-             and the clock stand without numbers */
-          var tdk = /pass.*td|passing td/i.test(stat[2] + " " + (P.what || "")) ? "ptd" : /rush.*td/i.test(stat[2] + " " + (P.what || "")) ? "rtd" : "";
-          o.mid = !pre && tdk && man && man.id && r.tdq ? countLine((r.tdq[man.id] || {})[tdk], Math.round(got), fper, fclk, fin, 900, 600) : plain();
+          o.mid = pre || DS || (fin && !man && (r.full || r.whole)) ? plain()
+            : manLine(mid, stat[2], got, man && stat[1].some(function (x) { return man.st[x[0]]; }));
         }
       } else if (v.k === "htft") {
         o.big = "HT/FT"; o.nm = ["", String(lg.pick || lg.label || "").split(" \u00b7 ")[0]];
@@ -4257,6 +4429,37 @@
       a.n += 1; a.at = Date.now();
       return true;
     }
+    function fullRead(lg, v, map, byEv) {
+      if (!v || v.fight) return false;
+      var gid = String(v.g), row = trkRow(gid), r = TRKD[gid];
+      /* the settled file keeps the passers' lines and the defense's, not
+         every runner and receiver, nor a play's last words: a leg on a man it
+         does not hold, or with no count by quarter (noq), asks
+         ESPN's own summary for the game, once */
+      if (row && r && r.state === "post" && !r.full && ((v.k === "prop" && !(dstLeg(lg, r) || (gameLeg(lg, r) || {}).sure || (vsLeg(lg, r) ? vsLeg(lg, r).a.v != null && vsLeg(lg, r).b.v != null : propMan(r, propParse(lg).who, lg.pid)))) || anyRow(lg, map, byEv).noq) && pastAsk("w" + gid)) {
+        fetch(espnUrl("https://site.web.api.espn.com/apis/site/v2/sports/football/" + (row.lg === "college-football" ? "college-football" : "nfl") + "/summary?event=" + gid))
+          .then(function (x) { return x.ok ? x.json() : null; })
+          .then(function (d) {
+            if (!d || !d.boxscore) return;
+            var x = trkRead(d);
+            if (x.state !== "post") return;
+            x.at = Date.now(); x.full = 1; TRKD[gid] = x;
+            draw();
+          }).catch(function () {});
+        return true;
+      }
+      return false;
+    }
+    /* asked as soon as the settled file is in, not a beat later */
+    function fullLegs(gid, bets, map, byEv) {
+      bets.forEach(function (bet) {
+        (bet.legs || []).forEach(function (lg) {
+          var v = nbLeg(lg) ? null : legV(lg, map, byEv);
+          if (v && String(v.g) === String(gid)) fullRead(lg, v, map, byEv);
+        });
+      });
+    }
+    window._btkFull = function (gid) { if (BTKON) fullLegs(gid, btkOpenBets(), legMap(), {}); };
     function pastRead(bet, map) {
       var byEv = {};
       (bet.legs || []).forEach(function (lg) { var v = map[lg.sel]; if (v && v.fight && lg.ev) byEv[lg.ev] = v.g; });
@@ -4271,25 +4474,12 @@
           return;
         }
         var gid = String(v.g), row = trkRow(gid), r = TRKD[gid];
-        /* the settled file keeps the passers' lines and the defense's, not
-           every runner and receiver: a prop on a man it does not hold asks
-           ESPN's own summary for the game, once */
-        if (row && r && r.state === "post" && !r.full && v.k === "prop" && !(dstLeg(lg, r) || (gameLeg(lg, r) || {}).sure || (vsLeg(lg, r) ? vsLeg(lg, r).a.v != null && vsLeg(lg, r).b.v != null : propMan(r, propParse(lg).who, lg.pid))) && pastAsk("w" + gid)) {
-          fetch(espnUrl("https://site.web.api.espn.com/apis/site/v2/sports/football/" + (row.lg === "college-football" ? "college-football" : "nfl") + "/summary?event=" + gid))
-            .then(function (x) { return x.ok ? x.json() : null; })
-            .then(function (d) {
-              if (!d || !d.boxscore) return;
-              var x = trkRead(d);
-              if (x.state !== "post") return;
-              x.at = Date.now(); x.full = 1; TRKD[gid] = x;
-              draw();
-            }).catch(function () {});
-          return;
-        }
+        if (fullRead(lg, v, map, byEv)) return;
         if (!row || (r && r.state === "post") || !(Date.parse(row.g[2]) < Date.now()) || !pastAsk(gid)) return;
         gameFeed(gid, row.lg).then(function (d) {
           TRKD[gid] = trkRead(typeof dkPatch === "function" ? dkPatch(gid, d) : d);
           TRKD[gid].at = Date.now();
+          fullLegs(gid, [bet], map, byEv);
           draw();
         }).catch(function () {});
       });
@@ -4314,6 +4504,7 @@
           (bet.legs || []).forEach(function (lg) {
             var v = nbLeg(lg);
             if (v) nbRead(v.g, v);
+            else fullRead(lg, legV(lg, LK, {}), LK, {});
             if (legKick(lg, LK, {}) > Date.now()) outRead(lg, !!v);
           });
         });
