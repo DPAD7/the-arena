@@ -1,0 +1,36 @@
+# The blind threes test: ten men a night to make 2+, every NBA night this
+# season, learning as it goes (build/threes10.py). It runs here so it touches
+# neither his Mac nor his Claude limit. Writes nothing; the answer is in the
+# run's summary. Starts by hand, or when the script itself is pushed.
+name: threes10
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "claude/**"
+    paths:
+      - build/threes10.py
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            build
+            data/nba_box
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy scikit-learn==1.9.0
+      - name: Pick every night blind
+        run: |
+          set -o pipefail
+          python build/threes10.py this | tee out.txt
+          { echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
