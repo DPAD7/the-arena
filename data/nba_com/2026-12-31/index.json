@@ -1505,6 +1505,361 @@
      "bytes": 0
     }
    ]
+  },
+  {
+   "at": "2027-01-01T14:10Z",
+   "from": "github",
+   "said": {
+    "SAS@CHA": "whole",
+    "MIL@ATL": "whole",
+    "LAC@CLE": "whole",
+    "ORL@IND": "whole",
+    "DEN@MIN": "whole",
+    "BKN@SAC": "whole",
+    "LAL@NOP": "whole",
+    "MIA@OKC": "partial (empty: defense)",
+    "NYK@PHX": "whole",
+    "men": "18 of 18 rosters",
+    "stats": "stats.nba.com did not answer"
+   },
+   "reads": [
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 7806202
+    },
+    {
+     "what": "schedule",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 7806202
+    },
+    {
+     "what": "SAS@WAS blueprint pregame",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 336399
+    },
+    {
+     "what": "ORL@DET blueprint pregame",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 334474
+    },
+    {
+     "what": "LAC@TOR blueprint pregame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 332981
+    },
+    {
+     "what": "PHI@MIL blueprint pregame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 332424
+    },
+    {
+     "what": "DAL@HOU blueprint pregame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 333185
+    },
+    {
+     "what": "BOS@UTA blueprint pregame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 334680
+    },
+    {
+     "what": "SAS@CHA tracking box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 654523
+    },
+    {
+     "what": "SAS@CHA defense box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 648043
+    },
+    {
+     "what": "SAS@CHA matchups box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 790439
+    },
+    {
+     "what": "SAS@CHA blueprint pregame",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 333370
+    },
+    {
+     "what": "SAS@CHA blueprint postgame",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 474261
+    },
+    {
+     "what": "MIL@ATL tracking box",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 669889
+    },
+    {
+     "what": "MIL@ATL defense box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 662312
+    },
+    {
+     "what": "MIL@ATL matchups box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 796995
+    },
+    {
+     "what": "MIL@ATL blueprint pregame",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 333818
+    },
+    {
+     "what": "MIL@ATL blueprint postgame",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 493475
+    },
+    {
+     "what": "LAC@CLE tracking box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 665826
+    },
+    {
+     "what": "LAC@CLE defense box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 659143
+    },
+    {
+     "what": "LAC@CLE matchups box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 819777
+    },
+    {
+     "what": "LAC@CLE blueprint pregame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 330997
+    },
+    {
+     "what": "LAC@CLE blueprint postgame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 482646
+    },
+    {
+     "what": "ORL@IND tracking box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 670821
+    },
+    {
+     "what": "ORL@IND defense box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 665028
+    },
+    {
+     "what": "ORL@IND matchups box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 863154
+    },
+    {
+     "what": "ORL@IND blueprint pregame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 333682
+    },
+    {
+     "what": "ORL@IND blueprint postgame",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 489325
+    },
+    {
+     "what": "DEN@MIN tracking box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 711181
+    },
+    {
+     "what": "DEN@MIN defense box",
+     "status": 200,
+     "secs": 1.2,
+     "bytes": 702353
+    },
+    {
+     "what": "DEN@MIN matchups box",
+     "status": 200,
+     "secs": 1.1,
+     "bytes": 831400
+    },
+    {
+     "what": "DEN@MIN blueprint pregame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 335199
+    },
+    {
+     "what": "DEN@MIN blueprint postgame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 489965
+    },
+    {
+     "what": "BKN@SAC tracking box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 684446
+    },
+    {
+     "what": "BKN@SAC defense box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 678453
+    },
+    {
+     "what": "BKN@SAC matchups box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 875463
+    },
+    {
+     "what": "BKN@SAC blueprint pregame",
+     "status": 200,
+     "secs": 0.3,
+     "bytes": 329380
+    },
+    {
+     "what": "BKN@SAC blueprint postgame",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 504344
+    },
+    {
+     "what": "LAL@NOP tracking box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 683668
+    },
+    {
+     "what": "LAL@NOP defense box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 675002
+    },
+    {
+     "what": "LAL@NOP matchups box",
+     "status": 200,
+     "secs": 0.6,
+     "bytes": 837021
+    },
+    {
+     "what": "LAL@NOP blueprint pregame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 330773
+    },
+    {
+     "what": "LAL@NOP blueprint postgame",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 479348
+    },
+    {
+     "what": "MIA@OKC tracking box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 675247
+    },
+    {
+     "what": "MIA@OKC defense box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 658925
+    },
+    {
+     "what": "MIA@OKC defense box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 658925
+    },
+    {
+     "what": "MIA@OKC defense box",
+     "status": 200,
+     "secs": 0.1,
+     "bytes": 658925
+    },
+    {
+     "what": "MIA@OKC matchups box",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 792819
+    },
+    {
+     "what": "NYK@PHX scoring box",
+     "status": 200,
+     "secs": 0.7,
+     "bytes": 637662
+    },
+    {
+     "what": "NYK@PHX fourfactors box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 632703
+    },
+    {
+     "what": "NYK@PHX tracking box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 639416
+    },
+    {
+     "what": "NYK@PHX defense box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 633297
+    },
+    {
+     "what": "NYK@PHX matchups box",
+     "status": 200,
+     "secs": 0.5,
+     "bytes": 797558
+    },
+    {
+     "what": "NYK@PHX blueprint pregame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 333886
+    },
+    {
+     "what": "NYK@PHX blueprint postgame",
+     "status": 200,
+     "secs": 0.4,
+     "bytes": 436356
+    },
+    {
+     "what": "stats ptstats Drives Player",
+     "status": 0,
+     "secs": 8.0,
+     "bytes": 0
+    }
+   ]
   }
  ]
 }
