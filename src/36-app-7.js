@@ -2567,7 +2567,7 @@
   }
   /* ---- the alerts: service worker, the bell, the settings, the landing ---- */
   var ALERTKINDS = [["td", "Touchdowns and your next rung"], ["score", "Scores in your games"], ["turnover", "Turnovers"], ["redzone", "Red zone"], ["wp", "Win chance swings"],
-                    ["final", "Finals"], ["leghit", "Each leg that hits"], ["step", "Threes as they drop"], ["shot", "Shots they miss"], ["sub", "Checks in and out"], ["tip", "Tip-off"], ["qtr", "End of a quarter"], ["half", "Halftime"], ["slip", "One leg left and you won"], ["pregame", "Before kickoff"],
+                    ["final", "Finals"], ["leghit", "Each leg that hits"], ["step", "Count updates"], ["shot", "Shots they miss"], ["sub", "Checks in and out"], ["tip", "Tip-off"], ["qtr", "End of a quarter"], ["half", "Halftime"], ["slip", "One leg left and you won"], ["pregame", "Before kickoff"],
                     ["change", "Changes after you bet"]];
   var SWREG = null;
   if ("serviceWorker" in navigator) {
