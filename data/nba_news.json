@@ -1,5 +1,5 @@
 {
-"at": "2027-01-01T01:05Z",
+"at": "2027-01-01T01:33Z",
 "games": [
 "401910234",
 "401910235",
@@ -3209,6 +3209,14 @@ null,
 "available",
 "nba",
 "G League - Two-Way"
+],
+[
+"2027-01-01T01:33Z",
+"3907497",
+"questionable",
+"out",
+"nba",
+"Injury/Illness - Illness"
 ]
 ],
 "men": {
@@ -3261,6 +3269,7 @@ null,
 },
 "3102530": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3268,6 +3277,7 @@ null,
 "club": "UTAH",
 "grp": "ankle",
 "said": {
+"dk": "Foot",
 "espn": "Right Foot",
 "nba": "Injury/Illness - Right Foot / Heel Injury Management",
 "score": "Right Foot"
@@ -3389,9 +3399,9 @@ null,
 },
 "3907497": {
 "all": {
-"espn": "questionable",
-"nba": "questionable",
-"score": "questionable"
+"espn": "out",
+"nba": "out",
+"score": "out"
 },
 "club": "PHX",
 "grp": "illness",
@@ -3401,7 +3411,7 @@ null,
 "score": "Illness"
 },
 "src": "nba",
-"st": "questionable",
+"st": "out",
 "why": "Injury/Illness - Illness"
 },
 "3908845": {
@@ -3636,6 +3646,7 @@ null,
 },
 "4397077": {
 "all": {
+"dk": "questionable",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3643,6 +3654,7 @@ null,
 "club": "UTAH",
 "grp": "knee",
 "said": {
+"dk": "Knee",
 "espn": "Left Knee Tendinitis",
 "nba": "Injury/Illness - Left Knee Tendinitis",
 "score": "Left Knee Tendinitis"
@@ -3749,6 +3761,7 @@ null,
 },
 "4432811": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -3756,6 +3769,7 @@ null,
 "club": "UTAH",
 "grp": "ankle",
 "said": {
+"dk": "Ankle",
 "espn": "Right Ankle Sprain",
 "nba": "Injury/Illness - Right Ankle Sprain",
 "score": "Right Ankle Sprain"
@@ -3815,6 +3829,7 @@ null,
 },
 "4433188": {
 "all": {
+"dk": "questionable",
 "espn": "questionable",
 "nba": "doubtful",
 "score": "questionable"
@@ -3822,6 +3837,7 @@ null,
 "club": "BOS",
 "grp": "other",
 "said": {
+"dk": "Wrist",
 "espn": "Right Wrist Sprain",
 "nba": "Injury/Illness - Right Wrist Sprain",
 "score": "Right Wrist Sprain"
@@ -4098,6 +4114,7 @@ null,
 },
 "5041955": {
 "all": {
+"dk": "out",
 "espn": "out",
 "nba": "out",
 "score": "out"
@@ -4105,6 +4122,7 @@ null,
 "club": "UTAH",
 "grp": "soft",
 "said": {
+"dk": "Groin",
 "espn": "Right Groin Strain",
 "nba": "Injury/Illness - Right Adductor Strain",
 "score": "Right Groin Strain"
@@ -4392,8 +4410,8 @@ null,
 }
 },
 "n": {
-"dk": 17,
-"espn": 126,
+"dk": 22,
+"espn": 125,
 "nba": 44,
 "score": 65,
 "start": 30
@@ -4438,11 +4456,15 @@ null,
 4,
 33
 ],
-"Over 4.5 Assists": [
-20,
+"Over 28.5 Points": [
+17,
 33
 ],
 "To Record A Double Double": [
+0,
+33
+],
+"To Record A Triple Double": [
 0,
 33
 ],
@@ -4454,12 +4476,12 @@ null,
 17,
 33
 ],
-"Under 29.5 Points": [
-17,
-33
-],
 "Under 37.5 Points, Rebounds & Assists": [
 21,
+33
+],
+"Under 5.5 Assists": [
+20,
 33
 ]
 },
@@ -4527,34 +4549,14 @@ null,
 33
 ]
 },
-"3907497": {
-"First Basket": [
-1,
-20
-],
-"Over 3.5 Assists": [
-11,
-20
-],
-"To Record A Double Double": [
-0,
-20
-],
+"3913174": {
 "Under 1.5 3-Pointers": [
-17,
-20
+16,
+27
 ],
-"Under 11.5 Points": [
-11,
-20
-],
-"Under 19.5 Points, Rebounds & Assists": [
-12,
-20
-],
-"Under 3.5 Rebounds": [
-12,
-20
+"Under 7.5 Points": [
+14,
+27
 ]
 },
 "3934672": {
@@ -4648,6 +4650,10 @@ null,
 ]
 },
 "4278585": {
+"First Basket": [
+1,
+28
+],
 "To Record A Double Double": [
 1,
 28
@@ -4656,12 +4662,12 @@ null,
 18,
 28
 ],
-"Under 19.5 Points, Rebounds & Assists": [
-15,
-28
-],
 "Under 2.5 3-Pointers": [
 16,
+28
+],
+"Under 20.5 Points, Rebounds & Assists": [
+15,
 28
 ],
 "Under 3.5 Rebounds": [
@@ -4673,6 +4679,20 @@ null,
 28
 ]
 },
+"4601023": {
+"To Record A Double Double": [
+0,
+31
+],
+"Under 4.5 Points": [
+18,
+31
+],
+"Under 4.5 Rebounds": [
+17,
+31
+]
+},
 "4888725": {
 "First Basket": [
 1,
@@ -4682,12 +4702,12 @@ null,
 0,
 33
 ],
-"Under 5.5 Points": [
-23,
+"Under 4.5 Rebounds": [
+17,
 33
 ],
-"Under 5.5 Rebounds": [
-25,
+"Under 5.5 Points": [
+23,
 33
 ]
 },
@@ -4710,8 +4730,8 @@ null,
 ]
 }
 },
-"report": "2026-12-31_08_00PM",
-"sig": "26c657d9e79d9f162feeb8d63159888ab3a6530f",
+"report": "2026-12-31_08_30PM",
+"sig": "69ad18679c135a5ffc2b69f2fa1e3848b67357df",
 "start": {
 "2528426": "Expected",
 "3062679": "Expected",
@@ -4720,12 +4740,12 @@ null,
 "3136195": "Expected",
 "3147657": "Expected",
 "3448": "Confirmed",
-"3907497": "Expected",
 "3913176": "Confirmed",
 "3934672": "Expected",
 "4066320": "Confirmed",
 "4066383": "Expected",
 "4277847": "Confirmed",
+"4278585": "Expected",
 "4395630": "Confirmed",
 "4395725": "Confirmed",
 "4396907": "Confirmed",
