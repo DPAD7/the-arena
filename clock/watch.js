@@ -114,7 +114,8 @@ export async function readGame(gid, lg, board) {
     g.state = (st.type || {}).state || "pre";
     g.clock = (st.type || {}).shortDetail || "";
     for (const x of c.competitors || []) g.sc[x.homeAway === "home" ? 1 : 0] = +x.score || 0;
-    g.names = []; g.abbr = [];
+    g.names = []; g.abbr = []; g.place = [];
+    for (const x of c.competitors || []) g.place[x.homeAway === "home" ? 1 : 0] = (x.team || {}).location || "";
     for (const x of c.competitors || []) g.abbr[x.homeAway === "home" ? 1 : 0] = (x.team || {}).abbreviation || "";
     for (const x of c.competitors || []) g.names[x.homeAway === "home" ? 1 : 0] = (x.team || {}).name || (x.team || {}).shortDisplayName || (x.team || {}).abbreviation;
     const s = c.situation || {};
@@ -393,7 +394,7 @@ export function gameLeg(l, g) {
   const side = k[1] ? String(l.evn || "").split("@").map(t => t.trim().toUpperCase()).indexOf(k[1].toUpperCase()) : -1;
   let c = g && g[row[1]];
   if (c && row[2]) { c = c[side]; if (c && c.over && c.box) c = { ...c, plays: c.box }; }
-  const line = k[4] ? +k[4] - 0.5 : +k[3], o = { kind: row[1], line, under: /^u/i.test(k[2] || ""), need: Math.floor(line) + 1, have: 0, sure: false, over: false, last: "" };
+  const line = k[4] ? +k[4] - 0.5 : +k[3], o = { kind: row[1], side, line, under: /^u/i.test(k[2] || ""), need: Math.floor(line) + 1, have: 0, sure: false, over: false, last: "" };
   return c ? Object.assign(o, { have: Math.min(c.box, c.plays), sure: c.box === c.plays, over: c.over, last: c.last }) : o;
 }
 /* past the line it is decided at once; short of it only when the game is
@@ -434,10 +435,33 @@ function looseHave(l, g) {
   if (!man && !more) return null;
   return { have: (man ? looseSum(man, stat[1]) : 0) + more, need: m ? +m[1] : 0, who, any, rec: stat[1].length === 1 && stat[1][0][1] === "REC" };
 }
-/* a receptions leg still short, in the shape threeSteps reads (hoopState) */
-export function looseStep(l, g) {
+/* a club's big count, 15 or more asked for, is said at every fifth one, then
+   one away, then the hit (Jose, Jan 1, 2027: "5, 10, 15, 19 and 20"); a
+   smaller one is said one away only. A new club count is a row here and in
+   GAMELEG: what one is called, and more than one */
+const CLUBSAY = { rec: ["catch", "catches"] };
+/* each club's counts as far as they have got, [away, home], kept from look to
+   look so a fifth already passed is never said late. Null until a game first
+   read under way has been looked at once */
+export function clubCounts(g, was) {
+  const out = {};
+  for (const k of Object.keys(CLUBSAY)) {
+    const now = (g || {})[k], old = (was || {})[k];
+    out[k] = now ? [0, 1].map(i => Math.max(Math.min(now[i].box, now[i].plays), (old || [])[i] || 0)) : g && g.state === "pre" ? [0, 0] : old || null;
+  }
+  return out;
+}
+/* a receptions leg still short, in the shape threeSteps reads (hoopState).
+   was: clubCounts of the look before */
+export function looseStep(l, g, was) {
   if (!g || g.state !== "in" || / - .+ moneyline$/i.test(String(l.market || ""))) return null;
   const f = gameLeg(l, g);
+  if (f && f.side >= 0) {
+    const old = ((was || {})[f.kind] || [])[f.side], ab = String(l.pick || "").trim().split(/\s+/)[0];
+    if (f.under || !CLUBSAY[f.kind] || !f.have || f.have >= f.need) return null;
+    const five = f.need >= 15 && old != null && Math.floor(f.have / 5) > Math.floor(old / 5) ? Math.floor(f.have / 5) * 5 : 0;
+    return { stat: f.kind, club: (g.place || [])[f.side] || (g.names || [])[f.side] || ab, ab, five, have: f.have, need: f.need, at: String(g.clock || "").replace(" - ", " ") };
+  }
   /* each field goal, said as each three is, with the club that made it */
   if (f) return !f.under && f.have && f.sure && f.have < f.need
     ? { stat: f.kind, have: f.have, need: f.need, by: (g.names || [])[(g.abbr || []).indexOf(f.last)] || f.last, at: hoopWhen({ type: { shortDetail: g.clock } }) } : null;
@@ -968,7 +992,14 @@ export function hoopPlays(bet, l, xs, d, now) {
    only, that he is one catch away; yards have no steps */
 export function threeSteps(bet, steps) {
   if ((bet.legs || []).some(l => /^lost$/i.test(String(l.status || "")))) return [];
-  return steps.filter(x => x.xs.have > 0 && (x.xs.stat === "tpm" || x.xs.stat === "fg" || x.xs.stat === "td" ? x.xs.have < x.xs.need : x.xs.stat === "rec" && x.xs.need - x.xs.have === 1)).map(({ l, xs }) => {
+  return steps.filter(x => x.xs.have > 0 && (x.xs.club ? x.xs.five || x.xs.need - x.xs.have === 1 : x.xs.stat === "tpm" || x.xs.stat === "fg" || x.xs.stat === "td" ? x.xs.have < x.xs.need : x.xs.stat === "rec" && x.xs.need - x.xs.have === 1)).map(({ l, xs }) => {
+    if (xs.club) {
+      /* one look past two of them says the last, once, with the count as it is */
+      const left = xs.need - xs.have, u = CLUBSAY[xs.stat];
+      return { tag: "man:" + l.g + ":" + xs.ab + xs.stat, key: "step@" + l.g + "@" + xs.ab + "@" + xs.stat + (left === 1 ? xs.have : "five" + xs.five) + "/" + xs.need, type: "step",
+               title: left === 1 ? xs.club + " is one " + u[0] + " away" : xs.club + " " + xs.have + " " + u[1] + ", " + left + " to go",
+               body: xs.have + " of " + xs.need + (xs.at ? " \u00b7 " + xs.at : "") + ".", url: "/#slip=" + bet.id };
+    }
     if (xs.stat === "rec") {
       const nm = String(l.label || l.market || "").split(/\s+\d+\+/)[0];
       return { tag: "man:" + l.g + ":" + String(l.pid || nm), key: "step@" + l.g + "@" + String(l.pid || nm) + "@rec" + xs.have + "/" + xs.need, type: "step",

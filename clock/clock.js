@@ -28,7 +28,7 @@
    every build writes. A daily cron re-arms it in case an alarm is ever lost.
 */
 import { sendPush } from "./push.js";
-import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, hoopOver, hoopWant, threeSteps, hoopPlays, oneEach, breakAdd, breakSay, AVG, hoopAvg, scored, looseStep, manTds, settleVoids, threesOf, shotOf, betState, offBox, satOut } from "./watch.js";
+import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, hoopOver, hoopWant, threeSteps, hoopPlays, oneEach, breakAdd, breakSay, AVG, hoopAvg, scored, looseStep, clubCounts, manTds, settleVoids, threesOf, shotOf, betState, offBox, satOut } from "./watch.js";
 import { LP } from "./legpct.js";
 /* the money line of a game in a sport the board does not draw, read
    straight from ESPN's summary: won or lost once it is final, open before */
@@ -824,7 +824,7 @@ export class Clock {
           }
           if (st === "open" && !cashed(bet) && !(v && v.fight) && !/^(won|lost|void)$/i.test(String(l.status || ""))) breakAdd(H, bet, l, null, g, v);
           if ((st === "won" || st === "lost" || st === "void") && !/^void$/i.test(String(l.status || "")) && String(l.status || "").toLowerCase() !== st) { l.status = st; moved = true; }
-          else if (!v && st === "open" && !/^(won|lost)$/i.test(String(l.status || "")) && !cashed(bet)) { const xs = looseStep(l, g); if (xs) steps.push({ l, xs }); }
+          else if (!v && st === "open" && !/^(won|lost)$/i.test(String(l.status || "")) && !cashed(bet)) { const xs = looseStep(l, g, (prev[String(l.g)] || {}).club); if (xs) steps.push({ l, xs }); }
         }
         for (const m of threeSteps(bet, steps)) out.push(m);
         const bs = betState(bet);
@@ -954,7 +954,7 @@ export class Clock {
     const badge = liveLegs(slips, idx, games, rows);
     await this.tell(out, badge);
     const keep = {};
-    for (const [gid, g] of Object.entries(games)) keep[gid] = { qb: g.qb, state: g.state, sc: g.sc, td: g.box || g.state === "pre" ? manTds(g) : (prev[gid] || {}).td, last: g.sc ? scored(g, prev[gid] || {}).last : undefined };
+    for (const [gid, g] of Object.entries(games)) keep[gid] = { qb: g.qb, state: g.state, sc: g.sc, td: g.box || g.state === "pre" ? manTds(g) : (prev[gid] || {}).td, club: clubCounts(g, (prev[gid] || {}).club), last: g.sc ? scored(g, prev[gid] || {}).last : undefined };
     await this.ctx.storage.put("prev", Object.assign(prev, keep));
     /* live only on the games of a slip still open, and never a boxing bout:
        a skipped boxing read counted as live and a settled slip kept the clock
