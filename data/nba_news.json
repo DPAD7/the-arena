@@ -1,5 +1,5 @@
 {
-"at": "2027-01-02T02:06Z",
+"at": "2027-01-02T02:23Z",
 "games": [
 "401910240",
 "401910241",
@@ -14,14 +14,6 @@
 "401910250"
 ],
 "log": [
-[
-"2026-12-30T22:03Z",
-"5105832",
-null,
-"out",
-"nba",
-"G League - Two-Way"
-],
 [
 "2026-12-30T22:03Z",
 "4684443",
@@ -3264,12 +3256,14 @@ null,
 },
 "2991139": {
 "all": {
-"espn": "out"
+"espn": "out",
+"score": "out"
 },
 "club": "DEN",
 "grp": "none",
 "said": {
-"espn": "Suspension"
+"espn": "Suspension",
+"score": "Suspension"
 },
 "src": "nba",
 "st": "available",
@@ -5039,9 +5033,9 @@ null,
 },
 "n": {
 "dk": 51,
-"espn": 130,
+"espn": 131,
 "nba": 91,
-"score": 77,
+"score": 78,
 "start": 15
 },
 "rec": {
@@ -5088,8 +5082,8 @@ null,
 0,
 29
 ],
-"Under 13.5 Points, Rebounds & Assists": [
-22,
+"Under 14.5 Points, Rebounds & Assists": [
+23,
 29
 ],
 "Under 2.5 3-Pointers": [
@@ -5110,6 +5104,10 @@ null,
 ]
 },
 "4065663": {
+"First Basket": [
+1,
+33
+],
 "To Record A Double Double": [
 0,
 33
@@ -5122,12 +5120,12 @@ null,
 24,
 33
 ],
-"Under 10.5 Points, Rebounds & Assists": [
+"Under 11.5 Points, Rebounds & Assists": [
 26,
 33
 ],
-"Under 3.5 Rebounds": [
-23,
+"Under 4.5 Rebounds": [
+29,
 33
 ],
 "Under 5.5 Points": [
@@ -5136,10 +5134,6 @@ null,
 ]
 },
 "4065804": {
-"First Basket": [
-1,
-34
-],
 "To Record A Double Double": [
 0,
 34
@@ -5152,8 +5146,8 @@ null,
 26,
 34
 ],
-"Under 9.5 Points": [
-23,
+"Under 8.5 Points": [
+20,
 34
 ]
 },
@@ -5166,15 +5160,15 @@ null,
 10,
 18
 ],
-"Over 28.5 Points, Rebounds & Assists": [
-11,
-18
-],
 "To Record A Double Double": [
 1,
 18
 ],
-"Under 19.5 Points": [
+"Under 20.5 Points": [
+10,
+18
+],
+"Under 29.5 Points, Rebounds & Assists": [
 9,
 18
 ],
@@ -5238,8 +5232,8 @@ null,
 17,
 28
 ],
-"Under 33.5 Points, Rebounds & Assists": [
-22,
+"Under 32.5 Points, Rebounds & Assists": [
+18,
 28
 ],
 "Under 4.5 Assists": [
@@ -5262,6 +5256,10 @@ null,
 ]
 },
 "4277951": {
+"To Record A Double Double": [
+0,
+30
+],
 "Under 1.5 3-Pointers": [
 21,
 30
@@ -5270,8 +5268,8 @@ null,
 20,
 30
 ],
-"Under 7.5 Points": [
-22,
+"Under 8.5 Points": [
+23,
 30
 ]
 },
@@ -5284,16 +5282,16 @@ null,
 7,
 12
 ],
-"Over 11.5 Points": [
-7,
-12
-],
-"Over 17.5 Points, Rebounds & Assists": [
+"Over 18.5 Points, Rebounds & Assists": [
 8,
 12
 ],
 "To Record A Double Double": [
 1,
+12
+],
+"Under 12.5 Points": [
+6,
 12
 ],
 "Under 4.5 Rebounds": [
@@ -5336,20 +5334,16 @@ null,
 8,
 13
 ],
-"Under 12.5 Points": [
+"Under 11.5 Points": [
 8,
 13
 ],
-"Under 17.5 Points, Rebounds & Assists": [
+"Under 16.5 Points, Rebounds & Assists": [
 8,
 13
 ],
 "Under 2.5 Assists": [
 7,
-13
-],
-"Under 2.5 Rebounds": [
-10,
 13
 ]
 },
@@ -5358,16 +5352,12 @@ null,
 2,
 33
 ],
-"Over 18.5 Points": [
-19,
-33
-],
 "Over 3.5 Rebounds": [
 17,
 33
 ],
-"Over 30.5 Points, Rebounds & Assists": [
-18,
+"Over 31.5 Points, Rebounds & Assists": [
+17,
 33
 ],
 "To Record A Double Double": [
@@ -5376,6 +5366,10 @@ null,
 ],
 "To Record A Triple Double": [
 0,
+33
+],
+"Under 19.5 Points": [
+18,
 33
 ],
 "Under 2.5 3-Pointers": [
@@ -5388,6 +5382,10 @@ null,
 ]
 },
 "4593841": {
+"First Basket": [
+0,
+33
+],
 "To Record A Double Double": [
 2,
 33
@@ -5396,12 +5394,16 @@ null,
 0,
 33
 ],
-"Under 1.5 3-Pointers": [
-18,
+"Under 10.5 Points": [
+25,
 33
 ],
-"Under 17.5 Points, Rebounds & Assists": [
-23,
+"Under 19.5 Points, Rebounds & Assists": [
+26,
+33
+],
+"Under 2.5 3-Pointers": [
+25,
 33
 ],
 "Under 2.5 Assists": [
@@ -5410,10 +5412,6 @@ null,
 ],
 "Under 5.5 Rebounds": [
 24,
-33
-],
-"Under 9.5 Points": [
-23,
 33
 ]
 },
@@ -5436,28 +5434,24 @@ null,
 ]
 },
 "5105839": {
-"First Basket": [
-0,
-34
-],
 "To Record A Double Double": [
 2,
 34
 ],
-"Under 12.5 Points": [
-22,
+"Under 1.5 Assists": [
+18,
 34
 ],
-"Under 18.5 Points, Rebounds & Assists": [
+"Under 11.5 Points": [
+18,
+34
+],
+"Under 17.5 Points, Rebounds & Assists": [
 21,
 34
 ],
 "Under 2.5 3-Pointers": [
 23,
-34
-],
-"Under 2.5 Assists": [
-25,
 34
 ],
 "Under 3.5 Rebounds": [
@@ -5466,20 +5460,20 @@ null,
 ]
 }
 },
-"report": "2027-01-01_09_00PM",
-"sig": "dcbb258567e194c61cd92c13f735e4d57f4fd923",
+"report": "2027-01-01_09_15PM",
+"sig": "f819abc2b550517d3fe64b8f88085e70022deec4",
 "start": {
-"3078576": "Expected",
-"3133602": "Expected",
-"4065804": "Expected",
-"4066336": "Expected",
-"4251": "Expected",
-"4277919": "Expected",
-"4277961": "Expected",
+"3078576": "Confirmed",
+"3133602": "Confirmed",
+"4065663": "Confirmed",
+"4066336": "Confirmed",
+"4251": "Confirmed",
+"4277961": "Confirmed",
 "4278594": "Confirmed",
-"4397424": "Expected",
-"4433627": "Expected",
-"4683689": "Expected",
+"4397424": "Confirmed",
+"4433627": "Confirmed",
+"4593841": "Confirmed",
+"4683689": "Confirmed",
 "4701208": "Confirmed",
 "4873153": "Confirmed",
 "4896372": "Confirmed",
