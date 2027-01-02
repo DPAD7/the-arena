@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T00:24:50Z",
+ "at": "2027-01-02T00:36:34Z",
  "rules": {
   "ml": "model 75%+",
   "h2h": "model 83.2%+ with a line",
@@ -7,64 +7,6 @@
   "ptd2": "model 70%+ with an ESPN line"
  },
  "reads": {
-  "401874299": {
-   "away": "MIA",
-   "home": "UTAH",
-   "kick": "2026-12-31T00:30Z",
-   "ml": {
-    "pick": "UTAH",
-    "p": 0.578783,
-    "call": null,
-    "why": [
-     "Margin rating: UTAH +15.8, MIA +14.2",
-     "Last 3 games, average margin: UTAH +15.3, MIA +9.0",
-     "Turnovers per game: UTAH 1.4, MIA 0.5",
-     "AP rank: UTAH #2, MIA #7"
-    ],
-    "qbs": [
-     "Darian Mensah",
-     "Devon Dampier"
-    ]
-   },
-   "h2h": {
-    "pick": "Darian Mensah",
-    "pick_id": "5121169",
-    "team": "MIA",
-    "p": 0.573397,
-    "call": null,
-    "has_line": true,
-    "qbs": [
-     [
-      "5121169",
-      "Darian Mensah"
-     ],
-     [
-      "5105849",
-      "Devon Dampier"
-     ]
-    ]
-   },
-   "ptd": {
-    "5121169": {
-     "name": "Darian Mensah",
-     "team": "MIA",
-     "p1": 0.875818,
-     "take1": false,
-     "p2": 0.656392,
-     "take2": false,
-     "has_line": true
-    },
-    "5105849": {
-     "name": "Devon Dampier",
-     "team": "UTAH",
-     "p1": 0.837488,
-     "take1": false,
-     "p2": 0.600217,
-     "take2": false,
-     "has_line": true
-    }
-   }
-  },
   "401874429": {
    "away": "FLA",
    "home": "NEB",
@@ -418,7 +360,7 @@
    "kick": "2027-01-02T17:00Z",
    "ml": {
     "pick": "WIS",
-    "p": 0.52338,
+    "p": 0.521534,
     "call": null,
     "why": [
      "Rushing yards allowed per game: WIS 85, OU 113",
@@ -435,7 +377,7 @@
     "pick": "John Mateer",
     "pick_id": "4915980",
     "team": "OU",
-    "p": 0.573155,
+    "p": 0.573166,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -453,18 +395,18 @@
     "4915980": {
      "name": "John Mateer",
      "team": "OU",
-     "p1": 0.725299,
+     "p1": 0.725307,
      "take1": false,
-     "p2": 0.402136,
+     "p2": 0.402152,
      "take2": false,
      "has_line": true
     },
     "5125715": {
      "name": "Colton Joseph",
      "team": "WIS",
-     "p1": 0.601756,
+     "p1": 0.601766,
      "take1": false,
-     "p2": 0.283164,
+     "p2": 0.283177,
      "take2": false,
      "has_line": true
     }
@@ -476,7 +418,7 @@
    "kick": "2027-01-02T21:00Z",
    "ml": {
     "pick": "WAKE",
-    "p": 0.578777,
+    "p": 0.577271,
     "call": null,
     "why": [
      "Points per game: WAKE 39.8, TEX 30.3",
@@ -493,7 +435,7 @@
     "pick": "Gio Lopez",
     "pick_id": "4920227",
     "team": "WAKE",
-    "p": 0.52249,
+    "p": 0.522498,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -511,18 +453,18 @@
     "4920227": {
      "name": "Gio Lopez",
      "team": "WAKE",
-     "p1": 0.716205,
+     "p1": 0.716211,
      "take1": false,
-     "p2": 0.40378,
+     "p2": 0.403794,
      "take2": false,
      "has_line": true
     },
     "4870906": {
      "name": "Arch Manning",
      "team": "TEX",
-     "p1": 0.79101,
+     "p1": 0.791015,
      "take1": false,
-     "p2": 0.501203,
+     "p2": 0.501217,
      "take2": false,
      "has_line": true
     }
@@ -534,7 +476,7 @@
    "kick": "2027-01-02T21:00Z",
    "ml": {
     "pick": "MEM",
-    "p": 0.515438,
+    "p": 0.515453,
     "call": null,
     "why": [
      "Points per game: MEM 37.3, LT 29.4",
@@ -550,7 +492,7 @@
     "pick": "Marcus Stokes",
     "pick_id": "5165807",
     "team": "MEM",
-    "p": 0.555028,
+    "p": 0.555048,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -568,18 +510,18 @@
     "5150998": {
      "name": "Blake Baker",
      "team": "LT",
-     "p1": 0.697653,
+     "p1": 0.69766,
      "take1": false,
-     "p2": 0.407685,
+     "p2": 0.407699,
      "take2": false,
      "has_line": true
     },
     "5165807": {
      "name": "Marcus Stokes",
      "team": "MEM",
-     "p1": 0.8686,
+     "p1": 0.868603,
      "take1": false,
-     "p2": 0.64725,
+     "p2": 0.647263,
      "take2": false,
      "has_line": true
     }
@@ -591,7 +533,7 @@
    "kick": "2027-01-02T21:30Z",
    "ml": {
     "pick": "NDSU",
-    "p": 0.772257,
+    "p": 0.77227,
     "call": "take",
     "why": [
      "Margin rating: NDSU +6.6, OHIO -3.9",
@@ -608,7 +550,7 @@
     "pick": "Nathan Hayes",
     "pick_id": "5087156",
     "team": "NDSU",
-    "p": 0.686246,
+    "p": 0.686254,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -626,18 +568,18 @@
     "5228762": {
      "name": "Nick Poulos",
      "team": "OHIO",
-     "p1": 0.544375,
+     "p1": 0.544374,
      "take1": false,
-     "p2": 0.240966,
+     "p2": 0.240967,
      "take2": false,
      "has_line": true
     },
     "5087156": {
      "name": "Nathan Hayes",
      "team": "NDSU",
-     "p1": 0.756538,
+     "p1": 0.756537,
      "take1": false,
-     "p2": 0.452325,
+     "p2": 0.452326,
      "take2": false,
      "has_line": true
     }
@@ -649,10 +591,10 @@
    "kick": "2027-01-03T00:30Z",
    "ml": {
     "pick": "LSU",
-    "p": 0.82779,
+    "p": 0.82944,
     "call": "take",
     "why": [
-     "Margin rating: LSU +13.0, ISU +2.5",
+     "Margin rating: LSU +13.0, ISU +2.4",
      "Points allowed per game: LSU 17.7, ISU 30.1",
      "Rushing yards allowed per game: LSU 84, ISU 186",
      "Passing yards per game: LSU 305, ISU 201"
@@ -666,7 +608,7 @@
     "pick": "Sam Leavitt",
     "pick_id": "5078810",
     "team": "LSU",
-    "p": 0.772438,
+    "p": 0.772459,
     "call": null,
     "has_line": true,
     "qbs": [
@@ -684,18 +626,18 @@
     "5080403": {
      "name": "Jaylen Raynor",
      "team": "ISU",
-     "p1": 0.703958,
+     "p1": 0.703952,
      "take1": false,
-     "p2": 0.388673,
+     "p2": 0.388667,
      "take2": false,
      "has_line": true
     },
     "5078810": {
      "name": "Sam Leavitt",
      "team": "LSU",
-     "p1": 0.842238,
+     "p1": 0.842234,
      "take1": false,
-     "p2": 0.592661,
+     "p2": 0.592656,
      "take2": false,
      "has_line": true
     }
