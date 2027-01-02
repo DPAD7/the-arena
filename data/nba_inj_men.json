@@ -390,10 +390,10 @@
 "first": "2026-12-30",
 "grade": null,
 "grp": "knee",
-"kind": "Effusion / Swelling",
+"kind": "Injury Management",
 "last": "2027-01-01",
-"part": "Knee",
-"st": "questionable",
+"part": "Left Knee",
+"st": "out",
 "was": [
 {
 "back": "2026-12-22",
@@ -856,10 +856,10 @@
 "first": "2026-12-27",
 "grade": null,
 "grp": "knee",
-"kind": "Bruise",
+"kind": "Contusion / Bone Bruise",
 "last": "2027-01-01",
 "part": "Right Knee",
-"st": "questionable",
+"st": "probable",
 "was": [
 {
 "back": "2026-12-27",
@@ -1078,10 +1078,10 @@
 "first": "2026-12-27",
 "grade": null,
 "grp": "knee",
-"kind": "Soreness",
+"kind": "Injury Management",
 "last": "2027-01-01",
 "part": "Left Knee",
-"st": "questionable",
+"st": "out",
 "was": [
 {
 "back": "2026-12-26",
@@ -1342,16 +1342,28 @@
 "st": "available"
 },
 "4279888": {
-"back": "2026-12-25",
+"back": null,
 "club": "POR",
+"days": 1,
+"first": "2027-01-01",
+"grade": null,
+"grp": "illness",
+"kind": "",
+"last": "2027-01-01",
+"part": "Illness",
+"st": "questionable",
+"was": [
+{
+"back": "2026-12-25",
 "days": 3,
 "first": "2026-12-22",
 "grade": null,
 "grp": "other",
 "kind": "Bruise",
 "last": "2026-12-25",
-"part": "Nose",
-"st": "available"
+"part": "Nose"
+}
+]
 },
 "4348700": {
 "back": null,
@@ -2694,9 +2706,9 @@
 "first": "2027-01-01",
 "grade": null,
 "grp": "other",
-"kind": "Strain",
+"kind": "Tear",
 "last": "2027-01-01",
-"part": "Oblique",
+"part": "Left Oblique",
 "st": "out"
 },
 "4712863": {
@@ -2918,7 +2930,7 @@
 "grp": "knee",
 "kind": "Surgery",
 "last": "2027-01-01",
-"part": "Right Knee",
+"part": "Right Meniscus",
 "st": "out"
 },
 "4997526": {
@@ -3862,9 +3874,9 @@
 "first": "2026-12-22",
 "grade": null,
 "grp": "knee",
-"kind": "Surgery",
+"kind": "Repair / Surgery",
 "last": "2027-01-01",
-"part": "Right Knee",
+"part": "Right ACL",
 "st": "out"
 },
 "6442": {
