@@ -1,5 +1,5 @@
 {
-"at": "2027-01-02T00:03Z",
+"at": "2027-01-02T00:15Z",
 "games": [
 "401910236",
 "401910237",
@@ -18,94 +18,6 @@
 "401910250"
 ],
 "log": [
-[
-"2026-12-30T18:04Z",
-"4397136",
-"questionable",
-"out",
-"nba",
-"Injury/Illness - Illness"
-],
-[
-"2026-12-30T18:04Z",
-"5105553",
-null,
-"questionable",
-"score",
-"Hamstring Strain"
-],
-[
-"2026-12-30T18:04Z",
-"4838721",
-"available",
-"questionable",
-"score",
-"Left Hamstring"
-],
-[
-"2026-12-30T18:15Z",
-"4433188",
-"questionable",
-"out",
-"nba",
-"Injury/Illness - Right Wrist Sprain"
-],
-[
-"2026-12-30T19:04Z",
-"4898010",
-null,
-"out",
-"nba",
-"G League - Two-Way"
-],
-[
-"2026-12-30T19:04Z",
-"4066650",
-null,
-"probable",
-"nba",
-"Injury/Illness - Illness"
-],
-[
-"2026-12-30T19:04Z",
-"5105555",
-null,
-"out",
-"nba",
-"G League - Two-Way"
-],
-[
-"2026-12-30T19:04Z",
-"4848625",
-null,
-"out",
-"nba",
-"G League - On Assignment"
-],
-[
-"2026-12-30T19:04Z",
-"5041955",
-"available",
-"out",
-"nba",
-"Injury/Illness - Right Adductor Strain"
-],
-[
-"2026-12-30T19:04Z",
-"4397077",
-null,
-"questionable",
-"nba",
-"Injury/Illness - Left Knee Tendinitis"
-],
-[
-"2026-12-30T19:04Z",
-"4566434",
-"questionable",
-"out",
-"score",
-"Left Ankle Sprain"
-],
 [
 "2026-12-30T19:04Z",
 "6580",
@@ -3305,6 +3217,30 @@ null,
 null,
 "off the report",
 ""
+],
+[
+"2027-01-02T00:15Z",
+"3907497",
+"questionable",
+"available",
+"nba",
+""
+],
+[
+"2027-01-02T00:15Z",
+"2990992",
+"questionable",
+"out",
+"nba",
+"Injury/Illness - Illness"
+],
+[
+"2027-01-02T00:15Z",
+"4433192",
+"questionable",
+"available",
+"nba",
+"Injury/Illness - Left IT Band Strain"
 ]
 ],
 "men": {
@@ -3385,8 +3321,8 @@ null,
 "2990992": {
 "all": {
 "espn": "questionable",
-"nba": "questionable",
-"score": "questionable"
+"nba": "out",
+"score": "out"
 },
 "club": "HOU",
 "grp": "illness",
@@ -3396,7 +3332,7 @@ null,
 "score": "Illness"
 },
 "src": "nba",
-"st": "questionable",
+"st": "out",
 "why": "Injury/Illness - Illness"
 },
 "3102530": {
@@ -3491,22 +3427,24 @@ null,
 "3137259": {
 "all": {
 "espn": "out",
+"nba": "out",
 "score": "out"
 },
 "club": "SAC",
 "grp": "knee",
 "said": {
 "espn": "Right Knee",
+"nba": "Injury/Illness - Right MCL Sprain",
 "score": "Right Knee"
 },
-"src": "espn",
+"src": "nba",
 "st": "out",
-"why": "Right Knee"
+"why": "Injury/Illness - Right MCL Sprain"
 },
 "3138160": {
 "all": {
 "dk": "questionable",
-"espn": "questionable",
+"espn": "out",
 "nba": "doubtful",
 "score": "out"
 },
@@ -3514,7 +3452,7 @@ null,
 "grp": "ankle",
 "said": {
 "dk": "Ankle",
-"espn": "Ankle",
+"espn": "Left Ankle Bruise",
 "nba": "Injury/Illness - Left Ankle Contusion",
 "score": "Left Ankle Bruise"
 },
@@ -3542,30 +3480,34 @@ null,
 "3155526": {
 "all": {
 "espn": "out",
+"nba": "out",
 "score": "out"
 },
 "club": "PHX",
 "grp": "knee",
 "said": {
 "espn": "Left Knee Strain",
+"nba": "Injury/Illness - Left Knee Tendon Strain",
 "score": "Left Knee Strain"
 },
-"src": "score",
+"src": "nba",
 "st": "out",
-"why": "Left Knee Strain"
+"why": "Injury/Illness - Left Knee Tendon Strain"
 },
 "3907387": {
 "all": {
-"espn": "out"
+"espn": "out",
+"nba": "out"
 },
 "club": "SAC",
 "grp": "ankle",
 "said": {
-"espn": "Right Achilles Surgery"
+"espn": "Right Achilles Surgery",
+"nba": "Injury/Illness - Right Achilles Tendon Repair / Surgery"
 },
-"src": "espn",
+"src": "nba",
 "st": "out",
-"why": "Right Achilles Surgery"
+"why": "Injury/Illness - Right Achilles Tendon Repair / Surgery"
 },
 "3907497": {
 "all": {
@@ -3578,9 +3520,9 @@ null,
 "espn": "Illness",
 "score": "Illness"
 },
-"src": "score",
-"st": "questionable",
-"why": "Illness"
+"src": "nba",
+"st": "available",
+"why": ""
 },
 "3908845": {
 "all": {
@@ -3708,17 +3650,19 @@ null,
 "4065732": {
 "all": {
 "espn": "questionable",
+"nba": "questionable",
 "score": "questionable"
 },
 "club": "SAC",
 "grp": "other",
 "said": {
 "espn": "Right Hip Soreness",
+"nba": "Injury/Illness - Right Hip Soreness / Tightness",
 "score": "Right Hip Soreness"
 },
-"src": "score",
+"src": "nba",
 "st": "questionable",
-"why": "Right Hip Soreness"
+"why": "Injury/Illness - Right Hip Soreness / Tightness"
 },
 "4066218": {
 "all": {
@@ -3804,9 +3748,9 @@ null,
 "4278049": {
 "all": {
 "dk": "questionable",
-"espn": "questionable",
+"espn": "out",
 "nba": "doubtful",
-"score": "questionable"
+"score": "out"
 },
 "club": "DAL",
 "grp": "knee",
@@ -3929,17 +3873,19 @@ null,
 "4395650": {
 "all": {
 "espn": "out",
+"nba": "out",
 "score": "out"
 },
 "club": "SAC",
 "grp": "ankle",
 "said": {
 "espn": "Left Foot Soreness",
+"nba": "Injury/Illness - Left Plantar Fasciitis",
 "score": "Left Foot Soreness"
 },
-"src": "score",
+"src": "nba",
 "st": "out",
-"why": "Left Foot Soreness"
+"why": "Injury/Illness - Left Plantar Fasciitis"
 },
 "4395651": {
 "all": {
@@ -4368,7 +4314,7 @@ null,
 "4433192": {
 "all": {
 "dk": "questionable",
-"nba": "questionable"
+"nba": "available"
 },
 "club": "HOU",
 "grp": "soft",
@@ -4377,7 +4323,7 @@ null,
 "nba": "Injury/Illness - Left IT Band Strain"
 },
 "src": "nba",
-"st": "questionable",
+"st": "available",
 "why": "Injury/Illness - Left IT Band Strain"
 },
 "4433247": {
@@ -4771,17 +4717,19 @@ null,
 "4701232": {
 "all": {
 "espn": "out",
+"nba": "out",
 "score": "out"
 },
 "club": "PHX",
 "grp": "other",
 "said": {
 "espn": "Left Shoulder Surgery",
+"nba": "Injury/Illness - Left Shoulder Surgery",
 "score": "Left Shoulder Surgery"
 },
-"src": "score",
+"src": "nba",
 "st": "out",
-"why": "Left Shoulder Surgery"
+"why": "Injury/Illness - Left Shoulder Surgery"
 },
 "4702099": {
 "all": {
@@ -5090,17 +5038,19 @@ null,
 "5041953": {
 "all": {
 "espn": "out",
+"nba": "out",
 "score": "out"
 },
 "club": "PHX",
 "grp": "ankle",
 "said": {
 "espn": "Left Ankle",
+"nba": "Injury/Illness - Left Ankle Boney Edema",
 "score": "Left Ankle"
 },
-"src": "score",
+"src": "nba",
 "st": "out",
-"why": "Left Ankle"
+"why": "Injury/Illness - Left Ankle Boney Edema"
 },
 "5041955": {
 "all": {
@@ -5527,13 +5477,13 @@ null,
 "n": {
 "dk": 55,
 "espn": 130,
-"nba": 109,
+"nba": 116,
 "score": 103,
 "start": 50
 },
 "rec": {},
-"report": "2027-01-01_07_00PM",
-"sig": "7e6e5d377e5ea88c4d4135becc3caadf82b4cf99",
+"report": "2027-01-01_07_15PM",
+"sig": "f440e3d0039d69c6525aa1aff89d0df7cf707eb0",
 "start": {
 "1966": "Expected",
 "2991230": "Expected",
@@ -5541,50 +5491,50 @@ null,
 "3064290": "Confirmed",
 "3078576": "Expected",
 "3133602": "Expected",
-"3157465": "Expected",
+"3157465": "Confirmed",
 "3202": "Expected",
 "3448": "Confirmed",
 "3913176": "Confirmed",
 "3917376": "Expected",
 "4065804": "Expected",
-"4066320": "Expected",
+"4066320": "Confirmed",
 "4066336": "Expected",
 "4251": "Expected",
-"4277847": "Expected",
+"4277847": "Confirmed",
 "4277919": "Expected",
 "4277961": "Expected",
-"4395625": "Expected",
-"4395702": "Expected",
-"4395724": "Expected",
+"4395625": "Confirmed",
+"4395702": "Confirmed",
+"4395724": "Confirmed",
 "4395725": "Expected",
 "4397233": "Expected",
 "4397424": "Expected",
 "4397475": "Expected",
 "4431678": "Expected",
-"4432165": "Expected",
+"4432165": "Confirmed",
 "4432170": "Confirmed",
 "4432582": "Expected",
 "4432639": "Expected",
-"4433621": "Expected",
+"4433621": "Confirmed",
 "4433627": "Expected",
 "4593125": "Expected",
 "4683689": "Expected",
-"4684272": "Expected",
+"4684272": "Confirmed",
 "4684740": "Expected",
-"4684742": "Expected",
-"4702382": "Expected",
+"4684742": "Confirmed",
+"4702382": "Confirmed",
 "4870562": "Expected",
 "4871144": "Expected",
 "4873153": "Expected",
 "4896372": "Expected",
 "5082206": "Expected",
-"5093267": "Expected",
+"5093267": "Confirmed",
 "5105623": "Expected",
-"5107199": "Expected",
-"5149115": "Expected",
+"5107199": "Confirmed",
+"5149115": "Confirmed",
 "5211175": "Expected",
 "5254165": "Confirmed",
-"6478": "Expected"
+"6478": "Confirmed"
 },
 "untied": [
 "Chucky Hepburn|BOS",
