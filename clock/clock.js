@@ -28,7 +28,7 @@
    every build writes. A daily cron re-arms it in case an alarm is ever lost.
 */
 import { sendPush } from "./push.js";
-import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, hoopOver, hoopWant, threeSteps, hoopPlays, oneEach, breakAdd, breakSay, AVG, hoopAvg, scored, looseStep, clubCounts, manTds, settleVoids, threesOf, shotOf, betState, offBox, satOut } from "./watch.js";
+import { legIndex, readGame, readBout, news, liveLegs, slipState, risks, espnGet, legState, looseState, qbOff, liveGames, isHoop, hoopState, hoopOver, hoopWant, threeSteps, countSteps, hoopPlays, oneEach, breakAdd, breakSay, AVG, hoopAvg, scored, looseStep, clubCounts, manTds, settleVoids, threesOf, shotOf, betState, offBox, satOut } from "./watch.js";
 import { LP } from "./legpct.js";
 /* the money line of a game in a sport the board does not draw, read
    straight from ESPN's summary: won or lost once it is final, open before */
@@ -746,6 +746,8 @@ export class Clock {
       for (const r of sched) if (r[0] === "tip") { tips[String(r[1])] = r; clubs.add(String(r[4]).toUpperCase()); clubs.add(String(r[5]).toUpperCase()); }
       const posts = (await this.ctx.storage.get("xpost")) || {};
       const H = {}, redo = {};
+      /* each man's points, rebounds and assists as the last look had them (countSteps) */
+      const cnt = (await this.ctx.storage.get("mencount")) || {}, cntNow = {};
       /* each man's shape for the night, for the chance a break's alert says */
       if (sent.some(b => b.status === "open") && Date.now() - LP.at > 10 * MIN) {
         LP.at = Date.now();
@@ -803,6 +805,7 @@ export class Clock {
             const xs = await xState(l, now, start, posts);
             if (!off && xs.st === "open" && xs.state === "in") breakAdd(H, bet, l, hoopOver((xSeen[String(l.g)] || {}).d, HOOP.d[String(l.g)], now), null, null);
             if (!off && xs.st === "open" && xs.state === "in") for (const m of hoopPlays(bet, l, xs, (xSeen[String(l.g)] || {}).d, now)) out.push(m);
+            if (!off && xs.st === "open" && xs.state === "in") for (const m of countSteps(bet, l, xs, cnt, cntNow)) out.push(m);
             if (xs.st !== "open") { l.status = xs.st; moved = true; }
             else if (xs.held) { l.held = xs.held; moved = true; }
             else if (!off && xs.state === "in" && xs.have) { steps.push({ l, xs }); hoopLive = true; }
@@ -836,6 +839,11 @@ export class Clock {
         }
       }
       for (const m of breakSay(H)) out.push(m);
+      if (Object.keys(cntNow).some(k => (cnt[k] || {}).n !== cntNow[k])) {
+        for (const k of Object.keys(cntNow)) cnt[k] = { n: cntNow[k], at: now };
+        for (const k of Object.keys(cnt)) if (now - cnt[k].at > 2 * 86400000) delete cnt[k];
+        await this.ctx.storage.put("mencount", cnt);
+      }
       if (posts._moved) {
         delete posts._moved;
         for (const k of Object.keys(posts)) if (now - posts[k] > 4 * 86400000) delete posts[k];

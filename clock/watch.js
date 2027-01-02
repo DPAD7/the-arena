@@ -825,7 +825,7 @@ export function hoopState(l, d) {
   /* a whole-number line landing exactly on it is a push: the book gives it back */
   if (whole && post && have === need - 1) return { st: "void", why: "push" };
   if (under) return have >= need ? { st: "lost", why: "" } : post ? { st: "won", why: "" } : open();
-  return have >= need ? { st: "won", why: "", sure: true } : post ? { st: "lost", why: "" } : Object.assign(open(), { have, need, stat: stat[0], tally, at: hoopWhen(d.when ? { type: { shortDetail: d.when } } : comp.status) });
+  return have >= need ? { st: "won", why: "", sure: true } : post ? { st: "lost", why: "" } : Object.assign(open(), { have, need, stat: stat[0], tally, clk: String(d.when || ((comp.status || {}).type || {}).shortDetail || "").replace(" - ", " "), at: hoopWhen(d.when ? { type: { shortDetail: d.when } } : comp.status) });
 }
 /* "with 4:12 left in the 2nd", "at halftime" */
 function hoopWhen(st) {
@@ -982,9 +982,31 @@ export function hoopPlays(bet, l, xs, d, now) {
     }
     if (!p.shootingPlay || who[0] !== pid || p.scoringPlay) continue;
     if (st === "tpm" && +p.pointsAttempted === 3) say("shot", nm + " misses a three");
-    else if (/^(pts|pra|pr|pa)$/.test(st) && +p.pointsAttempted > 1) say("shot", nm + " misses a " + (+p.pointsAttempted === 3 ? "three" : "two"));
+    /* a points leg says no miss at all, a two or a three: it has its fives (countSteps) */
   }
   return out;
+}
+/* a man's points, a sum with points in it, his rebounds or his assists (Jose,
+   Jan 1, 2027: "5, 10, 15 ... then one bucket away"): said at every fifth one
+   below his number, once when he is close -- two points or fewer off, or one
+   rebound or assist -- and then the leg's own hit. seen is each man's count as
+   the look before left it, kept: a step he was already past when his leg was
+   first looked at is never said, and a look that passes two says the later.
+   A five inside the last stretch gives way to it. A five is one key for the
+   man, so two tickets on him say it once */
+const COUNTSAY = { pts: ["point", "points", 2], pra: ["", "PRA", 2], pr: ["", "PR", 2], pa: ["", "PA", 2], reb: ["rebound", "rebounds", 1], ast: ["assist", "assists", 1] };
+export function countSteps(bet, l, xs, seen, now) {
+  const say = COUNTSAY[xs.stat], man = String(l.pid || l.label || ""), k = l.g + ":" + man + ":" + xs.stat;
+  if (!say || xs.have == null || !xs.need) return [];
+  const was = (seen[k] || {}).n, have = xs.have;
+  now[k] = Math.max(have, was || 0);
+  if (was == null || have <= was || have >= xs.need || (bet.legs || []).some(x => /^lost$/i.test(String(x.status || "")))) return [];
+  const left = xs.need - have, near = left <= say[2], five = Math.floor(have / 5) * 5;
+  if (near ? xs.need - was <= say[2] : five <= was) return [];
+  const nm = String(l.label || "").split(/\s+\d+\+/)[0] || man;
+  return [{ tag: "man:" + l.g + ":" + man, key: "step@" + l.g + "@" + man + "@" + xs.stat + (near ? "near/" + xs.need : "five" + five), type: "step",
+            title: near ? nm + " is one " + (say[2] === 2 ? "bucket" : say[0]) + " away" : nm + " " + have + " " + say[1] + ", " + left + " to go",
+            body: have + " of " + xs.need + (xs.clk ? " \u00b7 " + xs.clk : "") + ".", url: "/#slip=" + bet.id }];
 }
 /* a man on a ticket still alive has made a three and is short of his number
    (Dec 27, 2026): said once for each make, whichever tickets he is on.
